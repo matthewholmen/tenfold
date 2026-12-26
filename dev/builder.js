@@ -67,6 +67,7 @@ function issue(){
     const c={};for(const x of coins)c[G.V(x)]=(c[G.V(x)]||0)+1;let made=0;
     for(let v=1;v<g.v;v++){const q=2*Math.floor((c[v]||0)/L.cap);c[v+1]=(c[v+1]||0)+q;if(v+1===g.v)made=q}
     if(made<g.n)return `There aren’t enough coins on the board to make ${g.n===1?'a '+g.v:g.n+' '+g.v+'s'}.`}
+  if(lockLoop()>=0)return `Tray ${lockLoop()+1} can never open: its lock depends on itself.`;
   const {w}=L.mv, lo=Math.min(L.cols,L.rows);
   if(w===2&&lo<2)return 'Diagonal moves need at least 2 columns and 2 rows.';
   if(w===3&&(lo<2||Math.max(L.cols,L.rows)<3))return 'L-shaped moves need a board of at least 3 by 2.';
@@ -134,6 +135,28 @@ function fxRow(k){const [n,say,max,,by]=LVFX[k], f=L.fx[k];
 const icon=k=>ico(k).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 
 // the tray being edited: every detail of it
+// ---- locks: they sit on the tray they close and point at other trays. link = waiting for a tap on the board to say which one
+let link=null;
+const LOCKS={'':'None',scale:'Scales',plate:'Plate',num:'Numbers'};
+const lockNote={scale:'Of the two linked trays, the one with more coins is closed.',plate:'This tray is closed until its plate holds enough coins, and closes again when it doesn’t.',num:'This tray opens for good once all the numbers lie on top of their trays at the same time.'};
+const linkable=(i,skip=[])=>L.trays.findIndex((t,j)=>j!==i&&!t.s&&!skip.includes(j)&&!t.l);
+function newLock(i,k){const j=linkable(i);if(j<0)return null;
+  if(k!=='num')return k==='plate'?{k,p:j,n:Math.min(L.cap,7)}:{k,p:j};
+  const j2=linkable(i,[j]), q=[[j,L.deal.hi]];if(j2>=0)q.push([j2,Math.max(1,L.deal.hi-2)]);return {k,q}}
+function lockPanel(i){const l=L.trays[i].l, p=`trays.${i}.l`, pickb=(s,j)=>`<div class="tr"><span>${s}</span><button class="lk${link===s?' red':''}" data-link="${s}">${link===s?'Tap a tray above':'Tray '+(j+1)}</button></div>`;
+  let h=head('Lock')+`<div class="tr sgr"><span>What closes it</span><div class="sg" role="group" aria-label="Lock">${Object.entries(LOCKS).map(([k,t])=>`<button data-lock="${k}" class="${k===(l?.k||'')?'on':''}" aria-pressed="${k===(l?.k||'')}">${t}</button>`).join('')}</div></div>`;
+  if(!l)return h;h+=`<p class="note">${lockNote[l.k]}</p>`;
+  if(l.k==='scale')return h+pickb('Other side',l.p);
+  if(l.k==='plate')return h+pickb('Plate',l.p)+num(p+'.n','Coins it needs',1,L.cap);
+  l.q.forEach(([j,v],n)=>{h+=pickb('Number '+(n+1),j)+num(`${p}.q.${n}.1`,'has to be',1,99)});
+  return h+`<div class="acts"><button class="lk" data-act="lqadd"${l.q.length<3?'':' disabled'}>Add a number</button><button class="lk" data-act="lqcut"${l.q.length>1?'':' disabled'}>Remove one</button></div>`}
+function setLink(j){const l=L.trays[pickd].l, s=link;link=null; // the tray tapped on the board becomes the lock's other end
+  if(j===pickd||!l||L.trays[j].s===2||l.q?.some((e,n)=>e[0]===j&&'Number '+(n+1)!==s)){G.toast('Pick a different tray');return draw()}
+  if(l.q)l.q[+s.slice(7)-1][0]=j;else l.p=j;commit()}
+// trays have moved: f(old place) = the new one, or -1
+function relink(f){for(const t of L.trays){const l=t.l;if(!l)continue;if(l.q)l.q=l.q.map(([j,v])=>[f(j),v]);else l.p=f(l.p)}}
+const lockLoop=()=>{const to=i=>{const l=L.trays[i].l;return !l||l.k==='scale'?[]:l.q?l.q.map(e=>e[0]):[l.p]}, go=(i,at,n)=>n<L.trays.length&&to(i).some(j=>j===at||go(j,at,n+1));return L.trays.findIndex((t,i)=>go(i,i,0))};
+
 function trayPanel(){
   const i=pickd, t=L.trays[i], p=`trays.${i}`, c=t.c||[], chips=(k,l,v)=>`<div class="ics">${l.map(([x,pic,n])=>`<button data-set="${p}.${k}" data-v='${JSON.stringify(x)}' class="${x===v?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===v}">${pic}</button>`).join('')}</div>`;
   let h=`<div class="tph"><b>Tray ${i+1}</b><small>Row ${Math.floor(i/L.cols)+1}, column ${i%L.cols+1}</small><button class="lk" data-act="done">Done</button></div>`+seg(p+'.s','Tray',[[0,'Open'],[1,'Locked'],[2,'None']],0);
@@ -144,6 +167,7 @@ function trayPanel(){
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
     +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
+  h+=lockPanel(i);
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
   h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${G.coinIcon(x,1)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
   if(ci>=0&&c[ci]!=null){const x=c[ci];
@@ -185,7 +209,8 @@ function apply(i,b,toggle){
 const newHaz=t=>({t,k:L.brk,...(t==='low'?{v:Math.max(2,Math.floor((L.deal.lo+L.deal.hi)/2))}:t==='shrink'?{v:2}:{})});
 // more or fewer columns and rows: every tray keeps its row and column. New places are open trays
 function resize(k,v){const o=L, T=L.trays, c0=L.cols;L={...o,[k]:v};
-  L.trays=Array.from({length:L.cols*L.rows},(_,i)=>{const r=Math.floor(i/L.cols), c=i%L.cols;return c<c0&&r<o.rows?T[r*c0+c]:{}});pickd=ci=-1}
+  L.trays=Array.from({length:L.cols*L.rows},(_,i)=>{const r=Math.floor(i/L.cols), c=i%L.cols;return c<c0&&r<o.rows?T[r*c0+c]:{}});
+  relink(j=>{const c=j%c0, r=Math.floor(j/c0);return c<L.cols&&r<L.rows?r*L.cols+c:-1});pickd=ci=-1}
 
 // ---- pointer work: drag pieces from the panel, paint with the piece in hand, drag a tray onto another to swap
 function trayAt(x,y){const b=$('lbb').getBoundingClientRect(), k=b.width/(L.cols*G.COLW), px=(x-b.left)/k, py=(y-b.top)/k;let best=-1,bd=G.COLW*.62;
@@ -216,9 +241,9 @@ function moved(e){
 function up(e){
   if(!drag||e.pointerId!==drag.id)return;const d=drag, i=trayAt(e.clientX,e.clientY);endDrag();
   if(d.go){noClick=Date.now();if(i>=0&&d.k==='piece'){apply(i,d.b,false);commit()}
-    else if(i>=0&&i!==d.i){[L.trays[i],L.trays[d.i]]=[L.trays[d.i],L.trays[i]];if(pickd===d.i)pickd=i;commit()}else draw()}
+    else if(i>=0&&i!==d.i){[L.trays[i],L.trays[d.i]]=[L.trays[d.i],L.trays[i]];relink(j=>j===i?d.i:j===d.i?i:j);if(pickd===d.i)pickd=i;commit()}else draw()}
   else if(d.k==='tray')pickTray(d.i)}
-function pickTray(i){if(brush){apply(i,brush,true);return commit()}pickd=pickd===i?-1:i;ci=-1;draw()}
+function pickTray(i){if(link&&pickd>=0)return setLink(i);link=null;if(brush){apply(i,brush,true);return commit()}pickd=pickd===i?-1:i;ci=-1;draw()}
 addEventListener('pointerdown',down);addEventListener('pointermove',moved);addEventListener('pointerup',up);
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){endDrag();draw()}});
 
@@ -227,6 +252,9 @@ function click(e){
   if(Date.now()-noClick<120)return;
   const b=e.target.closest('button');if(!b)return;const d=b.dataset, t=L.trays[pickd];
   if(d.b){const x=JSON.parse(d.b);brush=brush&&brush.k===x.k&&brush.v===x.v?null:x;return draw()}
+  if(d.lock!=null){link=null;const l=d.lock&&newLock(pickd,d.lock);if(d.lock&&!l)return G.toast('It needs another open tray');if(l)t.l=l;else delete t.l;return commit()}
+  if(d.link){link=link===d.link?null:d.link;return draw()}
+  link=null;
   if(d.tab){tab=d.tab;pickd=ci=-1;brush=null;return draw()}
   if(d.num){const v=Math.min(+d.hi,Math.max(+d.lo,(get(d.num)??+d.d)+ +d.by));
     if(d.num==='cols'||d.num==='rows')resize(d.num,v);else set(d.num,v);
@@ -249,6 +277,8 @@ function click(e){
     case 'addc':{const c=t.c||=[], x=c.at(-1);c.push(x&&!G.isW(x)?G.V(x):L.deal.lo);ci=c.length-1;return commit()}
     case 'crm':t.c.splice(ci,1);ci=Math.min(ci,t.c.length-1);return commit();
     case 'cup':case 'cdn':{const q=ci+(d.act==='cup'?1:-1);if(t.c[q]==null)return;[t.c[ci],t.c[q]]=[t.c[q],t.c[ci]];ci=q;return commit()}
+    case 'lqadd':{const j=linkable(pickd,t.l.q.map(e=>e[0]));if(j<0)return G.toast('It needs another open tray');t.l.q.push([j,L.deal.lo]);return commit()}
+    case 'lqcut':t.l.q.pop();return commit();
     case 'cflip':t.c.reverse();ci=-1;return commit();
     case 'cclear':delete t.c;ci=-1;return commit()}}
 
@@ -281,7 +311,25 @@ const TRIES=[
   {name:'Four new trays',cols:3,rows:3,lim:10,stop:1,goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
     {e:'fill'},{},{e:'keep'},
     {},{},{},
-    {e:'under'},{},{e:'queue'}]}];
+    {e:'under'},{},{e:'queue'}]},
+  // locks (Dec 26 2026): one of each kind, a row each. Deals land on the plate too, so it needs 7 coins and the level opens with one deal, not two: otherwise it starts open
+  {name:'Three locks',cols:3,rows:3,lim:10,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:1},trays:[
+    {},{c:[6,6,6,6,6,6],l:{k:'num',q:[[0,5],[2,3]]}},{},
+    {l:{k:'scale',p:4}},{},{},
+    {},{c:[5,5,5,5,5,5],l:{k:'plate',p:6,n:7}},{}]},
+  // the same board with one lock each, easiest first (the coins the other locks would hold lie there free)
+  {name:'Plate only',cols:3,rows:3,lim:10,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:1},trays:[
+    {},{c:[6,6,6,6,6,6]},{},
+    {},{},{},
+    {},{c:[5,5,5,5,5,5],l:{k:'plate',p:6,n:7}},{}]},
+  {name:'Scales only',cols:3,rows:3,lim:10,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:1},trays:[
+    {},{c:[6,6,6,6,6,6]},{},
+    {l:{k:'scale',p:4}},{},{},
+    {},{c:[5,5,5,5,5,5]},{}]},
+  {name:'Number lock only',cols:3,rows:3,lim:10,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:1},trays:[
+    {},{c:[6,6,6,6,6,6],l:{k:'num',q:[[0,5],[2,3]]}},{},
+    {},{},{},
+    {},{c:[5,5,5,5,5,5]},{}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];

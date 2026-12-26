@@ -21,6 +21,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 - [ ] **Four new trays**, in the level builder: `/dev/?build#try1`. Then note which ones change what you do, and whether you can tell what they do from the picture alone.
 
+- [ ] **Three locks**, in the level builder: `/dev/?build#try2`. One lock each on the same board: `#try3` plate, `#try4` scales, `#try5` number lock. Scales, plate and number lock, meant to land on any board like obstacles do. Bots win 25% planning 2 ahead, 44% planning 5 ahead; any single lock 68 to 97% ([sim-results.md](sim-results.md)). Then note: Drawn for the turning room (Temple and Machine) in `sketches/locks.html`, playable; not in the game (Dec 26 2026).
+  - Can you tell what opens what without tapping?
+  - Does each lock change what you do, or does it open by itself or feel like a chore?
+  - *Next, not built:* a tray that flips on every merge, a small 2×2 underside, a boss where every line needs three different numbers on top.
+
 - [ ] **Temple**, dev only: Menu → Modes → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
 
 ## Decided (Matt, Dec 22 2026)
@@ -38,12 +43,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 ## From the Dec 26 notes ([notes-dec26.md](notes-dec26.md))
 - **Dropped:** 15 numbers on 15 trays. The store games' **re-sort** is built as a rare item, Sort all (Dec 26, dev).
 - [x] Obstacles that break in stages: one at a time, 4 merges each. *Built Dec 26 on dev, see below.*
-- [ ] Choose your path: doors with different rewards or bosses.
+- [ ] **The way down**, all approved, in seven steps: [descent-plan.md](descent-plan.md). Six rooms from ruins to space, two doors after each boss, a map. Steps 1 to 4, the six rooms, their page colours, walking through the door and two doors in the Random run, are on dev (Dec 26). Next: play it, then step 5, two doors in the campaign.
 - [ ] Take on extra obstacles in a run for gold or something else.
 - [ ] Use the room as a rule: coins with two faces, a hidden code with lights on the board's edge, a second side to flip to.
-- [ ] What the walls are for.
-- [ ] Theme: ruins and treasure first, then ancient technology and arcane power.
-- [ ] More boss art, backgrounds that change.
+- [ ] What the walls are for: the door is settled (the way down), the idol and the painting have no job yet.
+- [ ] More boss art.
 
 ## Direction to try (Matt, Dec 23)
 - **Movement restrictions as the core of the game.** Bosses that only look busy (Rot, Miser, Fire, Tollkeeper) don't change how you play. The sim agrees: planning ahead pays there least, and most on the Mason, Conductor and Weaver ([sim-results.md](sim-results.md), "Do decisions matter?"). A second look says shortage of room is the deeper cause ([research.md](research.md)).

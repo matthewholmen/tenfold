@@ -108,7 +108,7 @@ function play(j) {
       next.sort((a, b) => b.v - a.v); front = next.slice(0, width); if (front.length && front[0].v > bs) { bs = front[0].v; best = front[0].p; } if (!front.length) break; }
     return best; });
   const bestOf = (as, min) => S1(S0 => { let b = null, bs = min; for (const a of as) { G.S = cp(S0); act(a); const v = val(); if (v > bs) { bs = v; b = a; } } return b; });
-  let mv = 0, since = 0, q = [], end = ''; settle();
+  let mv = 0, since = 0, q = [], end = '', opened = null; const shut = {}; settle(); // locks: the deal the number lock opened on, and how many deals each tray was closed for
   const cap = G.open().reduce((a, i) => a + G.CAP, 0), fill = () => G.open().reduce((a, i) => a + G.S.slots[i].length, 0) / cap;
   for (;;) {
     if (G.lvlDone()) { end = 'win'; break; }
@@ -119,9 +119,10 @@ function play(j) {
     if (!a && fill() > .6) a = bestOf(items().filter(a => a.k !== 'resort'), val() + 40); // the re-sort waits until the board is full
     if (!a && !G.canDealNow()) { a = since < 160 ? bestOf(moves().concat(items()), -Infinity) : null; if (!a) { end = 'full'; break; } }
     if (a?.m || a?.k) { mv++; since++; } else { a = {}; since = 0; q = []; }
-    act(a);
+    if (!a.m && !a.k) for (const i of G.open()) if (G.shutWhy(i)) shut[i] = (shut[i] || 0) + 1;
+    act(a); if (opened == null && G.S.lk) opened = G.S.dealsLv;
   }
-  return { c: j.c, bot: j.bot, s: j.s, end, d: G.S.dealsLv, mv };
+  return { c: j.c, bot: j.bot, s: j.s, end, d: G.S.dealsLv, mv, opened, shut };
 }
 
 if (process.env.GAPW) {

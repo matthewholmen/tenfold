@@ -2,6 +2,40 @@
 
 Run with `tools/sim/run.js` (see [tools/sim/README.md](../tools/sim/README.md)). Newest first.
 
+## Dec 26 2026 · Two doors in the Random run
+
+`node tools/sim/slots.js --random --configs "game:one;game:any;game:easy;game:hard" --runs 100 --seed 3001`, 100 runs each, same seeds. ± is twice the standard error of the difference from the first row.
+
+| How the bot picks a door | Chapters cleared | Against no choice | Cleared all 8 |
+|---|---|---|---|
+| No choice, no prize (as before) | 3.91 | | 11% |
+| At random | 4.18 | +0.27 ±0.46 | 18% |
+| The easier boss | 4.37 | +0.46 ±0.44 | 15% |
+| The harder boss | 3.90 | −0.01 ±0.46 | 14% |
+
+- Doors make the run a little easier at most. The easier boss is slightly better than a random door, but not clearly: the choice isn't decided by the boss alone.
+- With any two bosses side by side (first try, a small run with crashes in it) always taking the easier one was far ahead. That's why the two are now at most one step apart.
+- Fights the bot lost: Weaver 69%, Conductor 38%, Vise 31%, Jester and Beekeeper 30%, Checkerboard and Tollkeeper 10%, Mason and Frost 9%, the rest 0 to 3%. The Weaver is in a class of its own.
+- The bot doesn't weigh the prizes, so this says nothing about which prize is worth it.
+
+## Dec 26 2026 · Three locks (builder level, `?build#try2`)
+
+100 games per row and player (`gap.js`; raw games not filed). Share that made four 7s within the level's 10 deals:
+
+| Setup | 2 ahead, 1 in 4 moves random | 2 ahead | 5 ahead |
+|---|---|---|---|
+| Same board, no locks | 99% | 86% | 100% |
+| Plate only | 96% | 83% | 97% |
+| Number lock only | 85% | 69% | 90% |
+| Scales only | 87% | 68% | 91% |
+| All three | 25% | 25% | 44% |
+
+- One lock costs little, three together a lot: up to three of nine trays closed. Losses are nearly all full boards, not the deal limit.
+- Number lock, all three on: opened by deal 10 in 28 to 42% of games. With it open the bots won 71 to 86%, without it 1 to 16% (part of that is simply that games going well also get it open). When it opens, it's usually by deal 3.
+- Closed share of deals: number tray about 80%, either scale 40 to 50%, plate's door 50 to 60%.
+- Planning ahead: +19 points with all three (5 ahead against 2 ahead), +14 without locks, but there 100% is the ceiling.
+- Random moves didn't hurt here, on any setup. The bot scores tidiness and gives no credit for opening a lock, so shaking up its moves helps it. Read these as "how hard", not "is it fun", and expect a person aiming for a lock to open it more often.
+
 ## Dec 18 2026 · Second batch (charms, new items and coins, hazards)
 
 25 seeds, today's defaults. The bots don't buy or use any of the new things, so this only measures the hazards and the new shop (6 offers).

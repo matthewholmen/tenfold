@@ -9,13 +9,14 @@
 // (2 of an item, tray or special coin, 1 of a charm); a+b gives both.
 //   node tools/sim/slots.js --configs "today;i3t2c3;i5t3c3" [--runs 24] [--to 10] [--budget 600] [--dur 3]
 // game = the Random run mode as built in dev/index.html, nothing patched (only with --random). The i/t/c setups are still the prototype.
+// game:any / game:easy / game:hard / game:one = how it picks a door after each boss: at random, the boss with the lower or higher RUNHARD, or no choice (the drawn boss, no prize).
 // i = item slots, t = tray slots, c = charm slots, today = the shipped rules with this same bot. Options after a colon:
 // "i3t2c3:o2" = two tray offers a shop (default 1), "x" = an obstacle stays on under a special tray, "p" = items in pairs, "d8" = trays last 8 deals.
 const { fork } = require('child_process');
 const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, peek, legalMoves, useful } = require('./play.js'), { score } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = 6, KINDS = { gold: [1, 5], safe: [2, 5], forge: [3, 8], echo: [4, 6], magnet: [5, 5] }; // chapter it's first sold, price
-const parse = s => { if (s === 'game') return { game: 1, i: 3, t: 2, c: 3, offers: 0, name: s }; const m = /^i(\d+)t(\d+)c(\d+)(?::(.*))?$/.exec(s); if (!m) return { today: 1, i: 5, t: 0, c: 3, name: s };
+const parse = s => { if (/^game/.test(s)) return { game: 1, i: 3, t: 2, c: 3, offers: 0, door: s.split(':')[1] || 'any', name: s }; const m = /^i(\d+)t(\d+)c(\d+)(?::(.*))?$/.exec(s); if (!m) return { today: 1, i: 5, t: 0, c: 3, name: s };
   const o = m[4] || ''; return { i: +m[1], t: +m[2], c: +m[3], offers: +(/o(\d)/.exec(o)?.[1] || 1), stay: /x/.test(o), pairs: /p/.test(o), dur: +(/d(\d+)/.exec(o)?.[1] || 0), name: s }; };
 
 // number range and coins to make on the 4 levels, chapter by chapter
@@ -154,6 +155,7 @@ function runJob(j) {
     const S = G.S;
     if (c.game) check(G);
     if (c.game && S.won) { cur.boss = G.chap(S.level).b; cur.ob = G.chap(S.level).o[0]; cur.cash = S.cash; recs.push(cur); break; }
+    if (S.drs) { if (c.door === 'one') delete S.drs; else { const h = S.drs.map(d => G.RUNHARD[d.b] || 0), m = c.door === 'easy' ? Math.min(...h) : Math.max(...h); G.takeDoor(c.door === 'any' ? 0 : h.indexOf(m)); } check(G); }
     if (S.shop) { shopping(G, c, j, st); if (G.S.shop.bt) G.campGo(); else G.S.shop = null; place(); continue; }
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     let lost = G.isOver(), a = null;
