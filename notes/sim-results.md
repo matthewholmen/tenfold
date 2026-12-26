@@ -227,3 +227,30 @@ Matt asked how the store games' size plays next to ours. No goal, stopped at 40 
 
 - Planning pays there as much as on 9 trays with 6 numbers. The difference is the work: about 1.6 times the moves of that board, 2.5 times those of our start. Matt dropped it as mostly tidying.
 - The re-sort gathers every coin and lays each number on its own tray; the bots use it only when the board is full.
+
+## Obstacles one at a time, and Sort all (Dec 26 2026, `tools/sim/stages.js`)
+Level 3 of a chapter on its own, careful bot, first try, chapters 7, 8, 10, 11, 12, 14. About 36 games per chapter and row (±16 points), about 218 per total (±7).
+
+| | 7 | 8 | 10 | 11 | 12 | 14 | All |
+|---|---|---|---|---|---|---|---|
+| Before: all together, 3 merges | 86% | 36% | 41% | 75% | 81% | 50% | 61% |
+| One at a time, 4 merges each, one more obstacle in acts 1 and 2 | 89% | 38% | 32% | 72% | 78% | 53% | 60% |
+| The same, holding one Sort all | 100% | 72% | 62% | 78% | 100% | 75% | 81% |
+
+- The level has about 22 merges. The last breakable obstacle used to go at merge 3, now at merge 7 on average.
+- So obstacles last longer without the level getting harder. An earlier, smaller run (about 10 games a cell) found no clear difference between 2, 3, 4 and 5 merges each.
+- Bots use Sort all only when nothing else merges. A person may use it earlier, or better.
+
+## Obstacles dealt at random (Dec 26 2026, `tools/sim/stages.js`)
+Levels 1 to 3 of a chapter in a row, careful bot, no loss on the way. 11 to 14 games per chapter and row, so single chapters are rough (±28 points) and only big gaps mean anything.
+
+| Chance per deal by act, most out at once | 8 | 10 | 11 | 12 | 14 |
+|---|---|---|---|---|---|
+| Placed on level 3 only (the version before) | 43% | 50% | 57% | 79% | 29% |
+| 30 / 40 / 45%, 1 / 2 / 3 | 27% | 36% | 9% | 18% | 27% |
+| 50 / 60 / 70%, 1 / 2 / 3 | 18% | 18% | 9% | 0% | 10% |
+| **30 / 30 / 20%, 1 / 2 / 2 (built)** | 29% | 43% | 50% | 43% | 31% |
+
+- Act 3 can't take many: at 45% a deal, chapters 11 and 12 fell off a cliff.
+- As built it's somewhat harder than before from chapter 8 on (about 39% against 52% over these five). Chapters 3 to 7 hardly notice (91 to 100% even at the 30 / 40 / 45% setting).
+- Each run of three levels meets about 4 obstacles (2.6 before), and all twelve kinds come up on every tray.

@@ -24,7 +24,7 @@ Simmed (28 games each, stopped at 40 deals, bots planning 2 or 5 moves ahead; [s
 - It is tight, tighter than our start, and planning ahead does pay. The price is two to three times as many moves for every deal, which fits Matt's "tidying".
 - Fewer numbers do make a deal less random. What keeps 15 numbers playable at all is that low numbers are dealt more often. With all of them equally likely nobody lasts.
 - **"Mostly solvable, but sometimes needs a power-up"** is what one re-sort does there: 54% → 85% for the good player. On 9 trays with 6 numbers it does the same, 75% → 100%, with fewer moves.
-- *Claude:* so take the re-sort, not the board size. A rare item, one per run, on the 3×3 board.
+- *Claude:* so take the re-sort, not the board size. A rare item, one per run, on the 3×3 board. *(Built Dec 26 as Sort all: rare in the shop, one at a time.)*
 - *Claude:* a tray that's open only for a while fits the temporary trays (3 deals) better than a clock.
 
 ## Using the room as part of the puzzle (Matt)
@@ -39,7 +39,7 @@ Simmed (28 games each, stopped at 40 deals, bots planning 2 or 5 moves ahead; [s
 ## Obstacles (Matt)
 - More like puzzles, a grittier feel.
 - More that never break, or that **break in stages**, so they don't all vanish at once.
-  - *Claude:* today every obstacle placed together breaks on the same merge (3 anywhere). Two cheap fixes: each merge wears down only one obstacle, or each obstacle loses a part per merge (first one fence, then the other). Sim the first one before building.
+  - *Claude:* today every obstacle placed together breaks on the same merge (3 anywhere). *(Built Dec 26: one at a time, 4 merges each.)* Two cheap fixes: each merge wears down only one obstacle, or each obstacle loses a part per merge (first one fence, then the other). Sim the first one before building.
 
 ## Theme (Matt)
 Adventure and digging: excavating ancient treasure. It starts as ruins and treasure, then slowly shows ancient technology and arcane power.

@@ -51,11 +51,12 @@ function rescue(G) {
   }
   let best = null, bs = -Infinity;
   for (const a of acts) { const s = peek(G, a, score); if (s > bs) { bs = s; best = a; } }
+  if (it.all > 0 && (!best || bs < score(G) + W.merge)) { const a = { type: 'item', k: 'all', i: G.open()[0] }; if (peek(G, a, score) > bs) best = a; } // the rare one: only when nothing else merges
   return best;
 }
 
 // Shop: the same fixed priority list for every bot, so shop changes can be compared across skill levels
-const BUY = ['groove', 'parx', 'wild', 'up', 'hammer', 'twin', 'ench', 'torch', 'lucky', 'rainbow'];
+const BUY = ['all', 'groove', 'parx', 'wild', 'up', 'hammer', 'twin', 'ench', 'torch', 'lucky', 'rainbow'];
 function shop(G, r) {
   for (const k of BUY) {
     const n = G.S.shop.offers.indexOf(k);

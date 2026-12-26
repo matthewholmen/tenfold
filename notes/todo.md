@@ -8,6 +8,12 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is anything hard to tell apart in the back row?
   - Battery and heat on a phone: the temple look moves all the time.
 
+- [ ] **Staged obstacles and Sort all**, campaign on dev. Menu → Jump to a chapter → 11, level 3 has both. Then note:
+  - Obstacles now come with the deals, at random (about 1 deal in 3, 1 in 5 in act 3). Too many, too few, unfair moments?
+  - Does it feel grittier, or just longer? Four merges each.
+  - Is the number on the tray enough to see which obstacle is next?
+  - Sort all: a rescue, or does it play the level for you? The bot goes from 60% to 81% with one.
+
 - [ ] **Random run**, dev only: Menu → Modes → Random run. 8 chapters, one life, random bosses and obstacles, special trays bought and placed for 3 deals, Echo and Spring as one. Then note:
   - Does one life feel fair? The bot finishes about 1 run in 7.
   - Are 3 deals long enough for a special tray?
@@ -30,8 +36,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - **Polish** (sound, haptics, speed) is important but far off.
 
 ## From the Dec 26 notes ([notes-dec26.md](notes-dec26.md))
-- **Dropped:** 15 numbers on 15 trays. The store games' **re-sort** is still worth having as a rare item (*Claude*).
-- [ ] Obstacles that never break, or break in stages, so they don't all go at once.
+- **Dropped:** 15 numbers on 15 trays. The store games' **re-sort** is built as a rare item, Sort all (Dec 26, dev).
+- [x] Obstacles that break in stages: one at a time, 4 merges each. *Built Dec 26 on dev, see below.*
 - [ ] Choose your path: doors with different rewards or bosses.
 - [ ] Take on extra obstacles in a run for gold or something else.
 - [ ] Use the room as a rule: coins with two faces, a hidden code with lights on the board's edge, a second side to flip to.

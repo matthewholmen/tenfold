@@ -15,6 +15,7 @@ const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 
 // play chapters from..to (1-based) for one seed; returns one record per chapter
 function runJob(j) {
+  if (process.env.PATCH) j.patches = JSON.parse(process.env.PATCH);
   const G0 = loadRules(), cfg = { ...G0.modeCfg('campaign'), vow: {} };
   const G = loadRules({ seed: j.s, cfg, patches: j.patches || [] });
   G.newState(); settle(G);
@@ -26,7 +27,7 @@ function runJob(j) {
     G.campRetry(); place(G);
   }
   const bot = BOTS[j.bot](j.s), recs = [], r = { bought: [], choices: 0, wide: 0 };
-  const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0, xd: 0 });
+  const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0, xd: 0, all: 0, l3: null });
   let cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
   for (;;) {
     settle(G);
@@ -40,11 +41,15 @@ function runJob(j) {
       if (S.dealsLv > 60 || ++acts > 20000) lost = true; // a run-away level counts as lost
     }
     if (lost) {
+      cur.l3 = null;
       cur.lost.push(G.lvIn(S.level) + 1);
       if (++cur.att > MAXRETRY + 1) { cur.att--; cur.forced = 1; G.campRetry(); G.campForce(); place(G); recs.push(cur); cur = newRec(); }
       else { G.campRetry(); place(G); }
       acts = 0; since = 0; continue;
     }
+    const nOb = G.lvIn(S.level) === 2 ? S.hz.filter(h => h && !h.b).length + S.ice.filter(x => x > 0).length : -1; // obstacles that can break, on level 3
+    if (nOb >= 0) { if (!cur.l3) cur.l3 = { m: S.merges, n: nOb, left: nOb, gone: [] }; if (nOb < cur.l3.left) { cur.l3.gone.push(S.merges - cur.l3.m); cur.l3.left = nOb; } cur.l3.end = S.merges - cur.l3.m; }
+    if (a.k === 'all') cur.all++;
     const before = { level: S.level, deals: S.dealsLv, par: G.par(S) }, isDeal = a.type === 'deal';
     if (isDeal && G.canXd() && S.dealsLv >= before.par && !process.env.NOXD && G.doXd()) { cur.xd++; before.par++; } // out of deals in a boss fight: buy one more
     if (isDeal) cur.fills.push(fill(G));
@@ -102,6 +107,9 @@ if (process.env.CAMPW) {
         + ('  ' + dl.join('/') + ` (${c.lim})`).padEnd(31) + (Math.round(100 * avg(fl)) + '%').padStart(5) + ('$' + Math.round(avg(rs.map(r => r.cash)))).padStart(6)
         + avg(rs.map(r => r.items)).toFixed(1).padStart(6) + avg(rs.map(r => r.xd)).toFixed(1).padStart(7) + '   ' + lost.join('/'));
     }
+    if (process.argv.includes('--l3')) for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) { // how the obstacle level goes
+      const l = by[k].map(r => r.l3).filter(Boolean); if (!l.length || k < 1) continue; const av = f => (l.reduce((a, x) => a + f(x), 0) / l.length).toFixed(1);
+      console.log(`  ch ${k + 1}: can break ${av(x => x.n)}, still there before the last merge ${av(x => x.left)}, merges in the level ${av(x => x.end + 1)}; Sort all used ${(by[k].reduce((a, r) => a + r.all, 0) / by[k].length).toFixed(2)}`); }
     console.log('first-try clear by act: ' + [1, 2, 3].map(a => `act ${a} ${pc(act[a][0], act[a][1]).trim()}`).join(', '));
   }
 }

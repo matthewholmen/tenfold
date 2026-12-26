@@ -30,7 +30,7 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'shapeCfg', 'need', 'tierOf', 'range', 'K', 'V', 'top', 'fits', 'runLen', 'lift', 'ready', 'open', 'isOpen', 'frozen', 'wild',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
   'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
-  'CHARMS', 'HAZ', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'dealTick', 'sortGroove', 'doSell', 'hasC',
+  'CHARMS', 'HAZ', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'dealTick', 'sortGroove', 'sortBoard', 'waits', 'hzTurn', 'staged', 'doSell', 'hasC',
   'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'keepOut', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset',
   'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'campForce', 'campJump', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'fireAt', 'ignite',
   'LVFX', 'LVGOAL', 'LVCHARMS', 'fixLevel', 'newLevel', 'lvlCfg', 'lvlStart', 'lvlEnd', 'lvlDone', 'gone', 'nbrs', 'rowOf', 'lvlRoad', 'lvlTime', 'grab', 'lvlNext'];
