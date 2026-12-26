@@ -43,7 +43,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 ## From the Dec 26 notes ([notes-dec26.md](notes-dec26.md))
 - **Dropped:** 15 numbers on 15 trays. The store games' **re-sort** is built as a rare item, Sort all (Dec 26, dev).
 - [x] Obstacles that break in stages: one at a time, 4 merges each. *Built Dec 26 on dev, see below.*
-- [ ] **The way down**, all approved, in seven steps: [descent-plan.md](descent-plan.md). Six rooms from ruins to space, two doors after each boss, a map. Steps 1 to 4, the six rooms, their page colours, walking through the door and two doors in the Random run, are on dev (Dec 26). Next: play it, then step 5, two doors in the campaign.
+- [ ] **The way down**, all approved, in seven steps: [descent-plan.md](descent-plan.md). Six rooms from ruins to space, two doors after each boss, a map. Steps 1 to 5, the six rooms, their page colours, walking through the door and two doors in both modes, are on dev (Dec 26). Next: play it, then step 6, the map.
 - [ ] Take on extra obstacles in a run for gold or something else.
 - [ ] Use the room as a rule: coins with two faces, a hidden code with lights on the board's edge, a second side to flip to.
 - [ ] What the walls are for: the door is settled (the way down), the idol and the painting have no job yet.

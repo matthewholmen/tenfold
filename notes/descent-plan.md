@@ -1,5 +1,5 @@
 # The way down: build plan (Dec 26 2026)
-Matt approved the ideas in [descent.md](descent.md), then dropped the Dig. This is the order to build them in. **Steps 1 to 4 are built on dev (Dec 26 2026); the rest isn't.** Every step is made on dev and can be played on its own before the next one starts.
+Matt approved the ideas in [descent.md](descent.md), then dropped the Dig. This is the order to build them in. **Steps 1 to 5 are built on dev (Dec 26 2026); the rest isn't.** Every step is made on dev and can be played on its own before the next one starts.
 
 ## Decided
 - **The Dig is out** (Matt: it's the only light room). The game starts in the Ruins, so there are six rooms, all dark.
@@ -57,7 +57,14 @@ The plan was:
 - Each door shows a boss and its reward. In this mode special trays are held in slots, so a tray is a reward that never runs out. With both slots full: cash.
 - Sim: runs cleared when the bot picks at random against picking the easier boss. A big gap means the doors matter. If one boss is always avoided, its reward is too small.
 
-### 5. Two doors in the campaign
+### 5. Two doors in the campaign — built on dev, Dec 26 2026
+- Two doors before every chapter except 1, 5, 10, 14 and the endless ones. The boss you leave comes later in the act. The act's last choice brings back an old boss, one you passed by, or the Fire.
+- While trays are closed, one door has a new tray, always the harder boss's. The other has an item, a charm or cash instead. If you're two trays short before an act's last boss, both doors have a tray.
+- After losing a chapter you can take the other door (the suggestion below; Matt hasn't judged it).
+- Retuned with the sim: chapter 9 deals six numbers instead of seven (it was a wall for every boss but the Twins); a hard boss brings only five numbers; a boss met before its usual chapter asks for two coins fewer. Results: [sim-results.md](sim-results.md).
+- Checked: every door rule over 6,400 chapters without playing them (`S.pt`, prizes, retries, jumps, late wins); in the browser choosing, the shop after it, a prize, a new tray, losing, restarting, the Guide, 390×844 and 320×568. Not on a phone.
+
+The plan was:
 - `chap()` reads a path saved with the game (which boss at which depth) and `CHAPS` splits in two: what belongs to the depth (numbers, coins to make) and what belongs to the boss (obstacle, deal limit). `taught()` and the Guide follow the path. Old saves without one keep today's order.
 - Chapter 1 and the end of each act (5, 10, 14) stay fixed. In between, the doors draw from that act's bosses. Where only one is left, the second door brings back a boss from an earlier chapter, or the Fire, which isn't in the 14 today.
 - Rewards: a new tray on one door while any are closed; otherwise cash, an item or a charm. Special kinds keep arriving at their set chapters (`CENCH`), so this step doesn't depend on whether they stay permanent.
@@ -75,7 +82,7 @@ The plan was:
 ## Open questions (suggestions are Claude's)
 None of these hold up steps 1 to 4.
 - **Doors before or after the shop?** Suggestion: before, and step 3 is built that way. You see which boss you're going to meet, then buy for it. The shop already names the next boss.
-- **After losing a chapter, can you take the other door?** Suggestion: yes, in the campaign. It makes a retry a new choice instead of the same wall again.
+- **After losing a chapter, can you take the other door?** Suggestion: yes, in the campaign, and step 5 is built that way. It makes a retry a new choice instead of the same wall again.
 - **Do special trays stay permanent in the campaign?** Undecided (Matt, Dec 26). No step waits for it. If they become temporary, a held tray can be added as a door reward, as in the Random run.
 
 ## Not in this plan

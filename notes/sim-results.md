@@ -2,6 +2,24 @@
 
 Run with `tools/sim/run.js` (see [tools/sim/README.md](../tools/sim/README.md)). Newest first.
 
+## Dec 26 2026 · Two doors in the campaign
+
+Careful bot, whole campaign with retries (`node tools/sim/campaign.js --door any|easy`). After a loss it takes the other door.
+
+| | Runs | First try, act 1 | Act 2 | Act 3 | Tries a chapter |
+|---|---|---|---|---|---|
+| Before (fixed order) | 12 | 95% | 56% | 53% | not logged |
+| Doors at random | 18 | 76% | 62% | 61% | 1.71 |
+| Always the easier boss | 18 | 77% | 69% | 49% | 1.79 |
+
+- "Before" stopped at its time limit, so only 6 to 10 of its runs reached the later chapters. The differences in acts 2 and 3 are within the noise.
+- Act 1 got harder. Runs that always took the new tray cleared 86% of chapters 1–5 on the first try, always the other prize 75%, against 89% with no choice (28 to 40 runs, `--to 5`).
+- Always taking the easier boss is no better than a random door: the harder one comes later anyway.
+- One attempt at a chapter with a chosen boss (`--ways 9:conductor`, all trays, no items or cash), share cleared, before → after the retuning: Conductor in chapter 6 0% → 80%, 8 0% → 40%, 9 0% → 55%; Tollkeeper in 6 7% → 55%, 9 0% → 75%; Weaver in 11 0% → 40%. 12 to 20 attempts each.
+- Chapter 9 dealt seven numbers. Level 2 was lost in 43% of the attempts whichever boss waited. With six: 0%.
+- The Jester (chapter 14) is still the wall: 28% on the first try, 0% before.
+- Cash piles up: about $540 by the end. That's why items and charms are the better prizes. The bot doesn't weigh the prizes.
+
 ## Dec 26 2026 · Two doors in the Random run
 
 `node tools/sim/slots.js --random --configs "game:one;game:any;game:easy;game:hard" --runs 100 --seed 3001`, 100 runs each, same seeds. ± is twice the standard error of the difference from the first row.

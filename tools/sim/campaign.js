@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 // Play the Campaign with a bot, chapter after chapter, and report how each chapter goes.
+// --door any|easy|hard|tray|prize|one: which of the two doors it takes: at random (default), the easier or harder boss (hardOf), the one with or without the new
+// tray, or no choice (the default order, a tray or $8 from every boss). After a loss it takes the other door (--same: the same one). --table: a row per boss and act.
+// --ways 9:twins,conductor/4:fire  one attempt at a chapter with that boss, from a fresh start (all trays open, no items or cash; --trays 7: only 7 open).
 //   node tools/sim/campaign.js [--runs 24] [--bot careful|greedy|sloppy] [--only 1,2,3] [--endless 2] [--budget 120] [--quiet]
 // The bot plays like the page: merges after every action, the shop between chapters, extra deals in a boss fight once it's out (NOXD=1: never), retries a lost chapter (up to 6 times,
 // then the chapter is forced past, as if its boss had run you out of deals). Level 1 (the fixed board) is played too.
@@ -7,7 +10,7 @@
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
 // stops handing out runs after --budget seconds (default 100).
 const { fork } = require('child_process');
-const { loadRules } = require('./load.js'), { settle, apply, canDeal } = require('./play.js'), { BOTS } = require('./bots.js');
+const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal } = require('./play.js'), { BOTS } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = 6;
 const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.slots[i].length; return c / (o.length * G.CAP); };
@@ -22,17 +25,27 @@ function runJob(j) {
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
     for (let c = 1; c < j.from; c++) { G.S.level = (c - 1) * G.CHL + G.CHL; G.endChap([], true); place(G); }
-    G.S.ck = null; G.S.ck = JSON.stringify(G.S); // retry = this chapter's start
+    delete G.S.drs; delete G.S.dr; G.S.ck = null; G.S.ck = JSON.stringify(G.S); // retry = this chapter's start
     G.S.level = (j.from - 1) * G.CHL + 1; // endChap already dealt the opening board: back to the checkpoint
     G.campRetry(); place(G);
+    if (j.boss) { const p = G.wayOf().slice(), n = p.indexOf(j.boss, j.from); if (n >= 0) p[n] = p[j.from - 1]; p[j.from - 1] = j.boss; G.S.pt = p; if (j.trays) { G.S.open = j.trays; } G.S.ck = JSON.stringify(G.S); }
   }
   const bot = BOTS[j.bot](j.s), recs = [], r = { bought: [], choices: 0, wide: 0 };
   const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0, xd: 0, all: 0, l3: null });
+  const drnd = seeded(j.s * 71 + 5);
+  const door = () => { // the choice, and the other one after a loss
+    const S = G.S, d = S.drs; if (!d) return; cur.two = 1;
+    if (j.door === 'one') { delete S.drs; return; }
+    const h = d.map(x => G.hardOf(x.b)), t = d.findIndex(x => x.w === 'groove'), any = drnd() < .5 ? 0 : 1;
+    let n = j.door === 'easy' ? (h[0] === h[1] ? any : h[0] < h[1] ? 0 : 1) : j.door === 'hard' ? (h[0] === h[1] ? any : h[0] > h[1] ? 0 : 1)
+      : t >= 0 && j.door === 'tray' ? t : t >= 0 && j.door === 'prize' ? 1 - t : any;
+    if (cur.dn != null) n = j.same ? cur.dn : 1 - cur.dn; cur.dn = n;
+    cur.ds = d[n]; G.takeDoor(n); if (new Set(G.wayOf()).size < 11 || G.bossOf(G.S.level + 3) !== cur.ds.b) throw Error('path'); };
   let cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
   for (;;) {
     settle(G);
     const S = G.S;
-    if (S.shop) { bot.shop(G, r); if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
+    if (S.shop) { door(); bot.shop(G, r); if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     let lost = G.isOver(), a = null;
     if (!lost) {
@@ -41,9 +54,10 @@ function runJob(j) {
       if (S.dealsLv > 60 || ++acts > 20000) lost = true; // a run-away level counts as lost
     }
     if (lost) {
+      (cur.tr ||= []).push([G.bossOf(G.chIdx(S.level) * G.CHL + G.CHL), G.lvIn(S.level) + 1]);
       cur.l3 = null;
       cur.lost.push(G.lvIn(S.level) + 1);
-      if (++cur.att > MAXRETRY + 1) { cur.att--; cur.forced = 1; G.campRetry(); G.campForce(); place(G); recs.push(cur); cur = newRec(); }
+      if (++cur.att > (j.boss ? 0 : MAXRETRY) + 1) { cur.att--; cur.forced = 1; G.campRetry(); G.campForce(); place(G); recs.push(cur); cur = newRec(); }
       else { G.campRetry(); place(G); }
       acts = 0; since = 0; continue;
     }
@@ -58,6 +72,7 @@ function runJob(j) {
     if (G.S.level !== before.level) {
       cur.deals[G.lvIn(before.level)] = before.deals + (isDeal ? 1 : 0);
       if (G.chIdx(G.S.level) !== G.chIdx(before.level)) { // the boss is done
+        (cur.tr ||= []).push([G.bossOf(before.level), 0]);
         cur.beat = (before.deals + (isDeal ? 1 : 0)) <= before.par ? 1 : 0; cur.cash = G.S.cash; cur.items = G.itemsHeld(); cur.open = G.S.open + G.S.pick.length;
         recs.push(cur); cur = newRec(); acts = 0;
       }
@@ -75,10 +90,11 @@ if (process.env.CAMPW) {
   process.send('r');
 } else {
   const only = arg('only', ''), cs = only ? only.split(',').map(Number) : null, to = +arg('to', 14) + +arg('endless', 0), bot = arg('bot', 'careful');
-  const budget = +arg('budget', 100), t0 = Date.now(), deadline = t0 + budget * 1000, jobs = [], all = [];
+  const budget = +arg('budget', 100), t0 = Date.now(), deadline = t0 + budget * 1000, jobs = [], all = [], door = arg('door', 'any'), same = process.argv.includes('--same');
   for (let s = 1; s <= +arg('runs', 24); s++) {
-    if (cs) for (const c of cs) jobs.push({ s, from: c, to: c, bot });
-    else jobs.push({ s, from: 1, to, bot });
+    if (arg('ways')) for (const w of arg('ways').split('/')) { const [c, bs] = w.split(':'); for (const boss of bs.split(',')) jobs.push({ s, from: +c, to: +c, bot, door, boss, trays: +arg('trays', 0) }); }
+    else if (cs) for (const c of cs) jobs.push({ s, from: c, to: c, bot, door, same });
+    else jobs.push({ s, from: 1, to, bot, door, same });
   }
   jobs.forEach(j => j.deadline = deadline);
   let live = 6, errs = 0, total = jobs.length;
@@ -91,6 +107,9 @@ if (process.env.CAMPW) {
     c.on('exit', () => { if (!--live) report(); });
   }
   function report() {
+    if (arg('ways')) { const t = {}; for (const r of all) { const e = t[`${r.ch + 1}:${r.tr[0][0]}`] ||= [0, 0, [0, 0, 0, 0], 0]; e[0]++; if (r.forced) e[2][r.tr[0][1] - 1]++; else { e[1]++; e[3] += r.beat; } }
+      console.log(`${all.length} attempts, ${jobs.length} not started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `, ${errs} CRASHED` : ''}`);
+      for (const [k, e] of Object.entries(t).sort((a, b) => a[0].split(':')[0] - b[0].split(':')[0] || b[1][1] / b[1][0] - a[1][1] / a[1][0])) console.log(`${k.padEnd(14)} cleared ${String(Math.round(100 * e[1] / e[0])).padStart(3)}% of ${e[0]}, in time ${e[3]}, lost on level ${e[2].join('/')}`); return; }
     const G = loadRules(), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : '-'; };
     const pc = (n, d) => d ? String(Math.round(100 * n / d)).padStart(3) + '%' : '  - ';
     console.log(`bot ${bot}; ${total - jobs.length} of ${total} runs started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `; ${errs} runs crashed` : ''}`);
@@ -110,6 +129,9 @@ if (process.env.CAMPW) {
     if (process.argv.includes('--l3')) for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) { // how the obstacle level goes
       const l = by[k].map(r => r.l3).filter(Boolean); if (!l.length || k < 1) continue; const av = f => (l.reduce((a, x) => a + f(x), 0) / l.length).toFixed(1);
       console.log(`  ch ${k + 1}: can break ${av(x => x.n)}, still there before the last merge ${av(x => x.left)}, merges in the level ${av(x => x.end + 1)}; Sort all used ${(by[k].reduce((a, r) => a + r.all, 0) / by[k].length).toFixed(2)}`); }
+    if (process.argv.includes('--table')) { const t = {}; for (const r of all) for (const [b, l] of r.tr || []) { const e = t[`${b}@${r.ch < 14 ? G.chap(r.ch * 4 + 1).a : 4}`] ||= [0, 0, 0, 0]; e[0]++; if (l) e[1]++; if (l === 3) e[2]++; if (l === 4) e[3]++; }
+      console.log('boss@act: chapter lost (on level 3 / on the boss), tries: ' + Object.entries(t).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, e]) => `${k} ${pc(e[1], e[0]).trim()} (${e[2]}/${e[3]}) ${e[0]}`).join(', ')); }
+    console.log(`tries for the chapters played: ${(all.reduce((a, r) => a + r.att, 0) / all.length).toFixed(2)} a chapter, ${pc(all.filter(r => r.att === 1 && !r.forced).length, all.length).trim()} first try, ${pc(all.filter(r => r.forced).length, all.length).trim()} forced`);
     console.log('first-try clear by act: ' + [1, 2, 3].map(a => `act ${a} ${pc(act[a][0], act[a][1]).trim()}`).join(', '));
   }
 }
