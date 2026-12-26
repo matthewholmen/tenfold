@@ -40,6 +40,8 @@ Crowded 3×3 board, 5-ahead bot:
 - Bigger boards make restrictions fair (Weaver, 2-ahead bot: 14% on 9 trays, 92% on 12) and still leave a gain of about +20.
 - Size alone mostly adds tidying: 20 moves a deal on 9 trays, 27 on 15.
 
+- **15 numbers on 15 trays** (Dec 26, 28 games a row): 0% of the 2-ahead bot's games and 54% of the 5-ahead bot's last 40 deals, at about 2.5 times the moves a deal of our start. Dropped by Matt as mostly tidying. One re-sort lifts 54% to 85%, and 75% to 100% on 9 trays with 6 numbers.
+
 ## Pieces, sorted into rarities
 Change in clear rate for two items or coins, or one tray or charm. *The rarities are Claude's first guess, for Matt to change.*
 

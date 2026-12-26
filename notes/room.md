@@ -1,4 +1,12 @@
-# Turning room (Dec 25 2026, sketch only)
+# Turning room
+## In the game (Dec 26 2026, branch `room-campaign`)
+Matt: "we want the room rotating version as the new base". The campaign and the Random run are now played in the room; every other mode keeps the flat trays.
+- The game draws the room from `dev/room.js`, first copied from `sketches/room.html`. **The two are separate now**: a change in the sketch doesn't reach the game, and the other way round. The sketch and its phone copy (`room/`) stay as they were.
+- New compared with the sketch: face-down coins, special coins, fire, Rainbow, choosing where a won tray goes, a small 2×2 room for the first level, a slowly turning title picture, a stone colour per chapter.
+- Menu: Room (Temple or Plain), Walls (Shown or Hidden). Dev also has Board (Flat trays or Turning room) to compare.
+- How the code fits together: CLAUDE.md, "Turning room in the campaign".
+
+# The sketch (Dec 25 2026)
 Matt's idea, from an isometric line-art poster of cube-shaped things: flat colour, thin ink lines, coins in vertical piles, and a room you turn to see behind them. Nothing in the game changed.
 
 ## Third version: obstacles and special trays (`sketches/room.html`, Dec 25 2026)

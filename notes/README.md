@@ -5,6 +5,7 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | File | What's in it |
 |---|---|
 | [todo.md](todo.md) | **Start here.** The one current to-do list, in order, with what Matt decided on Dec 22 |
+| [notes-dec26.md](notes-dec26.md) | Dec 26 brain-dump: the room as the new campaign board, 15 numbers on 15 trays (dropped), two-faced coins, hidden codes, doors, obstacles that break in stages, theme and boss art |
 | [research.md](research.md) | What all the testing says so far, in one place: findings, how sure, open questions. Raw games in [data/](data/README.md), full tables in [sim-results.md](sim-results.md) |
 | [audit.md](audit.md) | Dec 22 test plan: layers, rubric, sessions. Scores go in [audit-sheet.md](audit-sheet.md) |
 | [archetypes.md](archetypes.md) | Dec 22 sketch of three builds (Domino, Foundry, Banker): tray levels, charms, after-boss pick. Not built; waits for the audit |

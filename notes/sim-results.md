@@ -205,3 +205,25 @@ One level, "make 4 coins of the next number", 3×3 with numbers 1–5 unless not
 | Riser, Sorter, Flip | 0 to +4 | −4 to +1 |
 
 Long life and Dare weren't tested.
+
+## 15 numbers on 15 trays (Dec 26 2026, `tools/sim/gap.js`)
+Matt asked how the store games' size plays next to ours. No goal, stopped at 40 deals, 28 games per row (margins about ±18), raw games filed as `fifteen-dec26`. 2 / 5 = moves the bot plans ahead.
+
+| Trays, numbers | Going at 40 deals, 2 / 5 | Median deals | Moves a deal |
+|---|---|---|---|
+| 7 of 9 open, 3 (our start) | 64% / 96% | 40 / 40 | 10 / 11 |
+| 9, 5 | 61% / 96% | 40 / 40 | 15 / 16 |
+| 9, 6 | 4% / 75% | 25 / 40 | 15 / 17 |
+| 9, 6, one re-sort | 46% / 100% | 38 / 40 | 14 / 17 |
+| 15, 8 | 100% / 100% | 40 / 40 | 25 / 27 |
+| 15, 10 | 96% / 100% | 40 / 40 | 26 / 27 |
+| 15, 12 | 54% / 96% | 40 / 40 | 25 / 27 |
+| **15, 15** | **0% / 54%** | 18 / 40 | 23 / 28 |
+| 15, 15, one re-sort | 7% / 85% | 26 / 40 | 21 / 27 |
+| 15, 15, two re-sorts | 22% / 100% | 34 / 40 | 21 / 27 |
+| 15, 15, all equally likely | 0% / 0% | 4 / 7 | 16 / 21 |
+| the same, one re-sort | 0% / 0% | 9 / 13 | 13 / 18 |
+| 16 (4×4), 15 | 18% / 86% | 21 / 40 | 26 / 30 |
+
+- Planning pays there as much as on 9 trays with 6 numbers. The difference is the work: about 1.6 times the moves of that board, 2.5 times those of our start. Matt dropped it as mostly tidying.
+- The re-sort gathers every coin and lays each number on its own tray; the bots use it only when the board is full.

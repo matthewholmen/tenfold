@@ -26428,3 +26428,782 @@ pieces,flip,3x3,6,5,100,cleared,11,176
 pieces,melt,3x3,6,5,100,cleared,11,170
 pieces,dyna,3x3,6,5,100,cleared,11,176
 pieces,lean,3x3,6,5,100,cleared,13,198
+fifteen-dec26,long,3x3,6,2,1,full board,15,222
+fifteen-dec26,open7+long,3x3,3,2,1,gave up at 40 deals,40,450
+fifteen-dec26,open7+long,3x3,3,5,1,gave up at 40 deals,40,479
+fifteen-dec26,long,3x3,5,2,1,gave up at 40 deals,40,609
+fifteen-dec26,long,3x3,6,5,1,full board,21,337
+fifteen-dec26,long,3x3,5,5,1,gave up at 40 deals,40,656
+fifteen-dec26,long,5x3,10,2,1,gave up at 40 deals,40,1038
+fifteen-dec26,long,5x3,12,2,1,gave up at 40 deals,40,1066
+fifteen-dec26,long,5x3,8,2,1,gave up at 40 deals,40,1017
+fifteen-dec26,long+flat,5x3,15,2,1,full board,4,48
+fifteen-dec26,long+flat,5x3,15,5,1,full board,9,202
+fifteen-dec26,long,5x3,15,2,1,full board,17,407
+fifteen-dec26,long,5x3,12,5,1,gave up at 40 deals,40,1146
+fifteen-dec26,long,5x3,8,5,1,gave up at 40 deals,40,1036
+fifteen-dec26,long,4x4,15,2,1,full board,23,589
+fifteen-dec26,long+resort1,3x3,6,2,1,full board,36,532
+fifteen-dec26,long,5x3,10,5,1,gave up at 40 deals,40,1153
+fifteen-dec26,long+resort1,3x3,6,5,1,gave up at 40 deals,40,655
+fifteen-dec26,long,5x3,15,5,1,gave up at 40 deals,40,1171
+fifteen-dec26,long+resort1,5x3,15,2,1,full board,31,685
+fifteen-dec26,long+resort1,5x3,10,2,1,gave up at 40 deals,40,1038
+fifteen-dec26,long+flat+resort1,5x3,15,2,1,full board,7,66
+fifteen-dec26,long+resort2,5x3,15,2,1,full board,37,774
+fifteen-dec26,open7+long,3x3,3,2,2,gave up at 40 deals,40,426
+fifteen-dec26,long+flat+resort1,5x3,15,5,1,full board,16,310
+fifteen-dec26,open7+long,3x3,3,5,2,gave up at 40 deals,40,436
+fifteen-dec26,long,4x4,15,5,1,gave up at 40 deals,40,1181
+fifteen-dec26,long,3x3,5,2,2,gave up at 40 deals,40,622
+fifteen-dec26,long,3x3,6,2,2,full board,36,510
+fifteen-dec26,long+resort1,5x3,15,5,1,gave up at 40 deals,40,1171
+fifteen-dec26,long,3x3,5,5,2,gave up at 40 deals,40,625
+fifteen-dec26,long+resort1,5x3,10,5,1,gave up at 40 deals,40,1153
+fifteen-dec26,long+resort2,5x3,15,5,1,gave up at 40 deals,40,1171
+fifteen-dec26,long,3x3,6,5,2,gave up at 40 deals,40,670
+fifteen-dec26,long,5x3,8,2,2,gave up at 40 deals,40,967
+fifteen-dec26,long,5x3,10,2,2,gave up at 40 deals,40,1073
+fifteen-dec26,long,5x3,12,2,2,gave up at 40 deals,40,1013
+fifteen-dec26,long+flat,5x3,15,2,2,full board,3,51
+fifteen-dec26,long+flat,5x3,15,5,2,full board,11,297
+fifteen-dec26,long,5x3,15,2,2,full board,22,572
+fifteen-dec26,long,5x3,15,5,2,full board,13,304
+fifteen-dec26,long+resort1,3x3,6,2,2,gave up at 40 deals,40,568
+fifteen-dec26,long,5x3,12,5,2,gave up at 40 deals,40,1092
+fifteen-dec26,long+resort1,3x3,6,5,2,gave up at 40 deals,40,670
+fifteen-dec26,long,5x3,8,5,2,gave up at 40 deals,40,1066
+fifteen-dec26,long,4x4,15,2,2,full board,22,583
+fifteen-dec26,long,5x3,10,5,2,gave up at 40 deals,40,1139
+fifteen-dec26,long+resort1,5x3,15,2,2,full board,29,688
+fifteen-dec26,long+resort2,5x3,15,2,2,full board,34,739
+fifteen-dec26,long+flat+resort1,5x3,15,2,2,full board,6,74
+fifteen-dec26,long+resort1,5x3,15,5,2,full board,31,694
+fifteen-dec26,long+resort1,5x3,10,2,2,gave up at 40 deals,40,1073
+fifteen-dec26,long+flat+resort1,5x3,15,5,2,full board,15,311
+fifteen-dec26,open7+long,3x3,3,2,3,full board,36,386
+fifteen-dec26,long,3x3,5,2,3,full board,39,543
+fifteen-dec26,open7+long,3x3,3,5,3,gave up at 40 deals,40,471
+fifteen-dec26,long,3x3,6,2,3,full board,24,360
+fifteen-dec26,long,3x3,5,5,3,gave up at 40 deals,40,640
+fifteen-dec26,long,3x3,6,5,3,gave up at 40 deals,40,709
+fifteen-dec26,long,4x4,15,5,2,gave up at 40 deals,40,1196
+fifteen-dec26,long+resort2,5x3,15,5,2,gave up at 40 deals,40,946
+fifteen-dec26,long+resort1,5x3,10,5,2,gave up at 40 deals,40,1139
+fifteen-dec26,long,5x3,8,2,3,gave up at 40 deals,40,1017
+fifteen-dec26,long,5x3,10,2,3,gave up at 40 deals,40,1083
+fifteen-dec26,long,5x3,12,2,3,gave up at 40 deals,40,1009
+fifteen-dec26,long+flat,5x3,15,2,3,full board,7,204
+fifteen-dec26,long+flat,5x3,15,5,3,full board,5,67
+fifteen-dec26,long,5x3,15,2,3,full board,21,449
+fifteen-dec26,long,5x3,10,5,3,gave up at 40 deals,40,1074
+fifteen-dec26,long+resort1,3x3,6,2,3,full board,32,441
+fifteen-dec26,long,5x3,8,5,3,gave up at 40 deals,40,1028
+fifteen-dec26,long,4x4,15,2,3,gave up at 40 deals,40,1066
+fifteen-dec26,long,5x3,12,5,3,gave up at 40 deals,40,1116
+fifteen-dec26,long+resort1,3x3,6,5,3,gave up at 40 deals,40,709
+fifteen-dec26,long,5x3,15,5,3,gave up at 40 deals,40,1215
+fifteen-dec26,long+resort1,5x3,15,2,3,gave up at 40 deals,40,967
+fifteen-dec26,long+resort1,5x3,10,2,3,gave up at 40 deals,40,1083
+fifteen-dec26,long+flat+resort1,5x3,15,2,3,full board,10,219
+fifteen-dec26,long,4x4,15,5,3,gave up at 40 deals,40,1227
+fifteen-dec26,open7+long,3x3,3,2,4,gave up at 40 deals,40,445
+fifteen-dec26,long+resort2,5x3,15,2,3,gave up at 40 deals,40,967
+fifteen-dec26,open7+long,3x3,3,5,4,full board,8,78
+fifteen-dec26,long,3x3,5,2,4,full board,35,483
+fifteen-dec26,long+flat+resort1,5x3,15,5,3,full board,20,395
+fifteen-dec26,long,3x3,6,2,4,full board,13,173
+fifteen-dec26,long,3x3,5,5,4,gave up at 40 deals,40,635
+fifteen-dec26,long,3x3,6,5,4,gave up at 40 deals,40,675
+fifteen-dec26,long+resort1,5x3,10,5,3,gave up at 40 deals,40,1074
+fifteen-dec26,long+resort1,5x3,15,5,3,gave up at 40 deals,40,1215
+fifteen-dec26,long+resort2,5x3,15,5,3,gave up at 40 deals,40,1215
+fifteen-dec26,long,5x3,8,2,4,gave up at 40 deals,40,1000
+fifteen-dec26,long,5x3,12,2,4,gave up at 40 deals,40,1059
+fifteen-dec26,long,5x3,10,2,4,gave up at 40 deals,40,1005
+fifteen-dec26,long+flat,5x3,15,2,4,full board,5,109
+fifteen-dec26,long,5x3,15,2,4,full board,18,343
+fifteen-dec26,long+flat,5x3,15,5,4,full board,15,382
+fifteen-dec26,long,5x3,8,5,4,gave up at 40 deals,40,1014
+fifteen-dec26,long,4x4,15,2,4,full board,26,687
+fifteen-dec26,long,5x3,10,5,4,gave up at 40 deals,40,1026
+fifteen-dec26,long+resort1,3x3,6,2,4,full board,25,318
+fifteen-dec26,long+resort1,3x3,6,5,4,gave up at 40 deals,40,675
+fifteen-dec26,long,4x4,15,5,4,full board,17,490
+fifteen-dec26,long,5x3,15,5,4,gave up at 40 deals,40,1129
+fifteen-dec26,long,5x3,12,5,4,gave up at 40 deals,40,1038
+fifteen-dec26,long+resort1,5x3,15,2,4,full board,26,492
+fifteen-dec26,long+flat+resort1,5x3,15,2,4,full board,8,120
+fifteen-dec26,long+resort1,5x3,10,2,4,gave up at 40 deals,40,1005
+fifteen-dec26,open7+long,3x3,3,2,5,gave up at 40 deals,40,420
+fifteen-dec26,long+flat+resort1,5x3,15,5,4,full board,18,401
+fifteen-dec26,long+resort2,5x3,15,2,4,gave up at 40 deals,40,754
+fifteen-dec26,long,3x3,5,2,5,full board,11,139
+fifteen-dec26,open7+long,3x3,3,5,5,gave up at 40 deals,40,436
+fifteen-dec26,long,3x3,6,2,5,full board,33,454
+fifteen-dec26,long,3x3,5,5,5,gave up at 40 deals,40,612
+fifteen-dec26,long,3x3,6,5,5,gave up at 40 deals,40,670
+fifteen-dec26,long+resort1,5x3,15,5,4,gave up at 40 deals,40,1129
+fifteen-dec26,long+resort1,5x3,10,5,4,gave up at 40 deals,40,1026
+fifteen-dec26,long+resort2,5x3,15,5,4,gave up at 40 deals,40,1129
+fifteen-dec26,long,5x3,8,2,5,gave up at 40 deals,40,1019
+fifteen-dec26,long,5x3,10,2,5,gave up at 40 deals,40,1045
+fifteen-dec26,long,5x3,15,2,5,full board,17,404
+fifteen-dec26,long+flat,5x3,15,2,5,full board,4,26
+fifteen-dec26,long,5x3,12,2,5,gave up at 40 deals,40,1083
+fifteen-dec26,long+flat,5x3,15,5,5,full board,9,222
+fifteen-dec26,long,5x3,15,5,5,full board,14,367
+fifteen-dec26,long,4x4,15,2,5,full board,15,337
+fifteen-dec26,long+resort1,3x3,6,2,5,gave up at 40 deals,40,553
+fifteen-dec26,long+resort1,3x3,6,5,5,gave up at 40 deals,40,670
+fifteen-dec26,long,5x3,8,5,5,gave up at 40 deals,40,1037
+fifteen-dec26,long,5x3,10,5,5,gave up at 40 deals,40,1070
+fifteen-dec26,long,5x3,12,5,5,gave up at 40 deals,40,1127
+fifteen-dec26,long+resort1,5x3,15,2,5,full board,31,710
+fifteen-dec26,long+resort2,5x3,15,2,5,full board,36,775
+fifteen-dec26,long+resort1,5x3,10,2,5,gave up at 40 deals,40,1045
+fifteen-dec26,long+flat+resort1,5x3,15,2,5,full board,8,42
+fifteen-dec26,open7+long,3x3,3,2,6,full board,11,124
+fifteen-dec26,open7+long,3x3,3,5,6,gave up at 40 deals,40,428
+fifteen-dec26,long+flat+resort1,5x3,15,5,5,full board,13,248
+fifteen-dec26,long,3x3,5,2,6,gave up at 40 deals,40,595
+fifteen-dec26,long,3x3,6,2,6,full board,9,123
+fifteen-dec26,long,3x3,5,5,6,gave up at 40 deals,40,663
+fifteen-dec26,long,3x3,6,5,6,gave up at 40 deals,40,687
+fifteen-dec26,long,4x4,15,5,5,gave up at 40 deals,40,1244
+fifteen-dec26,long+resort1,5x3,15,5,5,gave up at 40 deals,40,1101
+fifteen-dec26,long+resort1,5x3,10,5,5,gave up at 40 deals,40,1070
+fifteen-dec26,long+resort2,5x3,15,5,5,gave up at 40 deals,40,1101
+fifteen-dec26,long,5x3,8,2,6,gave up at 40 deals,40,994
+fifteen-dec26,long,5x3,10,2,6,gave up at 40 deals,40,1077
+fifteen-dec26,long,5x3,12,2,6,full board,35,943
+fifteen-dec26,long+flat,5x3,15,2,6,full board,2,46
+fifteen-dec26,long+flat,5x3,15,5,6,full board,3,45
+fifteen-dec26,long,5x3,15,2,6,full board,18,391
+fifteen-dec26,long,5x3,15,5,6,full board,15,391
+fifteen-dec26,long+resort1,3x3,6,2,6,full board,26,331
+fifteen-dec26,long,5x3,12,5,6,full board,33,776
+fifteen-dec26,long+resort1,3x3,6,5,6,gave up at 40 deals,40,687
+fifteen-dec26,long,4x4,15,2,6,full board,31,827
+fifteen-dec26,long,5x3,8,5,6,gave up at 40 deals,40,1060
+fifteen-dec26,long,5x3,10,5,6,gave up at 40 deals,40,1096
+fifteen-dec26,long,4x4,15,5,6,full board,28,774
+fifteen-dec26,long+resort1,5x3,15,2,6,full board,37,862
+fifteen-dec26,long+flat+resort1,5x3,15,2,6,full board,9,139
+fifteen-dec26,long+flat+resort1,5x3,15,5,6,full board,7,78
+fifteen-dec26,open7+long,3x3,3,2,7,full board,36,286
+fifteen-dec26,long+resort1,5x3,10,2,6,gave up at 40 deals,40,1077
+fifteen-dec26,open7+long,3x3,3,5,7,gave up at 40 deals,40,447
+fifteen-dec26,long,3x3,5,2,7,full board,34,498
+fifteen-dec26,long+resort2,5x3,15,2,6,gave up at 40 deals,40,918
+fifteen-dec26,long,3x3,6,2,7,full board,14,216
+fifteen-dec26,long,3x3,6,5,7,full board,29,416
+fifteen-dec26,long,3x3,5,5,7,gave up at 40 deals,40,590
+fifteen-dec26,long+resort1,5x3,15,5,6,gave up at 40 deals,40,1060
+fifteen-dec26,long+resort2,5x3,15,5,6,gave up at 40 deals,40,1060
+fifteen-dec26,long+resort1,5x3,10,5,6,gave up at 40 deals,40,1096
+fifteen-dec26,long,5x3,12,2,7,full board,23,574
+fifteen-dec26,long,5x3,8,2,7,gave up at 40 deals,40,1003
+fifteen-dec26,long,5x3,10,2,7,gave up at 40 deals,40,972
+fifteen-dec26,long+flat,5x3,15,2,7,full board,3,33
+fifteen-dec26,long,5x3,15,2,7,full board,19,421
+fifteen-dec26,long+flat,5x3,15,5,7,full board,7,155
+fifteen-dec26,long,4x4,15,2,7,full board,9,177
+fifteen-dec26,long+resort1,3x3,6,2,7,full board,20,256
+fifteen-dec26,long+resort1,3x3,6,5,7,gave up at 40 deals,40,590
+fifteen-dec26,long,5x3,12,5,7,gave up at 40 deals,40,1117
+fifteen-dec26,long,5x3,10,5,7,gave up at 40 deals,40,1101
+fifteen-dec26,long,5x3,15,5,7,gave up at 40 deals,40,1155
+fifteen-dec26,long,5x3,8,5,7,gave up at 40 deals,40,1005
+fifteen-dec26,long+resort1,5x3,15,2,7,full board,37,764
+fifteen-dec26,long+resort1,5x3,10,2,7,gave up at 40 deals,40,972
+fifteen-dec26,long+flat+resort1,5x3,15,2,7,full board,10,104
+fifteen-dec26,long+resort2,5x3,15,2,7,gave up at 40 deals,40,832
+fifteen-dec26,open7+long,3x3,3,2,8,gave up at 40 deals,40,404
+fifteen-dec26,long+flat+resort1,5x3,15,5,7,full board,15,276
+fifteen-dec26,open7+long,3x3,3,5,8,gave up at 40 deals,40,441
+fifteen-dec26,long,3x3,5,2,8,full board,25,372
+fifteen-dec26,long,3x3,6,2,8,full board,5,84
+fifteen-dec26,long,4x4,15,5,7,gave up at 40 deals,40,1235
+fifteen-dec26,long,3x3,5,5,8,gave up at 40 deals,40,615
+fifteen-dec26,long,3x3,6,5,8,gave up at 40 deals,40,682
+fifteen-dec26,long+resort1,5x3,15,5,7,gave up at 40 deals,40,1155
+fifteen-dec26,long+resort1,5x3,10,5,7,gave up at 40 deals,40,1101
+fifteen-dec26,long+resort2,5x3,15,5,7,gave up at 40 deals,40,1155
+fifteen-dec26,long,5x3,8,2,8,gave up at 40 deals,40,1007
+fifteen-dec26,long,5x3,10,2,8,gave up at 40 deals,40,1090
+fifteen-dec26,long,5x3,12,2,8,full board,33,790
+fifteen-dec26,long+flat,5x3,15,2,8,full board,6,128
+fifteen-dec26,long,5x3,15,2,8,full board,9,235
+fifteen-dec26,long+flat,5x3,15,5,8,full board,8,184
+fifteen-dec26,long,4x4,15,2,8,full board,16,366
+fifteen-dec26,long+resort1,3x3,6,2,8,full board,30,408
+fifteen-dec26,long+resort1,3x3,6,5,8,gave up at 40 deals,40,682
+fifteen-dec26,long,5x3,10,5,8,gave up at 40 deals,40,1110
+fifteen-dec26,long,5x3,8,5,8,gave up at 40 deals,40,1070
+fifteen-dec26,long,5x3,12,5,8,gave up at 40 deals,40,1144
+fifteen-dec26,long,5x3,15,5,8,gave up at 40 deals,40,1133
+fifteen-dec26,long+resort1,5x3,15,2,8,full board,19,334
+fifteen-dec26,long+resort2,5x3,15,2,8,full board,30,505
+fifteen-dec26,long+flat+resort1,5x3,15,2,8,full board,9,145
+fifteen-dec26,long+resort1,5x3,10,2,8,gave up at 40 deals,40,1090
+fifteen-dec26,long+flat+resort1,5x3,15,5,8,full board,15,274
+fifteen-dec26,open7+long,3x3,3,2,9,gave up at 40 deals,40,455
+fifteen-dec26,open7+long,3x3,3,5,9,gave up at 40 deals,40,430
+fifteen-dec26,long,3x3,5,2,9,gave up at 40 deals,40,658
+fifteen-dec26,long,4x4,15,5,8,gave up at 40 deals,40,1224
+fifteen-dec26,long,3x3,6,2,9,full board,38,601
+fifteen-dec26,long,3x3,6,5,9,full board,16,251
+fifteen-dec26,long+resort1,5x3,10,5,8,gave up at 40 deals,40,1110
+fifteen-dec26,long,3x3,5,5,9,gave up at 40 deals,40,645
+fifteen-dec26,long+resort1,5x3,15,5,8,gave up at 40 deals,40,1133
+fifteen-dec26,long+resort2,5x3,15,5,8,gave up at 40 deals,40,1133
+fifteen-dec26,long,5x3,12,2,9,full board,29,703
+fifteen-dec26,long,5x3,8,2,9,gave up at 40 deals,40,1006
+fifteen-dec26,long,5x3,10,2,9,gave up at 40 deals,40,1041
+fifteen-dec26,long,5x3,15,2,9,full board,19,461
+fifteen-dec26,long+flat,5x3,15,2,9,full board,4,53
+fifteen-dec26,long+flat,5x3,15,5,9,full board,9,216
+fifteen-dec26,long,4x4,15,2,9,full board,19,528
+fifteen-dec26,long+resort1,3x3,6,2,9,gave up at 40 deals,40,627
+fifteen-dec26,long,5x3,8,5,9,gave up at 40 deals,40,1069
+fifteen-dec26,long+resort1,3x3,6,5,9,gave up at 40 deals,40,647
+fifteen-dec26,long,5x3,10,5,9,gave up at 40 deals,40,1091
+fifteen-dec26,long,5x3,12,5,9,gave up at 40 deals,40,1128
+fifteen-dec26,long+resort1,5x3,15,2,9,full board,22,502
+fifteen-dec26,long,5x3,15,5,9,gave up at 40 deals,40,1118
+fifteen-dec26,long+resort2,5x3,15,2,9,full board,25,536
+fifteen-dec26,long+flat+resort1,5x3,15,2,9,full board,11,153
+fifteen-dec26,long+resort1,5x3,10,2,9,gave up at 40 deals,40,1041
+fifteen-dec26,open7+long,3x3,3,2,10,full board,35,342
+fifteen-dec26,long,4x4,15,5,9,gave up at 40 deals,40,1080
+fifteen-dec26,long+flat+resort1,5x3,15,5,9,full board,16,311
+fifteen-dec26,long,3x3,5,2,10,full board,31,473
+fifteen-dec26,open7+long,3x3,3,5,10,gave up at 40 deals,40,432
+fifteen-dec26,long,3x3,5,5,10,full board,11,187
+fifteen-dec26,long,3x3,6,2,10,full board,25,394
+fifteen-dec26,long,3x3,6,5,10,gave up at 40 deals,40,727
+fifteen-dec26,long+resort1,5x3,15,5,9,gave up at 40 deals,40,1118
+fifteen-dec26,long+resort2,5x3,15,5,9,gave up at 40 deals,40,1118
+fifteen-dec26,long+resort1,5x3,10,5,9,gave up at 40 deals,40,1091
+fifteen-dec26,long,5x3,8,2,10,gave up at 40 deals,40,956
+fifteen-dec26,long,5x3,12,2,10,full board,22,521
+fifteen-dec26,long,5x3,15,2,10,full board,11,243
+fifteen-dec26,long,5x3,10,2,10,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat,5x3,15,2,10,full board,6,118
+fifteen-dec26,long+flat,5x3,15,5,10,full board,4,35
+fifteen-dec26,long,4x4,15,2,10,full board,18,517
+fifteen-dec26,long+resort1,3x3,6,2,10,full board,33,454
+fifteen-dec26,long,5x3,15,5,10,full board,24,573
+fifteen-dec26,long,5x3,8,5,10,gave up at 40 deals,40,1067
+fifteen-dec26,long+resort1,3x3,6,5,10,gave up at 40 deals,40,727
+fifteen-dec26,long,5x3,10,5,10,gave up at 40 deals,40,1110
+fifteen-dec26,long,5x3,12,5,10,gave up at 40 deals,40,1073
+fifteen-dec26,long+resort1,5x3,15,2,10,full board,26,497
+fifteen-dec26,long+resort1,5x3,10,2,10,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat+resort1,5x3,15,2,10,full board,10,159
+fifteen-dec26,long+flat+resort1,5x3,15,5,10,full board,7,50
+fifteen-dec26,long+resort2,5x3,15,2,10,full board,38,757
+fifteen-dec26,open7+long,3x3,3,2,11,gave up at 40 deals,40,384
+fifteen-dec26,open7+long,3x3,3,5,11,gave up at 40 deals,40,430
+fifteen-dec26,long,3x3,5,2,11,gave up at 40 deals,40,619
+fifteen-dec26,long+resort1,5x3,15,5,10,full board,33,710
+fifteen-dec26,long,3x3,6,2,11,full board,14,197
+fifteen-dec26,long,4x4,15,5,10,gave up at 40 deals,40,1235
+fifteen-dec26,long,3x3,6,5,11,full board,11,171
+fifteen-dec26,long,3x3,5,5,11,gave up at 40 deals,40,661
+fifteen-dec26,long+resort2,5x3,15,5,10,gave up at 40 deals,40,894
+fifteen-dec26,long+resort1,5x3,10,5,10,gave up at 40 deals,40,1110
+fifteen-dec26,long,5x3,10,2,11,gave up at 40 deals,40,1002
+fifteen-dec26,long,5x3,8,2,11,gave up at 40 deals,40,960
+fifteen-dec26,long,5x3,12,2,11,gave up at 40 deals,40,1090
+fifteen-dec26,long+flat,5x3,15,2,11,full board,5,118
+fifteen-dec26,long,5x3,15,2,11,full board,20,494
+fifteen-dec26,long+flat,5x3,15,5,11,full board,6,148
+fifteen-dec26,long,4x4,15,2,11,full board,10,240
+fifteen-dec26,long+resort1,3x3,6,2,11,full board,38,548
+fifteen-dec26,long+resort1,3x3,6,5,11,gave up at 40 deals,40,647
+fifteen-dec26,long,5x3,8,5,11,gave up at 40 deals,40,1048
+fifteen-dec26,long,5x3,10,5,11,gave up at 40 deals,40,1084
+fifteen-dec26,long,5x3,12,5,11,gave up at 40 deals,40,1100
+fifteen-dec26,long,5x3,15,5,11,gave up at 40 deals,40,1084
+fifteen-dec26,long+resort1,5x3,15,2,11,full board,24,533
+fifteen-dec26,long+resort2,5x3,15,2,11,full board,28,573
+fifteen-dec26,long+flat+resort1,5x3,15,2,11,full board,11,165
+fifteen-dec26,long+resort1,5x3,10,2,11,gave up at 40 deals,40,1002
+fifteen-dec26,open7+long,3x3,3,2,12,gave up at 40 deals,40,476
+fifteen-dec26,long+flat+resort1,5x3,15,5,11,full board,13,262
+fifteen-dec26,long,4x4,15,5,11,gave up at 40 deals,40,1182
+fifteen-dec26,open7+long,3x3,3,5,12,gave up at 40 deals,40,468
+fifteen-dec26,long,3x3,5,2,12,gave up at 40 deals,40,665
+fifteen-dec26,long,3x3,6,2,12,full board,36,552
+fifteen-dec26,long,3x3,5,5,12,gave up at 40 deals,40,648
+fifteen-dec26,long,3x3,6,5,12,gave up at 40 deals,40,692
+fifteen-dec26,long+resort1,5x3,15,5,11,gave up at 40 deals,40,1084
+fifteen-dec26,long+resort2,5x3,15,5,11,gave up at 40 deals,40,1084
+fifteen-dec26,long+resort1,5x3,10,5,11,gave up at 40 deals,40,1084
+fifteen-dec26,long,5x3,12,2,12,full board,14,371
+fifteen-dec26,long,5x3,15,2,12,full board,9,211
+fifteen-dec26,long,5x3,8,2,12,gave up at 40 deals,40,973
+fifteen-dec26,long+flat,5x3,15,2,12,full board,4,38
+fifteen-dec26,long,5x3,10,2,12,gave up at 40 deals,40,979
+fifteen-dec26,long+flat,5x3,15,5,12,full board,6,151
+fifteen-dec26,long,4x4,15,2,12,full board,34,885
+fifteen-dec26,long,5x3,12,5,12,gave up at 40 deals,40,1109
+fifteen-dec26,long,5x3,8,5,12,gave up at 40 deals,40,1062
+fifteen-dec26,long+resort1,3x3,6,2,12,gave up at 40 deals,40,592
+fifteen-dec26,long,5x3,10,5,12,gave up at 40 deals,40,1118
+fifteen-dec26,long,5x3,15,5,12,gave up at 40 deals,40,1150
+fifteen-dec26,long+resort1,5x3,15,2,12,full board,19,333
+fifteen-dec26,long+resort1,3x3,6,5,12,gave up at 40 deals,40,692
+fifteen-dec26,long+resort2,5x3,15,2,12,full board,29,536
+fifteen-dec26,long+flat+resort1,5x3,15,2,12,full board,10,127
+fifteen-dec26,long+flat+resort1,5x3,15,5,12,full board,13,270
+fifteen-dec26,open7+long,3x3,3,2,13,full board,22,231
+fifteen-dec26,long+resort1,5x3,10,2,12,gave up at 40 deals,40,979
+fifteen-dec26,long,4x4,15,5,12,gave up at 40 deals,40,1214
+fifteen-dec26,open7+long,3x3,3,5,13,gave up at 40 deals,40,434
+fifteen-dec26,long,3x3,6,2,13,full board,9,118
+fifteen-dec26,long,3x3,5,2,13,gave up at 40 deals,40,583
+fifteen-dec26,long,3x3,6,5,13,gave up at 40 deals,40,690
+fifteen-dec26,long+resort1,5x3,15,5,12,gave up at 40 deals,40,1150
+fifteen-dec26,long+resort2,5x3,15,5,12,gave up at 40 deals,40,1150
+fifteen-dec26,long,3x3,5,5,13,gave up at 40 deals,40,681
+fifteen-dec26,long+resort1,5x3,10,5,12,gave up at 40 deals,40,1118
+fifteen-dec26,long,5x3,10,2,13,full board,24,558
+fifteen-dec26,long,5x3,12,2,13,full board,36,847
+fifteen-dec26,long,5x3,15,2,13,full board,6,144
+fifteen-dec26,long+flat,5x3,15,2,13,full board,4,46
+fifteen-dec26,long+flat,5x3,15,5,13,full board,3,61
+fifteen-dec26,long,5x3,8,2,13,gave up at 40 deals,40,1005
+fifteen-dec26,long,4x4,15,2,13,full board,26,561
+fifteen-dec26,long+resort1,3x3,6,2,13,full board,34,452
+fifteen-dec26,long,5x3,15,5,13,full board,28,711
+fifteen-dec26,long+resort1,3x3,6,5,13,gave up at 40 deals,40,690
+fifteen-dec26,long,5x3,10,5,13,gave up at 40 deals,40,1034
+fifteen-dec26,long+resort1,5x3,15,2,13,full board,19,435
+fifteen-dec26,long,5x3,12,5,13,gave up at 40 deals,40,1092
+fifteen-dec26,long,5x3,8,5,13,gave up at 40 deals,40,1050
+fifteen-dec26,long+resort2,5x3,15,2,13,full board,25,528
+fifteen-dec26,long+flat+resort1,5x3,15,2,13,full board,8,74
+fifteen-dec26,long+flat+resort1,5x3,15,5,13,full board,6,76
+fifteen-dec26,long+resort1,5x3,10,2,13,gave up at 40 deals,40,938
+fifteen-dec26,open7+long,3x3,3,2,14,gave up at 40 deals,40,414
+fifteen-dec26,open7+long,3x3,3,5,14,gave up at 40 deals,40,435
+fifteen-dec26,long,3x3,5,2,14,gave up at 40 deals,40,583
+fifteen-dec26,long,4x4,15,5,13,gave up at 40 deals,40,1152
+fifteen-dec26,long,3x3,6,2,14,full board,29,452
+fifteen-dec26,long,3x3,6,5,14,full board,37,569
+fifteen-dec26,long,3x3,5,5,14,gave up at 40 deals,40,671
+fifteen-dec26,long+resort2,5x3,15,5,13,gave up at 40 deals,40,1038
+fifteen-dec26,long+resort1,5x3,15,5,13,gave up at 40 deals,40,1038
+fifteen-dec26,long+resort1,5x3,10,5,13,gave up at 40 deals,40,1034
+fifteen-dec26,long,5x3,12,2,14,full board,16,334
+fifteen-dec26,long,5x3,15,2,14,full board,12,221
+fifteen-dec26,long,5x3,10,2,14,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat,5x3,15,2,14,full board,3,25
+fifteen-dec26,long,5x3,8,2,14,gave up at 40 deals,40,952
+fifteen-dec26,long+flat,5x3,15,5,14,full board,7,158
+fifteen-dec26,long,4x4,15,2,14,full board,13,387
+fifteen-dec26,long+resort1,3x3,6,2,14,gave up at 40 deals,40,611
+fifteen-dec26,long,5x3,8,5,14,gave up at 40 deals,40,1018
+fifteen-dec26,long+resort1,3x3,6,5,14,gave up at 40 deals,40,615
+fifteen-dec26,long,5x3,12,5,14,gave up at 40 deals,40,1054
+fifteen-dec26,long,5x3,15,5,14,full board,35,899
+fifteen-dec26,long,5x3,10,5,14,gave up at 40 deals,40,1075
+fifteen-dec26,long+resort1,5x3,15,2,14,full board,21,358
+fifteen-dec26,long+resort2,5x3,15,2,14,full board,27,476
+fifteen-dec26,long+flat+resort1,5x3,15,2,14,full board,6,43
+fifteen-dec26,long+resort1,5x3,10,2,14,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat+resort1,5x3,15,5,14,full board,12,228
+fifteen-dec26,open7+long,3x3,3,2,15,gave up at 40 deals,40,400
+fifteen-dec26,long,4x4,15,5,14,gave up at 40 deals,40,1209
+fifteen-dec26,open7+long,3x3,3,5,15,gave up at 40 deals,40,450
+fifteen-dec26,long,3x3,5,2,15,gave up at 40 deals,40,607
+fifteen-dec26,long,3x3,6,2,15,full board,36,578
+fifteen-dec26,long,3x3,6,5,15,gave up at 40 deals,40,672
+fifteen-dec26,long,3x3,5,5,15,gave up at 40 deals,40,682
+fifteen-dec26,long+resort1,5x3,15,5,14,gave up at 40 deals,40,1021
+fifteen-dec26,long+resort2,5x3,15,5,14,gave up at 40 deals,40,1021
+fifteen-dec26,long+resort1,5x3,10,5,14,gave up at 40 deals,40,1075
+fifteen-dec26,long,5x3,8,2,15,gave up at 40 deals,40,975
+fifteen-dec26,long,5x3,10,2,15,gave up at 40 deals,40,1062
+fifteen-dec26,long,5x3,12,2,15,gave up at 40 deals,40,1044
+fifteen-dec26,long+flat,5x3,15,2,15,full board,3,35
+fifteen-dec26,long+flat,5x3,15,5,15,full board,3,29
+fifteen-dec26,long,5x3,15,2,15,full board,21,515
+fifteen-dec26,long,4x4,15,2,15,full board,16,419
+fifteen-dec26,long+resort1,3x3,6,2,15,gave up at 40 deals,40,597
+fifteen-dec26,long,5x3,8,5,15,gave up at 40 deals,40,1064
+fifteen-dec26,long,5x3,10,5,15,gave up at 40 deals,40,1067
+fifteen-dec26,long+resort1,3x3,6,5,15,gave up at 40 deals,40,672
+fifteen-dec26,long,5x3,12,5,15,gave up at 40 deals,40,1115
+fifteen-dec26,long+resort1,5x3,15,2,15,full board,25,554
+fifteen-dec26,long,5x3,15,5,15,gave up at 40 deals,40,1200
+fifteen-dec26,long+resort2,5x3,15,2,15,full board,29,611
+fifteen-dec26,long+flat+resort1,5x3,15,2,15,full board,7,71
+fifteen-dec26,long+flat+resort1,5x3,15,5,15,full board,9,109
+fifteen-dec26,long+resort1,5x3,10,2,15,gave up at 40 deals,40,1062
+fifteen-dec26,open7+long,3x3,3,2,16,full board,9,79
+fifteen-dec26,open7+long,3x3,3,5,16,gave up at 40 deals,40,454
+fifteen-dec26,long,4x4,15,5,15,gave up at 40 deals,40,1195
+fifteen-dec26,long,3x3,5,2,16,gave up at 40 deals,40,613
+fifteen-dec26,long,3x3,6,2,16,full board,18,278
+fifteen-dec26,long,3x3,6,5,16,gave up at 40 deals,40,676
+fifteen-dec26,long,3x3,5,5,16,gave up at 40 deals,40,604
+fifteen-dec26,long+resort1,5x3,15,5,15,gave up at 40 deals,40,1200
+fifteen-dec26,long+resort1,5x3,10,5,15,gave up at 40 deals,40,1067
+fifteen-dec26,long+resort2,5x3,15,5,15,gave up at 40 deals,40,1200
+fifteen-dec26,long,5x3,8,2,16,gave up at 40 deals,40,1001
+fifteen-dec26,long,5x3,15,2,16,full board,11,198
+fifteen-dec26,long,5x3,10,2,16,gave up at 40 deals,40,1044
+fifteen-dec26,long+flat,5x3,15,2,16,full board,4,41
+fifteen-dec26,long+flat,5x3,15,5,16,full board,3,43
+fifteen-dec26,long,5x3,12,2,16,gave up at 40 deals,40,1140
+fifteen-dec26,long,4x4,15,2,16,full board,21,559
+fifteen-dec26,long+resort1,3x3,6,2,16,gave up at 40 deals,40,628
+fifteen-dec26,long,5x3,15,5,16,full board,23,593
+fifteen-dec26,long,5x3,10,5,16,gave up at 40 deals,40,1066
+fifteen-dec26,long,5x3,8,5,16,gave up at 40 deals,40,1024
+fifteen-dec26,long+resort1,3x3,6,5,16,gave up at 40 deals,40,676
+fifteen-dec26,long,5x3,12,5,16,gave up at 40 deals,40,1100
+fifteen-dec26,long+resort1,5x3,15,2,16,full board,29,615
+fifteen-dec26,long+resort2,5x3,15,2,16,full board,36,777
+fifteen-dec26,long+flat+resort1,5x3,15,2,16,full board,12,77
+fifteen-dec26,long+resort1,5x3,10,2,16,gave up at 40 deals,40,1044
+fifteen-dec26,open7+long,3x3,3,2,17,gave up at 40 deals,40,442
+fifteen-dec26,long+flat+resort1,5x3,15,5,16,full board,13,255
+fifteen-dec26,open7+long,3x3,3,5,17,gave up at 40 deals,40,431
+fifteen-dec26,long,3x3,5,2,17,gave up at 40 deals,40,629
+fifteen-dec26,long,3x3,6,2,17,full board,11,165
+fifteen-dec26,long,4x4,15,5,16,gave up at 40 deals,40,1201
+fifteen-dec26,long,3x3,5,5,17,gave up at 40 deals,40,650
+fifteen-dec26,long+resort1,5x3,15,5,16,gave up at 40 deals,40,1060
+fifteen-dec26,long+resort1,5x3,10,5,16,gave up at 40 deals,40,1066
+fifteen-dec26,long,3x3,6,5,17,gave up at 40 deals,40,719
+fifteen-dec26,long+resort2,5x3,15,5,16,gave up at 40 deals,40,1060
+fifteen-dec26,long,5x3,12,2,17,full board,26,647
+fifteen-dec26,long,5x3,8,2,17,gave up at 40 deals,40,1004
+fifteen-dec26,long,5x3,15,2,17,full board,21,498
+fifteen-dec26,long,5x3,10,2,17,gave up at 40 deals,40,1028
+fifteen-dec26,long+flat,5x3,15,2,17,full board,3,41
+fifteen-dec26,long+flat,5x3,15,5,17,full board,6,120
+fifteen-dec26,long,4x4,15,2,17,full board,14,309
+fifteen-dec26,long+resort1,3x3,6,2,17,gave up at 40 deals,40,518
+fifteen-dec26,long,5x3,15,5,17,full board,30,772
+fifteen-dec26,long+resort1,3x3,6,5,17,gave up at 40 deals,40,719
+fifteen-dec26,long,5x3,10,5,17,gave up at 40 deals,40,1163
+fifteen-dec26,long,5x3,8,5,17,gave up at 40 deals,40,1095
+fifteen-dec26,long,5x3,12,5,17,gave up at 40 deals,40,1112
+fifteen-dec26,long,4x4,15,5,17,full board,29,816
+fifteen-dec26,long+resort1,5x3,15,2,17,full board,26,568
+fifteen-dec26,long+flat+resort1,5x3,15,2,17,full board,9,115
+fifteen-dec26,long+resort2,5x3,15,2,17,full board,34,695
+fifteen-dec26,long+flat+resort1,5x3,15,5,17,full board,9,156
+fifteen-dec26,open7+long,3x3,3,2,18,gave up at 40 deals,40,421
+fifteen-dec26,open7+long,3x3,3,5,18,gave up at 40 deals,40,442
+fifteen-dec26,long+resort1,5x3,10,2,17,gave up at 40 deals,40,1028
+fifteen-dec26,long,3x3,5,2,18,gave up at 40 deals,40,652
+fifteen-dec26,long,3x3,6,2,18,full board,26,362
+fifteen-dec26,long+resort1,5x3,15,5,17,full board,36,843
+fifteen-dec26,long,3x3,5,5,18,gave up at 40 deals,40,651
+fifteen-dec26,long,3x3,6,5,18,gave up at 40 deals,40,674
+fifteen-dec26,long+resort2,5x3,15,5,17,gave up at 40 deals,40,951
+fifteen-dec26,long+resort1,5x3,10,5,17,gave up at 40 deals,40,1163
+fifteen-dec26,long,5x3,8,2,18,gave up at 40 deals,40,963
+fifteen-dec26,long,5x3,10,2,18,gave up at 40 deals,40,1069
+fifteen-dec26,long,5x3,15,2,18,full board,6,133
+fifteen-dec26,long+flat,5x3,15,2,18,full board,6,94
+fifteen-dec26,long,5x3,12,2,18,gave up at 40 deals,40,1060
+fifteen-dec26,long+flat,5x3,15,5,18,full board,7,145
+fifteen-dec26,long,5x3,8,5,18,gave up at 40 deals,40,1067
+fifteen-dec26,long,4x4,15,2,18,full board,35,924
+fifteen-dec26,long+resort1,3x3,6,2,18,gave up at 40 deals,40,573
+fifteen-dec26,long,5x3,10,5,18,gave up at 40 deals,40,1097
+fifteen-dec26,long,5x3,15,5,18,full board,32,855
+fifteen-dec26,long+resort1,3x3,6,5,18,gave up at 40 deals,40,674
+fifteen-dec26,long+resort1,5x3,15,2,18,full board,16,284
+fifteen-dec26,long,5x3,12,5,18,gave up at 40 deals,40,1116
+fifteen-dec26,long+resort2,5x3,15,2,18,full board,31,630
+fifteen-dec26,long+flat+resort1,5x3,15,2,18,full board,9,105
+fifteen-dec26,long+resort1,5x3,10,2,18,gave up at 40 deals,40,1069
+fifteen-dec26,long+flat+resort1,5x3,15,5,18,full board,15,222
+fifteen-dec26,long,4x4,15,5,18,gave up at 40 deals,40,1241
+fifteen-dec26,open7+long,3x3,3,2,19,gave up at 40 deals,40,432
+fifteen-dec26,open7+long,3x3,3,5,19,gave up at 40 deals,40,448
+fifteen-dec26,long,3x3,6,2,19,full board,9,112
+fifteen-dec26,long,3x3,5,2,19,gave up at 40 deals,40,640
+fifteen-dec26,long,3x3,6,5,19,full board,29,462
+fifteen-dec26,long,3x3,5,5,19,gave up at 40 deals,40,641
+fifteen-dec26,long+resort1,5x3,15,5,18,gave up at 40 deals,40,1072
+fifteen-dec26,long+resort2,5x3,15,5,18,gave up at 40 deals,40,1072
+fifteen-dec26,long+resort1,5x3,10,5,18,gave up at 40 deals,40,1097
+fifteen-dec26,long,5x3,8,2,19,gave up at 40 deals,40,1036
+fifteen-dec26,long,5x3,10,2,19,gave up at 40 deals,40,1086
+fifteen-dec26,long,5x3,12,2,19,gave up at 40 deals,40,1103
+fifteen-dec26,long,5x3,15,2,19,full board,17,378
+fifteen-dec26,long+flat,5x3,15,2,19,full board,5,58
+fifteen-dec26,long+flat,5x3,15,5,19,full board,10,229
+fifteen-dec26,long,5x3,10,5,19,gave up at 40 deals,40,1086
+fifteen-dec26,long+resort1,3x3,6,2,19,full board,19,236
+fifteen-dec26,long,5x3,8,5,19,gave up at 40 deals,40,1116
+fifteen-dec26,long,5x3,12,5,19,gave up at 40 deals,40,1138
+fifteen-dec26,long,4x4,15,2,19,gave up at 40 deals,40,1146
+fifteen-dec26,long+resort1,3x3,6,5,19,gave up at 40 deals,40,642
+fifteen-dec26,long,5x3,15,5,19,gave up at 40 deals,40,1148
+fifteen-dec26,long+resort1,5x3,15,2,19,full board,24,460
+fifteen-dec26,long+resort2,5x3,15,2,19,full board,35,651
+fifteen-dec26,long+flat+resort1,5x3,15,2,19,full board,9,80
+fifteen-dec26,long+flat+resort1,5x3,15,5,19,full board,16,293
+fifteen-dec26,open7+long,3x3,3,2,20,full board,24,231
+fifteen-dec26,long+resort1,5x3,10,2,19,gave up at 40 deals,40,1086
+fifteen-dec26,open7+long,3x3,3,5,20,gave up at 40 deals,40,435
+fifteen-dec26,long,3x3,5,2,20,gave up at 40 deals,40,604
+fifteen-dec26,long,4x4,15,5,19,gave up at 40 deals,40,1213
+fifteen-dec26,long,3x3,6,2,20,gave up at 40 deals,40,624
+fifteen-dec26,long,3x3,5,5,20,gave up at 40 deals,40,660
+fifteen-dec26,long+resort1,5x3,15,5,19,gave up at 40 deals,40,1148
+fifteen-dec26,long,3x3,6,5,20,gave up at 40 deals,40,689
+fifteen-dec26,long+resort2,5x3,15,5,19,gave up at 40 deals,40,1148
+fifteen-dec26,long+resort1,5x3,10,5,19,gave up at 40 deals,40,1086
+fifteen-dec26,long,5x3,8,2,20,gave up at 40 deals,40,976
+fifteen-dec26,long,5x3,10,2,20,gave up at 40 deals,40,987
+fifteen-dec26,long,5x3,12,2,20,gave up at 40 deals,40,1055
+fifteen-dec26,long+flat,5x3,15,2,20,full board,9,204
+fifteen-dec26,long+flat,5x3,15,5,20,full board,4,76
+fifteen-dec26,long,5x3,15,2,20,full board,26,675
+fifteen-dec26,long,5x3,10,5,20,gave up at 40 deals,40,1094
+fifteen-dec26,long,4x4,15,2,20,full board,22,610
+fifteen-dec26,long+resort1,3x3,6,2,20,gave up at 40 deals,40,624
+fifteen-dec26,long,5x3,12,5,20,gave up at 40 deals,40,1080
+fifteen-dec26,long+resort1,3x3,6,5,20,gave up at 40 deals,40,689
+fifteen-dec26,long,5x3,8,5,20,gave up at 40 deals,40,1080
+fifteen-dec26,long,5x3,15,5,20,gave up at 40 deals,40,1183
+fifteen-dec26,long+resort1,5x3,15,2,20,gave up at 40 deals,40,1009
+fifteen-dec26,long+resort1,5x3,10,2,20,gave up at 40 deals,40,987
+fifteen-dec26,long+flat+resort1,5x3,15,2,20,full board,15,288
+fifteen-dec26,long+resort2,5x3,15,2,20,gave up at 40 deals,40,1009
+fifteen-dec26,long+flat+resort1,5x3,15,5,20,full board,11,214
+fifteen-dec26,open7+long,3x3,3,2,21,gave up at 40 deals,40,451
+fifteen-dec26,long,4x4,15,5,20,gave up at 40 deals,40,1192
+fifteen-dec26,open7+long,3x3,3,5,21,gave up at 40 deals,40,439
+fifteen-dec26,long,3x3,6,2,21,full board,19,264
+fifteen-dec26,long,3x3,5,2,21,full board,36,532
+fifteen-dec26,long,3x3,5,5,21,gave up at 40 deals,40,618
+fifteen-dec26,long,3x3,6,5,21,gave up at 40 deals,40,678
+fifteen-dec26,long+resort1,5x3,15,5,20,gave up at 40 deals,40,1183
+fifteen-dec26,long+resort1,5x3,10,5,20,gave up at 40 deals,40,1094
+fifteen-dec26,long+resort2,5x3,15,5,20,gave up at 40 deals,40,1183
+fifteen-dec26,long,5x3,8,2,21,gave up at 40 deals,40,977
+fifteen-dec26,long,5x3,10,2,21,gave up at 40 deals,40,1077
+fifteen-dec26,long,5x3,12,2,21,full board,33,694
+fifteen-dec26,long+flat,5x3,15,2,21,full board,9,108
+fifteen-dec26,long,5x3,15,2,21,full board,13,242
+fifteen-dec26,long+flat,5x3,15,5,21,full board,8,196
+fifteen-dec26,long,4x4,15,2,21,full board,19,430
+fifteen-dec26,long+resort1,3x3,6,2,21,gave up at 40 deals,40,611
+fifteen-dec26,long,5x3,10,5,21,gave up at 40 deals,40,1131
+fifteen-dec26,long+resort1,3x3,6,5,21,gave up at 40 deals,40,678
+fifteen-dec26,long,5x3,8,5,21,gave up at 40 deals,40,1043
+fifteen-dec26,long,5x3,15,5,21,full board,33,897
+fifteen-dec26,long,5x3,12,5,21,gave up at 40 deals,40,1091
+fifteen-dec26,long+resort1,5x3,15,2,21,full board,19,364
+fifteen-dec26,long+resort2,5x3,15,2,21,full board,30,565
+fifteen-dec26,long+flat+resort1,5x3,15,2,21,full board,16,217
+fifteen-dec26,long+resort1,5x3,10,2,21,gave up at 40 deals,40,1077
+fifteen-dec26,open7+long,3x3,3,2,22,gave up at 40 deals,40,413
+fifteen-dec26,long+flat+resort1,5x3,15,5,21,full board,12,225
+fifteen-dec26,open7+long,3x3,3,5,22,gave up at 40 deals,40,391
+fifteen-dec26,long,3x3,5,2,22,full board,28,374
+fifteen-dec26,long,4x4,15,5,21,gave up at 40 deals,40,1184
+fifteen-dec26,long,3x3,6,2,22,full board,25,385
+fifteen-dec26,long+resort1,5x3,15,5,21,gave up at 40 deals,40,1072
+fifteen-dec26,long,3x3,6,5,22,gave up at 40 deals,40,679
+fifteen-dec26,long,3x3,5,5,22,gave up at 40 deals,40,657
+fifteen-dec26,long+resort2,5x3,15,5,21,gave up at 40 deals,40,1072
+fifteen-dec26,long+resort1,5x3,10,5,21,gave up at 40 deals,40,1131
+fifteen-dec26,long,5x3,10,2,22,gave up at 40 deals,40,974
+fifteen-dec26,long,5x3,8,2,22,gave up at 40 deals,40,1012
+fifteen-dec26,long,5x3,12,2,22,gave up at 40 deals,40,995
+fifteen-dec26,long+flat,5x3,15,2,22,full board,4,64
+fifteen-dec26,long+flat,5x3,15,5,22,full board,5,117
+fifteen-dec26,long,5x3,15,2,22,full board,16,381
+fifteen-dec26,long,5x3,10,5,22,gave up at 40 deals,40,1101
+fifteen-dec26,long,5x3,8,5,22,gave up at 40 deals,40,1122
+fifteen-dec26,long+resort1,3x3,6,2,22,full board,35,518
+fifteen-dec26,long,5x3,12,5,22,gave up at 40 deals,40,1109
+fifteen-dec26,long,4x4,15,2,22,gave up at 40 deals,40,1179
+fifteen-dec26,long,5x3,15,5,22,full board,39,1015
+fifteen-dec26,long+resort1,3x3,6,5,22,gave up at 40 deals,40,679
+fifteen-dec26,long+resort1,5x3,15,2,22,full board,27,462
+fifteen-dec26,long+resort2,5x3,15,2,22,full board,34,588
+fifteen-dec26,long+flat+resort1,5x3,15,2,22,full board,10,120
+fifteen-dec26,long+resort1,5x3,10,2,22,gave up at 40 deals,40,974
+fifteen-dec26,open7+long,3x3,3,2,23,gave up at 40 deals,40,422
+fifteen-dec26,long+flat+resort1,5x3,15,5,22,full board,19,491
+fifteen-dec26,open7+long,3x3,3,5,23,gave up at 40 deals,40,448
+fifteen-dec26,long,4x4,15,5,22,gave up at 40 deals,40,1218
+fifteen-dec26,long,3x3,5,2,23,gave up at 40 deals,40,653
+fifteen-dec26,long,3x3,6,2,23,full board,32,500
+fifteen-dec26,long+resort1,5x3,15,5,22,gave up at 40 deals,40,1029
+fifteen-dec26,long,3x3,5,5,23,gave up at 40 deals,40,624
+fifteen-dec26,long,3x3,6,5,23,gave up at 40 deals,40,658
+fifteen-dec26,long+resort2,5x3,15,5,22,gave up at 40 deals,40,1029
+fifteen-dec26,long+resort1,5x3,10,5,22,gave up at 40 deals,40,1101
+fifteen-dec26,long,5x3,8,2,23,gave up at 40 deals,40,997
+fifteen-dec26,long,5x3,10,2,23,gave up at 40 deals,40,1065
+fifteen-dec26,long,5x3,15,2,23,full board,9,220
+fifteen-dec26,long+flat,5x3,15,2,23,full board,3,56
+fifteen-dec26,long,5x3,12,2,23,gave up at 40 deals,40,1050
+fifteen-dec26,long+flat,5x3,15,5,23,full board,2,31
+fifteen-dec26,long,4x4,15,2,23,full board,20,484
+fifteen-dec26,long+resort1,3x3,6,2,23,gave up at 40 deals,40,609
+fifteen-dec26,long,5x3,10,5,23,gave up at 40 deals,40,1098
+fifteen-dec26,long,5x3,8,5,23,gave up at 40 deals,40,1025
+fifteen-dec26,long,5x3,12,5,23,gave up at 40 deals,40,1099
+fifteen-dec26,long+resort1,3x3,6,5,23,gave up at 40 deals,40,658
+fifteen-dec26,long+resort1,5x3,15,2,23,full board,32,764
+fifteen-dec26,long,5x3,15,5,23,gave up at 40 deals,40,1121
+fifteen-dec26,long,4x4,15,5,23,gave up at 40 deals,40,1241
+fifteen-dec26,long+resort1,5x3,10,2,23,gave up at 40 deals,40,1065
+fifteen-dec26,long+flat+resort1,5x3,15,5,23,full board,9,146
+fifteen-dec26,long+flat+resort1,5x3,15,2,23,full board,15,329
+fifteen-dec26,long+resort2,5x3,15,2,23,full board,36,817
+fifteen-dec26,open7+long,3x3,3,2,24,gave up at 40 deals,40,438
+fifteen-dec26,long,3x3,5,2,24,full board,9,126
+fifteen-dec26,open7+long,3x3,3,5,24,gave up at 40 deals,40,429
+fifteen-dec26,long,3x3,6,2,24,full board,27,417
+fifteen-dec26,long,3x3,5,5,24,gave up at 40 deals,40,675
+fifteen-dec26,long,3x3,6,5,24,gave up at 40 deals,40,698
+fifteen-dec26,long+resort1,5x3,15,5,23,gave up at 40 deals,40,1121
+fifteen-dec26,long+resort1,5x3,10,5,23,gave up at 40 deals,40,1098
+fifteen-dec26,long+resort2,5x3,15,5,23,gave up at 40 deals,40,1121
+fifteen-dec26,long,5x3,8,2,24,gave up at 40 deals,40,1010
+fifteen-dec26,long,5x3,12,2,24,full board,33,758
+fifteen-dec26,long,5x3,10,2,24,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat,5x3,15,2,24,full board,7,156
+fifteen-dec26,long+flat,5x3,15,5,24,full board,6,131
+fifteen-dec26,long,5x3,15,2,24,full board,12,272
+fifteen-dec26,long,4x4,15,2,24,full board,7,154
+fifteen-dec26,long+resort1,3x3,6,2,24,full board,33,479
+fifteen-dec26,long+resort1,3x3,6,5,24,gave up at 40 deals,40,698
+fifteen-dec26,long,5x3,8,5,24,gave up at 40 deals,40,1052
+fifteen-dec26,long,5x3,10,5,24,gave up at 40 deals,40,1109
+fifteen-dec26,long,5x3,15,5,24,gave up at 40 deals,40,1158
+fifteen-dec26,long,5x3,12,5,24,gave up at 40 deals,40,1117
+fifteen-dec26,long+resort1,5x3,15,2,24,full board,25,537
+fifteen-dec26,long+resort1,5x3,10,2,24,gave up at 40 deals,40,1052
+fifteen-dec26,long+flat+resort1,5x3,15,2,24,full board,10,181
+fifteen-dec26,long,4x4,15,5,24,gave up at 40 deals,40,1286
+fifteen-dec26,long+resort2,5x3,15,2,24,full board,34,688
+fifteen-dec26,long+flat+resort1,5x3,15,5,24,full board,12,229
+fifteen-dec26,open7+long,3x3,3,2,25,full board,23,237
+fifteen-dec26,open7+long,3x3,3,5,25,gave up at 40 deals,40,427
+fifteen-dec26,long,3x3,6,2,25,full board,2,17
+fifteen-dec26,long,3x3,5,2,25,gave up at 40 deals,40,679
+fifteen-dec26,long,3x3,5,5,25,gave up at 40 deals,40,690
+fifteen-dec26,long,3x3,6,5,25,gave up at 40 deals,40,692
+fifteen-dec26,long+resort1,5x3,15,5,24,gave up at 40 deals,40,1158
+fifteen-dec26,long+resort1,5x3,10,5,24,gave up at 40 deals,40,1109
+fifteen-dec26,long+resort2,5x3,15,5,24,gave up at 40 deals,40,1158
+fifteen-dec26,long,5x3,8,2,25,gave up at 40 deals,40,1034
+fifteen-dec26,long,5x3,10,2,25,gave up at 40 deals,40,1054
+fifteen-dec26,long,5x3,12,2,25,gave up at 40 deals,40,1062
+fifteen-dec26,long+flat,5x3,15,2,25,full board,3,26
+fifteen-dec26,long,5x3,15,2,25,full board,25,604
+fifteen-dec26,long+flat,5x3,15,5,25,full board,7,184
+fifteen-dec26,long,4x4,15,2,25,full board,8,219
+fifteen-dec26,long+resort1,3x3,6,2,25,full board,18,243
+fifteen-dec26,long,5x3,15,5,25,full board,26,704
+fifteen-dec26,long+resort1,3x3,6,5,25,gave up at 40 deals,40,692
+fifteen-dec26,long,5x3,8,5,25,gave up at 40 deals,40,1040
+fifteen-dec26,long,5x3,10,5,25,gave up at 40 deals,40,1098
+fifteen-dec26,long,5x3,12,5,25,gave up at 40 deals,40,1049
+fifteen-dec26,long+resort1,5x3,15,2,25,full board,31,666
+fifteen-dec26,long+resort1,5x3,10,2,25,gave up at 40 deals,40,1054
+fifteen-dec26,long+flat+resort1,5x3,15,2,25,full board,9,117
+fifteen-dec26,long+resort2,5x3,15,2,25,full board,35,698
+fifteen-dec26,open7+long,3x3,3,2,26,full board,33,346
+fifteen-dec26,long+flat+resort1,5x3,15,5,25,full board,15,324
+fifteen-dec26,open7+long,3x3,3,5,26,gave up at 40 deals,40,438
+fifteen-dec26,long,3x3,5,2,26,full board,25,395
+fifteen-dec26,long,4x4,15,5,25,full board,37,1016
+fifteen-dec26,long,3x3,6,2,26,full board,5,72
+fifteen-dec26,long+resort1,5x3,15,5,25,full board,35,874
+fifteen-dec26,long,3x3,5,5,26,gave up at 40 deals,40,676
+fifteen-dec26,long,3x3,6,5,26,gave up at 40 deals,40,673
+fifteen-dec26,long+resort2,5x3,15,5,25,gave up at 40 deals,40,978
+fifteen-dec26,long+resort1,5x3,10,5,25,gave up at 40 deals,40,1098
+fifteen-dec26,long,5x3,12,2,26,full board,28,654
+fifteen-dec26,long,5x3,8,2,26,gave up at 40 deals,40,1003
+fifteen-dec26,long,5x3,10,2,26,gave up at 40 deals,40,1025
+fifteen-dec26,long+flat,5x3,15,2,26,full board,3,46
+fifteen-dec26,long+flat,5x3,15,5,26,full board,6,154
+fifteen-dec26,long,5x3,15,2,26,full board,19,493
+fifteen-dec26,long,4x4,15,2,26,full board,15,322
+fifteen-dec26,long+resort1,3x3,6,2,26,full board,30,417
+fifteen-dec26,long,5x3,12,5,26,gave up at 40 deals,40,1080
+fifteen-dec26,long,5x3,10,5,26,gave up at 40 deals,40,1083
+fifteen-dec26,long,5x3,8,5,26,gave up at 40 deals,40,1086
+fifteen-dec26,long+resort1,3x3,6,5,26,gave up at 40 deals,40,673
+fifteen-dec26,long,5x3,15,5,26,full board,34,984
+fifteen-dec26,long+resort1,5x3,15,2,26,full board,23,531
+fifteen-dec26,long+resort2,5x3,15,2,26,full board,27,568
+fifteen-dec26,long+flat+resort1,5x3,15,2,26,full board,9,151
+fifteen-dec26,long+resort1,5x3,10,2,26,gave up at 40 deals,40,1025
+fifteen-dec26,long+flat+resort1,5x3,15,5,26,full board,11,198
+fifteen-dec26,open7+long,3x3,3,2,27,full board,12,99
+fifteen-dec26,long,3x3,5,2,27,full board,26,413
+fifteen-dec26,open7+long,3x3,3,5,27,gave up at 40 deals,40,461
+fifteen-dec26,long,3x3,6,2,27,full board,29,501
+fifteen-dec26,long,4x4,15,5,26,gave up at 40 deals,40,1282
+fifteen-dec26,long,3x3,5,5,27,gave up at 40 deals,40,636
+fifteen-dec26,long,3x3,6,5,27,full board,30,498
+fifteen-dec26,long+resort1,5x3,10,5,26,gave up at 40 deals,40,1083
+fifteen-dec26,long+resort1,5x3,15,5,26,gave up at 40 deals,40,1124
+fifteen-dec26,long+resort2,5x3,15,5,26,gave up at 40 deals,40,1124
+fifteen-dec26,long,5x3,12,2,27,full board,23,640
+fifteen-dec26,long,5x3,10,2,27,gave up at 40 deals,40,1088
+fifteen-dec26,long,5x3,15,2,27,full board,21,566
+fifteen-dec26,long+flat,5x3,15,2,27,full board,4,53
+fifteen-dec26,long,5x3,8,2,27,gave up at 40 deals,40,950
+fifteen-dec26,long+flat,5x3,15,5,27,full board,12,275
+fifteen-dec26,long,5x3,10,5,27,gave up at 40 deals,40,1097
+fifteen-dec26,long+resort1,3x3,6,2,27,gave up at 40 deals,40,654
+fifteen-dec26,long,5x3,12,5,27,gave up at 40 deals,40,1157
+fifteen-dec26,long,4x4,15,2,27,gave up at 40 deals,40,1093
+fifteen-dec26,long+resort1,3x3,6,5,27,gave up at 40 deals,40,654
+fifteen-dec26,long,5x3,8,5,27,gave up at 40 deals,40,1158
+fifteen-dec26,long,5x3,15,5,27,gave up at 40 deals,40,1187
+fifteen-dec26,long+resort1,5x3,15,2,27,full board,30,758
+fifteen-dec26,long+resort1,5x3,10,2,27,gave up at 40 deals,40,1088
+fifteen-dec26,long,4x4,15,5,27,gave up at 40 deals,40,1223
+fifteen-dec26,long+flat+resort1,5x3,15,2,27,full board,9,113
+fifteen-dec26,open7+long,3x3,3,2,28,gave up at 40 deals,40,381
+fifteen-dec26,long+resort2,5x3,15,2,27,gave up at 40 deals,40,1003
+fifteen-dec26,open7+long,3x3,3,5,28,gave up at 40 deals,40,437
+fifteen-dec26,long,3x3,5,2,28,gave up at 40 deals,40,655
+fifteen-dec26,long+flat+resort1,5x3,15,5,27,full board,23,490
+fifteen-dec26,long,3x3,6,2,28,full board,29,448
+fifteen-dec26,long,3x3,5,5,28,gave up at 40 deals,40,620
+fifteen-dec26,long+resort1,5x3,15,5,27,gave up at 40 deals,40,1187
+fifteen-dec26,long,3x3,6,5,28,gave up at 40 deals,40,661
+fifteen-dec26,long+resort1,5x3,10,5,27,gave up at 40 deals,40,1097
+fifteen-dec26,long+resort2,5x3,15,5,27,gave up at 40 deals,40,1187
+fifteen-dec26,long,5x3,8,2,28,gave up at 40 deals,40,969
+fifteen-dec26,long,5x3,10,2,28,gave up at 40 deals,40,1039
+fifteen-dec26,long,5x3,12,2,28,gave up at 40 deals,40,1068
+fifteen-dec26,long+flat,5x3,15,2,28,full board,8,134
+fifteen-dec26,long,5x3,15,2,28,full board,19,481
+fifteen-dec26,long+flat,5x3,15,5,28,full board,7,144
+fifteen-dec26,long,5x3,8,5,28,gave up at 40 deals,40,1035
+fifteen-dec26,long+resort1,3x3,6,2,28,full board,35,477
+fifteen-dec26,long,5x3,12,5,28,gave up at 40 deals,40,1053
+fifteen-dec26,long,5x3,10,5,28,gave up at 40 deals,40,1056
+fifteen-dec26,long+resort1,3x3,6,5,28,gave up at 40 deals,40,661
+fifteen-dec26,long,4x4,15,2,28,gave up at 40 deals,40,1152
+fifteen-dec26,long,5x3,15,5,28,gave up at 40 deals,40,1110
+fifteen-dec26,long+resort1,5x3,15,2,28,full board,30,692
+fifteen-dec26,long+resort1,5x3,10,2,28,gave up at 40 deals,40,1039
+fifteen-dec26,long,4x4,15,5,28,gave up at 40 deals,40,1174
+fifteen-dec26,long+resort1,5x3,10,5,28,gave up at 40 deals,40,1056

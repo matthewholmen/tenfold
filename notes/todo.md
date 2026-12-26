@@ -1,8 +1,13 @@
-# To-do, in order (Dec 22 2026)
+# To-do, in order (Dec 22 2026, last changed Dec 26)
 
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
-## Built, waiting for Matt to play (Dec 24 2026)
+## Built, waiting for Matt to play (Dec 26 2026)
+- [ ] **The campaign in the turning room**, branch `room-campaign`, on dev. Then note:
+  - Do you turn the room, or play from one side?
+  - Is anything hard to tell apart in the back row?
+  - Battery and heat on a phone: the temple look moves all the time.
+
 - [ ] **Random run**, dev only: Menu → Modes → Random run. 8 chapters, one life, random bosses and obstacles, special trays bought and placed for 3 deals, Echo and Spring as one. Then note:
   - Does one life feel fair? The bot finishes about 1 run in 7.
   - Are 3 deals long enough for a special tray?
@@ -23,6 +28,16 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - **Builds are never named or offered as such.** Like high card or flush decks in Balatro: you play what fits and pick up pieces that match. This replaces the after-boss pick of archetypes in [archetypes.md](archetypes.md); its charms and tray levels are still raw material.
 - **Losing a run and starting over is fine** if the start is fun. Worry: it may get boring once you've unlocked a lot.
 - **Polish** (sound, haptics, speed) is important but far off.
+
+## From the Dec 26 notes ([notes-dec26.md](notes-dec26.md))
+- **Dropped:** 15 numbers on 15 trays. The store games' **re-sort** is still worth having as a rare item (*Claude*).
+- [ ] Obstacles that never break, or break in stages, so they don't all go at once.
+- [ ] Choose your path: doors with different rewards or bosses.
+- [ ] Take on extra obstacles in a run for gold or something else.
+- [ ] Use the room as a rule: coins with two faces, a hidden code with lights on the board's edge, a second side to flip to.
+- [ ] What the walls are for.
+- [ ] Theme: ruins and treasure first, then ancient technology and arcane power.
+- [ ] More boss art, backgrounds that change.
 
 ## Direction to try (Matt, Dec 23)
 - **Movement restrictions as the core of the game.** Bosses that only look busy (Rot, Miser, Fire, Tollkeeper) don't change how you play. The sim agrees: planning ahead pays there least, and most on the Mason, Conductor and Weaver ([sim-results.md](sim-results.md), "Do decisions matter?"). A second look says shortage of room is the deeper cause ([research.md](research.md)).

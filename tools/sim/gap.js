@@ -29,6 +29,9 @@ Object.assign(P, { rowscols: { mv: { w: 1 } }, nextdoor: { mv: { d: 1 } }, nocro
 Object.assign(P, { safe1: { e: { 4: 'safe' } }, safe2: { e: { 4: 'safe', 0: 'safe' } }, disp12: { d: { m: 12 } }, disp24: { d: { m: 24 } }, dispinf: { d: { m: 0 } }, lost1: { gone: [4] }, vacancy: { f: ['vacancy'] } });
 Object.assign(P, { solitaire: { f: ['solitaire'] }, evens: { f: ['evens'] }, quick: { f: ['quick'] }, deep: { f: ['deep'] }, riser: { f: ['riser'] }, sorter: { f: ['sorter'] }, lean: { f: ['lean'] },
   spark: { bag: { bomb: 2 }, f: ['spark'] }, leader: { bag: { copper: 2 }, f: ['leader'] }, twin: { bag: { twin: 2 } }, flip: { it: { flip: 2 } }, pluck: { it: { pluck: 2 } }, melt: { it: { melt: 2 } }, dyna: { it: { dyna: 2 } }, crowbar: { bag: { key: 2 }, f: ['crowbar'] } });
+// long = no goal to reach, so a game shows how many deals a board survives (read `deals`, not the clear rate); flat = every number equally likely
+// resort1 = one use of a power-up that gathers every coin and lays each number out on its own tray, like the store games have
+Object.assign(P, { long: { long: 1 }, flat: { flat: 1 }, open7: { gone: [2, 5] }, resort1: { it: { resort: 1 } }, resort2: { it: { resort: 2 } } });
 const PIECES = ['solitaire', 'evens', 'vacancy', 'quick', 'deep', 'riser', 'sorter', 'spark', 'leader', 'twin', 'flip', 'pluck', 'melt', 'dyna', 'lean'];
 const SETS = {
   bosses: ['plain', 'weaver', 'conductor', 'mason', 'checker', 'checkerin', 'bees', 'turnstile', 'toll', 'vise', 'rot', 'twins', 'miser', 'frost', 'trick', 'fire', 'jester'],
@@ -72,7 +75,7 @@ function level(x, seed) {
   for (const i in x.e) trays[i].e = x.e[i];
   if (x.d) trays[4].h = { t: 'disp', k: 0, m: x.d.m };
   for (const i of x.gone || []) trays[i] = { s: 2 };
-  return { cols: x.cols, rows: x.rows, trays, goal: { t: 'make', v: x.nums + 1, n: 4 }, deal: { lo: 1, hi: x.nums, share: 90, pmin: (x.pm || [2, 5])[0], pmax: (x.pm || [2, 5])[1], first: 2 }, mv: x.mv || {}, fx: x.fx, bag: x.bag };
+  return { cols: x.cols, rows: x.rows, trays, goal: x.long ? { t: 'make', v: 99, n: 99 } : { t: 'make', v: x.nums + 1, n: 4 }, deal: { ...(x.flat ? { skew: 100 } : {}), lo: 1, hi: x.nums, share: 90, pmin: (x.pm || [2, 5])[0], pmax: (x.pm || [2, 5])[1], first: 2 }, mv: x.mv || {}, fx: x.fx, bag: x.bag };
 }
 
 // ---- the players: one planner, different depth
@@ -86,11 +89,15 @@ function play(j) {
     if (sol) for (const i of G.open()) { const s = G.S.slots[i]; for (let p = 1; p < s.length; p++) if (G.V(s[p - 1]) === G.V(s[p]) + 1) v += 7; } // a tidy staircase is hardly a mess
     if (qk) { const r = G.runLen(G.S.slots[4]); v += r * r * .4; }
     return v; };
-  const item = a => { const s = G.S.slots[a.i]; G.S.it[a.k]--; if (a.k === 'dyna') G.S.slots[a.i] = []; else if (a.k === 'flip') s.reverse(); else if (a.k === 'melt') { const m = Math.min(...s.map(G.V)); G.S.slots[a.i] = s.map(() => m); }
+  const item = a => { const s = G.S.slots[a.i]; G.S.it[a.k]--; if (a.k === 'resort') resort(); else if (a.k === 'dyna') G.S.slots[a.i] = []; else if (a.k === 'flip') s.reverse(); else if (a.k === 'melt') { const m = Math.min(...s.map(G.V)); G.S.slots[a.i] = s.map(() => m); }
     else { const run = s.splice(a.b, a.n); G.S.slots[a.t].push(...run); } };
+  const resort = () => { const at = G.open().filter(i => !G.frozen(i)), by = {}, ch = []; for (const i of at) { for (const c of G.S.slots[i]) (by[c] ||= []).push(c); G.S.slots[i] = []; }
+    for (const v in by) while (by[v].length) ch.push(by[v].splice(0, G.CAP));
+    ch.sort((a, b) => b.length - a.length); for (const c of ch) while (c.length) { const t = at.filter(i => G.roomOf(i) > 0).sort((a, b) => G.S.slots[a].length - G.S.slots[b].length)[0]; G.S.slots[t].push(...c.splice(0, G.roomOf(t))); } };
   const act = a => { if (a.m) G.doMove(...a.m); else if (a.k) item(a); else G.doDeal(); settle(); };
   const moves = () => useful(G, legalMoves(G)).map(m => ({ m }));
   const items = () => { const out = []; for (const k in G.S.it) if (G.S.it[k] > 0) for (const i of G.open()) { const s = G.S.slots[i]; if (s.length < 2 || G.frozen(i)) continue;
+    if (k === 'resort') { out.push({ k, i }); break; }
     if (k !== 'pluck') { out.push({ k, i }); continue; }
     for (let b = 0; b < s.length;) { let e = b; while (e < s.length && G.V(s[e]) === G.V(s[b])) e++; if (e < s.length) for (const t of G.open()) if (t !== i && G.roomOf(t) >= e - b && (!G.S.slots[t].length || G.top(G.S.slots[t]) === G.V(s[b])) && !G.blocked(i, t)) out.push({ k, i, b, n: e - b, t }); b = e; } } return out; };
   const S1 = f => { const S0 = G.S; G.setRng(DUMMY); try { return f(S0); } finally { G.S = S0; G.setRng(G.rng); } };
@@ -109,7 +116,7 @@ function play(j) {
     if (G.isOver()) { const a = bestOf(items(), -Infinity); if (!a) { end = 'full'; break; } act(a); continue; }
     let a = null;
     if (since < 80) { const ms = miss && rnd() < miss ? moves() : []; if (ms.length) { a = ms[Math.floor(rnd() * ms.length)]; q = []; } else { if (!q.length) q = plan() || []; a = q.shift(); } }
-    if (!a && fill() > .6) a = bestOf(items(), val() + 40);
+    if (!a && fill() > .6) a = bestOf(items().filter(a => a.k !== 'resort'), val() + 40); // the re-sort waits until the board is full
     if (!a && !G.canDealNow()) { a = since < 160 ? bestOf(moves().concat(items()), -Infinity) : null; if (!a) { end = 'full'; break; } }
     if (a?.m || a?.k) { mv++; since++; } else { a = {}; since = 0; q = []; }
     act(a);
