@@ -456,3 +456,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **Bomb coin back** (Dec 27 2026, Matt): sold from chapter 3 ($6), with its own picture. Trays it hits shake and throw sparks. If it empties a Sticky tray, that tray lets go.
 
 **Phone view on a computer** (Dec 27 2026, Matt: desktop looks different, with its faded edges): a real phone-sized frame instead of more CSS, so sizes, sheets and edges are the phone's own. No key letters in it; the keys still work. The page is stopped just after `<body>`: stopped in the head, Chrome never paints it.
+
+**Moves cost** (Dec 27 2026, Matt, after Clank!): deals are how the temple hits back, moves are the noise that makes it hurt. Gold, not HP, because the shop wants it too. The price sits on the Deal button and is paid in one go; paying per tap would feel like a fine. Boss fights only, behind a switch.

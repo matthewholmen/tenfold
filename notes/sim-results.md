@@ -393,7 +393,7 @@ At most so many moves between two deals. Plain 3 × 3 board, 5 numbers, make fou
 - The bots don't try to save moves, so a person would probably do better than this.
 
 ## Noise: moves raise the price of the next deal (Dec 27 2026, `tools/sim/noise.js`)
-Matt's idea, after Clank!: you're fighting the temple. Boss fights only. After some free moves each one adds to the price of the next deal, a merge takes some off, and a deal past the boss's limit adds $5, then $10, $20… You pay when you deal; can't pay = the run is over. It replaces the button that sells deals and the bigger piles. Nothing is in the game.
+Matt's idea, after Clank!: you're fighting the temple. Boss fights only. After some free moves each one adds to the price of the next deal, a merge takes some off, and a deal past the boss's limit adds $5, then $10, $20… You pay when you deal; can't pay = the run is over. It replaces the button that sells deals and the bigger piles. Built on dev the same day, off by default: gentle in acts 1 and 2, harsh in act 3 (config `built` plays the page's own rule).
 
 205 boss fights a cell (chapters 2, 3, 4, 5, 7, 9, 11, 13), the same boards for every rule, arriving with about $48 (the bot kept $20 back in the shop). Free moves / $ a move / $ off a merge / first deal past the limit.
 

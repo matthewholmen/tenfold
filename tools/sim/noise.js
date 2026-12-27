@@ -6,12 +6,11 @@
 //   node tools/sim/noise.js --make starts.json [--ch 2,4,7] [--runs 16] [--save 15]   play up to each boss and keep the board; --save: cash the bot won't spend in the shop
 //   node tools/sim/noise.js --from starts.json --configs "today;15/1/3/5;12/1/4/5" [--care 0,8] [--cash 20,40] [--budget 50] [--by] [--limit 40]
 // Every config plays the same boards. --care = what a dollar of price is worth to the bot's board score (0 = it doesn't know about noise). --cash replaces
-// the cash it arrived with. --by = a row per chapter. RULES_HTML=… = another copy of the page.
+// the cash it arrived with. --by = a row per chapter. The config `built` is the rule as the page has it (NOISE, LATE).
 const { fork } = require('child_process'), fs = require('fs');
 const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal } = require('./play.js'), bots = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const PATCH = [['  S.fz=-1;if(C.lvl)S.mvs++;', '  S.fz=-1;S.nz=(S.nz||0)+1;if(C.lvl)S.mvs++;'], ['S.merges++;S.streak++;', 'S.merges++;S.nm=(S.nm||0)+1;S.streak++;']];
-const load = seed => { const G = loadRules({ seed, patches: PATCH }); G.C = { ...G.modeCfg('campaign'), cfgv: 3 }; G.shapeCfg(); return G; };
+const load = seed => { const G = loadRules({ seed }); G.C = { ...G.modeCfg('campaign'), cfgv: 3 }; G.shapeCfg(); return G; };
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 const kit = k => ({ cash: Math.min(60, 10 * k), items: { hammer: 1, up: 1, ...(k > 4 ? { sort: 1, swap: 1 } : {}) } }); // chapKit() in the page
 
@@ -31,8 +30,8 @@ function make(j) {
 }
 function fight(j) {
   const G = load(j.st.s * 977 + j.st.ch), st = j.st; G.S = JSON.parse(st.S); if (j.cash != null) G.S.cash = j.cash;
-  const today = j.c === 'today', [free, per, disc, over] = today ? [] : j.c.split('/').map(Number), L0 = G.S.level, cash0 = G.S.cash;
-  const price = (S = G.S) => today ? 0 : Math.max(0, Math.ceil(((S.nz || 0) - free) * per - disc * (S.nm || 0))) + (S.dealsLv >= G.par(S) ? over * 2 ** S.xd : 0);
+  const today = j.c === 'today', built = j.c === 'built', [free, per, disc, over] = today || built ? [] : j.c.split('/').map(Number), L0 = G.S.level, cash0 = G.S.cash;
+  G.setMovesCost(built ? 1 : 0); const price = (S = G.S) => today ? 0 : built ? G.dealCost() : Math.max(0, Math.ceil(((S.nz || 0) - free) * per - disc * (S.nm || 0))) + (S.dealsLv >= G.par(S) ? over * 2 ** S.xd : 0);
   G.noise = today || !j.care ? null : () => G.S.level !== L0 ? 0 : (p => j.care * p + (p > G.S.cash ? 400 : 0))(price()); // bots.js takes it off the score
   const bot = bots.BOTS[j.bot](st.s), r = { bought: [], choices: 0, wide: 0 }, o = { c: j.c, care: j.care, cash: j.cash, ch: st.ch, boss: st.boss, s: st.s, cash0, deals: 0, mv: 0, paid: 0, max: 0, pn: 0, po: 0, prices: [] };
   let since = 0;
@@ -45,8 +44,8 @@ function fight(j) {
     if (a.type === 'deal') {
       const out = S.dealsLv >= G.par(S);
       if (today) { if (out) { const c = G.xdCost(); if (G.doXd()) { o.paid += c; o.max = Math.max(o.max, c); } else o.late = 1; } }
-      else { const p = price(); if (p > S.cash) { o.end = 'broke'; o.short = p - S.cash; o.bl = out ? 1 : 0; return o; } const x = out ? over * 2 ** S.xd : 0; o.pn += p - x; o.po += x; S.cash -= p; o.paid += p; o.max = Math.max(o.max, p); o.prices.push(p); if (out) S.xd++; }
-      o.deals++; since = 0; apply(G, a); G.S.nz = G.S.nm = 0; // a merge the deal itself makes doesn't count
+      else { const p = price(); if (p > S.cash) { o.end = 'broke'; o.short = p - S.cash; o.bl = out ? 1 : 0; return o; } const x = built ? 0 : out ? over * 2 ** S.xd : 0; o.pn += p - x; o.po += x; if (!built) S.cash -= p; o.paid += p; o.max = Math.max(o.max, p); o.prices.push(p); if (out && !built) S.xd++; }
+      o.deals++; since = 0; apply(G, a);
     } else { since++; if (a.type === 'move') o.mv++; apply(G, a); }
   }
 }

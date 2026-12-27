@@ -32,7 +32,7 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
   'CHARMS', 'HAZ', 'TRAPS', 'isTrap', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'shutWhy', 'dealTick', 'sortGroove', 'sortBoard', 'waits', 'hzTurn', 'staged', 'doSell', 'hasC',
   'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'keepOut', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset',
-  'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'campForce', 'campJump', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'canOff', 'canBreak', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'RUNHARD', 'RUNWIN', 'takeDoor', 'fork', 'wayOf', 'hardOf', 'campDoors', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'fireAt', 'ignite',
+  'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'campForce', 'campJump', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'canOff', 'canBreak', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'RUNHARD', 'RUNWIN', 'takeDoor', 'fork', 'wayOf', 'hardOf', 'campDoors', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'dealCost', 'priced', 'canPay', 'fireAt', 'ignite',
   'LVFX', 'LVGOAL', 'LVCHARMS', 'fixLevel', 'newLevel', 'lvlCfg', 'lvlStart', 'lvlEnd', 'lvlDone', 'gone', 'nbrs', 'rowOf', 'lvlRoad', 'lvlTime', 'grab', 'lvlNext'];
 
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
@@ -53,6 +53,7 @@ return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join
   get S(){return S}, set S(v){S=v},
   get C(){return C}, set C(v){C=v},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},
+  setMovesCost(v){if(typeof MOVESCOST!=='undefined')MOVESCOST=v},
   setRng(f){rng=f}};`;
   const G = new Function(body)();
   // G.rng is the game's own random stream. Bots that look ahead swap in a dummy (G.setRng) and put this back,

@@ -3,6 +3,10 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
+- [ ] **Moves cost**, dev (Dec 27). Menu → Moves cost → On, then any boss. Then note:
+  - Is a climbing price tense, or just nagging?
+  - Do you plan more, or stop tidying?
+  - Do you save cash in the shop for the boss?
 - [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
 - [ ] **Spikes and the Thorn**, dev (Dec 27). Menu → Modes → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
   - Can you tell which corners are up, also at the back behind a full pile?
@@ -66,7 +70,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Decided (Matt, Dec 27 2026)
 - **A run is one life.** *Claude:* and one act long; the length isn't settled.
-- **Moves and deals are one system** (Matt's idea, after Clank!): in boss fights moves raise the price of the next deal, merges lower it, deals past the limit cost a lot, and if you can't pay the run ends. Gold is your life. Replaces the button that sells deals and the bigger piles. Simmed Dec 27 ([sim-results.md](sim-results.md)), not built. *Claude:* 12 free moves, $1 a move, $3 off a merge, $5 / 10 / 20 past the limit; harsher deeper down (8 free, $2 a move).
+- **Moves and deals are one system** (Matt's idea, after Clank!): in boss fights moves raise the price of the next deal, merges lower it, deals past the limit cost a lot, and if you can't pay the run ends. Gold is your life. Replaces the button that sells deals and the bigger piles. Simmed ([sim-results.md](sim-results.md)) and built on dev Dec 27, off by default. 12 free moves, $1 a move, $3 off a merge; act 3: 8 free, $2 a move. One life isn't built: a loss still restarts the chapter.
 - **Extra obstacles for cash are what Challenges are** (Matt): one system, not two. Challenges aren't in the campaign yet.
 - **Move limit:** worth testing. Simmed Dec 27 ([sim-results.md](sim-results.md)): 12 to 15 moves a deal is where it starts to matter. *Claude:* try 15 as one boss, not everywhere.
 - **Wired trays:** good, for later. **Glass look:** paused.
