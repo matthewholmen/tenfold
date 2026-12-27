@@ -15,7 +15,6 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tenfold">
 <meta name="theme-color" content="#fffbe8">
@@ -445,8 +444,7 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 #news .gems{margin:6px 0 14px}#news .gems{grid-template-columns:repeat(var(--n),minmax(0,44px))}
 /* the map: the picture scrolls, the rest stays put */
 #way .card{height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#way h2{margin:0}#waym{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;border-radius:12px;border:2px solid var(--line);background:#020208}#waym svg{display:block;width:100%;height:auto}#waym text{font-family:Skranji,'DM Sans',sans-serif;font-weight:700}#waym [data-n]{cursor:pointer}
-#way.auto .wd{animation:wd .7s .15s backwards}#way.auto .wl{animation:wd .5s .9s backwards}#way.auto .wn{stroke-dasharray:1;animation:wn .7s .5s backwards}
-@keyframes wd{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.18);opacity:1}}@keyframes wn{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
+
 /* the menu: picture tiles */
 .mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:12px 4px 8px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;line-height:1.15;text-align:center}
@@ -534,7 +532,6 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
   <div class="th"><h2 id="wayh">The way down</h2><button id="wayx" aria-label="Close">×</button></div>
   <div id="waym" tabindex="0"></div>
   <div class="dtl" id="wayd" aria-live="polite"></div>
-  <button class="big deal" id="waygo">To the doors</button>
 </div></div>
 <div class="modal sheet" id="book"><div class="card">
   <div class="th"><h2 id="bookh">Guide</h2><button id="bookx" aria-label="Close">×</button></div>
@@ -859,7 +856,7 @@ function payDoor(b,w,msg){
   if(tk&&!traysFull()){S.tb=[...S.tb,tk];msg.push({ic:tk,t:`${winName(w)} to use`,d:`Tap it under the board, then tap a tray. It works for ${RUNP.dur} deals.`})}
   else if(kd==='Item'&&itemsHeld()<itemMax()){S.items[w]++;msg.push({ic:w,t:SHOP[w][1],d:SHOP[w][2]})}
   else if(kd==='Charm'&&S.charms.length<3&&!hasC(w)){S.charms=[...S.charms,w];msg.push({ic:w,t:SHOP[w][1],d:SHOP[w][2]})}
-  else{S.cash+=n;msg.push({ic:'lucky',t:`+$${n}`,d:n===w?'The prize behind this door.':'You had no room for the prize, so you get cash.'})}}
+  else{S.cash+=n;msg.push({ic:'lucky',t:`+$${n}`,d:n===w?'The prize behind this door.':'You had no room for the prize, so you get cash.',nr:n!==w})}}
 const winText=()=>{const w=C.run?S.rn[chIdx(S.level)].w:S.dw;return C.run?w?`: ${canGain()?'new tray + ':''}${winName(w)}`:' a new tray':w&&w!=='groove'?`${typeof w==='number'?'':':'} ${winName(w)}`:canGain()?' a new tray':' $8'}; // "… to win" + this
 const itemMax=()=>C.run?RUNP.items:ITEMMAX, traysFull=()=>S.tb.length>=RUNP.trays;
 const canPlace=i=>i!==TR&&isOpen(i)&&!frozen(i)&&!S.ench[i];
@@ -921,11 +918,10 @@ function bossStart(msg){
   if(b==='frost')freezeOne(msg,[]); // the Frost starts with one groove already frozen
   if(b==='fire')ignite();
 }
-// news for the level S.level has just reached (the goal) and, at a chapter's start, the chapter
+// news for the level S.level has just reached: its goal. A chapter starts without a card (the door named its boss, the shop shows the rule)
 function chapIntro(){
-  const k=chIdx(S.level), c=chap(S.level), rows=[];
-  if(S.level===1)return []; // the first level teaches with the hint line, not a card
-  if(!lvIn(S.level))rows.push({ic:c.b,red:1,t:`Chapter ${k+1}: ${BOSS[c.b][0]}`,d:BOSS[c.b][1]});
+  const rows=[];
+  if(!lvIn(S.level))return []; // the first level of the game teaches with the hint line, not a card
   rows.push({ic:'v:'+goalV(),t:campGoal(),d:`Level ${lvIn(S.level)+1} of ${CHL}`,lo:2}); // lo: the first rows to go when a card would have more than 3 (1, then 2)
   if(S.level===2)rows.push({ic:'deal',t:'Deal',d:'Tap Deal to drop new coins onto your trays.'});
   return rows;
@@ -967,18 +963,18 @@ function endChap(msg,beat){
   if(chIdx(S.level)>=CHAPS.length){const n=chIdx(S.level)-CHAPS.length, was=n?S.eb[n-1]:CHAPS.at(-1).b;S.eb=S.eb.slice(0,n);S.eb[n]=pick(Object.keys(BOSS).filter(x=>x!==was))}
   // a new kind of special tray joins the pool: one plain open tray becomes one
   const nk=chIdx(S.level)?Object.keys(CENCH).find(e=>CENCH[e]===chIdx(S.level)+1):'', free=open().filter(i=>!S.ench[i]);
-  if(nk&&!C.run&&C.ench&&free.length&&!S.pick.includes(nk)&&!S.ench.includes(nk)){S.ench[pick(free)]=nk;msg.push({ic:nk,t:`Special tray: ${hzNameOf(ENCH[nk][0])}`,d:ENCH[nk][2]})}
+  if(nk&&!C.run&&C.ench&&free.length&&!S.pick.includes(nk)&&!S.ench.includes(nk)){S.ench[pick(free)]=nk;msg.push({ic:nk,nk:1,t:`Special tray: ${hzNameOf(ENCH[nk][0])}`,d:ENCH[nk][2]})}
   fillPile();
   if(C.shop)S.shop={...newShop(),bt:1}; // bt: between chapters. The board stays empty until you leave (campGo)
   delete S.dr;S.ck=null; // the checkpoint: before the doors and the shop, so a retry can take the other door and spend the same cash another way
   if(S.shop&&(C.run||fork(chIdx(S.level)))){drawDoors(chIdx(S.level));S.dr=1}
   if(!C.run)S.ck=JSON.stringify(S);
-  if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room (2: and the map has been shown). The way on is the door (a retry starts at the two doors, or behind it if there's only one)
+  if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room The way on is the door (a retry starts at the two doors, or behind it if there's only one)
 }
 // a chapter's opening board: two deals' worth of coins
 function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];return d}
 // leaving the shop between chapters: the next chapter starts
-function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:chapIntro()}}
+function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
 // Campaign's level-ups: the goal is met, so go up a level (several, if one merge made enough)
 function campUps(r){
   const msg=[];if(C.run&&S.won)return msg;
@@ -997,7 +993,7 @@ function campUps(r){
 // back to the start of this chapter (a lost chapter): a new random opening board. Chapter 1 starts from the fixed board.
 function campRetry(){
   const k=S.ck;if(!k)return null;
-  S=norm(JSON.parse(k));S.ck=k;S.over=false;lvAdd=null;if(S.dr)S.dr=2;
+  S=norm(JSON.parse(k));S.ck=k;S.over=false;lvAdd=null;
   if(S.shop?.bt)return {add:{},msg:[]}; // back in the shop, with the cash and offers you had
   return {add:S.level>1?openDeal():{},msg:chapIntro()};
 }
@@ -1505,14 +1501,12 @@ const SHOP={
 const BAGK=['less','more','retire','short','gval','echo'];
 const bagKey=k=>{const [t,v]=k.split(':');return [t,+v]};
 const retired=()=>Object.values(S.vb).filter(b=>b.r).length;
-// The campaign's shop sells less, but more at once (Dec 22 2026): items and special coins come in twos.
-const TWO=2, RARE={all:.15}; // rare offers: the chance a campaign shop has one. Sold singly, never while you hold one
-const itemN=k=>C.camp&&!C.run&&!RARE[k]?TWO:1, two=k=>C.camp&&!RARE[k]&&(SHOP[k][0]==='Item'&&!C.run||SHOP[k][0]==='Coin'); // a Random run sells items one by one
-const itemsFull=k=>C.camp&&itemsHeld()+itemN(k)>itemMax();
+const RARE={all:.15}; // rare offers: the chance a campaign shop has one, never while you hold one
+const itemsFull=()=>C.camp&&itemsHeld()>=itemMax();
 const trayKey=k=>k.startsWith('tr_')?k.slice(3):''; // a special tray on sale or in hand: 'tr_gold'
 function offerOf(k){
   const tk=trayKey(k);if(tk)return ['Tray',hzNameOf(ENCH[tk][0]),ENCH[tk][2],RUNTRAY[tk]];
-  if(!k.includes(':')){const o=SHOP[k];return two(k)?[o[0],`${o[1]} ×${TWO}`,o[2].replace(/ Dealt once a level\.$/,' Both dealt every level.'),Math.ceil(o[3]*1.5)]:o}
+  if(!k.includes(':'))return SHOP[k];
   const [t,x]=k.split(':'), v=+x, m=mz(v);
   return t==='less'?['Bag',`Fewer ${v}s`,`${v}s come out half as often.`,3]
     :t==='more'?['Bag',`More ${v}s`,`${v}s come out twice as often.`,2]
@@ -1539,7 +1533,7 @@ function newShop(){
   const ks=Object.keys(SHOP).filter(shopOk);
   if(C.shopall)return {offers:ks,sold:[],rr:1};
   ks.sort(()=>rng()-.5);
-  if(C.camp){ // four offers: two that last (charm, special coin, upgrade), two pairs of items
+  if(C.camp){ // four offers: two that last (charm, special coin, upgrade), two items
     const it=ks.filter(k=>SHOP[k][0]==='Item'&&!RARE[k]), last=ks.filter(k=>SHOP[k][0]!=='Item');
     if(S.charms.length>=3)last.sort((a,b)=>(SHOP[a][0]==='Charm')-(SHOP[b][0]==='Charm')); // no free slot: charms last
     if(C.run)return {offers:[...last.slice(0,2),'tr_'+pick(Object.keys(RUNTRAY)),...it.slice(0,1)],sold:[],rr:2}; // two that last, a special tray, an item
@@ -1561,10 +1555,10 @@ function doBag(k){
 // buy shop offer n; false if it's sold, too dear, or (a charm) every slot is full
 function doBuy(n){
   const sh=S.shop,k=sh.offers[n],kind=offerOf(k)[0],price=cost(k);
-  if(sh.sold.includes(n)||S.cash<price||k==='groove'&&!canGain()||k==='ench'&&!canEnch()||kind==='Charm'&&S.charms.length>=3||kind==='Item'&&itemsFull(k)||kind==='Tray'&&traysFull())return false;
+  if(sh.sold.includes(n)||S.cash<price||k==='groove'&&!canGain()||k==='ench'&&!canEnch()||kind==='Charm'&&S.charms.length>=3||kind==='Item'&&itemsFull()||kind==='Tray'&&traysFull())return false;
   S.cash-=price;sh.sold.push(n);
-  if(kind==='Item')S.items[k]+=itemN(k);
-  else if(kind==='Coin')for(let q=C.camp?TWO:1;q--;){S.bag[k]++;S.pile.push(k)}
+  if(kind==='Item')S.items[k]++;
+  else if(kind==='Coin'){S.bag[k]++;S.pile.push(k)}
   else if(kind==='Tray')S.tb=[...S.tb,trayKey(k)];
   else if(kind==='Charm')S.charms.push(k);
   else if(k==='parx')S.parx++;
@@ -2187,20 +2181,27 @@ function tell(m){
   const rows=m.filter(x=>typeof x==='object'), txt=m.filter(x=>typeof x==='string');
   if(rows.length){
     hiScore();
+    if(C.camp&&S.shop?.bt){ // a chapter is over: a short message over the room, no card to close
+      if(S.won!==1)toast(overText(rows),2800);
+      const S0=S;setTimeout(()=>{if(S===S0)between()},still?60:1400);return}
     if(clean()&&rows.every(x=>x.lv||x.lo)&&lvIn(S.level))return; // only a new goal and some cash: the header shows both
     if(rows.every(x=>x.lv))txt.push(...rows.map(x=>x.t));
     else{news=(news||[]).concat(rows);const mine=news;setTimeout(()=>{if(news===mine){newsT=Date.now();drawNews()}},clean()&&!still?1300:650)}
   }
   if(txt.length)toast(txt.join(' · '));
 }
+// how the boss went, in one line: who won, the prize, and all the cash you got (a new tray is said by the hint that asks where to put it)
+function overText(rows){
+  const h=rows.find(x=>x.lo===3), cash=rows.reduce((n,x)=>n+ +(/\+\$(\d+)$/.exec(x.t)?.[1]||0),0), won=rows.filter(x=>!x.lo&&!x.g&&!x.nk&&x.ic!=='lucky').map(x=>x.t.replace(/ to use$/,''));
+  return [h?.t.replace(/: \+\$\d+$/,''),h?.red?'No reward':'',...won,rows.some(x=>x.nr)?'No room for the prize':'',cash?`+$${cash}`:''].filter(Boolean).join(' · ')}
 // Campaign cards hold at most 3 rows. Only rows marked lo can go: cash and shop first (1), then the goal, which the header shows anyway (2),
 // then "You beat…" (3). A row that explains a new tray, boss, obstacle or groove choice is never dropped, even if that leaves 4.
 function campRows(rows){rows=rows.slice();for(let lo=1;lo<=3;lo++)while(rows.length>3){const k=rows.findIndex(x=>x.lo===lo);if(k<0)break;rows.splice(k,1)}return rows}
 function drawNews(){
   const on=!!news&&!S.over&&S.won!==1;$('news').classList.toggle('on',on);if(!on)return;
-  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New tray':S.shop?.bt?`Chapter ${chIdx(S.level)} is over`:C.camp?`Chapter ${chIdx(S.level)+1}${lvIn(S.level)?`, level ${lvIn(S.level)+1}`:''}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':S.dr&&roomOn()?'Continue':S.shop?.bt?'Go to the shop':C.camp?'Play':'Play on';
+  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New tray':C.camp?`Chapter ${chIdx(S.level)+1}${lvIn(S.level)?`, level ${lvIn(S.level)+1}`:''}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':C.camp?'Play':'Play on';
   const goalIn=clean()&&news.some(x=>x.lo===2);
-  $('newsl').innerHTML=(goalIn?goalRow(goalV(),goalN(),0):'')+(C.camp?campRows(news.filter(x=>!x.lv&&!(goalIn&&x.lo===2))):news.filter(x=>!x.lv)).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${C.camp?x.t.replace(/^Chapter \d+: /,''):x.t}</strong><span>${x.d}</span></div></div>`).join('');
+  $('newsl').innerHTML=(goalIn?goalRow(goalV(),goalN(),0):'')+(C.camp?campRows(news.filter(x=>!x.lv&&!(goalIn&&x.lo===2))):news.filter(x=>!x.lv)).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${x.t}</strong><span>${x.d}</span></div></div>`).join('');
   $('newss').textContent=bm||C.camp?'':scoreLine();
   $('newsshop').style.display=S.shop&&!S.shop.bt&&!S.pick.length?'':'none';
 }
@@ -2210,7 +2211,7 @@ const newsOn=()=>$('news').classList.contains('on');
 $('newsgo').onclick=closeNews;
 $('newsshop').onclick=()=>{if(closeNews())openShop()};
 // The shop fits one screen: offers and what you own are pictures, and one panel (#shopd) says what the picked one does, with its button.
-// offer = the offer picked, own = something of yours picked ('i:hammer', 'c:piggy', 'b:lucky'), else the panel names the next boss
+// offer = the offer picked, own = something of yours picked ('i:hammer#0', 'c:piggy', 'b:lucky'; #n = which slot, since you can hold several of an item), else the panel names the next boss
 let own='';
 const dtl=(pic,name,sub,text,btn='')=>`<div class="dp">${pic}</div><div class="dt"><strong>${name}${sub?`<small>${sub}</small>`:''}</strong><span>${text}</span></div>${btn}`;
 function drawShop(){
@@ -2221,29 +2222,29 @@ function drawShop(){
   if(!sh||!shopOn)return;
   $('shopc').textContent='$'+S.cash;
   $('shopgo').textContent=sh.bt?`Chapter ${chIdx(S.level)+1}`:'Done';
-  const pic=k=>trayKey(k)?enchTile(trayKey(k)):SHOP[k]?.[0]==='Coin'?coinIcon(DECK[k],2):ico(k), fullOf=k=>{const t=offerOf(k)[0];return t==='Charm'&&S.charms.length>=3||t==='Item'&&itemsFull(k)||t==='Tray'&&traysFull()};
+  const pic=k=>trayKey(k)?enchTile(trayKey(k)):SHOP[k]?.[0]==='Coin'?coinIcon(DECK[k],2):ico(k), fullOf=k=>{const t=offerOf(k)[0];return t==='Charm'&&S.charms.length>=3||t==='Item'&&itemsFull()||t==='Tray'&&traysFull()};
   $('offers').style.setProperty('--c',sh.offers.length>4?3:2);
   $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name]=offerOf(k), sold=sh.sold.includes(n), poor=S.cash<cost(k);
     return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${!sold&&(poor||fullOf(k))?' no':''}${RARE[k]?' rare':''}" data-o="${n}"${sold?' disabled':''} aria-label="${name}, ${KINDW[kind]||kind}, ${sold?'sold':'$'+cost(k)}">${pic(k)}<strong>${name}</strong><i>${sold?'Sold':'$'+cost(k)}</i></button>`}).join('');
   // what you own: item slots, then charm slots (round); a Random run adds its tray slots
-  const slot=(a,k,c='')=>k?`<button class="sl${c}${own===a+k?' on':''}" data-own="${a+k}" aria-label="${offerOf(k)[1].replace(/ ×2$/,'')}">${pic(k)}</button>`:`<i class="sl${c} empty"></i>`, row=(t,h)=>`<div class="or"><small>${t}</small>${h}</div>`;
+  const slot=(a,k,c='',n='')=>k?`<button class="sl${c}${own===a+k+n?' on':''}" data-own="${a+k+n}" aria-label="${offerOf(k)[1]}">${pic(k)}</button>`:`<i class="sl${c} empty"></i>`, row=(t,h)=>`<div class="or"><small>${t}</small>${h}</div>`;
   const its=ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)), bag=Object.keys(S.bag).filter(k=>S.bag[k]);
-  $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n])).join('')):'')+(C.run?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n])).join('')):'')
+  $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n],'','#'+n)).join('')):'')+(C.run?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n],'','#'+n)).join('')):'')
     +(C.charms?row('Charms',[0,1,2].map(n=>slot('c:',S.charms[n],' rd')).join('')+(C.run?bag.map(k=>slot('b:',k)).join(''):'')):'')+(bag.length&&!C.run?row('Coins',bag.map(k=>slot('b:',k)).join('')):'');
-  const k=offer>=0?sh.offers[offer]:own.slice(2), nb=C.camp?chap(S.level).b:adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
+  const k=offer>=0?sh.offers[offer]:own.slice(2).split('#')[0], nb=C.camp?chap(S.level).b:adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
   $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need $'+cost(k):'Buy'}</button>`)
-    :own?dtl('',offerOf(k)[1].replace(/ ×2$/,''),own[0]==='b'?'×'+S.bag[k]:'',own[0]==='c'?CHARMS[k][1]:offerOf(k)[2],own[0]==='b'?'':own[0]==='c'?`<button class="act" data-sell="${k}">Sell $${sellPrice(k)}</button>`:`<button class="act" data-drop="${k}">Drop</button>`)
+    :own?dtl('',offerOf(k)[1],own[0]==='b'?'×'+S.bag[k]:'',own[0]==='c'?CHARMS[k][1]:offerOf(k)[2],own[0]==='b'?'':own[0]==='c'?`<button class="act" data-sell="${k}">Sell $${sellPrice(k)}</button>`:`<button class="act" data-drop="${k}">Drop</button>`)
     :nb?dtl(ico(nb),BOSS[nb][0],'Next boss',BOSS[nb][1]):'<span>Tap something to see what it does.</span>';
   const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?'$'+rc:'Free');$('reroll').setAttribute('aria-label',rc?`New offers for $${rc}`:'New offers, free');$('reroll').disabled=S.cash<rc;
 }
 function openShop(){if(!S.shop||S.over)return;if(atDoor())return goDoor();if(S.pick.length)return toast('Open your new tray first');shopOn=true;offer=-1;own='';shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
-// between two chapters: the map (once), the doors, then the shop. The shop is a stop of its own: it opens by itself once the cards are read and a new tray is placed
-function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn||wayOn())return;if(S.dr===1)return openWay(true);if(S.dr){if(atDoor())return;delete S.dr}openShop()}
-// The map (Dec 26 2026, step 6 of notes/descent-plan.md): the tunnel you've dug, a row per chapter. It opens from the menu, and by itself between
-// two chapters, before the doors (S.dr 1 → 2). Everything on it comes from the save: the bosses you took (chap()), the doors they stood behind (S.fk;
+// between two chapters: place a new tray, the doors, then the shop, which opens by itself
+function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn||wayOn())return;if(S.dr){if(atDoor())return;delete S.dr}openShop()}
+// The map (Dec 26 2026, step 6 of notes/descent-plan.md): the tunnel you've dug, a row per chapter. It opens from the menu.
+// Everything on it comes from the save: the bosses you took (chap()), the doors they stood behind (S.fk;
 // a save from before that has none, then the other door is blank), and the rooms (roomAt). Below where you are it's all question marks.
 const ROOMN=['The Ruins','The Temple','The Deep','The Machine','The Core','The Other Side'], ROCK=[['#8d6a5a','#785548'],['#4d3a78','#3f2f66'],['#1f5563','#174452'],['#39454f','#2c363f'],['#16204a','#0f1636'],['#07060f','#07060f']];
-let wayAuto=false, wayAt=null; // opened by itself; the door tapped: [row, 0 or 1]
+let wayAt=null; // the door tapped: [row, 0 or 1]
 const wayOn=()=>$('way').classList.contains('on');
 // one row per chapter: b = its bosses (null = not known), on = the one you took (-1 = still to choose), st = past, now, next (behind the doors in front of you) or far
 function wayRows(){
@@ -2299,18 +2300,13 @@ function wayNote(){
   return S.dr?dtl('',`Chapter ${k+1}`,ROOMN[roomAt(k,C.run)],w.b.length>1?'Two doors lead on. Each one has a different boss.':`One door leads on. ${BOSS[b][0]} waits there.`)
     :dtl(ico(b),`Chapter ${k+1}`,ROOMN[roomAt(k,C.run)],`You’re here. ${BOSS[b][0]} waits at the end.`)}
 function drawWay(){$('waym').innerHTML=wayArt(wayRows());$('wayd').innerHTML=wayNote()}
-function openWay(auto){
-  wayAuto=!!auto;wayAt=null;$('wayh').textContent=C.run?'This run':'The way down';$('wayx').style.display=auto?'none':'';$('waygo').style.display=auto?'':'none';
-  $('waygo').textContent=S.drs?'To the doors':atDoor()?'To the door':'Go to the shop';$('way').classList.toggle('auto',wayAuto);$('way').classList.add('on');wayT=Date.now();drawWay();
-  const m=$('waym'), sc=m.firstElementChild.clientHeight/m.firstElementChild.viewBox.baseVal.height, to=r=>(WY0+r*WRH+38)*sc-m.clientHeight*.5, k=chIdx(S.level);
-  m.scrollTop=to(auto?k-1:k);if(auto)setTimeout(()=>{if(wayOn())m.scrollTo({top:to(k),behavior:still?'auto':'smooth'})},still?0:500)}
-let wayT=0;
-function closeWay(){
-  if(!wayOn()||wayAuto&&Date.now()-wayT<350)return;$('way').classList.remove('on');$('waym').innerHTML='';
-  if(wayAuto){wayAuto=false;if(S.dr===1)S.dr=2;save();between()}}
-$('wayx').onclick=$('waygo').onclick=()=>closeWay();
+function openWay(){
+  wayAt=null;$('wayh').textContent=C.run?'This run':'The way down';$('way').classList.add('on');drawWay();
+  const m=$('waym'), sc=m.firstElementChild.clientHeight/m.firstElementChild.viewBox.baseVal.height;m.scrollTop=(WY0+chIdx(S.level)*WRH+38)*sc-m.clientHeight*.5}
+function closeWay(){if(!wayOn())return;$('way').classList.remove('on');$('waym').innerHTML='';between()} // between(): the shop may have been waiting behind it
+$('wayx').onclick=closeWay;
 $('way').onclick=e=>{if(e.target.id==='way')return closeWay();const t=e.target.closest('[data-n]');if(!t)return;
-  const n=t.dataset.n.split(',').map(Number);wayAt=wayAt&&wayAt[0]===n[0]&&wayAt[1]===n[1]?null:n;const y=$('waym').scrollTop;$('way').classList.remove('auto');drawWay();$('waym').scrollTop=y};
+  const n=t.dataset.n.split(',').map(Number);wayAt=wayAt&&wayAt[0]===n[0]&&wayAt[1]===n[1]?null:n;const y=$('waym').scrollTop;drawWay();$('waym').scrollTop=y};
 // Walking through the door (Dec 26 2026): after a boss you stand in its empty room with one door open. Tap it (or the button) and you walk into it,
 // into the next chapter's room, where the shop opens. S.dr is saved, so a reload on the way puts you back at the door. The flat board has no door
 const atDoor=()=>!!S.dr&&(roomOn()||!!S.drs)&&!S.pick.length&&S.won!==1&&!S.over&&S.slots.every(s=>!s.length); // not while the last merge still plays on the old board
@@ -2346,6 +2342,7 @@ function goDoor(){
 function closeShop(){
   if(S.shop?.bt){ // on to the next chapter: deal its board, then say what it is
     const q=campGo();shopOn=false;offer=-1;undo=null;rw=null;document.activeElement?.blur();render(q.add);save();tell(q.msg);
+    const k=C.run?'':Object.keys(CENCH).find(e=>CENCH[e]===chIdx(S.level)+1);if(k&&S.ench.includes(k)&&!(told[k]>3))toast(enchSays(k),3500); // this chapter's new special tray
     if(!autoMerge(650))checkOver();return}
   shopOn=false;offer=-1;document.activeElement?.blur();render();save();checkOver()}
 // first tap picks a card, a second tap on the picked card buys it; taps in the first 350 ms after opening are ignored
@@ -2354,7 +2351,7 @@ function buy(n){
   if(offer!==n){offer=n;own='';return render()}
   const k=S.shop.offers[n];
   if(offerOf(k)[0]==='Charm'&&S.charms.length>=3)return toast('Sell a charm first');
-  if(offerOf(k)[0]==='Item'&&itemsFull(k))return toast(C.run?`You can hold ${itemMax()} items. Drop one to make room.`:`You can hold ${ITEMMAX} items. ${RARE[k]?'Drop one to make room.':'Drop some to make room for two.'}`);
+  if(offerOf(k)[0]==='Item'&&itemsFull())return toast(`You can hold ${itemMax()} items. Drop one to make room.`);
   if(offerOf(k)[0]==='Tray'&&traysFull())return toast(`You can hold ${RUNP.trays} special trays. Drop one to make room.`);
   if(S.cash<cost(k))return toast(`You need $${cost(k)}`);
   if(k==='groove'&&!canGain())return toast('Every tray is already open');
@@ -2366,7 +2363,7 @@ $('own').onclick=e=>{const b=e.target.closest('[data-own]');if(!b)return;own=own
 $('shopd').onclick=e=>{const b=e.target.closest('.act');if(!b)return;const {sell,drop}=b.dataset;
   if(b.dataset.buy!=null)return buy(offer);
   if(sell){if(sell==='tray'&&S.tray.length)return toast('Empty the tray first');if(!doSell(sell))return;toast(`Sold ${CHARMS[sell][0]}`)}
-  else{if(!doDrop(drop))return;toast(`Dropped ${offerOf(drop)[1].replace(/ ×2$/,'')}`)}
+  else{if(!doDrop(drop))return;toast(`Dropped ${offerOf(drop)[1]}`)}
   undo=null;own='';offer=-1;render();save()};
 $('reroll').onclick=()=>{if(doReroll()){offer=-1;render();save()}};
 $('shopb').onclick=openShop;
@@ -2660,7 +2657,7 @@ function runBook(b){
   return b}
 function campBook(){
   const row=(tile,name,rule,tag,red)=>({tile,name,rule,tag,red}), coin=v=>coinIcon(v,3), ch=C.run?99:chIdx(S.level)+1; // nothing is held back in a Random run
-  const price=k=>'$'+offerOf(k)[3]+(two(k)?' for two':'');
+  const price=k=>'$'+offerOf(k)[3];
   const some=l=>{const a=l.filter(x=>x[0]<=ch).map(x=>x[1]), n=l.length-a.length;
     return n?[...a,row(UNK,'Not met yet','',n+' more')]:a}; // l = [[chapter first met in, row]]
   const shopL=(keys,mk)=>some(keys.filter(k=>SHOPCH[k]).sort((a,b)=>SHOPCH[a]-SHOPCH[b]).map(k=>[SHOPCH[k],mk(k)]));
@@ -2684,11 +2681,11 @@ function campBook(){
     grooves:['Special trays help you. Each has its own colour and rule.',
       some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2])]))],
     hazards:[`Obstacles make trays harder to use. Merges anywhere break them, one at a time: ${roomOn()?'the number':'the row of dots'} shows which is next. A boss’s obstacles stay until the chapter ends.`,some(obs)],
-    items:['One-use tools. The shop sells them in twos, except the rare one. You can hold five.',
+    items:['One-use tools from the shop. You can hold five.',
       shopL(ITEMKEYS,k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
     charms:['Always on while you hold them. Three slots; sell one in the shop for half price.',
       shopL(CHARMKEYS,k=>row(ico(k),CHARMS[k][0],CHARMS[k][1],price(k)))],
-    coins:['Special coins. The shop sells them in twos. Once you own them they’re dealt every level, on top of a pile.',
+    coins:['Special coins. Once you own them they’re dealt every level, on top of a pile.',
       shopL(Object.keys(DECK),k=>row(coin(DECK[k]),SHOP[k][1],SHOP[k][2].replace(/ Dealt once a level\.$/,''),price(k)))],
     upgrades:['Shop upgrades that change your trays and deals for the rest of the game.',
       shopL(['parx','ench'],k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
@@ -3331,7 +3328,7 @@ function tap(i,j){
   if(!S.tp){S.tp=1;if(nudge)nudge=false}
   if(S.pick.length){ // a new groove to place; Undo takes the choice back
     if(!locked().includes(i)){nope(i);return toast('Open your new tray first')}
-    undo=JSON.stringify(S);sel=-1;openGroove(i);render();save();
+    undo=JSON.stringify(S);sel=-1;openGroove(i);render();save();if(C.camp&&S.ench[i])toast(enchSays(S.ench[i]),3000);
     if(S.shop?.bt&&!S.pick.length){undo=null;const S0=S;busy=true;setTimeout(()=>{busy=false;if(S===S0)between()},still?60:600);return} // see the tray land, then the shop
     return checkOver()}
   if(!isOpen(i))return;

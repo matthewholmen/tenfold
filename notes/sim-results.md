@@ -2,6 +2,27 @@
 
 Run with `tools/sim/run.js` (see [tools/sim/README.md](../tools/sim/README.md)). Newest first.
 
+## Dec 26 2026 · Shop sells singles, and a harsher Sticky
+
+Careful bot. Whole campaign, items and special coins one at a time at base price instead of two at 1.5× (`campaign.js --runs 24`; 24 runs before, 23 after, not all of which reached the end):
+
+| | First try, all | Act 1 | Act 2 | Act 3 | Tries a chapter |
+|---|---|---|---|---|---|
+| In twos | 70% | 80% | 68% | 58% | 1.62 |
+| Singles | 71% | 76% | 80% | 49% | 1.67 |
+
+About the same; single chapters swing by more than that between runs. Cash still piles up (about $580 by chapter 13).
+
+Sticky, first-try clears (`PATCH=… campaign.js --only 2,8,11 --runs 24`, each chapter from a fresh start with no items or cash, so lower than in a full game):
+
+| | Ch 2 Beekeeper | Ch 8 Tollkeeper | Ch 11 Turnstile |
+|---|---|---|---|
+| Today | 79% | 17% | 46% |
+| Coins made by a merge stay stuck | 58% | 25% | 33% |
+| Deals also land on stuck piles | 21% | 13% | 42% |
+
+24 runs each, so differences under about 15 points say little.
+
 ## Dec 26 2026 · Two doors in the campaign
 
 Careful bot, whole campaign with retries (`node tools/sim/campaign.js --door any|easy`). After a loss it takes the other door.

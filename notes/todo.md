@@ -28,6 +28,16 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 - [ ] **Temple**, dev only: Menu → Modes → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
 
+## From the second Dec 26 notes ([notes-dec26b.md](notes-dec26b.md))
+- **Decided:** the descent is the default version from now on.
+- [x] Shop sells one at a time, not two. *Built Dec 26 on dev.*
+- [x] Fewer pop-ups between chapters: tray, doors, shop, nothing else. *Built Dec 26 on dev.* Then note: do you miss knowing which chapter you're in, or the map?
+- [ ] Sticky more punishing. *Claude: after a merge the new coins stay stuck. Simmed.*
+- [ ] One item that shuts off any obstacle.
+- [ ] Pick a name.
+- [x] Shop: only the item you tap is selected. *Dec 26, dev.*
+- [x] New thumbnail: icon and link preview in the descent's look. *Dec 26, dev; the live icon waits for the descent to ship.*
+
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
 - **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.
