@@ -719,7 +719,7 @@ const BOSS={miser:['The Miser','Dealt piles have only 1–2 coins, and one extra
   rot:['The Rot','Every 3rd move, coins in the four corners drop by one.',[5,7,9],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
   // Dec 26 2026: three bees walk round the outer trays, one tray further with every deal, and take their honey along (it was a fixed layout: corners and centre)
   bees:['The Beekeeper','Coins stick in honey. With each deal the bees carry it on.',[5,7,9],d=>{
-    const mx=(COLS-1)/2, my=(ROWS-1)/2, an=i=>Math.atan2(rowOf(i)-my,i%COLS-mx), l=open().filter(i=>edge(i%COLS,rowOf(i))).sort((a,b)=>an(a)-an(b)), n=Math.min(3,Math.floor(l.length/2)), m={};
+    const mx=(COLS-1)/2, my=(ROWS-1)/2, an=i=>Math.atan2(rowOf(i)-my,i%COLS-mx), l=open().filter(i=>edge(i%COLS,rowOf(i))).sort((a,b)=>an(a)-an(b)), n=Math.min(open().length<8?2:3,Math.floor(l.length/2)), m={};
     for(let k=0;k<n;k++)m[l[(d+Math.floor(k*l.length/n))%l.length]]='sticky';return m}],
   // Dec 24 2026: the middle column went free when the signs began to block moves (all nine signed: the bot won 17 / 4 / 0 of 24 instead of 24 / 18 / 2)
   checker:['The Checkerboard','The side columns take only odd or only even numbers.',[5,7,9],()=>layAll((c,r)=>c===0||c===COLS-1?(c+r)%2?'even':'odd':'')],
@@ -770,6 +770,8 @@ const offHelps=()=>{const it=S.items;
   for(const [k,can,use] of [['off',canOff,turnOff],['axe',canBreak,breakObs]])if(it[k]>0)for(const i of open()){if(!can(i))continue;
     const h=S.hz[i], ice=S.ice[i], o=S.off[i], c=S.clr[i];S.items={...it,off:0,axe:0};use(i);const ok=!isOver();S.off[i]=o;S.hz[i]=h;S.ice[i]=ice;S.clr[i]=c;S.items=it;if(ok)return true}
   return false};
+// the Beekeeper's honey runs over whatever lies there, so those coins are stuck at once (Matt, Dec 26 2026). After the deal has landed
+const honeyed=()=>{for(const i of open()){const h=S.hz[i];if(h?.b&&h.t==='sticky'&&S.slots[i].length)h.n=1}};
 function bossSet(d){
   const b=bossOf(S.level), m=b&&BOSS[b][3]?BOSS[b][3](d):{};
   for(const i of open())if(S.clr[i])delete m[i]; // broken with the Pickaxe
@@ -938,7 +940,7 @@ function bossStart(msg){
   const b=bossOf(S.level);
   S.hz=Array(N).fill(null);S.ice=Array(N).fill(0);S.fr=Array(N).fill(0);S.fd=0;S.th=Array(N).fill(null);S.off=Array(N).fill(null);S.clr=Array(N).fill(0);
   for(const s of S.slots)for(let p=0;p<s.length;p++)s[p]=unhide(s[p]);
-  bossSet(0);
+  bossSet(0);if(b==='bees')honeyed();
   msg.push({ic:b,red:1,t:`Boss: ${BOSS[b][0]}`,d:`${BOSS[b][1]} ${C.run&&chIdx(S.level)===RUNC.length-1?'Beat it to clear the run.':`Beat it in ${par(S)} deals to win${winText()}.`}`});
   if(b==='frost')freezeOne(msg,[]); // the Frost starts with one groove already frozen
   if(b==='fire')ignite();
@@ -1743,6 +1745,7 @@ function dealTick(){
 function doDeal(){worn=[];back=[];landed=null;noteAims();dealTick();S.shop=null;
   const ob=rollObs(), fd=S.fd;if(ob==='fd'){S.fd=1;landed={t:'fd',i:-1}}
   const add=addCoins(S);S.fd=fd;offTick();refill();S.dealsLv++;if(ob&&ob!=='fd')dropObs(ob);
+  if(bossOf(S.level)==='bees')honeyed();
   // the Frost freezes a groove at each deal (never more than 3 at once)
   if(bossOf(S.level)==='frost'&&open().filter(i=>frozen(i)||S.off[i]?.ice).length<3){
     const c=open().filter(i=>!frozen(i)&&!S.off[i]&&!S.clr[i]&&S.slots[i].length&&!primed(i));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
@@ -3406,7 +3409,7 @@ function tap(i,j){
   if(i!==TR&&sel<0&&j!=null&&j<s.length-runLen(s)&&!(fifo(i)&&j<runLen(leave(i))))return showPeek(i,j);
   if(shut(i))return gateFirst(i);
   const lk=shutWhy(i);if(lk){nope(i);nope(lk.by,'hop');return toast(lk.t==='num'?lockSays(i):lk.t==='plate'?`Locked: its plate needs ${lk.n} more coin${lk.n>1?'s':''}`:`Too heavy: the other side needs ${lk.n} more coin${lk.n>1?'s':''}`)} // coins in hand stay there
-  if(sel<0){const ns=noSource(i);if(ns&&s.length){tug(i);return toast(S.hz[i].b?'Stuck for the whole level':'Stuck until this obstacle breaks')}
+  if(sel<0){const ns=noSource(i);if(ns&&s.length){tug(i);return toast(!S.hz[i].b?'Stuck until this obstacle breaks':bossOf(S.level)==='bees'?'Stuck until the bees move on':['turnstile','toll','jester'].includes(bossOf(S.level))?'Stuck until this obstacle moves on':'Stuck for the whole level')}
     if(s.length){sel=i;render()}else if(S.off[i]&&(S.off[i].h||S.off[i].ice))toast(`${offName(S.off[i])} off for ${Math.abs(S.off[i].n)} more deal${S.off[i].n>1?'s':''}`);else if(C.lvl&&lockSays(i))toast(lockSays(i));else if(S.ench[i])toast(hz(i)?hzRule(S.hz[i]):enchSays(S.ench[i]));return}
   if(sel===i){sel=-1;render();return}
   const src=leave(sel), n=pourCount(sel,i);

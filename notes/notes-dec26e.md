@@ -14,7 +14,7 @@ Matt's answers and new notes, in order. *Claude:* marks a suggestion Matt hasn't
 - **Goals:** see below.
 - **Side numbers:** the top block has none any more. The blocks under it keep theirs, or you'd only have their colour.
 - **A full tray** has a light round its base. (First version had a light per place and a ring on the top coin: too busy.)
-- **Beekeeper:** a hive in the corner and three bees. The tray under a bee has honey. Every deal each bee flies one tray on and takes its honey along.
+- **Beekeeper:** a hive in the corner and three bees (two while fewer than 8 trays are open). Coins the honey runs over are stuck until the bees move on. The tray under a bee has honey. Every deal each bee flies one tray on and takes its honey along.
 
 ## Answers
 **Did Echo need a matching neighbour?** A match or an empty tray. With neither, you got no free coin at all, and nothing told you. The Snake no longer has that problem.
