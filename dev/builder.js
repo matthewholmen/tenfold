@@ -78,7 +78,7 @@ const PANEL={
   board:()=>pal([tile({k:'s',v:0},spot('<ellipse cx="28" cy="22" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="2"/>'),'Open tray'),tile({k:'s',v:1},spot(`<svg x="17" y="8" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830" stroke="${INK}"/></svg>`),'Locked'),
       tile({k:'s',v:2},spot('',1),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
     +num('cols','Room width',1,G.LVMAX,{note:'Big rooms are easier to play on a big screen'})+num('rows','Room depth',1,G.LVROWS)+num('cap','Coins to merge',4,14),
-  haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
+  haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.flatMap(k=>k==='spikes'?['A','B'].map(x=>tile({k:'h',v:k+x},G.curseTile(k),'Spikes '+x)):[tile({k:'h',v:k},G.curseTile(k),hname(k))]),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
     +head('Traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A trap looks like any other tray until it goes off, once. Leak and Magpie go on until merges break them. The only clue is on the back: turn the room to see it.</p>'
     +onoff('mix','Hide the traps somewhere new each game')
     +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
@@ -148,7 +148,7 @@ function trayPanel(){
     +head('Obstacle')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
-    +(t.h.t==='spikes'?seg(p+'.h.v','At the start',[[0,'Down'],[1,'Up']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
+    +(t.h.t==='spikes'?seg(p+'.h.v','Group',[[1,'A: up first'],[0,'B: down first']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=lockPanel(i);
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
   h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${coinPic(x)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
@@ -172,7 +172,8 @@ function draw(){
   c.innerHTML=pickd>=0?trayPanel():PANEL[tab]();shown=key;if(tab==='look'&&pickd<0){paint();setUp(L)}
   if(keep){c.scrollTop=keep[0];c.querySelectorAll('.pal,.ics').forEach((e,n)=>{e.scrollLeft=keep[n+1]||0})}else c.scrollTop=0;
   if(fi>=0)c.querySelectorAll('button')[fi]?.focus({preventScroll:true})}
-const says=b=>b.k==='e'?`${name(b.v)}: ${ENCH[b.v][2]}`:b.k==='h'?`${hname(b.v)}: ${b.v==='shrink'?'Holds fewer coins.':HAZ[b.v][1]}`:b.k==='c'?`${amt===99?'Fill with':plural(amt,'coin')+' of'} ${b.v}.`:({i:'Ice: the tray can’t be used until it melts.',f:'Fire: the top coins burn at the next deal.',sc:'A special coin.',s:['An open tray.','A locked tray: it opens after some merges.','No tray here at all.'][b.v],x:'Take things off.'})[b.k];
+const SPK={spikesA:'Up first, then by turns with B.',spikesB:'Down first, then by turns with A.'}; // two groups of spikes: one is up while the other is down
+const says=b=>b.k==='e'?`${name(b.v)}: ${ENCH[b.v][2]}`:b.k==='h'&&SPK[b.v]?`Spikes ${b.v.slice(-1)}: ${SPK[b.v]}`:b.k==='h'?`${hname(b.v)}: ${b.v==='shrink'?'Holds fewer coins.':HAZ[b.v][1]}`:b.k==='c'?`${amt===99?'Fill with':plural(amt,'coin')+' of'} ${b.v}.`:({i:'Ice: the tray can’t be used until it melts.',f:'Fire: the top coins burn at the next deal.',sc:'A special coin.',s:['An open tray.','A locked tray: it opens after some merges.','No tray here at all.'][b.v],x:'Take things off.'})[b.k];
 
 // ---- putting a piece on a tray. toggle = a tap (the same piece twice takes it off); a drag always puts it on
 function apply(i,b,toggle){
@@ -181,14 +182,14 @@ function apply(i,b,toggle){
   if(b.k==='s'){if(b.v===2)L.trays[i]=toggle&&t.s===2?{}:{s:2};else if(b.v===1&&!(toggle&&t.s===1)){t.s=1;t.o??=3}else{delete t.s;delete t.o}return}
   if(t.s===2)delete t.s; // anything put on an empty place brings a tray with it
   if(b.k==='e'){if(toggle&&t.e===b.v)delete t.e;else t.e=b.v}
-  else if(b.k==='h'){if(toggle&&t.h?.t===b.v)delete t.h;else t.h=newHaz(b.v)}
+  else if(b.k==='h'){const n=newHaz(b.v);if(toggle&&t.h?.t===n.t&&(!SPK[b.v]||t.h.v===n.v))delete t.h;else t.h=n}
   else if(b.k==='i'){if(toggle&&t.i)delete t.i;else t.i=L.brk}
   else if(b.k==='f'){if(toggle&&t.f)delete t.f;else if(t.c?.length)t.f=1;else G.toast('Fire needs coins to burn')}
   else{const c=t.c||=[], room=L.cap-c.length;if(room<=0)return G.toast('That tray is full');
     if(b.k==='sc'){const v=G.V(c.at(-1)||0)||L.deal.lo;c.push(b.v==='wild'?9000:b.v==='mimic'?7000:COINK[b.v]*1000+v)}
     else{let n=Math.min(room,amt);if(mod==='tie'){n=amt===99?room-room%3:Math.max(3,Math.ceil(amt/3)*3);if(n>room)n=room-room%3;if(!n)return G.toast('Tied coins need 3 spaces')}
       while(n--)c.push(mod==='tie'?-b.v:mod==='hid'?G.hide(b.v):b.v)}}}
-const newHaz=t=>({t,k:L.brk,...(t==='low'?{v:Math.max(2,Math.floor((L.deal.lo+L.deal.hi)/2))}:t==='shrink'?{v:2}:{})});
+const newHaz=t=>t.startsWith('spikes')?{t:'spikes',k:L.brk,v:t==='spikesB'?0:1}:({t,k:L.brk,...(t==='low'?{v:Math.max(2,Math.floor((L.deal.lo+L.deal.hi)/2))}:t==='shrink'?{v:2}:{})});
 // more or fewer columns and rows: every tray keeps its row and column. New places are open trays
 function resize(k,v){const o=L, T=L.trays, c0=L.cols;L={...o,[k]:v};
   L.trays=Array.from({length:L.cols*L.rows},(_,i)=>{const r=Math.floor(i/L.cols), c=i%L.cols;return c<c0&&r<o.rows?T[r*c0+c]:{}});
@@ -333,11 +334,11 @@ const TRIES=[
     {h:{t:'tleak',k:4}},{h:{t:'tleak',k:4}},{h:{t:'tmag',k:4}},
     {},{},{},
     {},{},{}]},
-  // spikes (Dec 27 2026): three trays, two up first and one down first, so the board is never the same two deals running
-  {name:'Spikes',cols:3,rows:3,lim:7,stop:1,brk:4,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},items:{off:1},trays:[
-    {h:{t:'spikes',v:1,k:0}},{},{},
-    {},{h:{t:'spikes',v:0,k:0}},{},
-    {},{},{h:{t:'spikes',v:1,k:0}}]}];
+  // spikes (Dec 27 2026): two groups, A up first and B down first; two trays are always shut, never the same two deals running
+  {name:'Spikes A and B',cols:3,rows:3,lim:7,stop:1,brk:4,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},items:{off:1},trays:[
+    {},{h:{t:'spikes',v:1,k:0}},{},
+    {h:{t:'spikes',v:0,k:0}},{},{h:{t:'spikes',v:0,k:0}},
+    {},{h:{t:'spikes',v:1,k:0}},{}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];

@@ -375,4 +375,4 @@ Fights won, player that plans 2 ahead / 5 ahead. No deal limit for the first, th
 
 - The Thorn rewards planning about as much as the Conductor does.
 - As a campaign boss (`campaign.js --ways`, 24 games each) it's cleared 79% in chapter 4, 96% in 7, 46% in 9, 75% in 13. The target is about half, so it's on the easy side except in 9.
-- Trial level "Spikes" (7 deals): 60% planning 2 ahead, 80% planning 5 ahead.
+- Trial level "Spikes A and B" (7 deals, two trays of each group on the edges, 60 games): 40% planning 2 ahead, 75% planning 5 ahead. With five spiked trays 10% / 45%, with six 3% / 10%: four is the most a 3 × 3 room takes.

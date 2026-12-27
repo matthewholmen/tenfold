@@ -442,3 +442,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **Floor pictures stay put** (Dec 27 2026, Matt): the Magnet's poles and the Snake's head used to swing round to face you, like the numbers. Now you turn round them.
 
 **Spikes and the Thorn** (Dec 27 2026, Matt: design the spikes, and a boss around them): the spikes turn with every deal, not every move, because moves are free and turning per move made it easier and invited fiddling. The Thorn has them on the corners only: on eight trays the bots never won. Its corners take turns, so there's always a pair open and you can see which closes next.
+
+**Spikes, second look** (Dec 27 2026, Matt: he liked the ones in the Gate sketches better, wanted two groups that take turns, and the spikes on the board's edge too): short red cones instead of long iron ones; the tray replaces its floor tile and its side carries spikes that go in and out with it. The front one is shorter, it covered the bottom coin's number.
