@@ -23,11 +23,13 @@ Before, from beating a boss to the next move, up to six stops: "Chapter over" ca
 - A card stays for the first time you meet an obstacle or special tray, once ever.
 
 ## Sticky should be more punishing
+**Built Dec 26, on dev** (the first point).
+
 - *Claude:* the coins a merge makes stay stuck too, so the tray only frees up when the obstacle breaks. Simmed: chapter 2 goes from 79% to 58% first try. This undoes Matt's Dec 20 idea that a merge lets go.
 - Letting deals land on stuck piles again is too much: 21%.
 
 ## Power-up ideas
 - Rotate the corridor, to get around row / column only
 - Un-stick a Sticky tray
-- Something that shuts off any obstacle
+- Something that shuts off any obstacle **(built Dec 26, on dev: the Off switch)**
 - *Claude:* build only the last one. It covers the other two, and it's one rule to learn. Tap a tray: its obstacle is off for 3 deals, bosses' included. Special trays in the Random run already switch off what's under them, so the rule exists. It could replace Thaw. Watch: on a boss it may be too strong; price it near Dynamite ($9).

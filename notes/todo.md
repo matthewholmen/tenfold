@@ -32,8 +32,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - **Decided:** the descent is the default version from now on.
 - [x] Shop sells one at a time, not two. *Built Dec 26 on dev.*
 - [x] Fewer pop-ups between chapters: tray, doors, shop, nothing else. *Built Dec 26 on dev.* Then note: do you miss knowing which chapter you're in, or the map?
-- [ ] Sticky more punishing. *Claude: after a merge the new coins stay stuck. Simmed.*
-- [ ] One item that shuts off any obstacle.
+- [x] Sticky more punishing: the coins a merge makes stay stuck until the obstacle breaks. *Built Dec 26, dev.* Then note: is it harsh enough? In a full run the bot barely notices ([sim-results.md](sim-results.md)).
+- [x] One item that shuts off any obstacle. *Built Dec 26, dev: the Off switch, one tray for 3 deals, $9.* Thaw is gone from the shop: it did the same job, for ice only.
 - [ ] Pick a name.
 - [x] Shop: only the item you tap is selected. *Dec 26, dev.*
 - [x] New thumbnail: icon and link preview in the descent's look. *Dec 26, dev; the live icon waits for the descent to ship.*

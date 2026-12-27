@@ -23,6 +23,19 @@ Sticky, first-try clears (`PATCH=… campaign.js --only 2,8,11 --runs 24`, each 
 
 24 runs each, so differences under about 15 points say little.
 
+**Built (merged coins stay stuck), whole campaign**, first-try clears, 23–24 runs started each, singles in the shop:
+
+| | Ch 2 | Ch 8 | Ch 11 | Act 1 | Act 2 | Act 3 | All |
+|---|---|---|---|---|---|---|---|
+| Sticky as it was | 87% | 58% | 61% | 76% | 80% | 49% | 71% |
+| Harsher Sticky | 83% | 52% | 55% | 79% | 68% | 47% | 67% |
+
+Much milder than the fresh-start test above (79% to 58% in chapter 2), and within the noise. Probably because a real run brings items, and a Smash clears a stuck pile (not tested).
+
+**With the Off switch in the shop** (same 24 seeds, Dec 26): first-try clears 83% / 71% / 49% by act, 69% overall (67% without it), 1.69 tries a chapter (was 1.74). Within the noise. The bot only uses it when it can't deal, so a person should get more out of it.
+
+Bosses mode, fights won out of 24 (acts 1 / 2 / 3), before → after: Beekeeper 22/7/2 → 22/7/0, within its limit 12/5/0 → 10/2/0; Turnstile 24/22/8 → 24/21/6; Tollkeeper 20/13/2 → 19/12/1.
+
 ## Dec 26 2026 · Two doors in the campaign
 
 Careful bot, whole campaign with retries (`node tools/sim/campaign.js --door any|easy`). After a loss it takes the other door.

@@ -44,6 +44,7 @@ function rescue(G) {
   const acts = moveActs(G);
   const it = G.S.items;
   for (const i of G.open()) {
+    if (it.off > 0 && G.canOff(i)) acts.push({ type: 'item', k: 'off', i });
     if (G.frozen(i)) { if (it.torch > 0) acts.push({ type: 'item', k: 'torch', i }); continue; }
     if (!G.S.slots[i].length) continue;
     if (it.hammer > 0) acts.push({ type: 'item', k: 'hammer', i });
@@ -56,7 +57,7 @@ function rescue(G) {
 }
 
 // Shop: the same fixed priority list for every bot, so shop changes can be compared across skill levels
-const BUY = ['all', 'groove', 'parx', 'wild', 'up', 'hammer', 'twin', 'ench', 'torch', 'lucky', 'rainbow'];
+const BUY = ['all', 'groove', 'parx', 'wild', 'up', 'hammer', 'off', 'twin', 'ench', 'torch', 'lucky', 'rainbow'];
 function shop(G, r) {
   for (const k of BUY) {
     const n = G.S.shop.offers.indexOf(k);

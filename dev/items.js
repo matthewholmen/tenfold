@@ -78,6 +78,7 @@ const fire=(x,y,z,q)=>({at0:[x,y,z],fn:([X,Y],s)=>flame(X,Y,q*s,x,FL[EK],GL**3)}
 const spark=(x,y,z,q)=>({at0:[x,y,z],fn:([X,Y],s)=>{glow(X,Y,q*s*2.4*GL,'255,200,90',.9);star(X,Y,q*s*(1+.2*Math.sin(tm*20)),'#fff6c9')}});
 const starP=(n,a,b)=>[...Array(n*2).keys()].map(k=>{const w=Math.PI/2+k*Math.PI/n,q=k%2?b:a;return [q*Math.cos(w),q*Math.sin(w)]});
 const W3=['#ffffff','#e4dcf6','#9d8fc0'];
+let lev=.62; // how far the Off switch's lever leans
 const OBJ={
   hammer:()=>[lat([[.1,-1.05],[.11,.3]],16,'h'),lat([[.155,-1.1],[.155,-.88]],16,'b'),...HAMMER[EK]()],
   up:()=>[gm(4,0,-1.02,0,.74,.38),ext([[-.25,-.5],[.25,-.5],[.25,.16],[.66,.16],[0,.98],[-.66,.16],[-.25,.16]],0,.2,GEMS[3].slice(0,3))],
@@ -85,6 +86,7 @@ const OBJ={
   swap:()=>[ext(arrow(.05,.44,1.9,.2,.7,.5),-.3,.14,GEMS[0].slice(0,3)),ext(arrow(.05,.44,1.9,.2,.7,.5).map(([x,y])=>[-x,-y]),.3,.14,GEMS[1].slice(0,3))],
   sort:()=>[0,1,2].map(k=>gm([2,3,1][k],0,-.86+k*.56,0,.72-0*k,.56)),
   all:()=>[gm(2,-.66,-.62,-.1,.36,1.0),gm(1,0,-.62,.1,.36,1.5),gm(3,.66,-.62,-.1,.36,.7),bx(0,-.78,0,1.12,.14,.46,'a')],
+  off:()=>{const c=Math.cos(lev),n=Math.sin(lev),q=.1,b=-.58,l=1.12;return [bx(0,-.78,0,.82,.2,.5,'a'),bx(0,-.52,0,.34,.1,.26,'b'),ext([[-q*c,b+q*n],[q*c,b-q*n],[q*c+l*n,b-q*n+l*c],[-q*c+l*n,b+q*n+l*c]],0,.09,'h'),ball((l+.12)*n,b+(l+.12)*c,0,.25,GEMS[lev>0?0:3].slice(0,3))]},
   rainbow:()=>[...RB.map((c,k)=>ext(ring(.88-k*.18,1.06-k*.18,0,Math.PI,24).map(([x,y])=>[x,y-.36]),0,.2-.012*k,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)])),bx(-.79,-.56,0,.36,.2,.32,'a'),bx(.79,-.56,0,.36,.2,.32,'a')],
   fuse:()=>[{at0:[0,0,-.5],back:1,fn:([X,Y],s)=>glow(X,Y,s*1.2*GL,'255,215,90',.5)},ext([[.22,1.02],[-.56,-.14],[-.06,-.14],[-.24,-1.02],[.56,.2],[.06,.2]],0,.17,GEMS[2].slice(0,3))],
   dyna:()=>[...[[-.33,-.05],[.33,-.05],[0,.3]].map(([x,z])=>lat([[.26,-.95],[.3,-.88],[.3,.42],[.24,.5]],12,GEMS[0].slice(0,3),{at:[x,0,z]})),...[[-.33,-.05],[.33,-.05],[0,.3]].map(([x,z])=>lat([[.32,-.32],[.32,-.12]],12,'b',{at:[x,0,z]})),{at0:[0,.5,.3],fn:([X,Y],s)=>{g.lineCap='round';for(const [w,c] of [[EW*3.4,INK],[EW*1.5,'#f3e3b8']])shape(()=>{g.moveTo(X,Y);g.quadraticCurveTo(X+s*.02,Y-s*.36,X+s*.32,Y-s*.4)},0,w,c)}},spark(.34,.92,.3,.27)],
@@ -171,17 +173,24 @@ const ACTS={
       if(t>=boom){const u=t-boom,k=seg(u,0,420);push(-6,()=>{g.globalAlpha=.6*(1-seg(u,400,820));const [X,Y]=P(x,y,.01);shape(()=>{for(let q=0;q<18;q++){const a=q/18*6.283,m=S1*(q%2?.62:.44);g.lineTo(X+m*Math.cos(a),Y+m*Math.sin(a)*KY)}g.closePath()},'#0d0616',0);g.globalAlpha=1});
         push(9,()=>{const [X,Y]=P(x,y,.45);if(k<1){glow(X,Y,S1*(1.4+1.4*eo(k)),'255,190,80',1-k);if(k<.35)shape(()=>{for(let q=0;q<20;q++){const a=q/20*6.283,m=S1*(q%2?.55:1.05)*(1+k*1.4);g.lineTo(X+m*Math.cos(a),Y+m*Math.sin(a)*.8)}g.closePath()},k<.17?'#fff6c9':'#ff9a2e',2);wave(x,y,.03,.4+1.5*eo(k),.8*(1-k),'255,220,150')}
           for(let q=0;q<7;q++){const w=seg(u,150+q*18,650+q*26);if(w<=0||w>=1)continue;const a=q*.9;g.globalAlpha=.75*(1-w);shape(()=>g.arc(X+Math.cos(a)*S1*.55*eo(w),Y+Math.sin(a)*S1*.35*eo(w)-S1*.7*w,S1*(.14+.2*w),0,7),q%2?'#8f8089':'#5d4a66',1);g.globalAlpha=1}});flyBits(dust,i,u,push)}}}},
+  // the lever stands up over the tray and is thrown over; the obstacle goes at that moment
+  off(b,v,i){const [x,y]=pos(i),hz1=v.hz[i],hit=520,o={};v.hz=v.hz.slice();v.hz[i]=b.hz[i];v.ice[i]=b.ice[i];return {ms:980,draw(t,push){
+      if(t>=hit){v.hz[i]=hz1;v.ice[i]=0}
+      const z=topZ(i)+.5,sz=.5*Math.min(back(seg(t,0,220)),1-ei(seg(t,790,970))),D=depth(x,y);
+      if(sz>.02)push(D+.4,()=>{const l0=lev;lev=-.62+1.24*ei(seg(t,320,hit));try{held(roomF([x,y,z],sz),'off',Math.max(1.2,S1/58))}finally{lev=l0}});
+      if(t>hit)push(9,()=>{const k=seg(t,hit,hit+360);if(k<1)wave(x,y,.03,.4+.7*eo(k),.7*(1-k),'255,220,150')});
+      once(o,'a',t>hit,()=>{thud(3);pop[i]=act.now})}}},
   // every gem on the board flies to its own number's tray
   all(b,v){const go=ALL.filter(i=>v.open[i]&&JSON.stringify(b.slots[i])!==JSON.stringify(v.slots[i])),src=go.flatMap(i=>b.slots[i].map((c,j)=>({v:c,f:i,j,z:zOf(i)+j*TH()}))),l=[],want=go.flatMap(i=>v.slots[i].map((c,k)=>({c,t:i,k,z:zOf(i,v.slots[i].length)+k*TH()})));
     for(const ok of [(s,w)=>s.f===w.t&&s.v===w.c,(s,w)=>s.v===w.c,(s,w)=>same(s.v,w.c),()=>true])for(const w of want){if(w.d)continue;const q=src.findIndex(s=>ok(s,w));if(q<0)continue;const [s]=src.splice(q,1);w.d=1;l.push({...s,to:w.c,t:w.t,k:w.k,z2:w.z,w:(b.slots[s.f].length-1-s.j)*32+s.f*12})}
     go.forEach(i=>v.slots[i]=[]);const end=Math.max(0,...l.map(q=>q.w))+620;return {ms:end+60,draw(t,push){for(const q of l){const u=io(seg(t,q.w,q.w+600)),a=pos(q.f),c=pos(q.t),X=a[0]+(c[0]-a[0])*u,Y=a[1]+(c[1]-a[1])*u,z=q.z*(1-u)+q.z2*u+Math.sin(u*Math.PI)*(q.f!==q.t?1.15:.35);
       push(depth(X,Y)+(u>0&&u<1?.7:.01)+q.k*.001*u+q.j*.001*(1-u),()=>{const cov=u>=1?l.some(p=>p.t===q.t&&p.k===q.k+1&&t>p.w+600):u<=0&&l.some(p=>p.f===q.f&&p.j===q.j+1&&t<p.w),c2=u>.5?q.to:q.v;coin(c2,X,Y,z,1,cov,0,0);if(u>0&&u<1)tag(c2,1,X,Y,z)})}}}}};
 const copy=v=>({...v,slots:v.slots.map(s=>s.slice()),rb:v.rb.slice(),ice:v.ice.slice(),fire:v.fire.slice()});
-const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open]);
+const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100,off:980}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','peek','keys'])act.v[k]=v[k]}return false},
