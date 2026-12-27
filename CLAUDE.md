@@ -49,6 +49,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Sticky**: coins moved in stay, and so do the coins a merge makes. Deals pass over the tray while it holds stuck coins.
 - **Saves**: `coinsort.*` on dev, `tenfold.*` live. `norm()` patches old saves; a new field in `S` needs a line there and in `clone` in `tools/sim/play.js`.
 - Dev has more under Menu → Modes: Random run, Temple, Puzzle, Bosses, Adventure, Bag, Classic, Sandbox, and the level builder (`/dev/?build`). All of them are drawn in the room; there is no flat look any more. Outside the campaign, `placeOf()` picks the room, and Walls and Plain/Temple are under Settings → Advanced. Details in the history.
+- **On a computer** the game shows as a phone: the page puts itself in a 390 × 763 frame (`DESK`, `PHONE`), so nothing in the phone layout is special-cased. The corner button switches to the full window (saved as `desk`). In a browser test the game is inside `#phone`; set `desk` to `wide` to reach it directly. Not in the builder or the artifact.
 
 ## The room
 - `room.js` never changes `S`. `render()` hands it a snapshot (`showRoom()`), and moves, merges and items have one-line hooks (`ROOM.moved`, `.thrown`, `.act`…).

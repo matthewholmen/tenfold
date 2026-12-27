@@ -22,6 +22,13 @@
 if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else document.documentElement.className='live'
 // the level builder (dev/builder.js) is this page opened with ?build: its own saves, so your game is never touched
 const BUILD=DEV&&!window.claude&&/[?&]build\b/.test(location.search);
+// On a computer the game shows as a phone (Dec 27 2026): this same page in a phone-sized frame, so every size, sheet and edge is the phone's own.
+// PHONE = this is the page inside that frame. The button in the corner switches to the full window ('desk' = 'wide'); real phones and tablets never get here
+const PHONE=(()=>{try{return window.frameElement?.id==='phone'}catch(e){return false}})();
+const DESK=!PHONE&&!BUILD&&!window.claude&&window===window.top&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform)); // an iPad with a trackpad says it's a Mac
+let wide=false;try{wide=localStorage.getItem(PFX+'desk')==='wide'}catch(e){}
+const deskTo=v=>{try{localStorage.setItem(PFX+'desk',v)}catch(e){}location.reload()};
+if(PHONE)document.documentElement.classList.add('phone');else if(DESK)document.documentElement.classList.add('desk')
 // light or dark: '' = like the phone, else what the menu says. Set here, before the first paint
 const DARKMQ=matchMedia('(prefers-color-scheme:dark)');let look='';try{look=localStorage.getItem(PFX+'look')||''}catch(e){}
 // the turning room (every mode since Dec 26 2026): rlook 'plain' = the plain room. skin = the temple's colours are on
@@ -106,7 +113,8 @@ img.rt{object-fit:contain}
 .lane:focus-visible .hit{stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}
 .lane.lock{cursor:default}
 .key,.keys{display:none}
-@media (hover:hover) and (pointer:fine){.key{display:inline}.keys{display:block;margin-top:6px;opacity:.7}}
+@media (hover:hover) and (pointer:fine){html:not(.phone) .key{display:inline}html:not(.phone) .keys{display:block;margin-top:6px;opacity:.7}}
+#deskb{display:none}@media (min-width:700px){.desk #deskb{display:block;position:fixed;right:16px;bottom:16px;z-index:61;width:44px;height:44px;padding:10px;border-radius:10px;background:var(--card)}#deskb svg{display:block;width:24px;height:24px}}
 .c.up{animation:up .16s ease-out both}
 @keyframes up{to{transform:translateY(-14px)}}
 .c.pk{animation:pk .18s cubic-bezier(.3,1.5,.5,1) both}
@@ -475,7 +483,22 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 </style>
 </head>
 <body>
+<script>if(DESK&&!wide&&innerWidth>=700){window.stop(); // nothing below this line loads: the frame has the game. Not in the head: a page stopped before its body never paints
+  document.querySelectorAll('style,#skr').forEach(e=>e.remove());
+  const PW=390,PH=763; // an iPhone's screen without the clock and the home bar
+  const st=document.createElement('style');st.textContent=`html,body{height:100%;margin:0;overflow:hidden;background:#15131c}
+body{transition:background-color 1.1s}
+#phone{position:fixed;left:50%;top:50%;width:${PW}px;height:${PH}px;margin:${-PH/2}px 0 0 ${-PW/2}px;border:0;border-radius:30px;box-shadow:0 0 0 2px #ffffff26,0 0 0 9px #0c0a10,0 0 0 10px #ffffff1f}
+#deskb{position:fixed;right:16px;bottom:16px;width:44px;height:44px;padding:10px;border:0;border-radius:10px;background:#ffffff1a;color:#fff;cursor:pointer}#deskb:hover{background:#ffffff30}#deskb:focus-visible{outline:2px solid #fff;outline-offset:3px}#deskb svg{display:block;width:24px;height:24px}`;document.head.append(st);
+  const b=document.body;
+  b.innerHTML='<iframe id="phone" title="Tenfold"></iframe><button id="deskb" title="Full window" aria-label="Full window"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg></button>';
+  const f=document.getElementById('phone'),fit=()=>f.style.transform=`scale(${Math.min(1,(innerHeight-32)/PH,(innerWidth-32)/PW)})`;fit();addEventListener('resize',fit);
+  // the page around it: the room's own colour, darker. The keys go to the game
+  f.onload=()=>{const m=f.contentDocument?.querySelector('meta[name=theme-color]');if(!m)return;const c=()=>b.style.backgroundColor=`color-mix(in srgb,${m.content} 55%,#000)`;c();new MutationObserver(c).observe(m,{attributes:true});f.contentWindow.focus()};
+  b.onclick=()=>f.contentWindow.focus();document.getElementById('deskb').onclick=()=>deskTo('wide');
+  f.src=location.pathname+location.search+location.hash}</script>
 <div id="topedge" aria-hidden="true"></div>
+<button id="deskb" title="Phone view" aria-label="Phone view" onclick="deskTo('phone')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
 <div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><button class="big deal" id="tgo2">Play</button><small id="tsub"></small><button id="tch">Chapters</button></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
@@ -2245,7 +2268,7 @@ function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr
   return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,h)??(h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
-    nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
+    nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
 const boxOf=i=>roomOn()&&i!==TR?ROOM.rect(i):el(i).getBoundingClientRect(); // where a tray is on the page
 // once the room turns, "row" and "column" mean nothing, but the line between two fences does
 const FLATWORDS={}, ROOMWORDS={HAZ:{wall:['FENCES','Coins can only move along the line between the fences.'],lane:['FENCES','Coins can only move along the line between the fences.'],disp:['DISPENSER','Coins can’t go in. Take some out and new ones pop up from below.']},
@@ -3474,7 +3497,7 @@ $('menu2').onclick=e=>{
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
   if(a==='chap'||a==='over'||a==='jump'){mconf=a;return drawMenu()}
   if(a==='no'){mconf='';return drawMenu()}
-  if(a==='build'){location.href='?build';return}
+  if(a==='build'){(PHONE?window.top:window).location.href='?build';return}
   $('menu2').classList.remove('on');
   if(a==='guide'){if(C.camp)bookTab='basics';bookAt=-1;$('book').classList.add('on');drawBook()}
   else if(a==='way')openWay();
@@ -3516,7 +3539,7 @@ function drawModes(){
 }
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(!DEV&&m!=='campaign')return;
-  if(m==='build'){location.href='?build';return}
+  if(m==='build'){(PHONE?window.top:window).location.href='?build';return}
   if(m==='boss'){$('ask').classList.remove('on');return openBosses()}
   const was0=C.mode, go=m!==was0;if(go){C={...modeCfg(m),vow:{...C.vow}};saveCfg();applyCfg()}
   $('ask').classList.remove('on');
