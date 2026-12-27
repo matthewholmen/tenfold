@@ -406,3 +406,4 @@ Matt asked for a visual compendium of everything in the game. Book button in the
 Sound and haptics, combo bonuses for chain merges, hint button, daily challenge, per-level goal coin.
 Bigger direction (parked): roguelike runs with slot enchantments, consumables, coins-as-a-deck, a shop, heroes and meta progression. See `ROGUELIKE.md`.
 Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.md`. Run map with bosses, dealer personalities, shop rebalance, hazards, goals, deck viewer, meta, and the sim plan (the sim goes in `tools/sim/` next time, not the scratchpad).
+**Magnet and snake redrawn** (Dec 26 2026, Matt): the magnet is fixed to its tile and turns with the room (`solid()` draws any outline as an upright block); it used to always face you. The snake is an eight-sided coil with a hooded cobra growing out of it, faceted like the coins; the old round one looked cut in two.
