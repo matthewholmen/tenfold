@@ -1,5 +1,5 @@
 // Level builder (Dec 22 2026), dev only: the game's page opened with ?build. It edits a level (plain data, see "Custom levels" in
-// the RULES block of index.html), draws it with the game's own art, and hands it to the game to play. window.GAME = the parts it uses.
+// the RULES block of index.html), draws it in the game's own turning room, and hands it to the game to play. window.GAME = the parts it uses.
 (()=>{
 const G=window.GAME, $=id=>document.getElementById(id), {LVFX,LVGOAL,LVCHARMS,LVWAY,FXIC,ENCH,HAZ,HAZKEYS,BOSS,ITEMS,ITEMKEYS,SHOP,CHARMS,DECK,COINK,INK,ico,mi}=G;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`, clone=x=>JSON.parse(JSON.stringify(x));
@@ -28,33 +28,14 @@ function commit(){L=G.fixLevel(L);const s=JSON.stringify(L);
   paint();draw()}
 function step(d){if(!hist[hat+d])return;hat+=d;L=JSON.parse(hist[hat]);if(pickd>=L.trays.length)pickd=-1;ci=-1;cur().L=clone(L);saveDB();paint();draw()}
 
-// ---- the look: a level's own background and tray colour. Text and cards follow the background
-const look0=look, css=document.documentElement.style;
-const lum=h=>{const n=parseInt(h.slice(1),16);return ((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
-function paint(){
-  const {bg,tray}=L.look, dk=bg&&lum(bg)<.5;look=bg?dk?'dark':'light':look0;G.setLook(); // look: the page's own light/dark setting, changed here only in memory
-  for(const v of ['--paper','--card','--card2','--veil','--shade'])css.removeProperty(v);
-  if(bg){css.setProperty('--paper',bg);css.setProperty('--veil',bg+'d9');css.setProperty('--shade',G.shade(bg,0,dk?.6:.18));css.setProperty('--card',G.shade(bg,1,dk?.09:.65));css.setProperty('--card2',G.shade(bg,1,dk?.14:.85));
-    document.querySelector('meta[name=theme-color]').content=bg;G.PIT.splice(0,2,G.shade(bg,0,.12),G.shade(bg,0,.26))}
-  if(tray)G.PALE.splice(0,3,tray,G.shade(tray,1,.55),G.shade(tray,0,.13))}
-matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>{paint();if(editing())draw()});
-
-// ---- the board, drawn by the game from the level as designed
-const LOCK='<path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830"/>';
-function boardSVG(l,edit){
-  G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);
-  let g=l.trays.map((t,i)=>t.e==='echo'&&!t.s?G.ringsSVG(i):'').join('');const n=l.cols*l.rows, o=[0,0], wrap=(i,s)=>`<g transform="translate(${G.origin(i).map(v=>v.toFixed(1)).join(' ')}) scale(${G.SC.toFixed(4)})">${s}</g>`;
-  const ring=(m,q)=>`<polygon points="${G.pts(o,G.rim(m,8))}" fill="none" stroke-linejoin="round" ${q}/>`, [cx,cy]=G.P(o,G.L/2,G.WD/2,0);
-  for(let k=0;k<n;k++){const r=Math.floor(k/l.cols), i=r*l.cols+l.cols-1-k%l.cols, t=l.trays[i];
-    if(t.s===2){if(edit)g+=`<g class="lane hole" data-i="${i}" role="button" tabindex="0" aria-label="Place ${i+1}: no tray">${wrap(i,ring(0,`stroke="currentColor" stroke-width="1.8" stroke-dasharray="3 6" stroke-linecap="round" opacity=".35"`)+`<path d="M${cx-8} ${cy}h16M${cx} ${cy-8}v16" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" opacity=".45"/>`)}</g>`;continue}
-    const s=G.laneSVG(i,{},'in');
-    if(t.s!==1){g+=s;continue}
-    const [bx,by]=G.P(o,-2,G.WD+2,-G.TRAY/2), w=t.o?46:30; // locked: faded, with a lock and the merges it takes
-    g+=`<g class="lkd">${s}</g><g pointer-events="none">${wrap(i,`<rect x="${(cx-w/2).toFixed(1)}" y="${(cy-15).toFixed(1)}" width="${w}" height="30" rx="15" fill="#fffaf2" stroke="${INK}" stroke-width="1.8"/><svg x="${(cx-w/2+6).toFixed(1)}" y="${(cy-9.5).toFixed(1)}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round">${LOCK}</svg>${t.o?`<text x="${(cx+11).toFixed(1)}" y="${(cy+.5).toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="800" fill="${INK}">${t.o}</text>`:''}`)}</g>`}
-  if(edit)for(const [i,c] of [[pickd,'var(--ink)'],[drop,'#1f8f5f']])if(i>=0&&i<n)g+=`<g pointer-events="none">${wrap(i,ring(-5,`stroke="${c}" stroke-width="4"`))}</g>`;
-  return [g,l.cols*G.COLW,G.VBH]}
-function drawBoard(){const [g,w,h]=boardSVG(L,1), b=$('lbb');b.setAttribute('viewBox',`0 0 ${w} ${h}`);b.style.width=`min(100cqw,100cqh*${w}/${h})`;b.innerHTML=g}
-const thumb=l=>{const p=drop,[g,w,h]=boardSVG(l);drop=p;return `<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${g}</svg>`};
+// ---- the board: the game's own room (room.js) shows the level as designed. The canvas moves between the game's screen and this one
+const cv=$('room'), home=cv.parentNode, R=G.ROOM;
+function paint(){G.C=G.lvlCfg(L);G.applyCfg();G.setLook()} // the page takes the colours of the level's room
+function setUp(l){G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true)}
+function drawBoard(){setUp(L);G.showRoom({},'in',{pick:pickd,drop})}
+const pics={};
+function thumb(l){const k=JSON.stringify([l.trays,l.cols,l.rows,l.cap,l.look]);if(pics[k])return pics[k];
+  G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const u=R.snap(G.viewOf(l),72,72,l.look.room!==G.PLAINROOM);return pics[k]=`<img src="${u}" alt="">`}
 
 // ---- things worth knowing about this level (the first one shows under the board)
 function issue(){
@@ -63,14 +44,14 @@ function issue(){
   if(g.t==='clear'&&!T.some(t=>!t.s&&(t.h?.k||t.i)))return 'Nothing here can be broken, so the goal is met at once. Add ice, or an obstacle that breaks.';
   if(g.t==='empty'&&!(d.on&&d.first)&&on.filter(t=>!t.c&&t.h?.t!=='disp').length>=g.n)return 'The goal is met at once: enough trays start empty.';
   if(g.t==='empty'&&g.n>=T.filter(t=>t.s!==2).length)return 'The goal needs more empty trays than you can clear.';
-  if(g.t==='make'&&!d.on&&!T.some(t=>['forge','echo'].includes(t.e)||['disp','mirror'].includes(t.h?.t))&&!coins.some(x=>G.K(x))&&!L.charms.length&&!Object.keys(L.items).length){
+  if(g.t==='make'&&!d.on&&!T.some(t=>['forge','echo','spring'].includes(t.e)||['disp','mirror'].includes(t.h?.t))&&!coins.some(x=>G.K(x))&&!L.charms.length&&!Object.keys(L.items).length){
     const c={};for(const x of coins)c[G.V(x)]=(c[G.V(x)]||0)+1;let made=0;
     for(let v=1;v<g.v;v++){const q=2*Math.floor((c[v]||0)/L.cap);c[v+1]=(c[v+1]||0)+q;if(v+1===g.v)made=q}
     if(made<g.n)return `There aren’t enough coins on the board to make ${g.n===1?'a '+g.v:g.n+' '+g.v+'s'}.`}
   if(lockLoop()>=0)return `Tray ${lockLoop()+1} can never open: its lock depends on itself.`;
   const {w}=L.mv, lo=Math.min(L.cols,L.rows);
-  if(w===2&&lo<2)return 'Diagonal moves need at least 2 columns and 2 rows.';
-  if(w===3&&(lo<2||Math.max(L.cols,L.rows)<3))return 'L-shaped moves need a board of at least 3 by 2.';
+  if(w===2&&lo<2)return 'Diagonal moves need a room at least 2 by 2.';
+  if(w===3&&(lo<2||Math.max(L.cols,L.rows)<3))return 'L-shaped moves need a room of at least 3 by 2.';
   const m=T.findIndex((t,i)=>t.s!==2&&t.h?.t==='mirror'&&(G.opp(i)<0||L.trays[G.opp(i)].s===2));
   if(m>=0)return `The Mirror on tray ${m+1} has no tray opposite, so it does nothing.`;
   return ''}
@@ -84,24 +65,26 @@ const num=(p,label,lo,hi,{by=1,say=v=>v,d=0,note=''}={})=>{const v=get(p)??d;
 const seg=(p,label,opts,d,note='')=>{const v=get(p)??d;
   return `<div class="tr sgr"><span>${label}${note?`<small>${note}</small>`:''}</span><div class="sg" role="group" aria-label="${label}">${opts.map(([x,t])=>`<button data-set="${p}" data-v='${JSON.stringify(x)}' class="${x===v?'on':''}" aria-pressed="${x===v}">${t}</button>`).join('')}</div></div>`};
 const onoff=(p,label,d=0,note='')=>seg(p,label,[[0,'Off'],[1,'On']],d,note);
+const coinPic=x=>`<img class="cn" alt="" src="${R.coinPic(x)}">`;
 const head=t=>`<h3>${t}</h3>`;
-const tile=(b,pic,label)=>`<button class="pt${brush&&brush.k===b.k&&brush.v===b.v?' on':''}" data-b='${JSON.stringify(b)}' aria-pressed="${!!(brush&&brush.k===b.k&&brush.v===b.v)}">${pic}<span>${label}</span></button>`;
+const tile=(b,pic,label)=>`<button class="bpc${brush&&brush.k===b.k&&brush.v===b.v?' on':''}" data-b='${JSON.stringify(b)}' aria-pressed="${!!(brush&&brush.k===b.k&&brush.v===b.v)}">${pic}<span>${label}</span></button>`;
 const pal=(t,two)=>`<div class="pal${two?' two':''}">${t.join('')}</div>`;
-const slot=(q,inner='')=>`<svg viewBox="-46 -20 130 104" aria-hidden="true"><polygon points="${G.pts([0,0],G.rim())}" ${q} stroke-width="3" stroke-linejoin="round"/>${inner}</svg>`;
+// a spot on the floor, for the pieces that aren't a tray you can photograph
+const spot=(inner,dash)=>`<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M28 2 54 22 28 42 2 22Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"${dash?' stroke-dasharray="4 5" opacity=".6"':''}/>${inner}</svg>`;
 const WIPE=mi('<path d="M8 20h11M5 14l8.500-8.500a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3L11 20H8l-3-3a2 2 0 0 1 0-3z"/>');
 const PLAIN='#fffdf2', name=k=>G.hzNameOf(ENCH[k][0]), hname=k=>G.nameCase(HAZ[k][0]);
 
 const PANEL={
-  board:()=>pal([tile({k:'s',v:0},slot(`fill="${PLAIN}" stroke="${INK}"`),'Open tray'),tile({k:'s',v:1},slot(`fill="#ddd3b4" stroke="${INK}"`,`<svg x="0" y="12" width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.200">${LOCK}</svg>`),'Locked'),
-      tile({k:'s',v:2},slot('fill="none" stroke="currentColor" stroke-dasharray="6 7" opacity=".5"'),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
-    +num('cols','Columns',1,G.LVMAX)+num('rows','Rows',1,G.LVROWS)+num('cap','Coins to merge',4,14)+seg('gap','Space between rows',[[0,'Tight'],[8,'Snug'],[20,'Normal'],[36,'Roomy']],8),
-  haz:()=>pal([tile({k:'i'},G.miniGroove('#dbe9f2',icon('frost')),'Ice'),tile({k:'f'},G.miniGroove('#f7a58c',icon('fire')),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
+  board:()=>pal([tile({k:'s',v:0},spot('<ellipse cx="28" cy="22" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="2"/>'),'Open tray'),tile({k:'s',v:1},spot(`<svg x="17" y="8" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830" stroke="${INK}"/></svg>`),'Locked'),
+      tile({k:'s',v:2},spot('',1),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
+    +num('cols','Room width',1,G.LVMAX,{note:'Big rooms are easier to play on a big screen'})+num('rows','Room depth',1,G.LVROWS)+num('cap','Coins to merge',4,14),
+  haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
     +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
   coins:()=>{const hi=Math.max(12,L.goal.v,L.deal.hi+1), ex=x=>mod==='tie'?-x:mod==='hid'?G.hide(x):x;
-    return pal([...Array.from({length:Math.min(40,hi+3)},(_,n)=>tile({k:'c',v:n+1},G.coinIcon(ex(n+1),3),n+1)),tile({k:'x',v:'coin'},WIPE,'Take off')],1)
+    return pal([...Array.from({length:Math.min(40,hi+3)},(_,n)=>tile({k:'c',v:n+1},coinPic(ex(n+1)),n+1)),tile({k:'x',v:'coin'},WIPE,'Take off')],1)
       +`<div class="tr sgr"><span>Coins each time</span><div class="sg">${[1,3,5,9,99].map(n=>`<button data-amt="${n}" class="${amt===n?'on':''}">${n===99?'Fill':n}</button>`).join('')}</div></div>`
       +`<div class="tr sgr"><span>Kind</span><div class="sg">${[['','Plain'],['tie','Tied in threes'],['hid','Face-down']].map(([k,t])=>`<button data-mod="${k}" class="${mod===k?'on':''}">${t}</button>`).join('')}</div></div>`
-      +head('Special coins')+pal(Object.keys(DECK).map(k=>tile({k:'sc',v:k},G.coinIcon(DECK[k],3),SHOP[k][1].replace(' coin',''))))
+      +head('Special coins')+pal(Object.keys(DECK).map(k=>tile({k:'sc',v:k},coinPic(DECK[k]),SHOP[k][1].replace(' coin',''))))
       +(brush?.k==='sc'?`<p class="note">${SHOP[brush.v][2].replace(/ Dealt once a level\.$/,'')}</p>`:'')+(brush?.k==='sc'&&!['wild','mimic'].includes(brush.v)?`<p class="note">It takes the number of the coin it lands on.</p>`:'')},
   dealer:()=>{const d=L.deal;return onoff('deal.on','Deals',1)
     +(d.on?num('deal.lo','Lowest number',1,90)+num('deal.hi','Highest number',1,99)+num('deal.pmin','Smallest pile',1,12)+num('deal.pmax','Biggest pile',1,12)+num('deal.share','Trays dealt to',10,100,{by:10,say:v=>v+'%'})+num('deal.first','Deals before you start',0,5)
@@ -125,14 +108,11 @@ const PANEL={
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
     +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
     +(L.deal.on?head('Special coins the dealer has')+'<p class="note">One comes with each deal until they run out.</p>'+Object.keys(DECK).map(k=>num('bag.'+k,`${ico(k)}${SHOP[k][1]}`,0,20)).join(''):'')},
-  look:()=>head('Background')+swatches('bg',BGS)+head('Trays')+swatches('tray',TRAYS)+'<p class="note">Text and buttons switch to light or dark by themselves. Special trays keep their own colours.</p>'};
-const BGS=['','#fff3f0','#fde4c8','#e6f0d8','#d9ecf2','#e6e0f5','#f3b8a4','#8fc4a6','#2f5d50','#23395d','#4a2c4d','#1c1a22'], TRAYS=['','#f2efe9','#f4d9b0','#d9b48a','#cfe3d4','#c9dcec','#e3cfe6','#b9bcc6'];
-const swatches=(k,l)=>{const v=L.look[k], own=v&&!l.includes(v);
-  return `<div class="sws">${l.map(c=>`<button class="sw${c===v?' on':''}" data-look="${k}" data-c="${c}" style="--sw:${c||(k==='bg'?look0==='dark'?'#282431':'#fffbe8':'#e3d6ac')}" aria-label="${c||'Default'}" aria-pressed="${c===v}">${c?'':'<small>Default</small>'}</button>`).join('')}<label class="sw own${own?' on':''}" style="--sw:${own?v:'conic-gradient(#f0542d,#fad830,#8fc46a,#2aaea1,#2a67b1,#8a4fc2,#f0542d)'}"><small>Yours</small><input type="color" data-own="${k}" value="${v||'#fffbe8'}" aria-label="Your own colour"></label></div>`};
+  look:()=>`<div class="rms">${[...G.ROOMN,'Plain'].map((n,k)=>`<button data-room="${k}" class="${k===L.look.room?'on':''}" aria-pressed="${k===L.look.room}">${roomPic(k)}<span>${n}</span></button>`).join('')}</div><p class="note">Swipe the room to turn it.</p>`};
+const roomPic=k=>thumb({...G.newLevel(3,3),look:{room:k}});
 function fxRow(k){const [n,say,max,,by]=LVFX[k], f=L.fx[k];
   return `<div class="fx1${f?' on':''}"><button class="fxt" data-fx="${k}" aria-pressed="${!!f}">${ico(FXIC[k])}<span><b>${n}</b><small>${say(f?.n||LVFX[k][3])}${f?`, ${f.e===1?'every deal':`every ${f.e} deals`}`:''}</small></span><i>${f?'On':'Off'}</i></button>`
     +(f?num(`fx.${k}.n`,k==='dark'?'Share of piles':'How many',by,max,{by,say:v=>k==='dark'?v+'%':v})+num(`fx.${k}.e`,'Every',1,10,{say:v=>v===1?'deal':v+' deals'}):'')+'</div>'}
-const icon=k=>ico(k).replace(/^<svg[^>]*>|<\/svg>$/g,'');
 
 // the tray being edited: every detail of it
 // ---- locks: they sit on the tray they close and point at other trays. link = waiting for a tap on the board to say which one
@@ -159,7 +139,7 @@ const lockLoop=()=>{const to=i=>{const l=L.trays[i].l;return !l||l.k==='scale'?[
 
 function trayPanel(){
   const i=pickd, t=L.trays[i], p=`trays.${i}`, c=t.c||[], chips=(k,l,v)=>`<div class="ics">${l.map(([x,pic,n])=>`<button data-set="${p}.${k}" data-v='${JSON.stringify(x)}' class="${x===v?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===v}">${pic}</button>`).join('')}</div>`;
-  let h=`<div class="tph"><b>Tray ${i+1}</b><small>Row ${Math.floor(i/L.cols)+1}, column ${i%L.cols+1}</small><button class="lk" data-act="done">Done</button></div>`+seg(p+'.s','Tray',[[0,'Open'],[1,'Locked'],[2,'None']],0);
+  let h=`<div class="tph"><b>Tray ${i+1}</b><small></small><button class="lk" data-act="done">Done</button></div>`+seg(p+'.s','Tray',[[0,'Open'],[1,'Locked'],[2,'None']],0);
   if(t.s===2)return h;
   if(t.s===1)h+=num(p+'.o','Opens after',0,99,{say:v=>v?plural(v,'merge'):'Never',note:t.o?'':'Only a Key coin can open it'});
   h+=head('Special')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
@@ -169,7 +149,7 @@ function trayPanel(){
     +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=lockPanel(i);
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
-  h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${G.coinIcon(x,1)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
+  h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${coinPic(x)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
   if(ci>=0&&c[ci]!=null){const x=c[ci];
     h+=(G.isW(x)?'':`<div class="tr"><span>Number</span><div class="st"><button data-cv="-1" aria-label="Less">−</button><b>${G.V(x)}</b><button data-cv="1" aria-label="More">+</button></div></div>`)+`<div class="acts"><button class="lk" data-act="cdn">Move down</button><button class="lk" data-act="cup">Move up</button><button class="lk" data-act="crm">Remove</button></div>`}
   return h+`<div class="acts"><button class="lk" data-act="cflip"${c.length>1?'':' disabled'}>Flip the pile</button><button class="lk" data-act="cclear"${c.length?'':' disabled'}>Remove all coins</button></div>`}
@@ -183,11 +163,11 @@ function draw(){
   $('lbu').disabled=!hist[hat-1];$('lbr').disabled=!hist[hat+1];
   const w=issue(), fx=L.deal.on?Object.keys(L.fx).map(k=>LVFX[k][0]):[];
   $('lbn').className=w&&!brush?'warn':'';
-  $('lbn').textContent=brush?`${says(brush)} Tap trays to place it. Tap the piece again to let go.`:w||(pickd>=0?'Drag this tray onto another to swap them.':fx.length?`The dealer brings: ${fx.join(', ')}.`:'Drag a piece onto the board. Tap a tray to change it.');
+  $('lbn').textContent=brush?`${says(brush)} Tap trays to place it. Tap the piece again to let go.`:w||(pickd>=0?'Drag the yellow tray onto another to swap them.':fx.length?`The dealer brings: ${fx.join(', ')}.`:'Drag a piece into the room. Tap a tray to change it.');
   $('lbt').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-tab="${k}" class="${k===tab&&pickd<0?'on':''}">${t}</button>`).join('');
   const c=$('lbc'), key=pickd>=0?'t'+pickd:tab, keep=key===shown?[c.scrollTop,...[...c.querySelectorAll('.pal,.ics')].map(e=>e.scrollLeft)]:null; // the same panel again: stay where you were
   const f=document.activeElement?.closest?.('#lbc button'), fi=f&&key===shown?[...c.querySelectorAll('button')].indexOf(f):-1;
-  c.innerHTML=pickd>=0?trayPanel():PANEL[tab]();shown=key;
+  c.innerHTML=pickd>=0?trayPanel():PANEL[tab]();shown=key;if(tab==='look'&&pickd<0){paint();setUp(L)}
   if(keep){c.scrollTop=keep[0];c.querySelectorAll('.pal,.ics').forEach((e,n)=>{e.scrollLeft=keep[n+1]||0})}else c.scrollTop=0;
   if(fi>=0)c.querySelectorAll('button')[fi]?.focus({preventScroll:true})}
 const says=b=>b.k==='e'?`${name(b.v)}: ${ENCH[b.v][2]}`:b.k==='h'?`${hname(b.v)}: ${b.v==='shrink'?'Holds fewer coins.':HAZ[b.v][1]}`:b.k==='c'?`${amt===99?'Fill with':plural(amt,'coin')+' of'} ${b.v}.`:({i:'Ice: the tray can’t be used until it melts.',f:'Fire: the top coins burn at the next deal.',sc:'A special coin.',s:['An open tray.','A locked tray: it opens after some merges.','No tray here at all.'][b.v],x:'Take things off.'})[b.k];
@@ -213,8 +193,7 @@ function resize(k,v){const o=L, T=L.trays, c0=L.cols;L={...o,[k]:v};
   relink(j=>{const c=j%c0, r=Math.floor(j/c0);return c<L.cols&&r<L.rows?r*L.cols+c:-1});pickd=ci=-1}
 
 // ---- pointer work: drag pieces from the panel, paint with the piece in hand, drag a tray onto another to swap
-function trayAt(x,y){const b=$('lbb').getBoundingClientRect(), k=b.width/(L.cols*G.COLW), px=(x-b.left)/k, py=(y-b.top)/k;let best=-1,bd=G.COLW*.62;
-  for(let i=0;i<L.trays.length;i++){const [mx,my]=G.mid(i), d=Math.hypot(px-mx,(py-my-8*G.SC)*.9);if(d<bd){bd=d;best=i}}return best}
+const trayAt=(x,y)=>R.hit(x,y);
 let drag=null, ghost=null, noClick=0;
 const setDrop=i=>{if(i!==drop){drop=i;drawBoard()}};
 function lift(html,x,y){ghost=document.createElement('div');ghost.className='lbgh';ghost.innerHTML=html;document.body.append(ghost);moveGhost(x,y)}
@@ -222,13 +201,15 @@ const moveGhost=(x,y)=>{ghost.style.transform=`translate(${x}px,${y}px) translat
 function endDrag(){drag=null;ghost?.remove();ghost=null;if(drop>=0){drop=-1;drawBoard()}}
 function down(e){
   if(!editing()||e.button>0||drag)return;
-  const p=e.target.closest('.pt'), onB=!p&&e.target.closest('#lbs');if(!p&&!onB)return;
-  if(p){drag={k:'piece',b:JSON.parse(p.dataset.b),pic:p.querySelector('svg').outerHTML};}
-  else{const i=trayAt(e.clientX,e.clientY);if(i<0){if(pickd>=0){pickd=ci=-1;draw()}return}
-    e.preventDefault();try{$('lbs').setPointerCapture(e.pointerId)}catch(x){} // the board is redrawn under the finger: hold on to something that stays
+  const p=e.target.closest('.bpc'), onB=!p&&e.target.closest('#lbs');if(!p&&!onB)return;
+  if(p){drag={k:'piece',b:JSON.parse(p.dataset.b),pic:p.querySelector('svg,img').outerHTML};}
+  else{const i=trayAt(e.clientX,e.clientY); // with a piece in hand you paint, from the yellow tray you drag it; anything else turns the room or taps a tray (room.js)
+    if(i<0||e.target.closest('button')||!brush&&i!==pickd)return;
+    e.preventDefault();e.stopPropagation();try{$('lbs').setPointerCapture(e.pointerId)}catch(x){}
     if(brush){drag={k:'paint',last:i};apply(i,brush,true);commit()}
     else drag={k:'tray',i,ok:L.trays[i].s!==2}}
   Object.assign(drag,{id:e.pointerId,x:e.clientX,y:e.clientY,go:false})}
+const ghostOf=t=>t.e?G.enchTile(t.e):t.h?G.curseTile(t.h.t):t.c?.length?coinPic(t.c.at(-1)):spot('');
 function moved(e){
   if(!drag||e.pointerId!==drag.id)return;
   const i=trayAt(e.clientX,e.clientY);
@@ -236,7 +217,7 @@ function moved(e){
   if(!drag.go){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
     if(drag.k==='tray'&&!drag.ok)return;
     drag.go=true;brush=null;
-    lift(drag.k==='piece'?drag.pic:G.miniGroove(L.trays[drag.i].e?ENCH[L.trays[drag.i].e][1]:PLAIN,icon(L.trays[drag.i].h?.t||L.trays[drag.i].e||'swap')),e.clientX,e.clientY)}
+    lift(drag.k==='piece'?drag.pic:ghostOf(L.trays[drag.i]),e.clientX,e.clientY)}
   moveGhost(e.clientX,e.clientY);setDrop(drag.k==='tray'&&i===drag.i?-1:i)}
 function up(e){
   if(!drag||e.pointerId!==drag.id)return;const d=drag, i=trayAt(e.clientX,e.clientY);endDrag();
@@ -244,7 +225,9 @@ function up(e){
     else if(i>=0&&i!==d.i){[L.trays[i],L.trays[d.i]]=[L.trays[d.i],L.trays[i]];relink(j=>j===i?d.i:j===d.i?i:j);if(pickd===d.i)pickd=i;commit()}else draw()}
   else if(d.k==='tray')pickTray(d.i)}
 function pickTray(i){if(link&&pickd>=0)return setLink(i);link=null;if(brush){apply(i,brush,true);return commit()}pickd=pickd===i?-1:i;ci=-1;draw()}
-addEventListener('pointerdown',down);addEventListener('pointermove',moved);addEventListener('pointerup',up);
+addEventListener('pointerdown',down,true); // before the room gets it
+const onRoom=i=>{if(i>=0)pickTray(i);else if(pickd>=0){pickd=ci=-1;draw()}};
+addEventListener('pointermove',moved);addEventListener('pointerup',up);
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){endDrag();draw()}});
 
 // ---- clicks in the panel
@@ -265,7 +248,7 @@ function click(e){
   if(d.fx){if(L.fx[d.fx])delete L.fx[d.fx];else L.fx[d.fx]={n:LVFX[d.fx][3],e:LVFX[d.fx][5]};return commit()}
   if(d.seed){L.seed=+d.seed?1+Math.floor(Math.random()*9999):0;return commit()}
   if(d.ch2){L.charms=L.charms.includes(d.ch2)?L.charms.filter(k=>k!==d.ch2):[...L.charms,d.ch2];return commit()}
-  if(d.look){L.look[d.look]=d.c;return commit()}
+  if(d.room){L.look.room=+d.room;return commit()}
   if(d.amt){amt=+d.amt;return draw()}
   if(d.mod!=null){mod=d.mod;return draw()}
   if(d.ci){ci=ci===+d.ci?-1:+d.ci;return draw()}
@@ -284,9 +267,10 @@ function click(e){
 
 // ---- playing: the game's own screen, with Edit and Restart in its header
 const editing=()=>document.body.classList.contains('lbe');
-function play(){document.activeElement?.blur();brush=null;pickd=ci=-1;document.body.classList.remove('lbe');document.querySelector('main').inert=false;$('lb').inert=true;
-  G.idle();G.C=G.lvlCfg(clone(L));G.applyCfg();paint();G.newGame()}
-function edit(){G.idle();for(const k of ['over','news','book'])$(k).classList.remove('on');document.body.classList.add('lbe');document.querySelector('main').inert=true;$('lb').inert=false;paint();draw()}
+function play(){document.activeElement?.blur();brush=null;pickd=ci=-1;document.body.classList.remove('lbe');document.querySelector('main').inert=false;$('lb').inert=true;home.insertBefore(cv,$('rlow'));G.tapRoom=null;
+  G.idle();paint();G.C=G.lvlCfg(clone(L));G.newGame()}
+function edit(){G.idle();for(const k of ['over','news','book'])$(k).classList.remove('on');enter();$('lb').inert=false;paint();draw()}
+function enter(){document.body.classList.add('lbe');document.querySelector('main').inert=true;$('lbs').prepend(cv);G.tapRoom=onRoom}
 
 // ---- the list of levels
 // TIMED ─ levels to copy where the dealer deals by itself, easiest first. tools/sim/timed.js reads this block and plays them at a person's speed
@@ -302,7 +286,7 @@ const TIMED=[
 const TRIES=[
   // movement limits + room against coins (Dec 23 2026): two Column only, a Row only, an Even and an Odd that keep the wrong coins out, a Safe, a Dispenser.
   // The Dispenser isn't endless on purpose: with endless coins the deal limit means nothing
-  {name:'Twelve trays',cols:3,rows:4,gap:8,lim:6,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
+  {name:'Twelve trays',cols:3,rows:4,lim:6,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
     {h:{t:'lane'}},{},{h:{t:'disp',m:30}},
     {},{h:{t:'even'}},{},
     {h:{t:'wall'}},{},{h:{t:'odd'}},
@@ -346,7 +330,7 @@ function drawList(){
     +'<h3>Beat the clock</h3><div class="bss">'+TIMED.map((l,n)=>`<button data-l="timed" data-k="${n}">${mi('<circle cx="12" cy="13.500" r="7.500" fill="#fad830"/><path d="M12 9.500v4l2.500 2M10 2.500h4M12 2.500V6"/>')}<span>${l.name}</span></button>`).join('')+'</div>'
     +'<h3>Start from a boss</h3><div class="bss">'+Object.keys(BOSS).map(k=>`<button data-l="boss" data-k="${k}">${ico(k)}<span>${BOSS[k][0].replace('The ','')}</span></button>`).join('')+'</div>'
     +'<h3>Open a link</h3><div class="pst"><input id="lbin" placeholder="Paste a level link" aria-label="Paste a level link" autocomplete="off"><button class="lk" data-l="paste">Open</button></div>'
-    +'<div class="acts"><a class="lk" href="./">Back to the game</a></div>';
+    +'<div class="acts"><a class="lk" href="./">Back to the game</a></div>';paint();drawBoard();
   box.scrollTop=y}
 const goalOf=l=>G.lvlGoal(l.goal);
 const openList=()=>{delId='';drawList();$('lbl').classList.add('on')}, closeList=()=>{$('lbl').classList.remove('on');draw()};
@@ -380,8 +364,7 @@ body.lbe #lb{display:grid}body.lbe main{visibility:hidden}
 .lbh input:hover,.lbh input:focus{border-color:var(--faint);background:var(--card);outline:none}
 .ib{width:38px;height:40px;display:grid;place-items:center;border-radius:8px;flex:none}.ib svg{width:22px;height:22px}.ib:disabled{opacity:.25;cursor:default}
 .lbh .deal{height:40px;padding:0 16px;font-size:15px;box-shadow:0 3px 0 var(--line);flex:none}
-#lbs{container-type:size;display:grid;place-items:center;margin:4px 10px;min-height:0;touch-action:none}
-#lbb{display:block;max-height:100cqh;overflow:visible}#lbb .key{display:none}#lbb .lkd{opacity:.45}#lbb .lane{cursor:grab}#lbb.br .lane{cursor:copy}
+#lbs{position:relative;margin:0;min-height:0;touch-action:none}#lbs #room{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}#lbtl,#lbtr{position:absolute;bottom:2px;z-index:1}#lbtl{left:8px}#lbtr{right:8px}
 #lbn{padding:6px 14px 8px;min-height:46px;display:grid;place-items:center;text-align:center;text-wrap:balance;font-size:14px;line-height:1.25;color:var(--mute);font-weight:600}#lbn.warn{color:var(--red)}
 .lbp{display:flex;flex-direction:column;min-height:0;background:var(--card);border-top:1.5px solid var(--line)}
 #lbt{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:none;padding:0 6px;border-bottom:1px solid var(--rule)}
@@ -393,9 +376,9 @@ body.lbe #lb{display:grid}body.lbe main{visibility:hidden}
 #lbc .tr>span .ico{width:22px;height:22px;vertical-align:-6px;margin-right:8px}#lbc .st button:disabled{opacity:.3;cursor:default}#lbc .st b{min-width:58px}
 .pal{display:flex;gap:6px;overflow-x:auto;margin:0 -14px 8px;padding:2px 14px 6px;scrollbar-width:none;touch-action:pan-x}
 .pal.two{display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:max-content}
-.pt{flex:none;min-width:70px;height:74px;border:1.5px solid transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:4px 2px 6px;cursor:grab;touch-action:pan-x}
-.pt svg{width:56px;height:44px;flex:none;pointer-events:none;overflow:visible}.pt>.ico{width:30px;height:44px;background:none!important;box-shadow:none!important}.pt>.ico.curse{width:58px;height:46px}.pt span{font-size:11.5px;font-weight:600;line-height:1.1;white-space:nowrap}
-.pt.on{background:var(--sun);color:var(--on);border-color:var(--line)}
+.bpc{flex:none;min-width:70px;height:74px;border:1.5px solid transparent;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:4px 2px 6px;cursor:grab;touch-action:pan-x}
+.bpc .cn{width:44px;height:44px;pointer-events:none}.cs .cn{width:34px;height:34px}.bpc img{pointer-events:none;-webkit-user-drag:none}.lbgh img{width:72px;height:auto}.lvo img{width:54px;height:54px;border-radius:8px;flex:none}.bpc svg{width:56px;height:44px;flex:none;pointer-events:none;overflow:visible}.bpc>.ico{width:30px;height:44px;background:none!important;box-shadow:none!important}.bpc>.ico.curse{width:58px;height:46px}.bpc span{font-size:11.5px;font-weight:600;line-height:1.1;white-space:nowrap}
+.bpc.on{background:var(--sun);color:var(--on);border-color:var(--line)}
 .sg{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;flex:none;max-width:100%}.sg button{min-height:34px;padding:5px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-weight:700}.sg button.on,.ics button.on{background:var(--sun);color:var(--on)}
 .sgr{flex-wrap:wrap}
 .fx1{border-top:1px solid var(--rule)}.fx1.on{padding-bottom:6px}.fx1 .tr{border:0;padding:2px 0 2px 40px;min-height:40px}.fxt{display:flex;width:100%;gap:12px;align-items:center;text-align:left;padding:10px 0;min-height:52px}.fxt .ico{width:28px;height:28px;flex:none}.fxt span{flex:1}.fxt b{font-size:15px}.fxt i,.sg button[data-ch2]{font-style:normal;font-size:13px;font-weight:700;min-width:46px;text-align:center;border:1.5px solid var(--line);border-radius:8px;padding:6px 8px}.fx1.on .fxt i{background:var(--sun);color:var(--on)}
@@ -405,39 +388,36 @@ body.lbe #lb{display:grid}body.lbe main{visibility:hidden}
 .tph{display:flex;align-items:baseline;gap:10px;margin-bottom:4px}.tph b{font-size:18px}.tph small{flex:1;margin:0}
 .lk{min-height:36px;padding:6px 12px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;font-weight:700;background:var(--card);color:var(--ink);text-decoration:none;display:inline-grid;place-items:center;flex:none}.lk:disabled{opacity:.35;cursor:default}.lk.red{background:var(--red);color:var(--card)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}.acts .big{flex:1;height:46px;font-size:14px;letter-spacing:0;text-transform:none;box-shadow:0 3px 0 var(--line)}
-.sws{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 6px}.sw{position:relative;width:54px;height:54px;border-radius:12px;border:1.5px solid var(--line);background:var(--sw);display:grid;place-items:end center;padding-bottom:3px;cursor:pointer;overflow:hidden}.sw small{font-size:10px;letter-spacing:0;text-transform:none;color:#15131c;background:#fffaf2d0;border-radius:4px;padding:0 3px}.sw.on{outline:3px solid var(--ink);outline-offset:2px}.sw input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.rms{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.rms button{display:grid;justify-items:center;gap:4px;padding:8px 2px;font-size:12px;font-weight:600;border:1.5px solid var(--faint);border-radius:10px}.rms button.on{border-color:var(--sun);border-width:2.5px}.rms img{width:72px;height:72px;border-radius:8px}
 .lbgh{position:fixed;left:0;top:0;z-index:50;pointer-events:none;filter:drop-shadow(0 6px 4px #0004)}.lbgh svg{width:84px;height:68px;overflow:visible}
 #lblist .sq{padding:0;width:40px;height:40px;display:grid;place-items:center;flex:none}#lblist .sq svg{width:20px;height:20px}#lbl .card{max-width:420px;text-align:left;padding:16px 18px;max-height:calc(100dvh - 40px);display:flex;flex-direction:column}#lbl h2{font-size:22px;margin:0}#lblist{overflow-y:auto;margin:0 -18px -16px;padding:0 18px 18px}
-.lv{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}.acts+.lv{border-top:0}.lvo{flex:1;display:flex;gap:12px;align-items:center;text-align:left}.lvo{padding-left:8px}.lvo svg{width:54px;height:54px;flex:none}.lvo svg .key{display:none}.lvo b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px}.lvo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvo span{flex:1}.lvo b{white-space:nowrap}.lv.on{background:linear-gradient(var(--sun),var(--sun)) 0/3px 70% no-repeat}.lv .lk{padding:6px 9px}
+.lv{display:flex;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--rule)}.acts+.lv{border-top:0}.lvo{flex:1;display:flex;gap:12px;align-items:center;text-align:left}.lvo{padding-left:8px}.lvo b{display:block;overflow:hidden;text-overflow:ellipsis;font-size:15px}.lvo small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lvo span{flex:1}.lvo b{white-space:nowrap}.lv.on{background:linear-gradient(var(--sun),var(--sun)) 0/3px 70% no-repeat}.lv .lk{padding:6px 9px}
 .bss{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:6px}.bss button{display:grid;justify-items:center;gap:5px;padding:9px 2px;font-size:12px;font-weight:600;border:1.5px solid var(--faint);border-radius:9px}.bss .ico{width:28px;height:28px}
 .pst{display:flex;gap:8px}.pst input{flex:1;height:40px;border:1.5px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:inherit;padding:0 10px;user-select:text;-webkit-user-select:text}
 main.cust .cr1 .lk{min-height:36px}
-@media (min-width:900px){#lb{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 420px;padding-left:20px}.lbh{grid-column:1/-1;padding:4px 20px 14px 0}#lbs{margin:10px 20px 10px 0;grid-column:1}#lbn{grid-column:1;padding-bottom:20px}.lbp{grid-area:2/2/4/3;border:0;border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);border-radius:14px 0 0 0}#lbt{padding:0 10px}
-  .pal,.pal.two{display:flex;flex-wrap:wrap;overflow:visible;margin:0 -6px 10px;padding:0}#lbc{padding:14px 20px 30px}main.cust{max-width:min(860px,100%)}main.cust>:not(.stage){width:100%;max-width:520px;margin-left:auto;margin-right:auto}}
+@media (min-width:900px){#lb{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 420px}.lbh{grid-column:1/-1;padding:4px 20px 14px 20px}#lbs{grid-column:1}#lbn{grid-column:1;padding-bottom:20px}.lbp{grid-area:2/2/4/3;border:0;border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);border-radius:14px 0 0 0}#lbt{padding:0 10px}
+  #lbs{margin:0 0 10px}.pal,.pal.two{display:flex;flex-wrap:wrap;overflow:visible;margin:0 -6px 10px;padding:0}#lbc{padding:14px 20px 30px}main.cust{max-width:min(860px,100%)}main.cust>:not(.stage){width:100%;max-width:520px;margin-left:auto;margin-right:auto}}
 @media (max-height:640px) and (max-width:899px){#lb{grid-template-rows:auto minmax(0,1fr) auto 250px}#lbn{min-height:40px}}
 </style>`);
 document.body.insertAdjacentHTML('beforeend',`<div id="lb"><div class="lbh"><button class="ib" id="lbm" aria-label="Your levels">${mi('<path d="M4 6h16M4 12h16M4 18h16"/>')}</button><input id="lbname" maxlength="40" aria-label="Level name" autocomplete="off" spellcheck="false">
   <button class="ib" id="lbu" aria-label="Undo">${mi('<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>')}</button><button class="ib" id="lbr" aria-label="Redo">${mi('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>')}</button><button class="big deal" id="lbgo">Play</button></div>
-  <div id="lbs"><svg id="lbb" role="group" aria-label="The level’s board"></svg></div><div id="lbn" aria-live="polite"></div><div class="lbp"><div id="lbt"></div><div id="lbc"></div></div></div>
+  <div id="lbs"><button class="ib" id="lbtl" aria-label="Turn the room left">${mi('<path d="M4 5v5h5M4.6 10a8 8 0 1 1-.6 4"/>')}</button><button class="ib" id="lbtr" aria-label="Turn the room right">${mi('<path d="M20 5v5h-5M19.4 10a8 8 0 1 0 .6 4"/>')}</button></div><div id="lbn" aria-live="polite"></div><div class="lbp"><div id="lbt"></div><div id="lbc"></div></div></div>
 <div class="modal" id="lbl"><div class="card"><div class="th"><h2>Your levels</h2><button id="lblx" aria-label="Close">×</button></div><div id="lblist"></div></div></div>`);
 document.title='Level builder';
 $('cmenu').outerHTML='<button class="lk" id="lbrs">Restart</button><button class="lk" id="lbed">Edit</button>';
 $('lbrs').onclick=()=>{G.idle();G.newGame()};$('lbed').onclick=edit;
-$('lbgo').onclick=play;$('lbu').onclick=()=>step(-1);$('lbr').onclick=()=>step(1);$('lbm').onclick=openList;$('lbl').onclick=listClick;
+$('lbgo').onclick=play;$('lbtl').onclick=()=>R.turn(1);$('lbtr').onclick=()=>R.turn(-1);$('lbu').onclick=()=>step(-1);$('lbr').onclick=()=>step(1);$('lbm').onclick=openList;$('lbl').onclick=listClick;
 $('lbt').onclick=click;$('lbc').onclick=click;
 $('lbname').onchange=e=>{L.name=e.target.value.trim()||'My level';commit()};$('lbname').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
-// your own colour: shown live while you pick, one Undo step when you're done
-$('lbc').addEventListener('input',e=>{const k=e.target.dataset?.own;if(k){L.look[k]=e.target.value;paint();drawBoard()}});
-$('lbc').addEventListener('change',e=>{if(e.target.dataset?.own)commit()});
-$('lbb').addEventListener('keydown',e=>{const l=e.target.closest('[data-i]');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();const i=+l.dataset.i;pickTray(i);$('lbb').querySelector(`[data-i="${i}"]`)?.focus()}});
 addEventListener('keydown',e=>{
   if(!editing())return;const typing=e.target.matches?.('input'), m=e.metaKey||e.ctrlKey;
   if(e.key==='Escape'){if($('lbl').classList.contains('on'))return closeList();if(typing)return e.target.blur();if(drag)endDrag();brush=null;pickd=ci=-1;return draw()}
   if(typing||$('lbl').classList.contains('on'))return;
   if(m&&e.key.toLowerCase()==='z'){e.preventDefault();return step(e.shiftKey?1:-1)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();return R.turn(e.key==='ArrowLeft'?1:-1)}
   if((e.key==='Backspace'||e.key==='Delete')&&pickd>=0){e.preventDefault();if(ci>=0){L.trays[pickd].c.splice(ci,1);ci=-1}else apply(pickd,{k:'x',v:'all'});commit()}});
 addEventListener('hashchange',()=>{if(fromHash()){load(DB.cur);if(!editing())edit()}});
 window.BUILDER={edit,play,get level(){return clone(L)}};
-document.body.classList.add('lbe');document.querySelector('main').inert=true;
+enter();
 fromHash();load(DB.cur);
 })();
