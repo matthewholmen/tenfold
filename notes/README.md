@@ -25,6 +25,7 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | [bosses-playtest-dec20.md](bosses-playtest-dec20.md) | Dec 20 Bosses mode playtest: a take on each boss, move limits, economy grooves vs an ever-present shop, value variety |
 | [playtest-dec22.md](playtest-dec22.md) | Dec 22 Campaign playtest: what was fixed (obstacles that stay, one of each special tray, merges you can tap through, dark mode), what needs a decision (money and shop, tray cues), boss ideas |
 | [temple.md](temple.md) | Dec 24: puzzle rooms with a key, linked trays and traps; five rooms built on dev |
+| [traps.md](traps.md) | Dec 27: a list of traps, trays that look normal but do harm; nothing built |
 | [glass-look.md](glass-look.md) | Dec 27: the glass look, concept only: coins as coloured glass, obstacles black, special trays metal |
 | [builder-ideas.md](builder-ideas.md) | Dec 22 rule ideas for the level builder: timer, movement rules, vending machine settings (built), wired trays (not built) |
 | [mechanics.md](mechanics.md) | Dec 20 ideas: Average, Shake, row shuffle, random merges, plucking, mixing, small stacks; do coins need numbers? Plus a separate thought experiment (six looks, other games), not for merging into the game |
