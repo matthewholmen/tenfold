@@ -443,6 +443,10 @@ main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{wi
 main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px;min-height:8px;opacity:1;letter-spacing:0;text-transform:none}
 .dl i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--on);opacity:.45}.dl i.on{background:var(--on);opacity:1}
 #news .gems{margin:6px 0 14px}#news .gems{grid-template-columns:repeat(var(--n),minmax(0,44px))}
+/* the map: the picture scrolls, the rest stays put */
+#way .card{height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#way h2{margin:0}#waym{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;border-radius:12px;border:2px solid var(--line);background:#020208}#waym svg{display:block;width:100%;height:auto}#waym text{font-family:Skranji,'DM Sans',sans-serif;font-weight:700}#waym [data-n]{cursor:pointer}
+#way.auto .wd{animation:wd .7s .15s backwards}#way.auto .wl{animation:wd .5s .9s backwards}#way.auto .wn{stroke-dasharray:1;animation:wn .7s .5s backwards}
+@keyframes wd{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.18);opacity:1}}@keyframes wn{from{stroke-dashoffset:1;opacity:0}1%{opacity:1}}
 /* the menu: picture tiles */
 .mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:12px 4px 8px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;line-height:1.15;text-align:center}
@@ -525,6 +529,12 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
   <div class="th"><h2 id="deckh">Special coins</h2><button id="deckx" aria-label="Close">×</button></div>
   <p class="note" id="decknote"></p>
   <div id="decklist"></div>
+</div></div>
+<div class="modal sheet" id="way"><div class="card">
+  <div class="th"><h2 id="wayh">The way down</h2><button id="wayx" aria-label="Close">×</button></div>
+  <div id="waym" tabindex="0"></div>
+  <div class="dtl" id="wayd" aria-live="polite"></div>
+  <button class="big deal" id="waygo">To the doors</button>
 </div></div>
 <div class="modal sheet" id="book"><div class="card">
   <div class="th"><h2 id="bookh">Guide</h2><button id="bookx" aria-label="Close">×</button></div>
@@ -838,7 +848,7 @@ function campDoors(k){
   S.drs=two.map((b,j)=>({b,w:w[j]}))}
 function takeDoor(j){
   const d=S.drs?.[j];if(!d)return false;
-  const k=chIdx(S.level);
+  const k=chIdx(S.level);S.fk={...S.fk,[k]:[S.drs[0].b,S.drs[1].b,j]}; // for the map: who stood behind the two doors, and which one you took
   if(C.run){const a=S.rn[k].b;S.rn=S.rn.map((x,n)=>n===k?{...x,b:d.b,w:d.w}:x.b===d.b?{...x,b:a}:x)}
   else{const a=wayOf()[k];S.pt=wayOf().map((b,n)=>n===k?d.b:n>k&&b===d.b?a:b);S.dw=d.w} // S.dw = the prize for this chapter's boss
   delete S.drs;return true}
@@ -963,7 +973,7 @@ function endChap(msg,beat){
   delete S.dr;S.ck=null; // the checkpoint: before the doors and the shop, so a retry can take the other door and spend the same cash another way
   if(S.shop&&(C.run||fork(chIdx(S.level)))){drawDoors(chIdx(S.level));S.dr=1}
   if(!C.run)S.ck=JSON.stringify(S);
-  if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room. The way on is the door (a retry starts at the two doors, or behind it if there's only one)
+  if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room (2: and the map has been shown). The way on is the door (a retry starts at the two doors, or behind it if there's only one)
 }
 // a chapter's opening board: two deals' worth of coins
 function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];return d}
@@ -987,7 +997,7 @@ function campUps(r){
 // back to the start of this chapter (a lost chapter): a new random opening board. Chapter 1 starts from the fixed board.
 function campRetry(){
   const k=S.ck;if(!k)return null;
-  S=norm(JSON.parse(k));S.ck=k;S.over=false;lvAdd=null;
+  S=norm(JSON.parse(k));S.ck=k;S.over=false;lvAdd=null;if(S.dr)S.dr=2;
   if(S.shop?.bt)return {add:{},msg:[]}; // back in the shop, with the cash and offers you had
   return {add:S.level>1?openDeal():{},msg:chapIntro()};
 }
@@ -2227,8 +2237,80 @@ function drawShop(){
   const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?'$'+rc:'Free');$('reroll').setAttribute('aria-label',rc?`New offers for $${rc}`:'New offers, free');$('reroll').disabled=S.cash<rc;
 }
 function openShop(){if(!S.shop||S.over)return;if(atDoor())return goDoor();if(S.pick.length)return toast('Open your new tray first');shopOn=true;offer=-1;own='';shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
-// between two chapters the shop is a stop of its own: it opens by itself once the cards are read and a new tray is placed
-function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn)return;if(S.dr){if(atDoor())return;delete S.dr}openShop()}
+// between two chapters: the map (once), the doors, then the shop. The shop is a stop of its own: it opens by itself once the cards are read and a new tray is placed
+function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn||wayOn())return;if(S.dr===1)return openWay(true);if(S.dr){if(atDoor())return;delete S.dr}openShop()}
+// The map (Dec 26 2026, step 6 of notes/descent-plan.md): the tunnel you've dug, a row per chapter. It opens from the menu, and by itself between
+// two chapters, before the doors (S.dr 1 → 2). Everything on it comes from the save: the bosses you took (chap()), the doors they stood behind (S.fk;
+// a save from before that has none, then the other door is blank), and the rooms (roomAt). Below where you are it's all question marks.
+const ROOMN=['The Ruins','The Temple','The Deep','The Machine','The Core','The Other Side'], ROCK=[['#8d6a5a','#785548'],['#4d3a78','#3f2f66'],['#1f5563','#174452'],['#39454f','#2c363f'],['#16204a','#0f1636'],['#07060f','#07060f']];
+let wayAuto=false, wayAt=null; // opened by itself; the door tapped: [row, 0 or 1]
+const wayOn=()=>$('way').classList.contains('on');
+// one row per chapter: b = its bosses (null = not known), on = the one you took (-1 = still to choose), st = past, now, next (behind the doors in front of you) or far
+function wayRows(){
+  const n=C.run?RUNC.length:CHAPS.length, k=chIdx(S.level), out=[];
+  for(let r=0;r<Math.max(n,k+1);r++){
+    const two=C.run?r>0:fork(r), f=S.fk?.[r], st=r<k?'past':r>k?'far':S.dr?'next':'now', b=r<=k?chap(r*CHL+1).b:null;
+    out.push(st==='far'?{b:two?[null,null]:[null],on:-1,st}:st==='next'?{b:S.drs?S.drs.map(d=>d.b):[b],on:-1,st}
+      :f?{b:f.slice(0,2),on:f[2],st}:two?{b:r%2?[null,b]:[b,null],on:r%2,st}:{b:[b],on:0,st})}
+  return out}
+const WRH=76, WY0=134;
+function wayArt(rows){
+  const N0=rows.length, run=C.run, rm=r=>roomAt(r,run), k=chIdx(S.level), H=WY0+N0*WRH+56, y=r=>WY0+r*WRH+38, pic={};
+  const rn=n=>{const q=Math.sin(n*91.7)*4375.5;return q-Math.floor(q)}, eye=rows.findIndex((_,r)=>rm(r)===3), first=r=>r&&rm(r)!==rm(r-1); // the first row of a room makes way for its name
+  const x=(r,j)=>rows[r].b.length<2?200:r===eye?[126,274][j]:Math.max(first(r)?142:0,[118,282][j]+(rn(r*3+j)-.5)*34), ink='#1c0d24';
+  // above the ground: the desert at dusk, with the tent you came from
+  let s=`<defs><linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b2b55"/><stop offset=".6" stop-color="#b4525a"/><stop offset="1" stop-color="#f2a05c"/></linearGradient></defs><rect width="400" height="${H}" fill="url(#wsky)" style="height:170px"/><circle cx="318" cy="62" r="22" fill="#ffd98a"/><path d="M0 114Q90 62 190 108T400 92V180H0z" fill="#b9745a"/>`;
+  const wob=(yy,q)=>{let p=`M0 ${yy}`;for(let n=1;n<=8;n++)p+=` Q${n*50-25} ${yy+(rn(q*9+n)-.5)*26} ${n*50} ${yy+(rn(q*5+n)-.5)*10}`;return p};
+  // the layers of rock, one per room
+  const lay=[];rows.forEach((_,r)=>{const m=rm(r);if(!lay.length||lay.at(-1)[0]!==m)lay.push([m,r,0]);lay.at(-1)[2]++});
+  for(const [m,r,h] of lay){const yy=WY0+r*WRH;s+=`<path d="${wob(yy,m)}V${H}H0z" fill="${ROCK[m][0]}" stroke="${ink}" stroke-width="2.500"/>`;
+    if(m<5)for(let q=0;q<h*7;q++)s+=`<ellipse cx="${rn(m*40+q)*400|0}" cy="${yy+18+rn(m*50+q)*(h*WRH-30)|0}" rx="${8+rn(q)*22|0}" ry="${4+rn(q+4)*6|0}" fill="${ROCK[m][1]}"/>`}
+  const end=lay.find(l=>l[0]===5), sky=end?WY0+end[1]*WRH:H-56;
+  if(!end)s+=`<path d="${wob(sky,5)}V${H}H0z" fill="#020208" stroke="${ink}" stroke-width="2.500"/>`;
+  for(let q=0;q<26+(H-sky)/6;q++)s+=`<circle cx="${rn(q)*400|0}" cy="${sky+14+rn(q+60)*(H-sky-20)|0}" r="${(.6+rn(q+8)).toFixed(1)}" fill="#fff"/>`;
+  // the giant that all the idols are portraits of: it fills the hill from the Deep down. Faint until you get there
+  const top=WY0+rows.findIndex((_,r)=>rm(r)===2)*WRH+8, ey=y(eye), bot=sky-6, Y=v=>v<950?ey-(950-v)*(ey-top)/260:ey+(v-950)*(bot-ey)/240, pt=(d)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,a,b)=>`${a} ${Y(+b).toFixed(1)}`), er=Math.min(46,(ey-top)*.3);
+  s+=`<g opacity="${rm(Math.min(k,N0-1))>1?.95:.3}" stroke="${ink}" stroke-width="3" stroke-linejoin="round"><path d="${pt('M96 690L304 690L382 880L356 1190L44 1190L18 880Z')}" fill="#5b7480" fill-opacity=".55"/><path d="${pt('M50 850L176 896L224 896L350 850L330 790L70 790Z')}" fill="#8fa9b0" fill-opacity=".5"/><path d="${pt('M176 900L160 1020L240 1020L224 900')}" fill="#8fa9b0" fill-opacity=".45"/>`
+    +`<path d="${pt('M92 1080L308 1080L308 1154L92 1154Z')}" fill="#0b1420"/>${[0,1,2,3,4,5].map(i=>{const a=100+i*34,b=i%2?1086:1106;return `<path d="${pt(`M${a} ${b}L${a+28} ${b}L${a+28} ${b+42}L${a} ${b+42}Z`)}" fill="#cfd8dc" fill-opacity=".7"/>`}).join('')}`
+    +[126,274].map(c=>`<circle cx="${c}" cy="${ey}" r="${er}" fill="#0b1420"/><circle cx="${c}" cy="${ey}" r="${er*.86}" fill="none" stroke="#7df6ff" stroke-width="2"/>`).join('')+'</g>';
+  s+=`<path d="M40 104L74 54L108 104Z" fill="#fff6e0" stroke="${ink}" stroke-width="2.500"/><path d="M64 104L74 68L84 104Z" fill="#7c5030"/><path d="M74 54V32L94 40L74 46" fill="#d8303a" stroke="${ink}" stroke-width="2"/>`;
+  // the tunnel: every way there could be, faint; then yours; then the way to the doors in front of you
+  const cv=(a,b)=>`M${a[0]} ${a[1]}C${a[0]} ${a[1]+38} ${b[0]} ${b[1]-38} ${b[0]} ${b[1]}`, dig=d=>`<path d="${d}" fill="none" stroke="${ink}" stroke-width="22" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/>`;
+  let e1='', e2='', e3='';e2+=dig(cv([200,98],[x(0,0),y(0)]));
+  for(let r=1;r<N0;r++)rows[r-1].b.forEach((_,i)=>rows[r].b.forEach((_,j)=>{const a=[x(r-1,i),y(r-1)], b=[x(r,j),y(r)], d=cv(a,b), from=rows[r-1].on===i;
+    if(from&&rows[r].on===j)e2+=dig(d);
+    else if(from&&rows[r].st==='next')e3+=`<path class="wn" d="${d}" fill="none" stroke="${ink}" stroke-width="22" stroke-linecap="round" pathLength="1"/>`;
+    else e1+=`<path d="${d}" fill="none" stroke="#0b0514" stroke-width="9" stroke-linecap="round" opacity="${rows[r].st==='far'?.25:.5}"/>`}));
+  s+=e1+e2+e3;
+  // the doors: gold = yours, cream = where you are or could go now, dark = passed by or still ahead
+  rows.forEach((w,r)=>w.b.forEach((b,j)=>{const mine=w.on===j, lit=w.st==='next'||w.st==='now'&&mine, done=w.st==='past'&&mine, big=w.b.length<2&&r?1.18:1, sel=wayAt&&wayAt[0]===r&&wayAt[1]===j;
+    s+=`<g data-n="${r},${j}" transform="translate(${x(r,j).toFixed(1)} ${y(r)}) scale(${big})"><g class="${lit?'wl':done&&r===k-1&&S.dr?'wd':''}"><path d="M-25 23V-5A25 25 0 0 1 25 -5V23Z" fill="${done?'#ffc93c':lit?'#fff3d6':'#2a1a3a'}" stroke="${lit?'#ffc93c':ink}" stroke-width="${lit?6:3}"/>${lit?`<path d="M-25 23V-5A25 25 0 0 1 25 -5V23Z" fill="none" stroke="${ink}" stroke-width="1.500"/>`:''}`
+      +(sel?'<path d="M-31 29V-5A31 31 0 0 1 31 -5V29Z" fill="none" stroke="#fff" stroke-width="3"/>':'')
+      +(b?`${done||lit||skin?'':'<circle cy="1" r="18" fill="#fff3d6"/>'}<image href="${pic[b]||=picOf(ico(b))}" x="-18" y="-17" width="36" height="36"${done||lit?'':' opacity=".55"'}/>`
+        :w.st==='far'?'<text y="9" text-anchor="middle" font-size="24" fill="#b7a9c9">?</text>':'')+'</g></g>'}));
+  for(const [m,r] of lay)s+=`<text x="12" y="${WY0+r*WRH+(r===eye?5:24)}" font-size="17" fill="#fff" stroke="${ink}" stroke-width="4" paint-order="stroke" stroke-linejoin="round">${r>k?'? ? ?':ROOMN[m]}</text>`;
+  return `<svg viewBox="0 0 400 ${H}" role="img" aria-label="Map: ${wayNote().replace(/<[^>]*>/g,' ')}">${s}</svg>`}
+// the panel under it: where you are, or the door you tapped
+function wayNote(){
+  const k=chIdx(S.level), rows=wayRows();
+  if(wayAt){const [r,j]=wayAt, w=rows[r], b=w.b[j];
+    return b?dtl(ico(b),BOSS[b][0],`Chapter ${r+1}`,w.on>=0&&w.on!==j?'You took the other door.':BOSS[b][1]):dtl('',`Chapter ${r+1}`,'',w.st==='far'?'You haven’t been this deep yet.':'You took the other door.')}
+  const w=rows[k], b=w.b[Math.max(0,w.on)];
+  return S.dr?dtl('',`Chapter ${k+1}`,ROOMN[roomAt(k,C.run)],w.b.length>1?'Two doors lead on. Each one has a different boss.':`One door leads on. ${BOSS[b][0]} waits there.`)
+    :dtl(ico(b),`Chapter ${k+1}`,ROOMN[roomAt(k,C.run)],`You’re here. ${BOSS[b][0]} waits at the end.`)}
+function drawWay(){$('waym').innerHTML=wayArt(wayRows());$('wayd').innerHTML=wayNote()}
+function openWay(auto){
+  wayAuto=!!auto;wayAt=null;$('wayh').textContent=C.run?'This run':'The way down';$('wayx').style.display=auto?'none':'';$('waygo').style.display=auto?'':'none';
+  $('waygo').textContent=S.drs?'To the doors':atDoor()?'To the door':'Go to the shop';$('way').classList.toggle('auto',wayAuto);$('way').classList.add('on');wayT=Date.now();drawWay();
+  const m=$('waym'), sc=m.firstElementChild.clientHeight/m.firstElementChild.viewBox.baseVal.height, to=r=>(WY0+r*WRH+38)*sc-m.clientHeight*.5, k=chIdx(S.level);
+  m.scrollTop=to(auto?k-1:k);if(auto)setTimeout(()=>{if(wayOn())m.scrollTo({top:to(k),behavior:still?'auto':'smooth'})},still?0:500)}
+let wayT=0;
+function closeWay(){
+  if(!wayOn()||wayAuto&&Date.now()-wayT<350)return;$('way').classList.remove('on');$('waym').innerHTML='';
+  if(wayAuto){wayAuto=false;if(S.dr===1)S.dr=2;save();between()}}
+$('wayx').onclick=$('waygo').onclick=()=>closeWay();
+$('way').onclick=e=>{if(e.target.id==='way')return closeWay();const t=e.target.closest('[data-n]');if(!t)return;
+  const n=t.dataset.n.split(',').map(Number);wayAt=wayAt&&wayAt[0]===n[0]&&wayAt[1]===n[1]?null:n;const y=$('waym').scrollTop;$('way').classList.remove('auto');drawWay();$('waym').scrollTop=y};
 // Walking through the door (Dec 26 2026): after a boss you stand in its empty room with one door open. Tap it (or the button) and you walk into it,
 // into the next chapter's room, where the shop opens. S.dr is saved, so a reload on the way puts you back at the door. The flat board has no door
 const atDoor=()=>!!S.dr&&(roomOn()||!!S.drs)&&!S.pick.length&&S.won!==1&&!S.over&&S.slots.every(s=>!s.length); // not while the last merge still plays on the old board
@@ -3162,6 +3244,7 @@ function drawMenu(){
     :mconf==='over'&&C.run?ask(`Start a new run? This one ends here: ${lost}.`,'over2')
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and cash. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide')
+      +(C.camp?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map'):'')
       +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
@@ -3183,6 +3266,7 @@ $('menu2').onclick=e=>{
   if(a==='build'){location.href='?build';return}
   $('menu2').classList.remove('on');
   if(a==='guide'){if(C.camp)bookTab='basics';bookAt=-1;$('book').classList.add('on');drawBook()}
+  else if(a==='way')openWay();
   else if(a==='modes'){drawModes();$('ask').classList.add('on')}
   else if(a==='tune')openTune();
   else if(a==='jump2'){if(DEV)jump()}
@@ -3637,7 +3721,8 @@ $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry
 $('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
   if(titleOn()||document.body.classList.contains('lbe'))return; // the title screen is in front: nothing behind it takes keys
-  if(e.key==='Escape'){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn&&!S.shop?.bt)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(e.key==='Escape'&&!wayOn()){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn&&!S.shop?.bt)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
+  if(wayOn()){if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();closeWay()}return}
   if(newsOn()){if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('#news button'))return;e.preventDefault();closeNews()}return}
   if(e.defaultPrevented||$('bosses').classList.contains('on')||$('ask').classList.contains('on')||$('tune').classList.contains('on')||$('menu2').classList.contains('on')||S.over||S.won===1||shopOn)return;
   if(e.key==='p'&&S.shop){openShop();return}

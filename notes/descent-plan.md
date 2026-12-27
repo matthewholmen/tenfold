@@ -73,6 +73,10 @@ The plan was:
 ### 6. The map
 - Opens from the menu and shows between chapters, just before the doors. It draws the path from step 5, with the giant idol behind it. The top layer is the Ruins; the tent and the desert stay above ground.
 - The Random run gets a shorter one, 8 deep.
+- **Built Dec 26 2026, on dev.** Your tunnel is gold, the doors you left are dark, the ones in front of you light, everything deeper a question mark. Tap a door for its boss. The giant idol is faint until you reach the Deep. Endless chapters add one door each below the Core.
+- It opens once between chapters, after the card and the new tray, before the doors; also when there's only one door. A retry goes straight to the doors.
+- Games saved before this don't know which doors you left: those stay blank.
+- Checked: both modes, endless, chapter 1, an old save, both looks, the flat board, reloads with the map open and after it, Restart chapter, 390×844 and 320×568. Not checked: a real phone.
 
 ### 7. Before it goes live
 - A real phone: speed, heat and battery in the Machine, the Core and the Other Side, which move the most.

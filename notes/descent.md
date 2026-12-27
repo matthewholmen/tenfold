@@ -1,7 +1,7 @@
 # The way down (approved Dec 26 2026, the six rooms are on dev)
 Matt, Dec 26: go from archaeology to fantasy to sci-fi, pick between doors, more mystical and darker as you go, ending in arcane, cosmic technology. Keep the basic theme and add to it; sketch it all, then approve piece by piece.
 
-**Status: Matt approved all of it (Dec 26 2026), then dropped the Dig because it's the only light room. The game starts in the Ruins. The six rooms and two doors after a boss, in the campaign and the Random run, are built on dev; the map isn’t.** Build plan: [descent-plan.md](descent-plan.md). Sketch: `sketches/descent.html` (Keep / Change / Drop on every idea, "Copy my picks" at the bottom).
+**Status: Matt approved all of it (Dec 26 2026), then dropped the Dig because it's the only light room. The game starts in the Ruins. The six rooms, two doors after a boss, in the campaign and the Random run, and the map are built on dev.** Build plan: [descent-plan.md](descent-plan.md). Sketch: `sketches/descent.html` (Keep / Change / Drop on every idea, "Copy my picks" at the bottom).
 
 ## Six rooms (the sketch still shows the Dig)
 Same floor, coins, trays, obstacles and rules everywhere. Only the room around them changes.
