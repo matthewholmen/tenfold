@@ -458,6 +458,11 @@ main.clean .stage #rlow,main.room .stage #rlow{position:absolute;left:10px;top:0
 /* Adventure, Bag, Classic, Sandbox, Bosses, Puzzle and Temple: item buttons are pictures between the two turn buttons, as in the campaign; picking one says what it does */
 main.room:not(.camp) .items{flex:1;min-width:0;margin:0;padding:8px 6px 4px;gap:8px}main.room:not(.camp) .it{flex:none;width:44px;height:44px;padding:0;font-size:0;justify-content:center}main.room:not(.camp) .it .ico{width:28px;height:28px;margin:0}main.room:not(.camp) .it b{font-size:11px}
 main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{width:52px}main.clean .xd svg,.xd img.ico{width:24px;height:24px;display:block}.undo.deckb img{width:36px;height:36px;display:block}main.clean .xd b{font-size:13px}
+/* moves cost: one notch along the top of the button per free move left, faint once used */
+main.clean .deal.mvs .dl{margin-top:2px}.deal.mvs{position:relative;padding-top:10px;--nt:var(--on)}.deal.mvs.low{--nt:#b3102a}
+.deal.mvs::before,.deal.mvs::after{content:'';position:absolute;left:12px;right:10px;top:5px;height:4px;background:repeating-linear-gradient(90deg,var(--nt) 0 calc(100%/var(--fn) - 2px),transparent 0 calc(100%/var(--fn)))}
+.deal.mvs::before{opacity:.2}.deal.mvs::after{clip-path:inset(0 calc(100% - 100%*var(--fl)/var(--fn)) 0 0);transition:clip-path .25s ease-out}
+@media(prefers-reduced-motion:reduce){.deal.mvs::after{transition:none}}
 .deal .pr{display:inline-block;font:inherit;margin-left:.15em}.deal .pr.no{color:#b3102a}.deal .pr.up{animation:prup .22s ease-out}.deal .pr.down{animation:prdn .3s ease-out}
 @keyframes prup{40%{transform:scale(1.22)}}@keyframes prdn{40%{transform:translateY(3px) scale(.88)}}
 @media(prefers-reduced-motion:reduce){.deal .pr{animation:none!important}}
@@ -1041,6 +1046,7 @@ function dealCost(){if(!priced())return 0;
   const [free,per,off]=noiseOf(), k=S.xd-(hasC('insure')?1:0); // Insurance: the first deal past the limit is free
   return Math.max(0,(S.nz-free)*per-off*S.nm)+(S.dealsLv>=par(S)&&k>=0?LATE*2**k:0)}
 const canPay=()=>dealCost()<=S.cash;
+const freeLeft=()=>{const [free,per,off]=noiseOf();return Math.max(0,Math.min(free,Math.floor(free-S.nz+off*S.nm/per)))}; // moves before the next deal gets dearer; a merge wins some back
 // Extra deals (Dec 22 2026): in a boss fight cash buys one more deal, each twice as dear as the last (S.xd = bought this fight).
 // This is what money is always good for.
 const XDEAL=4, canXd=()=>C.lvl?!!(C.lvl.xd&&C.par):!!(C.camp&&C.shop&&bossOf(S.level))&&!priced(), xdCost=()=>XDEAL*2**S.xd;
@@ -3345,6 +3351,7 @@ function render(add={},kind='in'){
   const pcd=priced()&&!S.over, dc=pcd?dealCost():0; // what this deal costs, on the button itself
   if(pcd){const late=S.dealsLv>=pr;$('deal').classList.remove('ot');$('deal').innerHTML=`<span>Deal <b class="pr${dc>S.cash?' no':''}${dc>costWas?' up':dc<costWas?' down':''}">$${dc}</b></span><span class="dl">${late?'Past the limit':Array.from({length:pr},(_,q)=>`<i${q<pr-S.dealsLv?' class="on"':''}></i>`).join('')}</span>`;
     $('deal').setAttribute('aria-label',`Deal for $${dc}, ${late?'past the limit':pr-S.dealsLv+' left'}${dc>S.cash?'. You can’t pay that':''}`)}
+  {const e=$('deal'), n=pcd?freeLeft():0;e.classList.toggle('mvs',pcd);e.classList.toggle('low',pcd&&n<4);if(pcd){e.style.setProperty('--fl',n);e.style.setProperty('--fn',noiseOf()[0]);e.setAttribute('aria-label',e.getAttribute('aria-label')+`, ${n} free move${n===1?'':'s'} left`)}}
   costWas=dc;
   const dr=atDoor();document.querySelector('main').classList.toggle('door',dr);if(dr){undo=null;$('deal').disabled=false;$('deal').style.display='';const no=S.drs&&dsel<0;$('deal').disabled=!!no;$('deal').textContent=no?'Pick a door':'Go through the door';$('deal').removeAttribute('aria-label')}drawDoorCards(dr);
   $('deal').classList.toggle('pc',!!(cu&&C.lvl.pace));
@@ -3454,7 +3461,7 @@ function campHint(){
   if(armed||S.pick.length||gates().length)return '';
   if(S.level===1)return sel>=0?'Now tap where it goes':S.merges>1?'':S.merges?'Ten matching coins become two of the next number':'Tap a pile to pick it up';
   if(S.level===2&&sel<0&&!S.dealsLv)return 'Deal brings new coins';
-  if(sel<0&&priced()){const c=dealCost(), [free,per,off]=noiseOf(), q=S.level+'/'+S.dealsLv, loud=S.nz>=free;
+  if(sel<0&&priced()){const c=dealCost(), [free,per,off]=noiseOf(), q=S.level+'/'+S.dealsLv, loud=!freeLeft();
     if(c>S.cash)return `You can’t pay for the next deal. Each merge takes $${off} off`;
     if(S.dealsLv>=par(S)&&!S.nz)return 'Past the limit, each deal costs twice as much as the last';
     if((loud||S.dealsLv&&!S.nz)&&costTold!==q+loud){costTold=q+loud;told.cost=(told.cost||0)+1;try{localStorage.setItem(PFX+'told',JSON.stringify(told))}catch(e){}}
