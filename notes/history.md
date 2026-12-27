@@ -444,3 +444,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **Spikes and the Thorn** (Dec 27 2026, Matt: design the spikes, and a boss around them): the spikes turn with every deal, not every move, because moves are free and turning per move made it easier and invited fiddling. The Thorn has them on the corners only: on eight trays the bots never won. Its corners take turns, so there's always a pair open and you can see which closes next.
 
 **Spikes, second look** (Dec 27 2026, Matt: he liked the ones in the Gate sketches better, wanted two groups that take turns, and the spikes on the board's edge too): short red cones instead of long iron ones; the tray replaces its floor tile and its side carries spikes that go in and out with it. The front one is shorter, it covered the bottom coin's number.
+
+**Spikes, third look** (Dec 27 2026, Matt: not obvious which are locked and which are free): both states had the same black tile, and the spikes hide behind piles. Now only a shut tray is black, with a red edge; a free one is the room's own floor with holes. Spikes B has its own icon, down.
