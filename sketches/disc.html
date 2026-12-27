@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenfold on a disc</title>
+<meta name="claude:search" content="A playable visual study of a coin sorting puzzle drawn as a round score: nine trays are wedges of thin lines on a dark ground, coins are flat coloured blocks between the lines. Tap a wedge to pick up its top coins, tap another to move them, drag to turn the disc, or play the board as music. Obstacles and special trays bend or colour the lines.">
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;font-display:swap;src:url(../dev/dm-sans.woff2) format("woff2"),url(dm-sans.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#26232c;--ink:#fff;--dim:#b9b6c0;--line:#5b5763}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr);max-width:1240px;margin:auto}
+.play{display:flex;flex-direction:column;align-items:center;padding:12px 0 28px}
+h1{font-size:22px;line-height:1.1;margin:0 16px 2px;font-weight:700}
+#hint{margin:0;padding:0 16px;height:46px;display:grid;place-items:center;text-align:center;text-wrap:balance;color:var(--dim);max-width:440px}
+#disc{display:block;width:min(100vw,100svh - 170px,760px);aspect-ratio:1;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#disc:focus-visible,button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bar{display:flex;gap:8px;padding:10px 16px 0;flex-wrap:wrap;justify-content:center}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:0;min-height:44px;padding:0 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button[aria-pressed=true]{border-color:#fff;background:#fff;color:var(--bg)}
+.key{padding:8px 16px 40px}
+h2{font-size:17px;margin:22px 0 2px;font-weight:700}
+.key p{margin:0 0 10px;color:var(--dim);font-size:15px;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.grid button,.grid div{display:block;padding:4px 2px 8px;border:1px solid transparent;text-align:center;font-size:14px;line-height:1.2}
+.grid button[aria-pressed=true]{background:none;color:#fff;border-color:#fff}
+@media(hover:hover){button:hover{border-color:var(--dim)}}
+.grid canvas{display:block;width:104px;height:92px;margin:0 auto 4px}
+@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 400px}.play{position:sticky;top:0;height:100svh;justify-content:center}
+#disc{width:min(100vw - 440px,100svh - 170px,820px)}.key{padding-top:20px}}
+</style></head><body>
+<main>
+<section class="play" aria-label="Board">
+<h1 id="goal"></h1>
+<p id="hint" role="status"></p>
+<canvas id="disc" tabindex="0" role="application" aria-label="Nine trays in a circle. Keys 1 to 9 pick a tray, D deals, U undoes, the left and right arrows turn the disc."></canvas>
+<div class="bar"><button id="undo">Undo</button><button id="song">Play it</button><button id="look" aria-pressed="false">Solid</button><button id="fresh">New</button></div>
+</section>
+<section class="key" aria-label="What things look like">
+<h2>Coins are blocks</h2><p>Count the blocks across and you have the number. Matching coins line up into stripes. Ten merge into two of the next number.</p><div class="grid" id="kc"></div>
+<h2>Special coins</h2><p>Tap one to drop it on the board.</p><div class="grid" id="ks"></div>
+<h2>Obstacles bend the lines</h2><p>Tap one to put it on the board or take it off.</p><div class="grid" id="ko"></div>
+<h2>Special trays colour the lines</h2><p>Tap one to put it on the board or take it off.</p><div class="grid" id="kt"></div>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), TAU=Math.PI*2, N=9, W=TAU/N, CW=W/8.6, TOP=7, STAGE=4;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const BG='#26232c', LINE='#aaa7b0';
+const COL=['','#e2101c','#ffe500','#3f82cc','#35a853','#a87fc0','#f59300','#f283b0'];
+// which of the seven places between a tray's eight lines hold a block, laid out like dice: only odd numbers use the middle
+const PAT=['','0001000','0010100','0101010','1010101','1101011','1110111','1111111'];
+const WORD=['no','one','two','three','four','five','six','seven'];
+const OB={ice:['Ice','Frozen. Nothing goes in or out.'],sticky:['Sticky','Coins that go in stay stuck here.'],narrow:['Narrow','Its lines are short: room for 6 coins.'],
+  gate:['Gate','After each deal, your first move must use the Gate.'],fence:['Fences','Trades only with the trays beside it.'],decay:['Decay','Every 3rd move, its coins drop by one.'],
+  even:['Even only','No middle place, so only 2, 4 and 6 fit.'],odd:['Odd only','Only 1, 3, 5 and 7: they have a middle block.']};
+const SP={gold:['Gold','Merges here count double.','#ffe500'],safe:['Safe','Closed at the end: deals never drop coins here.','#5fa8f5'],forge:['Forge','A merge here makes 3 coins.','#f59300'],
+  snake:['Snake','Makes 3 coins and throws them next door.','#3fd0b6'],magnet:['Magnet','Deals only drop coins that match its top.','#f0506a']};
+const KIND={wild:['Wild','Matches any number.'],twin:['Twin','Its merge makes one coin more.'],lucky:['Lucky','Its merge pays $3.']};
+
+// ---------- state ----------
+let T, sel=-1, hist, moves, used, dealt, cash, goal, made, look=0, note='', noteT=0;
+let rot=-Math.PI/2-W/2*0, vel=0, cur=0; // cur: the time at which the newest animation in the queue ends
+const now=()=>performance.now();
+const mod=(a,b)=>((a%b)+b)%b, clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2, out=t=>1-Math.pow(1-t,3);
+const coin=(v,k='')=>({v,k,a:0,r:0,born:0,m:null});
+const cap=t=>t.ob?.t==='narrow'?6:10;
+const topv=t=>{for(let i=t.c.length-1;i>=0;i--)if(t.c[i].k!=='wild')return t.c[i].v;return 0};
+const run=t=>{const v=topv(t);let n=0;for(let i=t.c.length-1;i>=0&&(t.c[i].k==='wild'||t.c[i].v===v);i--)n++;return n};
+const takes=(t,v)=>!v||(t.ob?.t==='even'?v%2===0:t.ob?.t==='odd'?v%2===1:true);
+const near=(i,j)=>[1,N-1].includes(mod(i-j,N));
+const gateOpen=()=>used||!T.some(t=>t.ob?.t==='gate')||!gateMoves();
+const fits=(i,j)=>{const a=T[i],b=T[j],v=topv(a),w=topv(b);return i!==j&&b.c.length<cap(b)&&(!v||!w||v===w)};
+function why(i,j){ // why coins can't go from i to j; '' = they can. j<0 asks only about picking up
+  const a=T[i],b=T[j],A=a.ob?.t,B=b?.ob?.t;
+  if(A==='ice'||B==='ice')return OB.ice[1];
+  if(A==='sticky')return 'Stuck. These coins stay here until it breaks.';
+  if(j<0)return '';
+  if((A==='fence'||B==='fence')&&!near(i,j))return OB.fence[1];
+  if(!takes(b,topv(a)))return OB[B][1];
+  return ''}
+function gateMoves(){const g=T.findIndex(t=>t.ob?.t==='gate');for(let j=0;j<N;j++)if(j!==g)for(const[x,y]of[[g,j],[j,g]])if(T[x].c.length&&fits(x,y)&&!why(x,y))return true;return false}
+const anyMove=()=>T.some((a,i)=>a.c.length&&T.some((b,j)=>fits(i,j)&&!why(i,j)));
+
+// ---------- motion: every coin knows where it is and where it's going ----------
+const angOf=i=>i*W;
+function place(c,t){const m=c.m;if(!m)return;const p=clamp((t-m.t)/m.d,0,1);
+  if(p<=0)return;const e=ease(p);c.a=m.a0+m.da*e;c.r=m.r0+(m.r1-m.r0)*e+(m.up?Math.sin(Math.PI*p)*Math.max(0,m.up-Math.max(m.r0,m.r1)):0);if(p===1)c.m=null}
+function go(c,i,r,at,d,up=0){const t=now();place(c,t);
+  if(calm)d=1;let da=mod(angOf(i)-c.a+Math.PI,TAU)-Math.PI;if(Math.abs(da)<1e-6&&Math.abs(c.r-r)<1e-6&&!c.m)return;
+  c.m={t:Math.max(at,t),d,a0:c.a,da,r0:c.r,r1:r,up}}
+const pluck=(i,amp,at)=>{if(!calm)T[i].pl.push({t:at,a:amp})};
+let ghosts=[], flashes=[];
+
+// ---------- rules, a small copy of the game's ----------
+const snap=()=>hist.push({T:T.map(t=>({c:t.c.map(c=>[c,c.v,c.k]),ob:t.ob&&{...t.ob},sp:t.sp})),moves,used,dealt,cash,made});
+function undo(){const h=hist.pop();if(!h)return say('Nothing to undo.');sel=-1;const t=now();
+  h.T.forEach((s,i)=>{const x=T[i];if(s.ob&&!x.ob)x.k=0;x.ob=s.ob;x.sp=s.sp;x.old=null;x.c=s.c.map(([c,v,k],r)=>{c.v=v;c.k=k;c.born=0;c.from=null;go(c,i,r,t,260);return c})});
+  ({moves,used,dealt,cash,made}=h);ghosts=[];cur=t;say('');keys()}
+function move(i,j){
+  const w=why(i,j);if(w){say(w);return false}
+  if(!gateOpen()&&T[i].ob?.t!=='gate'&&T[j].ob?.t!=='gate'){say(OB.gate[1]);return false}
+  if(!fits(i,j))return null;
+  snap();const a=T[i],b=T[j],n=Math.min(run(a),cap(b)-b.c.length),cs=a.c.splice(a.c.length-n,n).reverse(),t=now();
+  cs.forEach((c,k)=>{b.c.push(c);go(c,j,b.c.length-1,t+k*28,420,11.2)});
+  a.c.forEach((c,r)=>go(c,i,r,t,160));
+  used=true;moves++;let end=t+n*28+400;pluck(i,1.2,t);pluck(j,2.2,end-60);
+  if(moves%3===0)T.forEach((x,k)=>{if(x.ob?.t==='decay'&&x.c.length){x.c.forEach(c=>{if(c.k!=='wild'&&c.v>1){c.from={v:c.v,t:end};c.v--}});pluck(k,3,end);say('Decay: its coins dropped by one.')}});
+  merges(end);return true}
+function hit(at){const o=T.filter(t=>t.ob).sort((x,y)=>(y.ob.t==='ice')-(x.ob.t==='ice')||x.ob.a-y.ob.a)[0];
+  if(!o)return;if(--o.ob.n<=0){const nm=OB[o.ob.t][0];o.old={t:o.ob.t,at};o.ob=null;pluck(T.indexOf(o),5,at);say(`${nm} broke. The lines are straight again.`)}}
+function merges(at){
+  let go2=true,guard=0;
+  while(go2&&guard++<12){go2=false;
+    for(let i=0;i<N;i++){const t=T[i],v=topv(t);if(t.c.length<10||run(t)<10||!v||v>=TOP||!takes(t,v))continue;
+      go2=true;const old=t.c;t.c=[];
+      ghosts.push({i,cs:old,at:at+90,v});flashes.push({i,at});
+      let n=2;if(t.sp==='forge'||t.sp==='snake')n++;if(old.some(c=>c.k==='twin'))n++;if(old.some(c=>c.k==='lucky')){cash+=3;say('Lucky: +$3.')}
+      if(v+1===goal.v)made+=n*(t.sp==='gold'?2:1);
+      const b=at+(calm?0:430),fresh=Array.from({length:n},()=>{const c=coin(v+1);c.a=angOf(i);c.r=0;c.born=b;return c});
+      let to=i;if(t.sp==='snake'){const o=[mod(i+1,N),mod(i-1,N)].filter(k=>T[k].ob?.t!=='ice'&&T[k].c.length<cap(T[k]));
+        to=o.find(k=>topv(T[k])===v+1)??o.find(k=>!T[k].c.length)??o[0]??i}
+      fresh.forEach((c,k)=>{const d=to!==i&&T[to].c.length<cap(T[to])?to:i;T[d].c.push(c);go(c,d,T[d].c.length-1,b+k*70,d===i?300:480,d===i?0:11)});
+      pluck(i,7,at+380);for(const s of[1,-1])pluck(mod(i+s,N),3,at+440);
+      hit(at+500);at=b+(to!==i?640:380)}}
+  cur=at;if(made>=goal.n&&!goal.done){goal.done=true;setTimeout(()=>{say(`Done. Play it to hear your board, or tap New for another.`);if(!calm)vel=.05},Math.max(0,at-now()))}
+  else if(!anyMove()&&!canDeal().length)say('The disc is full. Undo, or tap New.');
+  keys()}
+const canDeal=()=>T.map((t,i)=>i).filter(i=>{const t=T[i];return t.c.length<cap(t)&&t.ob?.t!=='ice'&&t.sp!=='safe'&&!(t.ob?.t==='sticky'&&t.c.length)});
+function deal(){
+  if(cur>now()+250)return;sel=-1;const room=canDeal();
+  if(!room.length)return say('No room to deal. Move or merge some coins first.');
+  snap();dealt++;used=false;const t0=now(),hi=goal.v-1;let end=t0;
+  const val=()=>{let v=1;while(v<hi&&Math.random()<.62)v++;return v};
+  const got=room.filter(()=>Math.random()<.85);if(!got.length)got.push(room[0]);
+  const special=dealt%2===1?got[Math.random()*got.length|0]:-1;
+  got.forEach((i,q)=>{const t=T[i];let n=Math.min(2+(Math.random()*3|0),cap(t)-t.c.length),v=t.sp==='magnet'&&topv(t)||val();
+    for(let k=0;k<n;k++){if(k&&t.sp!=='magnet'&&Math.random()<.35)v=val();
+      const c=coin(v,i===special&&k===n-1?Object.keys(KIND)[Math.random()*3|0]:'');c.a=angOf(i);c.r=13;c.born=t0+q*45+k*50;t.c.push(c);
+      go(c,i,t.c.length-1,c.born,340);end=Math.max(end,c.born+340)}
+    pluck(i,2.5,t0+q*45+330)});
+  say(!gateOpen()?OB.gate[1]:'');merges(end)}
+function tap(i){
+  if(playing)stop();if(cur>now()+500)return;
+  const t=T[i];
+  if(sel<0){if(!t.c.length)return say(t.ob?OB[t.ob.t][1]:t.sp?`${SP[t.sp][0]}: ${SP[t.sp][1]}`:'An empty tray.');
+    const w=why(i,-1);if(w){pluck(i,2.5,now());return say(w)}
+    if(!gateOpen()&&t.ob?.t!=='gate'&&!T.some((b,j)=>b.ob?.t==='gate'&&fits(i,j)&&!why(i,j))){pluck(T.findIndex(x=>x.ob?.t==='gate'),4,now());return say(OB.gate[1])}
+    sel=i;return say(t.ob?`${OB[t.ob.t][0]}: ${OB[t.ob.t][1]}`:t.sp?`${SP[t.sp][0]}: ${SP[t.sp][1]}`:'Now tap where they go.')}
+  const s=sel;if(i===s){sel=-1;return say('')}
+  const r=move(s,i);if(r){sel=-1;if(noteT<now()-60)say('')}else if(r===null){sel=-1;if(t.c.length&&!why(i,-1))tap(i);else say('')}else pluck(i,3,now())}
+const say=s=>{note=s;noteT=now();$('hint').textContent=s||'Tap a tray, then tap where its top coins go. Drag to turn.';$('goal').textContent=`Make ${WORD[goal.n]} ${goal.v}s`+(cash?` · $${cash}`:'')};
+
+// ---------- a new board ----------
+const parse=s=>[...s.matchAll(/([wtl]?)(\d)/g)].map(m=>coin(+m[2],{w:'wild',t:'twin',l:'lucky'}[m[1]]||''));
+const BOARDS=[
+  [['3333311'],['2214444','','gold'],['11223','sticky'],['55524'],['444422','even'],['1111133','','forge'],['3331','fence'],['22t222'],['14455','','snake']],
+  [['111133t3'],['44442'],['2255','ice'],['11222','','safe'],['3334444','gate'],['221111'],['5533','narrow'],['4422l2','','magnet'],['3311']],
+  [['2222111'],['33355','odd'],['4411','','forge'],['2233333'],['5544','decay'],['111122'],['3344w4'],['22111','fence','' ],['4433','','gold']]];
+let bn=0;
+function start(k){sel=-1;hist=[];moves=0;used=false;dealt=0;cash=0;made=0;goal={v:5,n:4,done:false};ghosts=[];const t0=now();
+  T=BOARDS[k%BOARDS.length].map(([s,o,p],i)=>({c:parse(s),ob:o?{t:o,n:STAGE,a:i}:null,sp:p||'',pl:[],k:o?1:0,old:null,dip:0}));
+  T.forEach((t,i)=>t.c.forEach((c,r)=>{c.a=angOf(i);c.r=calm?r:13;c.born=calm?0:t0+i*60+r*35;if(!calm)go(c,i,r,c.born,380)}));
+  cur=calm?0:t0+900;say('');keys()}
+
+// ---------- drawing. g = {c: context, x, y, R, rot} ; a tray is a wedge of eight lines, the pile grows outward ----------
+const HUB=.27, R0=.285, RING=.0515, TIP=.845;
+const pt=(g,r,a)=>[g.x+r*g.R*Math.cos(a+g.rot),g.y+r*g.R*Math.sin(a+g.rot)];
+const arc=(g,r,a,b,rev)=>g.c.arc(g.x,g.y,Math.max(0,r*g.R),a+g.rot,b+g.rot,rev);
+const stroke=(g,col,w,f)=>{g.c.beginPath();f();g.c.strokeStyle=col;g.c.lineWidth=w*g.s;g.c.stroke()};
+function cell(g,r,a,b,col,h=1){const p=.55/g.R*g.s;g.c.beginPath();arc(g,r+p,a,b);arc(g,r+RING*h-p,b,a,true);g.c.closePath();g.c.fillStyle=col;g.c.fill()}
+const X=j=>(j-3.5)*CW; // the angle of line j, 0 to 7, from the middle of its tray
+function lines(g,a0,kind,k,sp,o,t){ // k: how much of the obstacle is left, 1 to 0
+  const is=q=>kind===q?k:0, c=g.c, colr=sp?SP[sp][2]:LINE, big=sp?2:1;
+  const short=is('narrow'), tip=TIP-(TIP-(R0+6*RING))*short-(o.dip||0)*.05;
+  const wob=is('sticky'), ev=is('even'), od=is('odd');
+  if(is('decay')){c.setLineDash([g.R*.022,g.R*.016*k]);c.lineDashOffset=-(t/90)%(g.R*.038)}
+  for(let j=0;j<8;j++){
+    const mid=j===3||j===4, side=j===0||j===7;
+    let w=big,col=colr;
+    if(wob||short||is('decay')||is('ice'))w=1+.7*k,col='#fff';
+    if((ev||od)&&mid)w=1+2.6*k,col='#fff';
+    if(is('fence')&&side)w=1+3*k,col='#fff';
+    if(sp==='magnet')w=side?5:1,col=side?SP.magnet[2]:LINE;
+    stroke(g,col,w,()=>{for(let s=0;s<=26;s++){const u=s/26,r=HUB+(tip-HUB)*u;
+      let off=wob*Math.sin(u*30+j*1.9+(calm?0:t/900))*.0065*Math.min(1,u*5)+(o.vib||0)*Math.sin(Math.PI*u)*(j%2?1:-1)*.004;
+      let a=a0+X(j);if(ev&&mid)a+=(j===3?.5:-.5)*CW*ev*Math.min(1,u*9);
+      if(sp==='snake')off+=Math.sin(Math.max(0,u-.86)/.14*TAU)*.012;
+      const[x,y]=pt(g,r,a);const n=a+g.rot+Math.PI/2;c.lineTo(x+Math.cos(n)*off*g.R,y+Math.sin(n)*off*g.R)}})}
+  c.setLineDash([]);const A=a0+X(0),B=a0+X(7);
+  if(short)stroke(g,'#fff',4*k,()=>arc(g,tip,A,B));
+  if(od)stroke(g,'#fff',3.6*k,()=>arc(g,tip,a0+X(3),a0+X(4)));
+  if(ev){const[x,y]=pt(g,HUB+.02,a0);c.beginPath();c.arc(x,y,.016*g.R*k,0,TAU);c.fillStyle='#fff';c.fill()}
+  if(is('ice'))for(let q=0;q<=10;q++)stroke(g,'#fff',1.4*k,()=>arc(g,R0+q*RING,A,B));
+  if(is('fence'))for(const d of[-1,1])stroke(g,'#fff',4*k,()=>{arc(g,TIP,d>0?B:A,a0+d*(W/2+CW*2.2*k),d<0)});
+  if(is('gate')){const shut=o.shut??1,g0=CW*3.5*(1-shut)*.72,p=.5+.5*Math.sin(t/260),w=(shut>.5&&!calm?6+2*p:6)*k;
+    stroke(g,'#fff',w,()=>arc(g,TIP+.008,A,a0-g0));stroke(g,'#fff',w,()=>arc(g,TIP+.008,a0+g0,B))}
+  const S=sp&&SP[sp][2];
+  if(sp==='safe')for(let q=0;q<4;q++){const[x,y]=pt(g,TIP,a0+X(q*2+.5)),r=TIP*g.R*CW/2,n=a0+X(q*2+.5)+g.rot;stroke(g,S,2,()=>c.arc(x,y,r,n-Math.PI/2,n+Math.PI/2))}
+  if(sp==='forge')for(let q=0;q<3;q++)stroke(g,S,3.4,()=>arc(g,TIP+.004+q*.017,A,B));
+  if(sp==='gold')for(let q=0;q<2;q++)stroke(g,S,q?2:5,()=>arc(g,TIP+.004+q*.02,A,B));
+  if(sp==='magnet'){stroke(g,S,5,()=>arc(g,HUB,A,B));for(const e of[A,B])stroke(g,'#fff',5,()=>{c.moveTo(...pt(g,TIP-.035,e));c.lineTo(...pt(g,TIP+.01,e))})}
+  if(sp==='snake')stroke(g,S,3,()=>{const L=W*.92;for(let s=0;s<=60;s++){const u=s/60*2-1;c.lineTo(...pt(g,TIP+.018+Math.sin(u*15+(calm?0:t/420))*.013*(1-u*u*.6),a0+u*L))}})}
+function block(g,co,a0,r,t,ice){ // one coin
+  let v=co.v,al=1;if(co.from){if(t<co.from.t)v=co.from.v;else co.from=null}
+  const y=R0+r*RING;g.c.globalAlpha=al;
+  if(look&&co.k!=='wild'){cell(g,y,a0+X(0),a0+X(7),COL[v]);if(co.k)for(const j of co.k==='twin'?[1,1.7,5,5.7]:[1.2,5.2])cell(g,y+RING*.28,a0+X(j),a0+X(j+(co.k==='twin'?.35:.6)),co.k==='twin'?BG:'#fff',.44);return}
+  const p=co.k==='wild'?PAT[7]:PAT[v];
+  for(let j=0;j<7;j++)if(p[j]==='1'){const a=a0+X(j),b=a+CW,c=co.k==='wild'?COL[j+1]:COL[v];
+    if(co.k==='twin'){cell(g,y,a,a+CW*.4,c);cell(g,y,a+CW*.6,b,c)}
+    else{cell(g,y,a,b,c);if(co.k==='lucky')cell(g,y+RING*.27,a+CW*.27,b-CW*.27,'#fff',.46)}
+    if(ice){const q=.13;cell(g,y+RING*q,a+CW*q,b-CW*q,BG,1-2*q)}}}
+const text=(g,s,r,a,size,col,wt=700)=>{const[x,y]=pt(g,r,a);g.c.font=`${wt} ${size}px "DM Sans",system-ui,sans-serif`;g.c.textAlign='center';g.c.textBaseline='middle';g.c.fillStyle=col;g.c.fillText(s,x,y+size*.05)};
+const lum=v=>[2].includes(v)?'#26232c':'#fff';
+
+const cv=$('disc'),ctx=cv.getContext('2d');let G={c:ctx,x:0,y:0,R:1,rot,s:1},last=0,hubHot=false;
+function size(){const w=cv.clientWidth,d=Math.min(3,devicePixelRatio||1);cv.width=cv.height=Math.round(w*d);G.x=G.y=w/2;G.R=w/2;G.s=clamp(w/430,.85,1.6);ctx.setTransform(d,0,0,d,0,0)}
+function draw(t){
+  const dt=Math.min(50,t-last);last=t;
+  if(playing)turnSong(t);else if(drag===null){rot+=vel*dt/16;vel*=Math.pow(.95,dt/16);if(Math.abs(vel)<1e-4)vel=0}
+  const g=G;g.rot=rot;ctx.clearRect(0,0,g.R*2,g.R*2);
+  const shut=!gateOpen();
+  T.forEach((t1,i)=>{
+    // obstacles grow in, and relax into straight lines when they break
+    let kind=t1.ob?.t,k;if(t1.old){kind=t1.old.t;k=1-out(clamp((t-t1.old.at)/650,0,1));if(k<=0||t1.ob){t1.old=null;kind=t1.ob?.t}}
+    if(t1.ob&&!t1.old)k=t1.k=calm?1:Math.min(1,(t1.k||0)+dt/350);
+    t1.pl=t1.pl.filter(p=>t-p.t<900);let vib=0;for(const p of t1.pl){const u=t-p.t;if(u>0)vib+=p.a*Math.exp(-u/210)*Math.sin(u/13)}
+    const no=sel>=0&&sel!==i&&!!why(sel,i);t1.dip+=((no?1:0)-t1.dip)*Math.min(1,dt/70);
+    t1.sh=(t1.sh??1)+((shut?1:0)-(t1.sh??1))*Math.min(1,dt/90);
+    t1.now=[kind,k];lines(g,angOf(i),kind,k||0,t1.sp,{vib,dip:t1.dip,shut:t1.sh},t)});
+  // coins
+  T.forEach((t1,i)=>{const n=run(t1),L=t1.c.length;
+    t1.c.forEach((c,r)=>{if(t<c.born)return;place(c,t);const up=sel===i&&r>=L-n;c.up=(c.up||0)+((up?1:0)-(c.up||0))*Math.min(1,dt/55);
+      block(g,c,c.a,c.r+c.up*.85,t,t1.now[0]==='ice'&&t1.now[1]>.5)});
+    if(look)names(g,t1,i,t)});
+  ghosts=ghosts.filter(h=>t<h.at+340);
+  for(const h of ghosts){const p=clamp((t-h.at)/330,0,1),e=p*p;h.cs.forEach((c,r)=>{place(c,t);const hot=t>h.at-60&&t<h.at+80;
+    if(hot){const v=COL[h.v],w=COL.slice();COL[h.v]='#fff';block(g,c,c.a,c.r*(1-e),t);COL[h.v]=v}else block(g,c,c.a,c.r*(1-e),t)})}
+  if(playing)for(const q of lit)if(t-q.t<260){g.c.globalAlpha=1-(t-q.t)/260;cell(g,R0+q.r*RING,q.a,q.a+CW,'#fff');g.c.globalAlpha=1}
+  // the number on top of each pile, always upright
+  const fs=clamp(g.R*.088,14,34);
+  T.forEach((t1,i)=>{const v=topv(t1),c=t1.c.at(-1);if(!c||t<c.born+150)return;text(g,v||'?',.94,angOf(i),fs,'#fff')});
+  // merges left on the obstacle whose turn it is
+  const nx=T.filter(x=>x.ob).sort((x,y)=>(y.ob.t==='ice')-(x.ob.t==='ice')||x.ob.a-y.ob.a)[0];
+  if(nx)text(g,nx.ob.n,HUB-.045,angOf(T.indexOf(nx)),clamp(g.R*.055,11,20),'#fff',600);
+  // the middle: deal, with the goal round it
+  const q=TAU/goal.n;for(let i=0;i<goal.n;i++){g.c.beginPath();g.c.arc(g.x,g.y,g.R*.165,-Math.PI/2+i*q+.09,-Math.PI/2+(i+1)*q-.09);g.c.lineWidth=g.R*.022;g.c.strokeStyle=i<made?COL[goal.v]:'#4a4653';g.c.stroke()}
+  g.c.font=`700 ${clamp(g.R*.075,14,28)}px "DM Sans",system-ui,sans-serif`;g.c.fillStyle='#fff';g.c.textAlign='center';g.c.textBaseline='middle';g.c.fillText('Deal',g.x,g.y+1);
+  if(playing){g.c.fillStyle='#fff';g.c.fillRect(g.x-1,g.y-g.R*.99,2,g.R*(.99-HUB))}
+  requestAnimationFrame(draw)}
+function names(g,t1,i,t){ // whole coins: the number once per group of matching coins
+  if(t1.c.some(c=>c.m||t<c.born))return;const cs=t1.c;
+  for(let r=0;r<cs.length;){let e=r+1;while(e<cs.length&&cs[e].v===cs[r].v&&cs[e].k!=='wild'&&cs[r].k!=='wild')e++;
+    if(cs[r].k!=='wild'){const s=Math.min((e-r)*RING*g.R*.92,g.R*.1);text(g,cs[r].v,R0+((r+e)/2+(cs[r].up||0)*.85)*RING,angOf(i),s,lum(cs[r].v),800)}r=e}}
+
+// ---------- play the board: the disc turns once under a needle, further out is higher ----------
+let playing=null,ac=null,lit=[];
+const SCALE=[0,3,5,7,10,12,15,17,19,22];
+function note1(r,n){if(!ac)return;const o=ac.createOscillator(),e=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=146.8*Math.pow(2,SCALE[clamp(r,0,9)]/12);
+  e.gain.setValueAtTime(.0001,t);e.gain.exponentialRampToValueAtTime(.16/Math.sqrt(n),t+.008);e.gain.exponentialRampToValueAtTime(.0001,t+.55);o.connect(e).connect(ac.destination);o.start(t);o.stop(t+.6)}
+function song(){if(playing)return stop();sel=-1;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}
+  playing={t:now(),r0:rot,at:-1};lit=[];vel=0;$('song').textContent='Stop'}
+function stop(){playing=null;lit=[];$('song').textContent='Play it'}
+function turnSong(t){const D=11000,p=(t-playing.t)/D;if(p>=1){rot=playing.r0;return stop()}
+  rot=playing.r0-p*TAU;const a=mod(-Math.PI/2-rot,TAU),i=mod(Math.round(a/W),N),off=mod(a-i*W+Math.PI,TAU)-Math.PI,j=Math.floor(off/CW+3.5),id=i*10+j;
+  if(id===playing.at)return;playing.at=id;if(j<0||j>6)return;lit=lit.filter(q=>t-q.t<260);
+  const on=[];T[i].c.forEach((c,r)=>{if(look||c.k==='wild'||PAT[c.v][j]==='1')on.push(r)});
+  on.forEach(r=>{lit.push({t,r,a:angOf(i)+X(j)});note1(r,on.length)})}
+
+// ---------- hands ----------
+let drag=null;
+const where=e=>{const b=cv.getBoundingClientRect(),x=e.clientX-b.left-G.x,y=e.clientY-b.top-G.y;return{r:Math.hypot(x,y)/G.R,a:Math.atan2(y,x)}};
+cv.addEventListener('pointerdown',e=>{const p=where(e);drag={...p,x:e.clientX,y:e.clientY,on:false,la:p.a,lt:now()};vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>9){drag.on=true;if(playing)stop();drag.la=where(e).a}
+  if(drag.on){const p=where(e),d=mod(p.a-drag.la+Math.PI,TAU)-Math.PI,t=now();if(p.r>.12){rot+=d;vel=clamp(d/Math.max(4,t-drag.lt)*16,-.12,.12)}drag.la=p.a;drag.lt=t}});
+cv.addEventListener('pointerup',()=>{const d=drag;drag=null;if(!d)return;if(d.on){if(calm||now()-d.lt>80)vel=0;return}
+  if(d.r<.24)return deal();if(d.r<=1.05)tap(mod(Math.round((d.a-rot)/W),N))});
+cv.addEventListener('pointercancel',()=>drag=null);
+cv.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey)return;if(k>='1'&&k<='9')tap(+k-1);else if(k==='d')deal();else if(k==='u')undo();else if(k==='arrowleft')vel-=.03;else if(k==='arrowright')vel+=.03;else if(k==='escape'){sel=-1;say('')}else return;e.preventDefault()});
+$('undo').onclick=undo;$('song').onclick=song;$('fresh').onclick=()=>{if(playing)stop();start(++bn)};
+$('look').onclick=()=>{look=1-look;$('look').setAttribute('aria-pressed',!!look);keys()};
+
+// ---------- the key: the same drawing, one wedge at a time ----------
+const tiles=[];
+function tile(box,label,pic,act,id){const b=document.createElement(act?'button':'div'),c=document.createElement('canvas');c.setAttribute('aria-hidden','true');b.append(c,label);$(box).append(b);if(act)b.onclick=act;tiles.push({b,c,pic,id})}
+function put(f,k){if(playing)stop();if(cur>now()+300)return;const i=T.findIndex(t=>f==='ob'?t.ob?.t===k:t.sp===k);snap();sel=-1;
+  if(i>=0){if(f==='ob'){T[i].old={t:k,at:now()};T[i].ob=null}else T[i].sp='';pluck(i,4,now());say(`${(f==='ob'?OB:SP)[k][0]} is off the board.`);return keys()}
+  const ok=T.map((t,j)=>j).filter(j=>f!=='ob'||k!=='narrow'||T[j].c.length<=6);
+  const j=ok.find(j=>!T[j].ob&&!T[j].sp)??ok.find(j=>f==='ob'?T[j].ob:T[j].sp)??ok[0];if(j===undefined){hist.pop();return say('No tray has room for that one.')}
+  if(f==='ob'){T[j].ob={t:k,n:STAGE,a:now()};T[j].k=0;T[j].old=null;T[j].sp=''}else{T[j].sp=k;T[j].ob=null}
+  pluck(j,5,now());say(`${(f==='ob'?OB:SP)[k][0]}: ${(f==='ob'?OB:SP)[k][1]}`);keys()}
+function drop(k){if(playing)stop();if(cur>now()+300)return;const o=T.map((t,i)=>i).filter(i=>T[i].c.length&&T[i].c.length<cap(T[i])&&T[i].ob?.t!=='ice');if(!o.length)return say('No room for it.');
+  snap();sel=-1;const i=o[Math.random()*o.length|0],c=coin(topv(T[i])||1,k),t=now();c.a=angOf(i);c.r=13;T[i].c.push(c);go(c,i,T[i].c.length-1,t,380);pluck(i,3,t+360);say(`${KIND[k][0]}: ${KIND[k][1]}`);merges(t+380)}
+for(let v=1;v<=TOP;v++)tile('kc',String(v),g=>{lines(g,0,'',0,'',{},0);[0,1,2].forEach(r=>block(g,{v,k:''},0,r*1+3.5,0))});
+for(const k in KIND)tile('ks',KIND[k][0],g=>{lines(g,0,'',0,'',{},0);[3,4].forEach(r=>block(g,{v:4,k:''},0,r,0));block(g,{v:4,k},0,5,0);block(g,{v:4,k},0,6,0)},()=>drop(k));
+for(const k in OB)tile('ko',OB[k][0],g=>{lines(g,0,k,1,'',{shut:1},0);const v=k==='odd'?3:k==='even'?4:0;[2,2,4,4].forEach((x,r)=>block(g,{v:v||x,k:''},0,r,0,k==='ice'))},()=>put('ob',k),k);
+for(const k in SP)tile('kt',SP[k][0],g=>{lines(g,0,'',0,k,{},0);[3,3,1].forEach((x,r)=>block(g,{v:x,k:''},0,r,0))},()=>put('sp',k),k);
+function keys(){for(const q of tiles){const d=Math.min(3,devicePixelRatio||1),c=q.c;c.width=104*d;c.height=92*d;const x=c.getContext('2d');x.scale(d,d);q.pic({c:x,x:52,y:136,R:148,rot:-Math.PI/2,s:.8});
+  if(q.id)q.b.setAttribute('aria-pressed',T.some(t=>t.ob?.t===q.id||t.sp===q.id))}}
+
+addEventListener('resize',size);size();start(0);new ResizeObserver(size).observe(cv);requestAnimationFrame(t=>{last=t;draw(t)});
+window.disc={fits,why,topv,run,get T(){return T},tap,deal,get cur(){return cur},get made(){return made}}; // for testing
+}
+</script></body></html>
