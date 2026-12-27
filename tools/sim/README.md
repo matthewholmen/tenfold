@@ -69,3 +69,5 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 - `collect.js` files an `--out` run into `notes/data/*.csv`. Do this for every run worth keeping, and add a line to `notes/data/README.md`.
 
 `node tools/sim/temple.js` checks Temple mode's rooms and finds new boards (`--find t3`).
+
+`node tools/sim/traps.js` checks the rule of each of the eleven traps.

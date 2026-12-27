@@ -38,6 +38,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Items**: five at most. `SHOP` = texts and prices, `SHOPCH` = first chapter a thing is sold in, `RARE` = the rare ones and their chance per shop (Sort all, Pickaxe; at most one a shop).
   - Off switch: one tray's obstacle or ice off for 3 deals. It waits in `S.off[i]`, out of `S.hz` and `S.ice`, so code that places, moves or counts obstacles must look there too.
   - Pickaxe: gone for good, a boss's too. `S.clr[i]` = the boss and the Frost leave that tray alone until the fight is over.
+- **Traps** (dev, level builder only): eleven trays that look normal until they go off, with a clue on the back. Hidden = `hid(h)`; no text or item may give one away. [notes/traps.md](notes/traps.md).
 - **Special trays**: one of each kind at most, each brought by its own chapter (`CENCH`).
 - **Snake** (key `spring`): makes 3 coins and always throws them next door, match or not. Echo is out of the campaign (old saves and the builder still know it).
 - **Sticky**: coins moved in stay, and so do the coins a merge makes. Deals pass over the tray while it holds stuck coins.

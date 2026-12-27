@@ -1,7 +1,7 @@
 // Level builder (Dec 22 2026), dev only: the game's page opened with ?build. It edits a level (plain data, see "Custom levels" in
 // the RULES block of index.html), draws it in the game's own turning room, and hands it to the game to play. window.GAME = the parts it uses.
 (()=>{
-const G=window.GAME, $=id=>document.getElementById(id), {LVFX,LVGOAL,LVCHARMS,LVWAY,FXIC,ENCH,HAZ,HAZKEYS,BOSS,ITEMS,ITEMKEYS,SHOP,CHARMS,DECK,COINK,INK,ico,mi}=G;
+const G=window.GAME, $=id=>document.getElementById(id), {LVFX,LVGOAL,LVCHARMS,LVWAY,FXIC,ENCH,HAZ,HAZKEYS,TRAPS,BOSS,ITEMS,ITEMKEYS,SHOP,CHARMS,DECK,COINK,INK,ico,mi}=G;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`, clone=x=>JSON.parse(JSON.stringify(x));
 
 // ---- saved levels: {cur: id, l: [{id, L}]}
@@ -79,6 +79,8 @@ const PANEL={
       tile({k:'s',v:2},spot('',1),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
     +num('cols','Room width',1,G.LVMAX,{note:'Big rooms are easier to play on a big screen'})+num('rows','Room depth',1,G.LVROWS)+num('cap','Coins to merge',4,14),
   haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
+    +head('Traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A trap looks like any other tray until it goes off. The only clue is on the back: turn the room to see it.</p>'
+    +onoff('mix','Hide the traps somewhere new each game')
     +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
   coins:()=>{const hi=Math.max(12,L.goal.v,L.deal.hi+1), ex=x=>mod==='tie'?-x:mod==='hid'?G.hide(x):x;
     return pal([...Array.from({length:Math.min(40,hi+3)},(_,n)=>tile({k:'c',v:n+1},coinPic(ex(n+1)),n+1)),tile({k:'x',v:'coin'},WIPE,'Take off')],1)
@@ -143,7 +145,7 @@ function trayPanel(){
   if(t.s===2)return h;
   if(t.s===1)h+=num(p+'.o','Opens after',0,99,{say:v=>v?plural(v,'merge'):'Never',note:t.o?'':'Only a Key coin can open it'});
   h+=head('Special')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
-    +head('Obstacle')+`<div class="ics">${[['','–','None'],...HAZKEYS.map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
+    +head('Obstacle')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
     +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
@@ -313,7 +315,24 @@ const TRIES=[
   {name:'Number lock only',cols:3,rows:3,lim:10,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:1},trays:[
     {},{c:[6,6,6,6,6,6],l:{k:'num',q:[[0,5],[2,3]]}},{},
     {},{},{},
-    {},{c:[5,5,5,5,5,5]},{}]}];
+    {},{c:[5,5,5,5,5,5]},{}]},
+  // traps (Dec 27 2026, notes/traps.md): they hide somewhere new every game (mix), so knowing the level doesn't help
+  {name:'First traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
+    {h:{t:'tdown',k:4}},{},{h:{t:'tswap',k:4}},
+    {},{},{},
+    {h:{t:'talarm',k:4}},{},{}]},
+  {name:'Merge traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
+    {h:{t:'tshort',k:4}},{},{h:{t:'tscat',k:4}},
+    {},{},{},
+    {h:{t:'tpenny',k:4}},{},{}]},
+  {name:'Moving traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
+    {h:{t:'tflip',k:4}},{},{h:{t:'tglue',k:4}},
+    {},{},{},
+    {h:{t:'tdoor',k:4}},{},{}]},
+  {name:'Deal traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
+    {h:{t:'tleak',k:4}},{},{h:{t:'tmag',k:4}},
+    {},{},{},
+    {},{},{}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
