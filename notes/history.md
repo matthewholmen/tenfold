@@ -415,6 +415,7 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **Honey sticks what it runs over** (Dec 26 2026, Matt): the Beekeeper's honey now sticks the coins already in the tray (`honeyed()`), not only what you move in. Bot lost 45% of those fights with three bees in a 7-tray room, so it's two bees below 8 open trays (26%, near the Mason and easier than the Frost). Stuck coins no longer sink into the honey: they hid up to two coins and piles didn't grow.
 **Merges start sooner** (Dec 26 2026, Matt): the room waited 420 ms after a move and then for the flat board's ripple, which it doesn't show. Now the squash starts 40 ms after the last coin lands (`ROOM.landing()`). Flat trays keep their timing.
 
-## Boss figures (Dec 26 2026, dev)
-- Matt: "let's illustrate bosses". All 13 besides the Beekeeper got a figure (`dev/bosses.js`); rules untouched. Frost, Turnstile, Tollkeeper and Jester throw something at each tray they change, the Rot when its coins drop. The act waits 320 ms so the falling coins don't cover it.
-- The Conductor was first a blue engine with a face: too close to a well-known children's train, so now a one-eyed iron engine. Known: the Checkerboard's knight is mostly hidden when the back tray is full (its sign stands in front).
+## The room is the boss (Dec 26 2026, dev)
+- First try: a cartoon figure for each boss in the corner (commit 4602a28, undone). Matt: not a literal boss, the whole room is the boss; names aren't set in stone, legibility stays first.
+- The Frost: the room you're in freezes over from the far corner when the boss level starts and thaws when you win. What hung on the walls stays, under ice. Rules untouched. Costs as much to draw as the Ruins (3.4 against 3.9 ms a frame on the Mac).
+- The Magnet gets no snow: a square rim hid its horseshoe.

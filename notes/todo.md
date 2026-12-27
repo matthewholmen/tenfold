@@ -50,8 +50,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 ## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
 - [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Can you still see a full tray in the back, now only its base lights up?
 - [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
-- [x] Every boss drawn: a figure in the far corner that acts on a deal, and its face on the doors and in the Guide. *Built Dec 26, dev.* Then note: which ones do you like least? Can you tell what they do?
-- [ ] Bosses whose rule itself is acted out, like the bees ([notes-dec26e.md](notes-dec26e.md)). *Claude:* Frost and Turnstile next.
+- [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). The Frost is built, *Dec 26, dev*. Then note: is it frosty enough, can you read everything, is the change at the start too slow? 13 to go.
 - [ ] Take the old flat modes out of this project's menu and code.
 - [ ] Keyboard directions still don't make sense. Parked: mobile first.
 
@@ -74,7 +73,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] Take on extra obstacles in a run for gold or something else.
 - [ ] Use the room as a rule: coins with two faces, a hidden code with lights on the board's edge, a second side to flip to.
 - [ ] What the walls are for: the door is settled (the way down), the idol and the painting have no job yet.
-- [x] More boss art. *Dec 26, dev: all 14, see the fifth notes.*
+- [ ] More boss art.
 
 ## Direction to try (Matt, Dec 23)
 - **Movement restrictions as the core of the game.** Bosses that only look busy (Rot, Miser, Fire, Tollkeeper) don't change how you play. The sim agrees: planning ahead pays there least, and most on the Mason, Conductor and Weaver ([sim-results.md](sim-results.md), "Do decisions matter?"). A second look says shortage of room is the deeper cause ([research.md](research.md)).

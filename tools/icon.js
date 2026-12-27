@@ -38,7 +38,7 @@ function shot(out, w, h, draw) {
   const f = path.join(tmp, path.basename(out) + '.html');
   fs.writeFileSync(f, `<!DOCTYPE html><meta charset="utf-8"><style>@font-face{font-family:DM;font-weight:100 1000;src:url("file://${encodeURI(path.join(DEV, 'dm-sans.woff2'))}")}*{margin:0}body{overflow:hidden}canvas{display:block}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap"><canvas id="pic" width="${w}" height="${h}" style="width:${w}px;height:${h}px"></canvas><canvas id="room"></canvas>
-<script>${read('items.js')}</script><script>${read('bosses.js')}</script><script>${room}</script><script>
+<script>${read('items.js')}</script><script>${room}</script><script>
 const R=makeRoom(document.getElementById('room'),{V:v=>v,K:()=>0,hidden:()=>false,opp:i=>i,still:true,wake:()=>false,tap(){},door(){},run:s=>{let n=0;for(let i=s.length-1;i>=0&&s[i]===s.at(-1);i--)n++;return n}});
 onload=async()=>{const f=await Promise.all([document.fonts.load('700 20px Skranji'),document.fonts.load('500 20px DM')]);if(!f[0].length||!f[1].length)throw 0;
 R.setLook(true,'#433c50');R.art(${JSON.stringify(`aside(document.getElementById('pic').getContext('2d'),()=>{${draw}})`)});document.title='drawn'}</script>`);

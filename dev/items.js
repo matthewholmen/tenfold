@@ -120,7 +120,7 @@ let act=null,pend=null,frozenAt=null;
 const eo=u=>1-(1-u)**3,ei=u=>u*u,io=u=>u*u*(3-2*u),seg=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2;
 const TH=()=>T*hk, shine=v=>temple?gemOf(face(v)):PAL[((typeof face(v)==='object'?7:face(v))-1)%PAL.length], coin=(v,...q)=>A().coin(face(v),...q), tag=(v,...q)=>A().tag(face(v),...q);
 function stack(l,x,y,z,q=1){l.forEach((v,j)=>coin(v,x,y,z+j*TH(),q,j<l.length-1,j>0&&same(l[j-1],v),j<l.length-1&&same(l[j+1],v)));for(let p=0;p<l.length;){let b=p+1;while(b<l.length&&same(l[b],l[p]))b++;tag(l[p],b-p,x,y,z+p*TH());p=b}}
-const held=(f,k,w)=>{const old=[EK,EW];EK=temple?VW.set:1;EW=w;try{things(f,OBJ[k]())}finally{[EK,EW]=old}}; // an object in the room, made of what the room is made of
+const held=(f,k,w)=>{const old=[EK,EW];EK=temple?VW.tools??VW.set:1;EW=w;try{things(f,OBJ[k]())}finally{[EK,EW]=old}}; // an object in the room, made of what the room is made of
 const chip=(p,v,q,w)=>{const old=[EK,EW];EK=1;EW=Math.max(1,S1/80);things(rx(rz(roomF(p,q),w),w*.7),[lat([[.5,-.5],[1,0],[.4,.8]],4,shine(v).slice(0,3))],{ss:1});[EK,EW]=old};
 const wave=(x,y,z,R2,al,c)=>{const [X,Y]=P(x,y,z);shape(()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7),0,Math.max(.5,5*al),`rgba(${temple?c:'90,20,30'},${al})`)};
 const thud=n=>R.cv.animate?.([{transform:'none'},{transform:`translateY(${n}px)`,offset:.2},{transform:`translateY(${-n*.4}px)`,offset:.5},{transform:'none'}],{duration:260});
@@ -159,7 +159,7 @@ const ACTS={
       if(t<700)push(D-.5,()=>glow(...P(x,y,z0+.9),S1*1.2,'150,190,255',.4*seg(t,0,200)*(1-seg(t,500,700))))}}},
   // a rainbow springs over the tray and sinks into its rim
   rainbow(b,v,i){const [x,y]=pos(i);v.rb[i]=0;return {ms:1000,draw(t,push){const D=depth(x,y),a=io(seg(t,0,400))*Math.PI,e=ei(seg(t,560,840));
-      if(a>.05&&e<1)push(D+.05,()=>{const f=ry(roomF([x,y,-e*.95]),.35),old=[EK,EW];EK=temple?VW.set:1;EW=Math.max(1.2,S1/60);things(f,RB.map((c,k)=>ext(ring(.72-k*.105,.83-k*.105,Math.PI-a,Math.PI,24),0,.11,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)])),{floor:1});[EK,EW]=old;if(a<Math.PI)glow(...P(...pt3(f,[.65*Math.cos(Math.PI-a),.65*Math.sin(a),0])),S1*.6,'255,255,220',.9)});
+      if(a>.05&&e<1)push(D+.05,()=>{const f=ry(roomF([x,y,-e*.95]),.35),old=[EK,EW];EK=temple?VW.tools??VW.set:1;EW=Math.max(1.2,S1/60);things(f,RB.map((c,k)=>ext(ring(.72-k*.105,.83-k*.105,Math.PI-a,Math.PI,24),0,.11,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)])),{floor:1});[EK,EW]=old;if(a<Math.PI)glow(...P(...pt3(f,[.65*Math.cos(Math.PI-a),.65*Math.sin(a),0])),S1*.6,'255,255,220',.9)});
       if(e>0)push(-5,()=>RAIN.forEach((c,k)=>R.floorPlane(x,y,0,f=>{const m=(.565-k*.03);g.globalAlpha=eo(seg(t,640+k*40,840+k*40));f.rect(-m,-m,m*2,m*2,0,S1*.036,c);g.globalAlpha=1})));if(t>800)push(9,()=>{const w=seg(t,800,1000);wave(x,y,.03,.6+.5*w,.7*(1-w),'255,255,255')})}}},
   // three bolts, the pile glows white hot and closes up into the next number
   fuse(b,v,i){const s=b.slots[i],n=R.run(s),m=s.length-n,run=s.slice(m),made=v.slots[i].slice(m),z0=zOf(i)+m*TH(),[x,y]=pos(i),o={};v.slots[i]=v.slots[i].slice(0,m);return {ms:950,draw(t,push){const D=depth(x,y),c=ei(seg(t,400,600)),hot=seg(t,100,560);
