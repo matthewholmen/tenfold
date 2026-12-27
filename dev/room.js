@@ -282,6 +282,28 @@ Object.assign(BASE,{
   keep(x,y,z){const c=colOf('pink');slate(x,y,z,c[1],f=>f.rect(-.5,-.5,1,1,c[0],1.2));signs(x,y,z,f=>{f.rect(-.1,-.09,.2,.17,'#fff',.9);f.line(-.1,.02,.1,.02,.9);f.dot(0,.01,.03,'#fbc40f',.9)})},
   under(x,y,z){const c=colOf('glass');slate(x,y,z,c[1],f=>f.rect(-.5,-.5,1,1,c[0],1.2));signs(x,y,z,f=>{f.rect(-.1,-.1,.2,.05,INK,0);arr(f,0,-.03,.09,.14)})},
   queue(x,y,z){const c=C.beige;slate(x,y,z,c[1],f=>f.rect(-.5,-.5,1,1,c[0],1.2));signs(x,y,z,f=>{f.rect(-.1,.06,.2,.05,INK,0);f.path(()=>{for(const [a,b] of [[-.04,.03],[-.04,-.03],[-.09,-.03],[0,-.12],[.09,-.03],[.04,-.03],[.04,.03]])g.lineTo(a,b);g.closePath()},'#fff',.9)})}});
+// where a special tray lies at the edge, its tile goes over it: the block under it has the tray's own side instead of the room's stone.
+// f = that side, bottom left is 0,0 · w × h its size · k = which side of the room · c(light, dark) = a colour in this side's light
+const RIMS={
+  gold(f,w,h,k,c){const y=colOf('yellow');f.rect(0,0,w,h,c(y[1],y[2]),0);f.rect(0,h*.78,w,h*.22,c(y[0],y[1]),1);for(let j=0;j<5;j++)gemAt(f,(j+.5)*w/5,h*.38,h*.24,j%2?c('#ffffff','#ead9b0'):temple?'#e3263f':'#fff')},
+  // the poles come through on their own side; round the others runs the red iron
+  magnet(f,w,h,k,c){const R0=colOf('red');f.rect(0,0,w,h,temple?c('#6b1f3a','#43102a'):c(C.steel[1],C.steel[2]),0);if(k===1)for(const m of [w/2-.35,w/2+.35])f.rect(m-.15,0,.3,h,c('#ffffff','#d9cfe0'),1.4);else f.rect(0,h*.26,w,h*.48,c(R0[0],R0[1]),1.4)},
+  // the melt runs out of the cracks and down the rock
+  forge(f,w,h,k,c){f.rect(0,0,w,h,temple?c('#6a2f24','#431a1c'):c(C.orange[1],C.orange[2]),0);for(const [u,q,l] of [[w/2-.2,.07,.95],[w/2+.2,.07,.7],[.1,.045,.5],[w-.12,.045,.62]])for(const [m,e] of [['#e2401c',1],['#ffb83a',.55]])f.path(()=>{const a=q*e,b=h*(1-l*(e<1?.82:1));g.moveTo(u-a*1.5,h);g.quadraticCurveTo(u-a,h*.9,u-a,b+a);g.arc(u,b+a,a,Math.PI,Math.PI*2);g.quadraticCurveTo(u+a,h*.9,u+a*1.5,h);g.closePath()},m,e<1?0:1.2)},
+  safe(f,w,h,k,c){const y=temple?AWAKE:C.steel;f.rect(0,0,w,h,c(y[1],y[2]),0);f.rect(.05,h*.18,w-.1,h*.64,c(y[0],y[1]),1.2);f.rect(.11,h*.42,w-.22,h*.16,'#59f0ff',.8);for(const u of [.08,w/2,w-.08])f.dot(u,h*.5,h*.2,c('#f4ecff','#cfc2e6'),1)},
+  // the coils again, one on top of the other
+  spring(f,w,h,k,c){f.rect(0,0,w,h,c(JADE[2],JADE[2]),0);for(const [y,a,b] of [[0,1,2],[.5,0,1]]){f.path(()=>g.roundRect(0,h*y,w,h*.5,h*.2),c(JADE[a],JADE[b]),1.4);for(let j=0;j<6;j++)gemAt(f,(j+(y?.5:1))*w/6,h*(y+.25),h*.13,'#ffd84d')}},
+  echo(f,w,h,k,c){const y=colOf('lilac');f.rect(0,0,w,h,c(y[1],y[2]),0);for(const q of [.8,.5,.2])f.path(()=>{g.moveTo(0,h*q);for(let j=0;j<6;j++)g.quadraticCurveTo((j+.5)*w/6,h*(q+(j%2?.22:-.22)),(j+1)*w/6,h*q)},0,1.6,'#f0dcff')},
+  bank(f,w,h,k,c){plainRim('green')(f,w,h,k,c);for(let j=0;j<3;j++)f.text('$',(j+.5)*w/3,h*.5,h*.8)}};
+const plainRim=n=>(f,w,h,k,c)=>{const y=colOf(n);f.rect(0,0,w,h,c(y[1],y[2]),0);f.rect(.05,h*.2,w-.1,h*.6,c(y[0],y[1]),1)};
+for(const [k,n] of [['fill','green'],['keep','pink'],['under','glass'],['queue','beige']])RIMS[k]=plainRim(n);
+// It's thicker than the floor (.2), so it covers the stone and the start of the rock below.
+// z = how high the tile lies: on a step it shows on every side, down to the step's foot
+function skirt(e,i,z=0){const [x,y]=pos(i),h=z?Math.min(.36,z):.36;
+  SIDES.forEach((n,k)=>{const c=n[0]*d[0]+n[1]*d[1];if(c<=.001||!z&&n[0]*x+n[1]*y+ES<half(k)[0]-.01)return;
+    const t=[-n[1],n[0]],lit=Math.max(0,Math.min(1,((n[0]*r[0]+n[1]*r[1])/.7071+1)/2)),at=(s,v)=>[x+n[0]*ES+t[0]*ES*s,y+n[1]*ES+t[1]*ES*s,v],q=[at(-1,-h),at(1,-h),at(1,0),at(-1,0)].map(p=>P(...p));
+    g.save();g.beginPath();q.forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
+    plane(at(-1,-h),[t[0],t[1],0],[0,0,1],f=>(RIMS[e]||RIMS.bank)(f,GAP,h,k,(a,b)=>mix(b,a,lit)));g.restore();poly(q,0,1.8)})}
 const TEMPLE={
   coin(v,x,y,z,q=1,covered,below){const K=gemOf(v);gem(x,y,z,z+T,R*q,K,below);if(covered)return;cap(x,y,z+T,R*q,K);
     const [X,Y]=P(x,y,z+T);if(typeof v!=='object'&&v>GEMS.length)shape(()=>g.ellipse(X,Y,R*S1*.62*q,R*S1*.36*q,0,0,7),0,2,'#ffe27a');big(v.t??v,X,Y+R*S1*.03,R*S1*q*(v>9?.7:.82),.84);if(v.k==='key')keyIcon(X,Y,R*S1*.56*q,.84)},
@@ -384,7 +406,7 @@ const zIn=(i,n=VW.slots[i].length)=>{const h=VW.hz[i];if(ooze[i]!=null)return (V
 const topZ=i=>zOf(i)+VW.slots[i].length*T*hk;
 function fires(x,y,z0,z1){const n=3;for(let k=0;k<n;k++){const s=(k-1)*.3,[X,Y]=P(x+r[0]*s+d[0]*.3,y+r[1]*s+d[1]*.3,z0+(z1-z0)*.15);flame(X,Y,S1*(k===1?.13:.1),k*2+x)}const [X,Y]=P(x,y,z1);flame(X,Y,S1*.1,x+4)}
 // a spot you can open now: the tray you won, waiting
-function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Math.sin(now/260+i);g.globalAlpha=.55;const z=A.stand(e,null,x,y,0,0);g.globalAlpha=1;
+function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Math.sin(now/260+i);g.globalAlpha=.55;if(e)skirt(e,i);const z=A.stand(e,null,x,y,0,0);g.globalAlpha=1;
   floorPlane(x,y,0,f=>{f.rect(-.52,-.52,1.04,1.04,0,5);f.rect(-.52,-.52,1.04,1.04,0,2.5+u*1.5,temple?'#ffe27a':'#fbc40f')});
   const [X,Y]=P(x,y,z),q=S1*(.17+.02*u);g.beginPath();g.arc(X,Y,q,0,7);g.fillStyle=temple?'#ffe27a':'#fbc40f';g.fill();ink();g.strokeStyle='#2a1420';g.lineWidth=3;g.beginPath();g.moveTo(X-q*.5,Y);g.lineTo(X+q*.5,Y);g.moveTo(X,Y-q*.5);g.lineTo(X,Y+q*.5);g.stroke()}
 // ---- the Beekeeper's room: amber honey, a hive in the far corner, and a bee over every honey tray. A deal sends each bee one tray on:
@@ -456,7 +478,7 @@ function pile(i,now){
   if(pop[i]){const t=(now-pop[i])/420;if(t<1)q=1+.22*Math.exp(-4*t)*Math.cos(t*12);else delete pop[i]}
   if(s.nudge===i&&!still.matches){const t=(now/1000)%3.2;if(t<.8)hop=Math.abs(Math.sin(t/.8*Math.PI*2))*.12}
   const show=c.length-fly.filter(f=>f.b===i).length,up=s.held===i?s.up:0,down=-sink[i]*.13,n=show;
-  g.save();const st=stepOf(i);if(st)riser(i,X,Y,st);edge(i);
+  g.save();const st=stepOf(i);if(st)riser(i,X,Y,st);if(s.ench[i]&&!baseOf(i))skirt(s.ench[i],i,st);edge(i);
   if(down<0){const m=s.ench[i]?ES+.02:.48,co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(X+a*m,Y+b*m,0)),hull=co.slice().sort((a,b)=>a[0]-b[0]),L=hull[0],Rr=hull[3],mid=[hull[1],hull[2]].sort((a,b)=>b[1]-a[1])[0];
     g.beginPath();g.moveTo(L[0]-S1*.2,L[1]-S1*4);g.lineTo(L[0]-S1*.2,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Rr);g.lineTo(Rr[0]+S1*.2,Rr[1]);g.lineTo(Rr[0]+S1*.2,L[1]-S1*4);g.closePath();g.clip()}
   const foot=(s.ench[i]?EB:0)+(h?HB:0);
@@ -546,7 +568,7 @@ function tick(now){
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
-  const w=(NX+NY)*GAP/Math.SQRT2,all=w*KY+(top+.2)*KZ;S1=Math.min((W-12)/w,(H-8)/all,130);ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
+  const w=(NX+NY)*GAP/Math.SQRT2,all=w*KY+(top+.36)*KZ;S1=Math.min((W-12)/w,(H-8)/all,130);ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
 function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;go()}
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom
 function pick(px,py){
