@@ -3459,7 +3459,7 @@ function move(f,t,n){
   render(m.add);if(roomOn())ROOM.moved(f,t,n);
   for(const i of bit){S.slots[i]=now[i];S.hz[i].d=0}
   save();if(hz(f)==='disp')fed[f]=n;feedIn();
-  const after=()=>{said(m,1);if(!autoMerge(420))checkOver()};
+  const after=()=>{said(m,1);if(!autoMerge(roomOn()&&!still?ROOM.landing(t)+40:420))checkOver()}; // the room merges as soon as the last coin is down
   if(bit.length)hold(()=>{render();for(const i of bit)crumble(i,m.bite[i]);after()},620);else after();
   for(const i in m.add)if(hz(t)==='mirror')reflect(t,+i);
   if(m.cap){const b=el(m.cap[0]).getBoundingClientRect();floatText(`Captured ${m.cap[1]}`,b.left+b.width/2-14,b.top)}
@@ -3573,8 +3573,9 @@ function ripple(i,lead=0){
     const t=j*34, d=(Math.min(b+m-1,Math.max(b,j))-j)*T, hop=[[t,{}],[t+110,{y:-14,e:OUT}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]];
     c.classList.remove('up','in','pop');mo(c,[...hop.slice(0,1),[t+100,{y:-13,o:1,e:OUT}],[t+101,{o:0}]],'both');
     mo(c.nextElementSibling,[[0,{o:0}],[t+100,{o:0,y:-13}],[t+101,{o:1}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]],'both')})};
+  if(roomOn())lead=Math.max(lead,ROOM.landing(i));
   if(lead)setTimeout(go,lead);else go();
-  if(roomOn())ROOM.squash(i,lead,lead+end+190);
+  if(roomOn()){ROOM.squash(i,lead,lead+260);return lead+260} // the room has no ripple to wait for, only the squash
   return lead+end+190}
 
 // echoed and sprung coins, each drawn over the board until it lands on the groove it went to
