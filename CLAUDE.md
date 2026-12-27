@@ -40,7 +40,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Snake** (key `spring`): makes 3 coins and always throws them next door, match or not. Echo is out of the campaign (old saves and the builder still know it).
 - **Sticky**: coins moved in stay, and so do the coins a merge makes. Deals pass over the tray while it holds stuck coins.
 - **Saves**: `coinsort.*` on dev, `tenfold.*` live. `norm()` patches old saves; a new field in `S` needs a line there and in `clone` in `tools/sim/play.js`.
-- Dev has more under Menu → Modes: Random run, Temple, Puzzle, Bosses, Adventure, Bag, Classic, Sandbox, and the level builder (`/dev/?build`). All but the Random run use the flat trays. Details in the history.
+- Dev has more under Menu → Modes: Random run, Temple, Puzzle, Bosses, Adventure, Bag, Classic, Sandbox, and the level builder (`/dev/?build`). All of them are drawn in the room; there is no flat look any more. Outside the campaign, `placeOf()` picks the room, and Walls and Plain/Temple are under Settings → Advanced. Details in the history.
 
 ## The room
 - `room.js` never changes `S`. `render()` hands it a snapshot (`showRoom()`), and moves, merges and items have one-line hooks (`ROOM.moved`, `.thrown`, `.act`…).
@@ -52,6 +52,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **A full tray** has one light round its base (`full()`); a tray with room shows nothing. The top block has no side number.
 - **The room is the boss** (Matt): no boss characters. During the fight its room takes over floor, walls, background, padlocks and page colours; coins keep theirs, legibility first. All 14 are in `dev/bossrooms.js`, one block each (7–20; 6 = the plain room); `MOOD` in the page says which boss has which, with its page colour. `creeping()` is the change. **One material and one shape each**, no places or props (a stage, a station and a circus tent were goofy). **Backgrounds are patterns, not scenes**: a few large cropped shapes, like the gears in the Machine. It must also work with the walls hidden: Matt plays that way. Boss names may change. What each room is: [notes/boss-rooms.md](notes/boss-rooms.md).
 - `NX`, `NY` = the room's size. Never assume 3 × 3 in a drawing.
+- **Puzzle and Temple** (`puzView()` → `VW.exit`, `step`, `base2`, `pairs`, `marks`, `aims`, `nos`): a door in the wall behind the exit tray, steps, plates, scales, and arrows for where coins would go. `rise(i)` = how high tray i stands; `zOf()` already counts it. In a room that isn't 3 × 3 each tray keeps its own key.
 - Item pictures and acts: `OBJ`, `POSE` and `ACTS` in `items.js`. It checks depth for every pixel; don't go back to sorting faces.
 
 ## Words

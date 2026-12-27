@@ -51,7 +51,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Can you still see a full tray in the back, now only its base lights up?
 - [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
 - [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). All 14 are built, *Dec 26, dev*. Play them and note: which one is too busy, too dull or hard to read? On a real phone: is it smooth?
-- [ ] Take the old flat modes out of this project's menu and code.
+- [x] The flat look is gone: every mode is drawn in the room (dev, Dec 26). **Decided:** all the old modes stay in the menu, with the same rules (Matt). Then note: can you read the plates, scales and steps on a phone?
 - [ ] Keyboard directions: turned by one key on Dec 26 (Q = left corner). See if they make sense now.
 
 ## Decided (Matt, Dec 22 2026)

@@ -24,8 +24,8 @@ if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile
 const BUILD=DEV&&!window.claude&&/[?&]build\b/.test(location.search);
 // light or dark: '' = like the phone, else what the menu says. Set here, before the first paint
 const DARKMQ=matchMedia('(prefers-color-scheme:dark)');let look='';try{look=localStorage.getItem(PFX+'look')||''}catch(e){}
-// the turning room (campaign, Dec 26 2026): board 'flat' = the old flat trays (dev only), rlook 'plain' = the plain room. skin = the temple's colours are on
-let boardAs='',rlook='',skin=false;try{boardAs=DEV&&localStorage.getItem(PFX+'board')||'';rlook=localStorage.getItem(PFX+'room')||'';const m=JSON.parse(localStorage.getItem(PFX+'cfg')||'null')?.mode;skin=boardAs!=='flat'&&rlook!=='plain'&&(!DEV||BUILD||!m||m==='campaign'||m==='run')}catch(e){}
+// the turning room (every mode since Dec 26 2026): rlook 'plain' = the plain room. skin = the temple's colours are on
+let rlook='',skin=true;try{rlook=localStorage.getItem(PFX+'room')||'';skin=rlook!=='plain'}catch(e){}
 // the campaign's rooms, going down (Dec 26 2026): 0 Ruins, 1 Temple, 2 Deep, 3 Machine, 4 Core, 5 Other Side (endless). Which chapter is where (the Random
 // run has its own list), and each room's background: the page, the phone's top strip and the room's edges all use it. The other colours are in the CSS, html[data-room]
 const ROOMAT=[0,0,0,1,1,1,1,2,2,2,3,3,4,4], RUNROOMAT=[0,0,1,1,2,2,3,4], PLAINROOM=6, PAPERS=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'];
@@ -36,7 +36,7 @@ const MOOD={frost:{set:7,paper:'#10263d',tint:'#4f9fd8',tools:2},miser:{set:8,pa
   twins:{set:15,paper:'#181338',tint:'#8474dc'},rot:{set:16,paper:'#1a1f0d',tint:'#8ca045'},turnstile:{set:17,paper:'#0f1d18',tint:'#5a9a74'},checker:{set:18,paper:'#1f1229',tint:'#9a72b4'},
   weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#210f1b',tint:'#a65a72'}};let mood='';
 const roomAt=(k,run)=>run?RUNROOMAT[Math.min(k,RUNROOMAT.length-1)]:ROOMAT[k]??5;
-let room=0;try{const run=JSON.parse(localStorage.getItem(PFX+'cfg')||'null')?.mode==='run',d=JSON.parse(localStorage.getItem(PFX+(run?'runsave':'v3'))||'null');if(d?.cp===(run?2:1)&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0),run)}catch(e){} // before the first paint
+let room=0;try{const run=JSON.parse(localStorage.getItem(PFX+'cfg')||'null')?.mode==='run',d=JSON.parse(localStorage.getItem(PFX+(run?'runsave':'v3'))||'null');if(d?.cp===(run?2:1)&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0),run);else if(DEV&&JSON.parse(localStorage.getItem(PFX+'cfg')||'{}').mode)room=+localStorage.getItem(PFX+'place')||0}catch(e){} // before the first paint (the other modes: the room you were in last)
 const isDark=()=>skin||(look?look==='dark':DARKMQ.matches);
 const paperNow=()=>MOOD[mood]?.paper||PAPERS[room];
 const paintLook=()=>{const d=isDark(),e=document.documentElement;e.dataset.look=d?'dark':'light';e.classList.toggle('temple',skin);e.dataset.room=room;e.dataset.mood=mood;e.style.setProperty('--tint',MOOD[mood]?.tint||'');
@@ -440,13 +440,15 @@ main.clean .hint{height:0;margin:-8px 0 0;position:relative;z-index:2;display:fl
 main.clean #hint{height:auto;max-width:min(92%,340px);padding:7px 14px;border-radius:14px;background:var(--veil);margin-bottom:4px}main.clean #hint:empty,main.clean .hint .keys{display:none}
 main.clean .charms{position:relative;z-index:2;height:0;margin:0 0 -8px;flex-flow:column nowrap;align-items:flex-end;justify-content:flex-start;overflow:visible}
 main.clean .ch{flex:none;height:34px;min-width:34px;padding:0 7px;border-radius:17px;justify-content:center;background:var(--veil)}main.clean .ch .ico{width:20px;height:20px}
-main.clean .tools,main.cust.room .tools{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
+main.clean .tools,main.room .tools{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px}
 main.clean .items{flex:1;margin:0;padding:0;gap:6px;justify-content:center;overflow:visible}
 main.clean .it{width:40px;height:40px;flex:0 1 40px;padding:0;border-width:0;border-radius:10px;background:none;box-shadow:none}main.clean .it.on{background:var(--sun);transform:none}
 main.clean .it .ico{width:28px;height:28px}main.clean .it .obj{width:38px;height:38px}@media (min-height:681px){.offer>img.obj{width:46px;height:46px}}main.clean .ch .obj{width:26px;height:26px}@media (min-height:681px){.bt .tile .obj{width:44px;height:44px}}img.obj{object-fit:contain}
 [data-look=dark].temple .nd.bs .ico.pt{filter:none}main.clean .it .curse{width:36px;height:30px}main.clean .spt{border-radius:20px}
-main.clean .rbt,main.cust.room .rbt{position:static;width:44px;height:44px;flex:none;border:0;background:none;box-shadow:none}
-main.clean .stage #rlow,main.cust.room .stage #rlow{position:absolute;left:10px;top:0}main.clean .rbt#rlow[aria-pressed=true],main.cust .rbt#rlow[aria-pressed=true]{background:var(--sun)}
+main.clean .rbt,main.room .rbt{position:static;width:44px;height:44px;flex:none;border:0;background:none;box-shadow:none}
+main.clean .stage #rlow,main.room .stage #rlow{position:absolute;left:10px;top:0}main.clean .rbt#rlow[aria-pressed=true],main.room .rbt#rlow[aria-pressed=true]{background:var(--sun)}
+/* Adventure, Bag, Classic, Sandbox, Bosses, Puzzle and Temple: item buttons are pictures between the two turn buttons, as in the campaign; picking one says what it does */
+main.room:not(.camp) .items{flex:1;min-width:0;margin:0;padding:8px 6px 4px;gap:8px}main.room:not(.camp) .it{flex:none;width:44px;height:44px;padding:0;font-size:0;justify-content:center}main.room:not(.camp) .it .ico{width:28px;height:28px;margin:0}main.room:not(.camp) .it b{font-size:11px}
 main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{width:52px}main.clean .xd svg,.xd img.ico{width:24px;height:24px;display:block}.undo.deckb img{width:36px;height:36px;display:block}main.clean .xd b{font-size:13px}
 main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px;min-height:8px;opacity:1;letter-spacing:0;text-transform:none}
 .dl i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--on);opacity:.45}.dl i.on{background:var(--on);opacity:1}
@@ -2099,9 +2101,11 @@ const shade=(h,to,a)=>{const n=parseInt(h.slice(1),16),m=to?255:0,f=c=>Math.roun
 const $=id=>document.getElementById(id);
 const board=$('board');
 // ---- The turning room (Dec 26 2026, dev/room.js): the campaign's board, drawn on a canvas. Everything below still runs on the flat SVG board, unseen, and tells ROOM what to show
-const ROOM=window.makeRoom?.($('room'),{V,K,hidden,opp:i=>opp(i),run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
+const ROOM=window.makeRoom?.($('room'),{V,K,key:isKey,hidden,extra:x=>{if(!C.bag||hidden(x)||!V(x))return null;const q=vb(V(x));return q.m||q.e||q.g?[...(q.m?[['m',q.m]]:[]),...(q.e?[['e']]:[]),...(q.g?[['g']]:[])]:null},opp:i=>opp(i),run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
   door:j=>S.drs?pickDoor(j):goDoor(),tap(i,j){if(window.GAME?.tapRoom)return GAME.tapRoom(i);if(i>=0)return tap(i,j);if(sel>=0){sel=-1;render()}}});
-const roomOn=()=>!!ROOM&&(!!C.lvl||!!C.camp&&C.cols===3&&C.rows===3&&boardAs!=='flat');
+const roomOn=()=>!!ROOM; // every mode is drawn in the room
+// which room a level is in. Campaign: the chapter's. The other modes go down too: a room an act (or every 4 levels); Puzzle has one for each chapter
+const placeOf=()=>C.lvl?C.lvl.look.room%PLAINROOM:C.puz?{'Chain reactions':3,'Get out':0,Temple:1}[PZL[S.pz?.n]?.ch]??1:C.camp?roomAt(chIdx(S.level)-(S.dr?1:0),C.run):adv()?Math.min(5,S.bf?S.bf.act-1:actOf(S.level)):roomAt(chIdx(S.level),1);
 const inTemple=()=>roomOn()&&(C.lvl?C.lvl.look.room!==PLAINROOM:rlook!=='plain'); // the painted rooms, not the plain one
 const finePtr=matchMedia('(hover:hover) and (pointer:fine)');
 // the marks of a custom level's locks: which trays belong together (colour), which one is closed, and what it takes
@@ -2114,15 +2118,31 @@ function lockMarks(){const m={};if(!C.lvl)return m;const T=C.lvl.trays;
   return m}
 function showRoom(add={},kind='in',edit=null){
   const on=roomOn(), R=S.slots.map((_,i)=>i);document.querySelector('main').classList.toggle('room',on);if(!on)return;
-  const gone=chIdx(S.level)-(S.dr?1:0), at=C.lvl?C.lvl.look.room%PLAINROOM:roomAt(gone,C.run);const m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook()} // a new chapter can be a new room: the page changes with it
+  const at=placeOf(), m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook();if(!C.camp&&!C.lvl)try{localStorage.setItem(PFX+'place',at)}catch(e){}} // a new chapter can be a new room: the page changes with it
   ROOM.show(roomView(edit),R.filter(i=>lags.some(l=>i in l.st)),add,kind)}
 const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),set:k,paper:PAPERS[k]}}; // for a small picture of a level
+// the puzzles' trays: the exit, plates and what they open, scales, steps (the lowest number a tray takes) and, for Echo and Snake, where their coins would go
+function puzView(){
+  const p=S.pz, r=p?.r, R=S.slots.map((_,i)=>i), o={}, m={}, len=i=>S.slots[i].length;if(!C.puz||!p)return o;
+  if(r){
+    if(r.exit!=null){const open=!shutWhy(r.exit);o.exit={i:r.exit,open,c:TEMC[0]};m[r.exit]={c:TEMC[0],...(open?{door:1}:{lock:1}),t:''}}
+    if(r.min){o.step=R.map(i=>r.min[rowOf(i)]?(ROWS-1-rowOf(i))*.24:0);for(const i of R)if(pzMin(i))m[i]={...m[i],door:0,t:pzMin(i)+'+'}}
+    if(r.gates||r.scales)o.base2=R.map(()=>null);
+    (r.gates||[]).forEach(([a,b,n],k)=>{const on=len(a)>=n;m[a]={c:TEMC[k],t:`${Math.min(len(a),n)}/${n}`,on};o.base2[a]={k:'plate',c:TEMC[k],h:.16-.12*Math.min(1,len(a)/n)};if(b!==r.exit)m[b]={c:TEMC[k],...(on?{}:{lock:1}),t:''}});
+    for(const q of r.scales||[]){(o.pairs||=[]).push([...q,BRASS]);const d=len(q[0])-len(q[1]);q.forEach((i,k)=>{const x=k?-d:d;m[i]={t:String(len(i)),...(x>0?{lock:1}:{})};o.base2[i]={k:'pan',c:BRASS,h:Math.min(.3,Math.max(.06,.18-x*.04))}})}}
+  o.marks=m;o.aims=[];o.nos=[];if(lags.length||S.pz.res)return o;
+  if(r?.jump&&sel>=0&&sel!==TR)for(const t of open())if(jumped(sel,t)>=0&&pourCount(sel,t))o.aims.push({f:sel,t,c:'#f4a3a0',up:1});
+  for(const i of open()){const v=top(S.slots[i]), e=S.ench[i];if(!v||e!=='spring'&&e!=='echo')continue;
+    const q=planOf(i,primed(i)).to;if(!q.length||noMerge(i))o.nos.push(i);else for(const [j,n] of q)o.aims.push({f:i,t:j,n,c:e==='spring'?'#8fe07a':'#c9acf3'})}
+  return o}
+// a tray that isn't open yet says at which level it opens
+const waitMarks=()=>{const u=C.camp||C.lvl||adv()||S.pick.length?0:unlockLevel(0);return u?{marks:Object.fromEntries((l=>l.length>3?l.slice(0,1):l)(locked()).map(i=>[i,{t:'Lv '+u}]))}:{}};
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),boss:bossOf(S.level),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
-    peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
-    nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&COLS===3&&ROWS===3?KEYS.map(k=>k.toUpperCase()):[]}}
+    peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
+    nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
 const boxOf=i=>roomOn()&&i!==TR?ROOM.rect(i):el(i).getBoundingClientRect(); // where a tray is on the page
 // once the room turns, "row" and "column" mean nothing, but the line between two fences does
 const FLATWORDS={}, ROOMWORDS={HAZ:{wall:['FENCES','Coins can only move along the line between the fences.'],lane:['FENCES','Coins can only move along the line between the fences.'],disp:['DISPENSER','Coins can’t go in. Take some out and new ones pop up from below.']},
@@ -2172,8 +2192,9 @@ const pzOk=k=>!!PZL[k].free||k===chapOf(k)[0]||PR.best[PZL[k].id]!=null||PR.best
 const pzNext=(ch=C.tem?'Temple':PR.ch)=>{const in_=(P,k)=>pzMine(k)&&(!ch||P.ch===ch), k=PZL.findIndex((P,k)=>in_(P,k)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
 const pzLast=k=>k===PZL.length-1||!pzMine(k+1); // the mode's last puzzle
 let past=[]; // Temple: every move can be taken back, one by one (undo = the latest)
-const WHY={road:'No way through: coins can’t cross other piles',stairs:'That row only takes higher coins',
+const WHY={road:'No way through: coins can’t cross other piles',stairs:'That step only takes higher coins',
   way1:'No diagonal moves',way2:'Diagonal moves only',way3:'L-shaped moves only: two trays one way, one to the side',far:'Too far away',jump:'Another pile is in the way'};
+PZL.find(P=>P.id==='g3').rule='First step: 3s and up. Top step: 4s and up. Merging raises coins.'; // the room turns, so no rows
 const pzGoalLong=()=>PZL[S.pz.n].gd||pzGoalText(); // the card's full sentence
 const pzGoalText=()=>PZL[S.pz.n].gt||PZGOAL[S.pz.g.t](S.pz.g); // a puzzle's own goal words (gt) win
 // start puzzle n (a fresh board for a recipe), with its intro card
@@ -2213,7 +2234,7 @@ function applyCfg(){
 // the key legend under the board (mouse and trackpad only): no "Space deals" while the board can't deal (the campaign's first level)
 function keysText(){
   const first=C.camp&&S&&S.level===1; // no deals and no shop on the campaign's first level
-  $('keys').textContent=[roomOn()?COLS===3&&ROWS===3?'Keys lie like the trays: Q left, E back, C right, Z front':'':`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].filter(Boolean).join(' · ')}
+  $('keys').textContent=[roomOn()&&COLS===3&&ROWS===3?'Keys lie like the trays: Q left, E back, C right, Z front':roomOn()&&C.lvl?'':`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].filter(Boolean).join(' · ')}
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
 const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
@@ -3084,7 +3105,7 @@ function iceSVG(num,cracked,jolt){
 // is groove i the one opposite an open Mirror? (drawn with a dashed red outline: Mirror copies land here)
 const mirrored=i=>open().some(j=>hz(j)==='mirror'&&!mirrorDone(j)&&opp(j)===i);
 const mid=i=>at(i,L/2,WD/2,HC*.4); // a groove's middle on screen
-// arrows between grooves: where a Spring or Echo merge would land right now (live, from the groove's top value),
+// (the room draws its own: puzView) arrows between grooves: where a Spring or Echo merge would land right now (live, from the groove's top value),
 // late: right after a merge the arrows wait for the coins to land, so an arrow never points somewhere they didn't go
 function overSVG(late){
   let g='';
@@ -3204,7 +3225,7 @@ function render(add={},kind='in'){
   $('hint').textContent=clean()?quiet(ht):ht;
   $('items').className='items'+(cp&&!cu?' five':'');
   $('items').innerHTML=cp&&!cu?campItems():(hasC('tray')&&!cu?`<button class="tray${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">Spare tray<span>${S.tray.map(chip).join('')}</span></button>`:'')
-    +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
+    +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}, ${S.items[k]}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
   if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');$('foot').style.display=fv?'':'none'}else $('foot').style.display='';
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
   $('over').classList.toggle('on',S.over||win||!!res);
@@ -3319,9 +3340,9 @@ function drawMenu(){
       +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
-      +(DEV&&ROOM?mrow('board',ico('tray'),'Board',boardAs==='flat'?'Flat':'Room'):'')
       +(DEV&&!window.claude?mrow('build',ico('groove'),'Level builder'):'')+(DEV?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'Modes')+mrow('tune',ico('vows'),'Settings'):'')}
 function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
+const otherRoom=()=>{rlook=skin?'plain':'temple';try{localStorage.setItem(PFX+'room',rlook)}catch(e){}setLook();drawnS=null;render()}, otherWalls=()=>{ROOM.walls=!ROOM.walls;try{localStorage.setItem(PFX+'roomwalls',ROOM.walls?'on':'off')}catch(e){}};
 $('cmenu').onclick=()=>C.lvl?window.BUILDER?.edit():openMenu();
 $('menu2').onclick=e=>{
   if(e.target.id==='menu2')return $('menu2').classList.remove('on');
@@ -3329,8 +3350,8 @@ $('menu2').onclick=e=>{
   if(t&&DEV&&mconf==='jump'){const k=t.dataset.k,d=+t.dataset.d,[lo,hi,by]={ch:[1,C.run?RUNC.length:JMAX,1],lv:[1,CHL,1],cash:[0,200,10],kit:[0,1,1]}[k];J[k]=Math.min(hi,Math.max(lo,J[k]+d*by));return drawMenu()}
   const b=e.target.closest('[data-m2]');if(!b)return;const a=b.dataset.m2;
   if(a==='look'){look={'':'dark',dark:'light',light:''}[look];try{localStorage.setItem(PFX+'look',look)}catch(e){}setLook();render();return drawMenu()}
-  if(a==='rlook'||a==='board'){if(a==='board')boardAs=boardAs==='flat'?'':'flat';else rlook=skin?'plain':'temple';try{localStorage.setItem(PFX+(a==='board'?'board':'room'),a==='board'?boardAs:rlook)}catch(e){}setLook();drawnS=null;render();if(S.dr&&!roomOn()){$('menu2').classList.remove('on');return between()}return drawMenu()}
-  if(a==='walls'){ROOM.walls=!ROOM.walls;try{localStorage.setItem(PFX+'roomwalls',ROOM.walls?'on':'off')}catch(e){}return drawMenu()}
+  if(a==='rlook'){otherRoom();return drawMenu()}
+  if(a==='walls'){otherWalls();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
   if(a==='chap'||a==='over'||a==='jump'){mconf=a;return drawMenu()}
   if(a==='no'){mconf='';return drawMenu()}
@@ -3425,7 +3446,7 @@ function tap(i,j){
   if(n)return move(sel,i,n);
   const why=sel!==TR&&blocked(sel,i);
   if(why==='gate')return gateFirst(i);
-  if(why){nope(i);return toast(why==='door'?'Only the key goes through the door':why==='only'?hzRule(S.hz[i]):why==='stairs'?`That row takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1])} // a closed tray shakes and your coins stay in hand; an open one that doesn't match is picked up instead
+  if(why){nope(i);return toast(why==='door'?'Only the key goes through the door':why==='only'?hzRule(S.hz[i]):why==='stairs'?`That step takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1])} // a closed tray shakes and your coins stay in hand; an open one that doesn't match is picked up instead
   if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
   else if(C.lvl&&grab()<3&&src.at(-1)<0)toast('Tied coins only move three at a time');
   else if(roomOf(i)>0&&fits(top(s),top(src)))toast('A bundle needs 3 spaces');
@@ -3754,7 +3775,7 @@ const stepper=(k,label,val)=>`<div class="tr"><span>${label}</span><div class="s
 const vowTotal=(e,c)=>{const p=vowPts(c);e.classList.toggle('on',p>0);e.innerHTML=ico('vows')+(p?`<span>${p} rank${p>1?'s':''} of challenges</span><span>+${p*VOWPT}% score</span>`:'<span>No challenges</span><span>Normal score</span>')};
 function drawTune(){
   $('tmode').textContent=`For ${MODES[C.mode][0]} mode, from your next game. Reset puts everything back, challenges too.`;
-  $('live').innerHTML=stepper('open','Open trays',`${S.open} / ${N}`);
+  $('live').innerHTML=stepper('open','Open trays',`${S.open} / ${N}`)+(ROOM?stepper('rlook','Room',skin?'Temple':'Plain')+stepper('walls','Walls',ROOM.walls?'Shown':'Hidden'):'');
   $('draft').innerHTML=SPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
   $('xdraft').innerHTML=XSPEC.map(x=>stepper(x[0],x[1],fmt(x))).join('');
   const ks=Object.keys(VOWS).filter(k=>vowOk(k,D));
@@ -3784,6 +3805,7 @@ $('tune').addEventListener('click',e=>{
     else return;
     undo=null;render();save();if(d<0)checkOver();drawTune();return;
   }
+  if(k==='rlook'||k==='walls'){k==='walls'?otherWalls():otherRoom();return drawTune()}
   const [,,lo,hi,st=1]=SPEC.concat(XSPEC).find(x=>x[0]===k);
   D[k]=Math.max(lo,Math.min(hi,D[k]+d*st));
   if(k==='pmin')D.pmax=Math.max(D.pmax,D.pmin);if(k==='pmax')D.pmin=Math.min(D.pmin,D.pmax);
