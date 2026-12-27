@@ -3,7 +3,7 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
-- [ ] **Low special trays and new balance**, dev (Dec 27). Then note: can you still find the Forge and the Safe when they're at the back? Are chapters 3 and 4 a fight now? The Gate (obstacle) is still tall: does it bother you too?
+- [ ] **Special trays as floor tiles, and new balance**, dev (Dec 27). Then note: can you still find the Forge and the Safe when they're at the back? Are chapters 3 and 4 a fight now? The Gate (obstacle) is still tall: does it bother you too?
 - [ ] **The campaign in the turning room**, branch `room-campaign`, on dev. Then note:
   - Do you turn the room, or play from one side?
   - Is anything hard to tell apart in the back row?
