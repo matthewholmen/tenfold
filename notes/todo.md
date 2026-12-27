@@ -43,7 +43,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Split off the flat game: its own project since Dec 26. The builder is in both.
 - [ ] Element and rarity coins, as a small sketch with one recipe.
 - [x] Forge and a Snake as opposites, Echo out. *Built Dec 26, dev.*
-- [ ] A Trapdoor tray. Sim first.
+- [ ] A Trapdoor tray. *Simmed Dec 27* ([sim-results.md](sim-results.md)): as written it's far too strong and mostly goes off by luck. *Claude:* build it so only your own moves spring it.
 - [ ] Bomb coin back in the shop, then Drill and Magnet coins.
 - [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
 

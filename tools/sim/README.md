@@ -65,6 +65,7 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 ## gap.js: do decisions matter?
 `node tools/sim/gap.js --set bosses|three|moving|space|pieces|piecesw [--nums 5] [--runs 60] [--budget 55]`, or `--configs "4x3n6:weaver+vacancy;plain"` (columns x rows, numbers 1–n, then rules joined with +). Plays one level with a player that plans 2 moves ahead and one that plans 5; the gap between them is how much thinking pays. `sloppy` is in there too, but it isn't a useful measure (see notes/sim-results.md). New rules are patches at the top of the file.
 - `"@Twelve trays"` plays a finished level from the `TRIES` block in `dev/builder.js`; `REAL=1` keeps its deal limit. Without it any Dispenser level looks fairer than it is, since coins can still be pulled after the last deal.
+- `trap`, `trapcost`, `traprest`, `trapsafe`: the Trapdoor tray and its variants. In the campaign: pass `trapPatch()` from `gap.js` as `PATCH`.
 - `collect.js` files an `--out` run into `notes/data/*.csv`. Do this for every run worth keeping, and add a line to `notes/data/README.md`.
 
 `node tools/sim/temple.js` checks Temple mode's rooms and finds new boards (`--find t3`).

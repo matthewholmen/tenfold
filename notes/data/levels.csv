@@ -27207,3 +27207,1403 @@ fifteen-dec26,long+resort1,5x3,15,2,28,full board,30,692
 fifteen-dec26,long+resort1,5x3,10,2,28,gave up at 40 deals,40,1039
 fifteen-dec26,long,4x4,15,5,28,gave up at 40 deals,40,1174
 fifteen-dec26,long+resort1,5x3,10,5,28,gave up at 40 deals,40,1056
+trapdoor-dec27,lost1,3x3,6,5,1,cleared,10,170
+trapdoor-dec27,plain,3x3,6,5,1,cleared,6,123
+trapdoor-dec27,narrow1,3x3,6,5,1,cleared,9,163
+trapdoor-dec27,trap,3x3,6,5,1,cleared,7,131
+trapdoor-dec27,trapcost,3x3,6,5,1,cleared,9,131
+trapdoor-dec27,traprest,3x3,6,5,1,cleared,9,152
+trapdoor-dec27,lost1,3x3,6,5,2,full board,11,154
+trapdoor-dec27,plain,3x3,6,5,2,cleared,9,168
+trapdoor-dec27,trapsafe,3x3,6,5,1,cleared,10,174
+trapdoor-dec27,narrow1,3x3,6,5,2,cleared,9,163
+trapdoor-dec27,trap,3x3,6,5,2,cleared,11,202
+trapdoor-dec27,trapcost,3x3,6,5,2,cleared,12,202
+trapdoor-dec27,plain,3x3,6,5,3,cleared,6,113
+trapdoor-dec27,traprest,3x3,6,5,2,cleared,13,215
+trapdoor-dec27,trapsafe,3x3,6,5,2,cleared,12,219
+trapdoor-dec27,lost1,3x3,6,5,3,full board,8,105
+trapdoor-dec27,narrow1,3x3,6,5,3,cleared,7,132
+trapdoor-dec27,trap,3x3,6,5,3,cleared,14,219
+trapdoor-dec27,trapcost,3x3,6,5,3,cleared,19,219
+trapdoor-dec27,traprest,3x3,6,5,3,cleared,11,187
+trapdoor-dec27,lost1,3x3,6,5,4,cleared,7,126
+trapdoor-dec27,plain,3x3,6,5,4,cleared,7,132
+trapdoor-dec27,trapsafe,3x3,6,5,3,cleared,8,140
+trapdoor-dec27,narrow1,3x3,6,5,4,cleared,3,77
+trapdoor-dec27,trap,3x3,6,5,4,cleared,6,112
+trapdoor-dec27,trapcost,3x3,6,5,4,cleared,9,112
+trapdoor-dec27,traprest,3x3,6,5,4,cleared,6,104
+trapdoor-dec27,lost1,3x3,6,5,5,full board,6,91
+trapdoor-dec27,plain,3x3,6,5,5,cleared,6,107
+trapdoor-dec27,trapsafe,3x3,6,5,4,cleared,10,173
+trapdoor-dec27,narrow1,3x3,6,5,5,cleared,8,139
+trapdoor-dec27,trap,3x3,6,5,5,cleared,10,184
+trapdoor-dec27,trapcost,3x3,6,5,5,cleared,11,184
+trapdoor-dec27,plain,3x3,6,5,6,cleared,3,75
+trapdoor-dec27,trapsafe,3x3,6,5,5,cleared,9,153
+trapdoor-dec27,traprest,3x3,6,5,5,cleared,9,173
+trapdoor-dec27,lost1,3x3,6,5,6,cleared,3,66
+trapdoor-dec27,trap,3x3,6,5,6,cleared,4,75
+trapdoor-dec27,trapcost,3x3,6,5,6,cleared,6,75
+trapdoor-dec27,narrow1,3x3,6,5,6,cleared,3,83
+trapdoor-dec27,traprest,3x3,6,5,6,cleared,4,88
+trapdoor-dec27,trapsafe,3x3,6,5,6,cleared,3,84
+trapdoor-dec27,lost1,3x3,6,5,7,cleared,7,98
+trapdoor-dec27,plain,3x3,6,5,7,cleared,8,156
+trapdoor-dec27,narrow1,3x3,6,5,7,cleared,10,160
+trapdoor-dec27,trap,3x3,6,5,7,cleared,8,155
+trapdoor-dec27,trapcost,3x3,6,5,7,cleared,11,155
+trapdoor-dec27,traprest,3x3,6,5,7,cleared,9,162
+trapdoor-dec27,trapsafe,3x3,6,5,7,cleared,10,162
+trapdoor-dec27,lost1,3x3,6,5,8,cleared,9,132
+trapdoor-dec27,plain,3x3,6,5,8,cleared,8,161
+trapdoor-dec27,narrow1,3x3,6,5,8,cleared,7,130
+trapdoor-dec27,traprest,3x3,6,5,8,full board,2,13
+trapdoor-dec27,trap,3x3,6,5,8,cleared,8,147
+trapdoor-dec27,trapcost,3x3,6,5,8,cleared,11,147
+trapdoor-dec27,lost1,3x3,6,5,9,cleared,9,131
+trapdoor-dec27,trapsafe,3x3,6,5,8,cleared,7,149
+trapdoor-dec27,plain,3x3,6,5,9,cleared,9,165
+trapdoor-dec27,narrow1,3x3,6,5,9,full board,7,80
+trapdoor-dec27,trap,3x3,6,5,9,cleared,6,118
+trapdoor-dec27,trapcost,3x3,6,5,9,cleared,7,118
+trapdoor-dec27,traprest,3x3,6,5,9,cleared,7,120
+trapdoor-dec27,trapsafe,3x3,6,5,9,cleared,7,124
+trapdoor-dec27,plain,3x3,6,5,10,cleared,6,129
+trapdoor-dec27,lost1,3x3,6,5,10,cleared,9,143
+trapdoor-dec27,narrow1,3x3,6,5,10,cleared,5,110
+trapdoor-dec27,trap,3x3,6,5,10,cleared,5,111
+trapdoor-dec27,trapcost,3x3,6,5,10,cleared,5,111
+trapdoor-dec27,traprest,3x3,6,5,10,cleared,5,111
+trapdoor-dec27,trapsafe,3x3,6,5,10,cleared,5,111
+trapdoor-dec27,lost1,3x3,6,5,11,cleared,11,146
+trapdoor-dec27,plain,3x3,6,5,11,full board,11,171
+trapdoor-dec27,narrow1,3x3,6,5,11,cleared,11,206
+trapdoor-dec27,trapcost,3x3,6,5,11,cleared,21,269
+trapdoor-dec27,traprest,3x3,6,5,11,cleared,13,216
+trapdoor-dec27,trap,3x3,6,5,11,cleared,16,269
+trapdoor-dec27,lost1,3x3,6,5,12,cleared,10,164
+trapdoor-dec27,trapsafe,3x3,6,5,11,cleared,8,148
+trapdoor-dec27,plain,3x3,6,5,12,cleared,9,178
+trapdoor-dec27,trap,3x3,6,5,12,cleared,10,166
+trapdoor-dec27,narrow1,3x3,6,5,12,cleared,10,197
+trapdoor-dec27,trapcost,3x3,6,5,12,cleared,14,166
+trapdoor-dec27,traprest,3x3,6,5,12,cleared,11,188
+trapdoor-dec27,trapsafe,3x3,6,5,12,cleared,11,199
+trapdoor-dec27,plain,3x3,6,5,13,cleared,6,130
+trapdoor-dec27,lost1,3x3,6,5,13,cleared,7,113
+trapdoor-dec27,narrow1,3x3,6,5,13,cleared,5,114
+trapdoor-dec27,trap,3x3,6,5,13,cleared,9,151
+trapdoor-dec27,traprest,3x3,6,5,13,cleared,6,97
+trapdoor-dec27,trapcost,3x3,6,5,13,cleared,12,151
+trapdoor-dec27,trapsafe,3x3,6,5,13,cleared,8,151
+trapdoor-dec27,lost1,3x3,6,5,14,cleared,10,163
+trapdoor-dec27,plain,3x3,6,5,14,cleared,11,198
+trapdoor-dec27,trap,3x3,6,5,14,cleared,9,156
+trapdoor-dec27,trapcost,3x3,6,5,14,cleared,13,156
+trapdoor-dec27,narrow1,3x3,6,5,14,cleared,13,238
+trapdoor-dec27,traprest,3x3,6,5,14,cleared,10,168
+trapdoor-dec27,plain,3x3,6,5,15,cleared,4,86
+trapdoor-dec27,lost1,3x3,6,5,15,full board,9,117
+trapdoor-dec27,narrow1,3x3,6,5,15,cleared,4,79
+trapdoor-dec27,trapsafe,3x3,6,5,14,cleared,9,174
+trapdoor-dec27,trap,3x3,6,5,15,cleared,6,104
+trapdoor-dec27,traprest,3x3,6,5,15,cleared,4,80
+trapdoor-dec27,trapcost,3x3,6,5,15,cleared,8,104
+trapdoor-dec27,plain,3x3,6,5,16,cleared,3,62
+trapdoor-dec27,lost1,3x3,6,5,16,cleared,4,81
+trapdoor-dec27,trapsafe,3x3,6,5,15,cleared,6,98
+trapdoor-dec27,trap,3x3,6,5,16,cleared,4,69
+trapdoor-dec27,narrow1,3x3,6,5,16,cleared,3,60
+trapdoor-dec27,trapcost,3x3,6,5,16,cleared,5,69
+trapdoor-dec27,traprest,3x3,6,5,16,cleared,4,74
+trapdoor-dec27,trapsafe,3x3,6,5,16,cleared,3,59
+trapdoor-dec27,lost1,3x3,6,5,17,cleared,7,128
+trapdoor-dec27,plain,3x3,6,5,17,cleared,6,120
+trapdoor-dec27,narrow1,3x3,6,5,17,cleared,7,137
+trapdoor-dec27,trap,3x3,6,5,17,cleared,9,148
+trapdoor-dec27,trapcost,3x3,6,5,17,cleared,11,148
+trapdoor-dec27,traprest,3x3,6,5,17,cleared,10,165
+trapdoor-dec27,lost1,3x3,6,5,18,cleared,3,67
+trapdoor-dec27,trapsafe,3x3,6,5,17,cleared,7,137
+trapdoor-dec27,plain,3x3,6,5,18,cleared,8,162
+trapdoor-dec27,narrow1,3x3,6,5,18,cleared,8,150
+trapdoor-dec27,trap,3x3,6,5,18,cleared,8,147
+trapdoor-dec27,trapcost,3x3,6,5,18,cleared,10,147
+trapdoor-dec27,traprest,3x3,6,5,18,cleared,9,160
+trapdoor-dec27,lost1,3x3,6,5,19,cleared,8,111
+trapdoor-dec27,plain,3x3,6,5,19,cleared,8,151
+trapdoor-dec27,trapsafe,3x3,6,5,18,cleared,9,171
+trapdoor-dec27,trap,3x3,6,5,19,cleared,9,154
+trapdoor-dec27,narrow1,3x3,6,5,19,cleared,11,179
+trapdoor-dec27,trapcost,3x3,6,5,19,cleared,12,154
+trapdoor-dec27,traprest,3x3,6,5,19,cleared,6,118
+trapdoor-dec27,plain,3x3,6,5,20,cleared,7,135
+trapdoor-dec27,trapsafe,3x3,6,5,19,cleared,9,156
+trapdoor-dec27,lost1,3x3,6,5,20,cleared,10,164
+trapdoor-dec27,trap,3x3,6,5,20,cleared,8,151
+trapdoor-dec27,narrow1,3x3,6,5,20,cleared,7,149
+trapdoor-dec27,trapcost,3x3,6,5,20,cleared,11,151
+trapdoor-dec27,trapsafe,3x3,6,5,20,cleared,7,149
+trapdoor-dec27,traprest,3x3,6,5,20,cleared,12,195
+trapdoor-dec27,plain,3x3,6,5,21,cleared,9,164
+trapdoor-dec27,lost1,3x3,6,5,21,cleared,9,148
+trapdoor-dec27,trap,3x3,6,5,21,cleared,6,113
+trapdoor-dec27,trapcost,3x3,6,5,21,cleared,6,113
+trapdoor-dec27,narrow1,3x3,6,5,21,cleared,10,161
+trapdoor-dec27,plain,3x3,6,5,22,cleared,7,145
+trapdoor-dec27,traprest,3x3,6,5,21,cleared,6,113
+trapdoor-dec27,trapsafe,3x3,6,5,21,cleared,6,113
+trapdoor-dec27,lost1,3x3,6,5,22,cleared,9,152
+trapdoor-dec27,trap,3x3,6,5,22,cleared,7,139
+trapdoor-dec27,trapcost,3x3,6,5,22,cleared,10,139
+trapdoor-dec27,narrow1,3x3,6,5,22,cleared,11,214
+trapdoor-dec27,plain,3x3,6,5,23,cleared,5,102
+trapdoor-dec27,traprest,3x3,6,5,22,cleared,11,219
+trapdoor-dec27,trapsafe,3x3,6,5,22,cleared,7,142
+trapdoor-dec27,lost1,3x3,6,5,23,full board,11,150
+trapdoor-dec27,narrow1,3x3,6,5,23,cleared,6,117
+trapdoor-dec27,trap,3x3,6,5,23,cleared,9,154
+trapdoor-dec27,trapcost,3x3,6,5,23,cleared,11,154
+trapdoor-dec27,traprest,3x3,6,5,23,cleared,9,155
+trapdoor-dec27,lost1,3x3,6,5,24,cleared,5,105
+trapdoor-dec27,trapsafe,3x3,6,5,23,cleared,5,110
+trapdoor-dec27,plain,3x3,6,5,24,cleared,4,95
+trapdoor-dec27,narrow1,3x3,6,5,24,cleared,5,105
+trapdoor-dec27,trap,3x3,6,5,24,cleared,7,121
+trapdoor-dec27,trapcost,3x3,6,5,24,cleared,10,121
+trapdoor-dec27,traprest,3x3,6,5,24,cleared,7,126
+trapdoor-dec27,trapsafe,3x3,6,5,24,cleared,5,114
+trapdoor-dec27,lost1,3x3,6,5,25,cleared,6,101
+trapdoor-dec27,plain,3x3,6,5,25,cleared,8,155
+trapdoor-dec27,narrow1,3x3,6,5,25,cleared,7,145
+trapdoor-dec27,trap,3x3,6,5,25,cleared,7,148
+trapdoor-dec27,trapcost,3x3,6,5,25,cleared,8,148
+trapdoor-dec27,traprest,3x3,6,5,25,cleared,6,112
+trapdoor-dec27,plain,3x3,6,5,26,cleared,3,60
+trapdoor-dec27,trapsafe,3x3,6,5,25,cleared,7,148
+trapdoor-dec27,lost1,3x3,6,5,26,cleared,8,121
+trapdoor-dec27,narrow1,3x3,6,5,26,cleared,5,104
+trapdoor-dec27,trapcost,3x3,6,5,26,cleared,16,151
+trapdoor-dec27,trap,3x3,6,5,26,cleared,10,151
+trapdoor-dec27,traprest,3x3,6,5,26,cleared,5,100
+trapdoor-dec27,trapsafe,3x3,6,5,26,cleared,4,74
+trapdoor-dec27,plain,3x3,6,5,27,cleared,7,134
+trapdoor-dec27,lost1,3x3,6,5,27,cleared,10,168
+trapdoor-dec27,narrow1,3x3,6,5,27,cleared,7,150
+trapdoor-dec27,trap,3x3,6,5,27,cleared,6,128
+trapdoor-dec27,trapcost,3x3,6,5,27,cleared,8,128
+trapdoor-dec27,traprest,3x3,6,5,27,cleared,7,128
+trapdoor-dec27,plain,3x3,6,5,28,cleared,5,104
+trapdoor-dec27,trapsafe,3x3,6,5,27,cleared,9,154
+trapdoor-dec27,lost1,3x3,6,5,28,full board,12,158
+trapdoor-dec27,narrow1,3x3,6,5,28,cleared,7,133
+trapdoor-dec27,trap,3x3,6,5,28,cleared,9,161
+trapdoor-dec27,trapcost,3x3,6,5,28,cleared,12,161
+trapdoor-dec27,traprest,3x3,6,5,28,cleared,7,151
+trapdoor-dec27,lost1,3x3,6,5,29,cleared,9,177
+trapdoor-dec27,trapsafe,3x3,6,5,28,cleared,9,168
+trapdoor-dec27,plain,3x3,6,5,29,cleared,9,179
+trapdoor-dec27,trap,3x3,6,5,29,cleared,7,134
+trapdoor-dec27,narrow1,3x3,6,5,29,cleared,8,171
+trapdoor-dec27,trapcost,3x3,6,5,29,cleared,11,134
+trapdoor-dec27,plain,3x3,6,5,30,full board,4,19
+trapdoor-dec27,traprest,3x3,6,5,29,cleared,7,132
+trapdoor-dec27,trapsafe,3x3,6,5,29,cleared,8,141
+trapdoor-dec27,lost1,3x3,6,5,30,cleared,12,169
+trapdoor-dec27,narrow1,3x3,6,5,30,cleared,8,145
+trapdoor-dec27,trap,3x3,6,5,30,cleared,5,93
+trapdoor-dec27,trapcost,3x3,6,5,30,cleared,9,93
+trapdoor-dec27,traprest,3x3,6,5,30,cleared,5,92
+trapdoor-dec27,trapsafe,3x3,6,5,30,cleared,8,145
+trapdoor-dec27,plain,3x3,6,5,31,cleared,9,148
+trapdoor-dec27,lost1,3x3,6,5,31,cleared,12,186
+trapdoor-dec27,narrow1,3x3,6,5,31,cleared,9,139
+trapdoor-dec27,trap,3x3,6,5,31,cleared,9,130
+trapdoor-dec27,trapcost,3x3,6,5,31,cleared,11,130
+trapdoor-dec27,traprest,3x3,6,5,31,cleared,9,138
+trapdoor-dec27,plain,3x3,6,5,32,cleared,4,89
+trapdoor-dec27,trapsafe,3x3,6,5,31,cleared,10,164
+trapdoor-dec27,lost1,3x3,6,5,32,cleared,8,144
+trapdoor-dec27,narrow1,3x3,6,5,32,cleared,6,129
+trapdoor-dec27,trap,3x3,6,5,32,cleared,8,137
+trapdoor-dec27,traprest,3x3,6,5,32,cleared,5,100
+trapdoor-dec27,trapcost,3x3,6,5,32,cleared,11,137
+trapdoor-dec27,lost1,3x3,6,5,33,cleared,6,114
+trapdoor-dec27,trapsafe,3x3,6,5,32,cleared,6,124
+trapdoor-dec27,plain,3x3,6,5,33,cleared,9,169
+trapdoor-dec27,narrow1,3x3,6,5,33,cleared,4,87
+trapdoor-dec27,trap,3x3,6,5,33,cleared,5,93
+trapdoor-dec27,traprest,3x3,6,5,33,cleared,4,73
+trapdoor-dec27,trapcost,3x3,6,5,33,cleared,6,93
+trapdoor-dec27,trapsafe,3x3,6,5,33,cleared,4,87
+trapdoor-dec27,lost1,3x3,6,5,34,cleared,7,107
+trapdoor-dec27,narrow1,3x3,6,5,34,full board,5,56
+trapdoor-dec27,plain,3x3,6,5,34,cleared,3,70
+trapdoor-dec27,trap,3x3,6,5,34,cleared,4,90
+trapdoor-dec27,traprest,3x3,6,5,34,cleared,4,93
+trapdoor-dec27,trapcost,3x3,6,5,34,cleared,7,90
+trapdoor-dec27,trapsafe,3x3,6,5,34,cleared,5,96
+trapdoor-dec27,lost1,3x3,6,5,35,cleared,6,102
+trapdoor-dec27,plain,3x3,6,5,35,cleared,5,118
+trapdoor-dec27,trap,3x3,6,5,35,cleared,5,111
+trapdoor-dec27,narrow1,3x3,6,5,35,cleared,6,115
+trapdoor-dec27,trapcost,3x3,6,5,35,cleared,6,111
+trapdoor-dec27,plain,3x3,6,5,36,cleared,4,69
+trapdoor-dec27,traprest,3x3,6,5,35,cleared,7,121
+trapdoor-dec27,lost1,3x3,6,5,36,cleared,7,126
+trapdoor-dec27,narrow1,3x3,6,5,36,cleared,4,90
+trapdoor-dec27,trapsafe,3x3,6,5,35,cleared,10,166
+trapdoor-dec27,trap,3x3,6,5,36,cleared,4,90
+trapdoor-dec27,trapcost,3x3,6,5,36,cleared,4,90
+trapdoor-dec27,traprest,3x3,6,5,36,cleared,4,90
+trapdoor-dec27,trapsafe,3x3,6,5,36,cleared,4,90
+trapdoor-dec27,lost1,3x3,6,5,37,cleared,8,139
+trapdoor-dec27,plain,3x3,6,5,37,cleared,8,149
+trapdoor-dec27,trap,3x3,6,5,37,cleared,5,101
+trapdoor-dec27,trapcost,3x3,6,5,37,cleared,8,101
+trapdoor-dec27,narrow1,3x3,6,5,37,cleared,9,162
+trapdoor-dec27,traprest,3x3,6,5,37,cleared,10,146
+trapdoor-dec27,trapsafe,3x3,6,5,37,cleared,6,121
+trapdoor-dec27,plain,3x3,6,5,38,cleared,8,158
+trapdoor-dec27,lost1,3x3,6,5,38,cleared,7,117
+trapdoor-dec27,narrow1,3x3,6,5,38,cleared,7,127
+trapdoor-dec27,trapcost,3x3,6,5,38,cleared,13,174
+trapdoor-dec27,trap,3x3,6,5,38,cleared,9,174
+trapdoor-dec27,traprest,3x3,6,5,38,cleared,10,172
+trapdoor-dec27,lost1,3x3,6,5,39,cleared,8,128
+trapdoor-dec27,plain,3x3,6,5,39,cleared,8,170
+trapdoor-dec27,trapsafe,3x3,6,5,38,cleared,8,165
+trapdoor-dec27,narrow1,3x3,6,5,39,cleared,5,117
+trapdoor-dec27,traprest,3x3,6,5,39,cleared,10,178
+trapdoor-dec27,trap,3x3,6,5,39,cleared,15,262
+trapdoor-dec27,trapcost,3x3,6,5,39,cleared,23,262
+trapdoor-dec27,lost1,3x3,6,5,40,cleared,6,105
+trapdoor-dec27,plain,3x3,6,5,40,cleared,8,151
+trapdoor-dec27,narrow1,3x3,6,5,40,cleared,4,78
+trapdoor-dec27,trap,3x3,6,5,40,cleared,4,78
+trapdoor-dec27,trapsafe,3x3,6,5,39,cleared,14,228
+trapdoor-dec27,trapcost,3x3,6,5,40,cleared,4,78
+trapdoor-dec27,traprest,3x3,6,5,40,cleared,4,78
+trapdoor-dec27,trapsafe,3x3,6,5,40,cleared,4,78
+trapdoor-dec27,lost1,3x3,6,5,41,cleared,5,90
+trapdoor-dec27,plain,3x3,6,5,41,cleared,6,110
+trapdoor-dec27,narrow1,3x3,6,5,41,cleared,4,74
+trapdoor-dec27,trap,3x3,6,5,41,cleared,4,74
+trapdoor-dec27,trapcost,3x3,6,5,41,cleared,4,74
+trapdoor-dec27,traprest,3x3,6,5,41,cleared,4,74
+trapdoor-dec27,trapsafe,3x3,6,5,41,cleared,4,74
+trapdoor-dec27,lost1,3x3,6,5,42,cleared,5,79
+trapdoor-dec27,plain,3x3,6,5,42,cleared,7,139
+trapdoor-dec27,narrow1,3x3,6,5,42,cleared,9,178
+trapdoor-dec27,trap,3x3,6,5,42,cleared,7,144
+trapdoor-dec27,trapcost,3x3,6,5,42,cleared,8,144
+trapdoor-dec27,plain,3x3,6,5,43,cleared,3,61
+trapdoor-dec27,traprest,3x3,6,5,42,cleared,7,139
+trapdoor-dec27,lost1,3x3,6,5,43,cleared,4,67
+trapdoor-dec27,trapsafe,3x3,6,5,42,cleared,7,142
+trapdoor-dec27,narrow1,3x3,6,5,43,cleared,3,70
+trapdoor-dec27,trap,3x3,6,5,43,cleared,3,60
+trapdoor-dec27,trapcost,3x3,6,5,43,cleared,4,60
+trapdoor-dec27,plain,3x3,6,5,44,full board,2,17
+trapdoor-dec27,traprest,3x3,6,5,43,cleared,3,52
+trapdoor-dec27,trapsafe,3x3,6,5,43,cleared,3,58
+trapdoor-dec27,lost1,3x3,6,5,44,cleared,10,157
+trapdoor-dec27,narrow1,3x3,6,5,44,cleared,6,106
+trapdoor-dec27,traprest,3x3,6,5,44,full board,1,13
+trapdoor-dec27,trap,3x3,6,5,44,cleared,8,147
+trapdoor-dec27,trapsafe,3x3,6,5,44,gave up at 40 deals,40,33
+trapdoor-dec27,trapcost,3x3,6,5,44,cleared,11,147
+trapdoor-dec27,plain,3x3,6,5,45,cleared,4,97
+trapdoor-dec27,lost1,3x3,6,5,45,full board,10,138
+trapdoor-dec27,trap,3x3,6,5,45,cleared,7,108
+trapdoor-dec27,trapcost,3x3,6,5,45,cleared,12,108
+trapdoor-dec27,narrow1,3x3,6,5,45,cleared,8,147
+trapdoor-dec27,traprest,3x3,6,5,45,cleared,7,130
+trapdoor-dec27,trapsafe,3x3,6,5,45,cleared,5,83
+trapdoor-dec27,plain,3x3,6,5,46,cleared,7,145
+trapdoor-dec27,lost1,3x3,6,5,46,cleared,9,157
+trapdoor-dec27,narrow1,3x3,6,5,46,cleared,6,139
+trapdoor-dec27,traprest,3x3,6,5,46,cleared,9,168
+trapdoor-dec27,trapcost,3x3,6,5,46,cleared,20,213
+trapdoor-dec27,trap,3x3,6,5,46,cleared,13,213
+trapdoor-dec27,trapsafe,3x3,6,5,46,cleared,7,118
+trapdoor-dec27,lost1,3x3,6,5,47,cleared,11,175
+trapdoor-dec27,plain,3x3,6,5,47,cleared,12,190
+trapdoor-dec27,narrow1,3x3,6,5,47,cleared,10,179
+trapdoor-dec27,trap,3x3,6,5,47,cleared,10,161
+trapdoor-dec27,trapcost,3x3,6,5,47,cleared,12,161
+trapdoor-dec27,traprest,3x3,6,5,47,cleared,9,163
+trapdoor-dec27,trapsafe,3x3,6,5,47,cleared,12,193
+trapdoor-dec27,lost1,3x3,6,5,48,cleared,9,155
+trapdoor-dec27,plain,3x3,6,5,48,cleared,10,175
+trapdoor-dec27,narrow1,3x3,6,5,48,cleared,7,119
+trapdoor-dec27,trap,3x3,6,5,48,cleared,11,184
+trapdoor-dec27,trapcost,3x3,6,5,48,cleared,14,184
+trapdoor-dec27,traprest,3x3,6,5,48,cleared,8,138
+trapdoor-dec27,lost1,3x3,6,5,49,cleared,4,83
+trapdoor-dec27,plain,3x3,6,5,49,cleared,4,81
+trapdoor-dec27,trapsafe,3x3,6,5,48,cleared,8,137
+trapdoor-dec27,narrow1,3x3,6,5,49,cleared,7,154
+trapdoor-dec27,trap,3x3,6,5,49,cleared,8,144
+trapdoor-dec27,trapcost,3x3,6,5,49,cleared,13,144
+trapdoor-dec27,trapsafe,3x3,6,5,49,cleared,6,121
+trapdoor-dec27,traprest,3x3,6,5,49,cleared,11,172
+trapdoor-dec27,plain,3x3,6,5,50,cleared,7,124
+trapdoor-dec27,lost1,3x3,6,5,50,cleared,7,131
+trapdoor-dec27,narrow1,3x3,6,5,50,cleared,8,149
+trapdoor-dec27,trap,3x3,6,5,50,cleared,11,168
+trapdoor-dec27,trapcost,3x3,6,5,50,cleared,14,168
+trapdoor-dec27,traprest,3x3,6,5,50,cleared,9,144
+trapdoor-dec27,plain,3x3,6,5,51,cleared,6,104
+trapdoor-dec27,trapsafe,3x3,6,5,50,cleared,9,148
+trapdoor-dec27,lost1,3x3,6,5,51,cleared,7,107
+trapdoor-dec27,narrow1,3x3,6,5,51,cleared,3,77
+trapdoor-dec27,trap,3x3,6,5,51,cleared,5,102
+trapdoor-dec27,trapcost,3x3,6,5,51,cleared,7,102
+trapdoor-dec27,traprest,3x3,6,5,51,cleared,5,102
+trapdoor-dec27,trapsafe,3x3,6,5,51,cleared,6,122
+trapdoor-dec27,lost1,3x3,6,5,52,cleared,9,140
+trapdoor-dec27,plain,3x3,6,5,52,cleared,10,164
+trapdoor-dec27,narrow1,3x3,6,5,52,cleared,10,185
+trapdoor-dec27,trap,3x3,6,5,52,cleared,13,212
+trapdoor-dec27,traprest,3x3,6,5,52,cleared,15,183
+trapdoor-dec27,trapcost,3x3,6,5,52,cleared,20,212
+trapdoor-dec27,trapsafe,3x3,6,5,52,cleared,7,134
+trapdoor-dec27,lost1,3x3,6,5,53,cleared,7,119
+trapdoor-dec27,plain,3x3,6,5,53,cleared,3,76
+trapdoor-dec27,narrow1,3x3,6,5,53,cleared,5,101
+trapdoor-dec27,trap,3x3,6,5,53,cleared,5,80
+trapdoor-dec27,trapcost,3x3,6,5,53,cleared,8,80
+trapdoor-dec27,traprest,3x3,6,5,53,cleared,7,113
+trapdoor-dec27,trapsafe,3x3,6,5,53,cleared,4,75
+trapdoor-dec27,lost1,3x3,6,5,54,cleared,7,124
+trapdoor-dec27,plain,3x3,6,5,54,cleared,9,153
+trapdoor-dec27,narrow1,3x3,6,5,54,cleared,7,139
+trapdoor-dec27,trap,3x3,6,5,54,cleared,8,150
+trapdoor-dec27,trapcost,3x3,6,5,54,cleared,11,150
+trapdoor-dec27,traprest,3x3,6,5,54,cleared,9,152
+trapdoor-dec27,lost1,3x3,6,5,55,cleared,9,156
+trapdoor-dec27,plain,3x3,6,5,55,cleared,9,164
+trapdoor-dec27,trapsafe,3x3,6,5,54,cleared,7,139
+trapdoor-dec27,narrow1,3x3,6,5,55,cleared,5,93
+trapdoor-dec27,trap,3x3,6,5,55,cleared,9,165
+trapdoor-dec27,trapcost,3x3,6,5,55,cleared,14,165
+trapdoor-dec27,plain,3x3,6,5,56,cleared,2,54
+trapdoor-dec27,trapsafe,3x3,6,5,55,cleared,5,93
+trapdoor-dec27,traprest,3x3,6,5,55,cleared,11,174
+trapdoor-dec27,lost1,3x3,6,5,56,cleared,7,103
+trapdoor-dec27,narrow1,3x3,6,5,56,cleared,2,54
+trapdoor-dec27,trap,3x3,6,5,56,cleared,4,71
+trapdoor-dec27,trapcost,3x3,6,5,56,cleared,7,71
+trapdoor-dec27,traprest,3x3,6,5,56,cleared,4,81
+trapdoor-dec27,trapsafe,3x3,6,5,56,cleared,3,60
+trapdoor-dec27,lost1,3x3,6,5,57,cleared,13,185
+trapdoor-dec27,plain,3x3,6,5,57,cleared,10,184
+trapdoor-dec27,narrow1,3x3,6,5,57,cleared,8,139
+trapdoor-dec27,traprest,3x3,6,5,57,cleared,8,146
+trapdoor-dec27,trap,3x3,6,5,57,cleared,9,153
+trapdoor-dec27,trapcost,3x3,6,5,57,cleared,12,153
+trapdoor-dec27,lost1,3x3,6,5,58,cleared,8,135
+trapdoor-dec27,plain,3x3,6,5,58,cleared,5,109
+trapdoor-dec27,trapsafe,3x3,6,5,57,cleared,8,147
+trapdoor-dec27,trap,3x3,6,5,58,cleared,7,131
+trapdoor-dec27,trapcost,3x3,6,5,58,cleared,11,131
+trapdoor-dec27,narrow1,3x3,6,5,58,cleared,12,210
+trapdoor-dec27,plain,3x3,6,5,59,cleared,6,97
+trapdoor-dec27,traprest,3x3,6,5,58,cleared,8,177
+trapdoor-dec27,lost1,3x3,6,5,59,cleared,11,155
+trapdoor-dec27,trapsafe,3x3,6,5,58,cleared,12,206
+trapdoor-dec27,narrow1,3x3,6,5,59,cleared,7,117
+trapdoor-dec27,trap,3x3,6,5,59,cleared,12,181
+trapdoor-dec27,traprest,3x3,6,5,59,cleared,9,148
+trapdoor-dec27,trapcost,3x3,6,5,59,cleared,16,181
+trapdoor-dec27,plain,3x3,6,5,60,cleared,3,72
+trapdoor-dec27,lost1,3x3,6,5,60,cleared,5,84
+trapdoor-dec27,trapsafe,3x3,6,5,59,cleared,7,117
+trapdoor-dec27,narrow1,3x3,6,5,60,cleared,7,125
+trapdoor-dec27,trap,3x3,6,5,60,cleared,12,226
+trapdoor-dec27,trapcost,3x3,6,5,60,cleared,19,226
+trapdoor-dec27,traprest,3x3,6,5,60,cleared,9,170
+trapdoor-dec27,plain,3x3,6,5,61,cleared,4,79
+trapdoor-dec27,lost1,3x3,6,5,61,cleared,4,93
+trapdoor-dec27,trapsafe,3x3,6,5,60,cleared,8,145
+trapdoor-dec27,narrow1,3x3,6,5,61,cleared,5,89
+trapdoor-dec27,trap,3x3,6,5,61,cleared,3,78
+trapdoor-dec27,traprest,3x3,6,5,61,full board,4,64
+trapdoor-dec27,trapcost,3x3,6,5,61,cleared,4,78
+trapdoor-dec27,trapsafe,3x3,6,5,61,cleared,3,82
+trapdoor-dec27,lost1,3x3,6,5,62,cleared,5,109
+trapdoor-dec27,plain,3x3,6,5,62,cleared,6,124
+trapdoor-dec27,narrow1,3x3,6,5,62,cleared,7,143
+trapdoor-dec27,trap,3x3,6,5,62,cleared,6,111
+trapdoor-dec27,traprest,3x3,6,5,62,full board,4,62
+trapdoor-dec27,trapcost,3x3,6,5,62,cleared,7,111
+trapdoor-dec27,trapsafe,3x3,6,5,62,cleared,6,113
+trapdoor-dec27,narrow1,3x3,6,5,63,full board,3,17
+trapdoor-dec27,lost1,3x3,6,5,63,cleared,15,246
+trapdoor-dec27,plain,3x3,6,5,63,cleared,12,211
+trapdoor-dec27,traprest,3x3,6,5,63,cleared,12,194
+trapdoor-dec27,trap,3x3,6,5,63,cleared,15,249
+trapdoor-dec27,trapcost,3x3,6,5,63,cleared,21,249
+trapdoor-dec27,plain,3x3,6,5,64,cleared,5,99
+trapdoor-dec27,lost1,3x3,6,5,64,cleared,7,103
+trapdoor-dec27,narrow1,3x3,6,5,64,full board,5,60
+trapdoor-dec27,trapsafe,3x3,6,5,63,cleared,11,188
+trapdoor-dec27,trap,3x3,6,5,64,cleared,6,107
+trapdoor-dec27,trapcost,3x3,6,5,64,cleared,7,107
+trapdoor-dec27,traprest,3x3,6,5,64,cleared,7,121
+trapdoor-dec27,lost1,3x3,6,5,65,full board,2,5
+trapdoor-dec27,trapsafe,3x3,6,5,64,cleared,7,123
+trapdoor-dec27,plain,3x3,6,5,65,cleared,8,165
+trapdoor-dec27,narrow1,3x3,6,5,65,cleared,10,200
+trapdoor-dec27,trap,3x3,6,5,65,cleared,14,247
+trapdoor-dec27,trapcost,3x3,6,5,65,cleared,17,247
+trapdoor-dec27,traprest,3x3,6,5,65,cleared,11,192
+trapdoor-dec27,trapsafe,3x3,6,5,65,cleared,10,193
+trapdoor-dec27,lost1,3x3,6,5,66,full board,10,129
+trapdoor-dec27,plain,3x3,6,5,66,cleared,10,189
+trapdoor-dec27,trap,3x3,6,5,66,cleared,13,209
+trapdoor-dec27,narrow1,3x3,6,5,66,cleared,12,226
+trapdoor-dec27,trapcost,3x3,6,5,66,cleared,16,209
+trapdoor-dec27,plain,3x3,6,5,67,cleared,2,52
+trapdoor-dec27,lost1,3x3,6,5,67,cleared,7,124
+trapdoor-dec27,traprest,3x3,6,5,66,cleared,13,218
+trapdoor-dec27,trapsafe,3x3,6,5,66,cleared,13,215
+trapdoor-dec27,narrow1,3x3,6,5,67,cleared,3,66
+trapdoor-dec27,trap,3x3,6,5,67,cleared,2,50
+trapdoor-dec27,traprest,3x3,6,5,67,cleared,2,48
+trapdoor-dec27,trapcost,3x3,6,5,67,cleared,3,50
+trapdoor-dec27,lost1,3x3,6,5,68,full board,2,19
+trapdoor-dec27,trapsafe,3x3,6,5,67,cleared,2,50
+trapdoor-dec27,plain,3x3,6,5,68,cleared,6,107
+trapdoor-dec27,trap,3x3,6,5,68,cleared,6,102
+trapdoor-dec27,narrow1,3x3,6,5,68,cleared,7,124
+trapdoor-dec27,trapcost,3x3,6,5,68,cleared,7,102
+trapdoor-dec27,traprest,3x3,6,5,68,cleared,6,102
+trapdoor-dec27,lost1,3x3,6,5,69,cleared,5,92
+trapdoor-dec27,trapsafe,3x3,6,5,68,cleared,6,102
+trapdoor-dec27,plain,3x3,6,5,69,cleared,4,90
+trapdoor-dec27,narrow1,3x3,6,5,69,cleared,6,105
+trapdoor-dec27,trap,3x3,6,5,69,cleared,6,109
+trapdoor-dec27,trapcost,3x3,6,5,69,cleared,8,109
+trapdoor-dec27,trapsafe,3x3,6,5,69,cleared,6,105
+trapdoor-dec27,traprest,3x3,6,5,69,cleared,11,147
+trapdoor-dec27,plain,3x3,6,5,70,cleared,7,124
+trapdoor-dec27,lost1,3x3,6,5,70,cleared,7,137
+trapdoor-dec27,narrow1,3x3,6,5,70,cleared,5,111
+trapdoor-dec27,trap,3x3,6,5,70,cleared,7,131
+trapdoor-dec27,traprest,3x3,6,5,70,cleared,6,126
+trapdoor-dec27,trapcost,3x3,6,5,70,cleared,10,131
+trapdoor-dec27,trapsafe,3x3,6,5,70,cleared,5,114
+trapdoor-dec27,lost1,3x3,6,5,71,cleared,11,172
+trapdoor-dec27,plain,3x3,6,5,71,cleared,7,146
+trapdoor-dec27,narrow1,3x3,6,5,71,cleared,7,163
+trapdoor-dec27,trapcost,3x3,6,5,71,cleared,13,151
+trapdoor-dec27,trap,3x3,6,5,71,cleared,9,151
+trapdoor-dec27,traprest,3x3,6,5,71,cleared,9,156
+trapdoor-dec27,lost1,3x3,6,5,72,full board,2,5
+trapdoor-dec27,plain,3x3,6,5,72,cleared,6,107
+trapdoor-dec27,trapsafe,3x3,6,5,71,cleared,7,141
+trapdoor-dec27,narrow1,3x3,6,5,72,cleared,7,135
+trapdoor-dec27,trap,3x3,6,5,72,cleared,6,109
+trapdoor-dec27,trapcost,3x3,6,5,72,cleared,8,109
+trapdoor-dec27,traprest,3x3,6,5,72,cleared,7,144
+trapdoor-dec27,plain,3x3,6,5,73,cleared,5,98
+trapdoor-dec27,trapsafe,3x3,6,5,72,cleared,6,115
+trapdoor-dec27,narrow1,3x3,6,5,73,full board,2,10
+trapdoor-dec27,lost1,3x3,6,5,73,cleared,10,169
+trapdoor-dec27,traprest,3x3,6,5,73,cleared,6,105
+trapdoor-dec27,trap,3x3,6,5,73,cleared,9,138
+trapdoor-dec27,trapcost,3x3,6,5,73,cleared,15,138
+trapdoor-dec27,lost1,3x3,6,5,74,cleared,6,87
+trapdoor-dec27,plain,3x3,6,5,74,cleared,6,115
+trapdoor-dec27,trapsafe,3x3,6,5,73,cleared,9,140
+trapdoor-dec27,narrow1,3x3,6,5,74,full board,8,107
+trapdoor-dec27,trap,3x3,6,5,74,cleared,8,129
+trapdoor-dec27,trapcost,3x3,6,5,74,cleared,10,129
+trapdoor-dec27,traprest,3x3,6,5,74,cleared,6,116
+trapdoor-dec27,plain,3x3,6,5,75,cleared,4,87
+trapdoor-dec27,lost1,3x3,6,5,75,cleared,7,114
+trapdoor-dec27,trapsafe,3x3,6,5,74,cleared,8,144
+trapdoor-dec27,narrow1,3x3,6,5,75,cleared,5,89
+trapdoor-dec27,trap,3x3,6,5,75,cleared,4,105
+trapdoor-dec27,trapcost,3x3,6,5,75,cleared,6,105
+trapdoor-dec27,traprest,3x3,6,5,75,cleared,5,112
+trapdoor-dec27,trapsafe,3x3,6,5,75,cleared,4,95
+trapdoor-dec27,plain,3x3,6,5,76,cleared,6,120
+trapdoor-dec27,lost1,3x3,6,5,76,cleared,11,187
+trapdoor-dec27,narrow1,3x3,6,5,76,cleared,5,116
+trapdoor-dec27,trap,3x3,6,5,76,cleared,8,124
+trapdoor-dec27,traprest,3x3,6,5,76,cleared,7,129
+trapdoor-dec27,trapcost,3x3,6,5,76,cleared,12,124
+trapdoor-dec27,lost1,3x3,6,5,77,cleared,6,96
+trapdoor-dec27,trapsafe,3x3,6,5,76,cleared,5,97
+trapdoor-dec27,plain,3x3,6,5,77,cleared,6,113
+trapdoor-dec27,narrow1,3x3,6,5,77,cleared,8,122
+trapdoor-dec27,trap,3x3,6,5,77,cleared,10,180
+trapdoor-dec27,trapcost,3x3,6,5,77,cleared,15,180
+trapdoor-dec27,traprest,3x3,6,5,77,cleared,8,140
+trapdoor-dec27,lost1,3x3,6,5,78,cleared,8,130
+trapdoor-dec27,plain,3x3,6,5,78,cleared,6,114
+trapdoor-dec27,trapsafe,3x3,6,5,77,cleared,7,114
+trapdoor-dec27,narrow1,3x3,6,5,78,cleared,5,111
+trapdoor-dec27,trap,3x3,6,5,78,cleared,5,108
+trapdoor-dec27,trapcost,3x3,6,5,78,cleared,7,108
+trapdoor-dec27,traprest,3x3,6,5,78,cleared,6,118
+trapdoor-dec27,plain,3x3,6,5,79,cleared,4,89
+trapdoor-dec27,trapsafe,3x3,6,5,78,cleared,5,103
+trapdoor-dec27,lost1,3x3,6,5,79,cleared,8,133
+trapdoor-dec27,narrow1,3x3,6,5,79,cleared,5,105
+trapdoor-dec27,trap,3x3,6,5,79,cleared,7,130
+trapdoor-dec27,trapcost,3x3,6,5,79,cleared,11,130
+trapdoor-dec27,traprest,3x3,6,5,79,cleared,5,105
+trapdoor-dec27,lost1,3x3,6,5,80,full board,11,146
+trapdoor-dec27,trapsafe,3x3,6,5,79,cleared,7,143
+trapdoor-dec27,plain,3x3,6,5,80,cleared,10,181
+trapdoor-dec27,narrow1,3x3,6,5,80,cleared,11,184
+trapdoor-dec27,trap,3x3,6,5,80,cleared,10,204
+trapdoor-dec27,trapcost,3x3,6,5,80,cleared,12,204
+trapdoor-dec27,traprest,3x3,6,5,80,cleared,11,207
+trapdoor-dec27,trapsafe,3x3,6,5,80,cleared,11,196
+trapdoor-dec27,plain,3x3,6,5,81,cleared,6,137
+trapdoor-dec27,lost1,3x3,6,5,81,cleared,9,154
+trapdoor-dec27,narrow1,3x3,6,5,81,cleared,7,135
+trapdoor-dec27,trap,3x3,6,5,81,cleared,7,127
+trapdoor-dec27,trapcost,3x3,6,5,81,cleared,14,127
+trapdoor-dec27,trapsafe,3x3,6,5,81,cleared,6,125
+trapdoor-dec27,traprest,3x3,6,5,81,cleared,13,209
+trapdoor-dec27,narrow1,3x3,6,5,82,cleared,4,88
+trapdoor-dec27,lost1,3x3,6,5,82,cleared,9,147
+trapdoor-dec27,plain,3x3,6,5,82,cleared,8,163
+trapdoor-dec27,trap,3x3,6,5,82,cleared,4,83
+trapdoor-dec27,trapcost,3x3,6,5,82,cleared,6,83
+trapdoor-dec27,traprest,3x3,6,5,82,cleared,5,93
+trapdoor-dec27,lost1,3x3,6,5,83,cleared,6,106
+trapdoor-dec27,trapsafe,3x3,6,5,82,cleared,4,80
+trapdoor-dec27,plain,3x3,6,5,83,cleared,8,152
+trapdoor-dec27,narrow1,3x3,6,5,83,cleared,9,177
+trapdoor-dec27,trap,3x3,6,5,83,cleared,9,146
+trapdoor-dec27,trapcost,3x3,6,5,83,cleared,13,146
+trapdoor-dec27,trapsafe,3x3,6,5,83,cleared,10,171
+trapdoor-dec27,plain,3x3,6,5,84,cleared,8,146
+trapdoor-dec27,traprest,3x3,6,5,83,cleared,17,247
+trapdoor-dec27,lost1,3x3,6,5,84,cleared,8,133
+trapdoor-dec27,narrow1,3x3,6,5,84,cleared,10,152
+trapdoor-dec27,trap,3x3,6,5,84,cleared,11,169
+trapdoor-dec27,trapcost,3x3,6,5,84,cleared,16,169
+trapdoor-dec27,plain,3x3,6,5,85,cleared,4,93
+trapdoor-dec27,traprest,3x3,6,5,84,cleared,10,149
+trapdoor-dec27,trapsafe,3x3,6,5,84,cleared,9,164
+trapdoor-dec27,lost1,3x3,6,5,85,cleared,11,171
+trapdoor-dec27,narrow1,3x3,6,5,85,cleared,9,170
+trapdoor-dec27,trap,3x3,6,5,85,cleared,11,184
+trapdoor-dec27,trapcost,3x3,6,5,85,cleared,13,184
+trapdoor-dec27,traprest,3x3,6,5,85,cleared,11,199
+trapdoor-dec27,plain,3x3,6,5,86,cleared,8,152
+trapdoor-dec27,trapsafe,3x3,6,5,85,cleared,13,233
+trapdoor-dec27,lost1,3x3,6,5,86,cleared,8,141
+trapdoor-dec27,narrow1,3x3,6,5,86,cleared,4,98
+trapdoor-dec27,trap,3x3,6,5,86,cleared,4,98
+trapdoor-dec27,trapcost,3x3,6,5,86,cleared,4,98
+trapdoor-dec27,traprest,3x3,6,5,86,cleared,4,98
+trapdoor-dec27,lost1,3x3,6,5,87,cleared,9,145
+trapdoor-dec27,trapsafe,3x3,6,5,86,cleared,4,98
+trapdoor-dec27,plain,3x3,6,5,87,cleared,8,155
+trapdoor-dec27,narrow1,3x3,6,5,87,cleared,9,155
+trapdoor-dec27,trapcost,3x3,6,5,87,cleared,11,163
+trapdoor-dec27,trap,3x3,6,5,87,cleared,9,163
+trapdoor-dec27,traprest,3x3,6,5,87,cleared,8,141
+trapdoor-dec27,trapsafe,3x3,6,5,87,cleared,8,151
+trapdoor-dec27,plain,3x3,6,5,88,cleared,9,149
+trapdoor-dec27,lost1,3x3,6,5,88,cleared,7,117
+trapdoor-dec27,narrow1,3x3,6,5,88,cleared,6,109
+trapdoor-dec27,trap,3x3,6,5,88,cleared,8,131
+trapdoor-dec27,trapcost,3x3,6,5,88,cleared,10,131
+trapdoor-dec27,traprest,3x3,6,5,88,cleared,11,177
+trapdoor-dec27,plain,3x3,6,5,89,cleared,5,107
+trapdoor-dec27,trapsafe,3x3,6,5,88,cleared,6,109
+trapdoor-dec27,lost1,3x3,6,5,89,cleared,10,156
+trapdoor-dec27,narrow1,3x3,6,5,89,cleared,5,117
+trapdoor-dec27,trap,3x3,6,5,89,cleared,6,109
+trapdoor-dec27,trapcost,3x3,6,5,89,cleared,9,109
+trapdoor-dec27,plain,3x3,6,5,90,full board,2,18
+trapdoor-dec27,lost1,3x3,6,5,90,cleared,6,100
+trapdoor-dec27,trapsafe,3x3,6,5,89,cleared,7,151
+trapdoor-dec27,traprest,3x3,6,5,89,cleared,10,140
+trapdoor-dec27,trap,3x3,6,5,90,cleared,5,94
+trapdoor-dec27,narrow1,3x3,6,5,90,cleared,5,117
+trapdoor-dec27,trapcost,3x3,6,5,90,cleared,9,94
+trapdoor-dec27,trapsafe,3x3,6,5,90,cleared,5,94
+trapdoor-dec27,lost1,3x3,6,5,91,full board,4,35
+trapdoor-dec27,traprest,3x3,6,5,90,cleared,10,186
+trapdoor-dec27,plain,3x3,6,5,91,cleared,9,169
+trapdoor-dec27,narrow1,3x3,6,5,91,cleared,12,214
+trapdoor-dec27,trap,3x3,6,5,91,cleared,12,221
+trapdoor-dec27,trapcost,3x3,6,5,91,cleared,15,221
+trapdoor-dec27,traprest,3x3,6,5,91,cleared,13,220
+trapdoor-dec27,plain,3x3,6,5,92,cleared,9,155
+trapdoor-dec27,trapsafe,3x3,6,5,91,cleared,13,223
+trapdoor-dec27,lost1,3x3,6,5,92,cleared,8,113
+trapdoor-dec27,narrow1,3x3,6,5,92,cleared,11,188
+trapdoor-dec27,trap,3x3,6,5,92,cleared,10,170
+trapdoor-dec27,trapcost,3x3,6,5,92,cleared,14,170
+trapdoor-dec27,traprest,3x3,6,5,92,cleared,9,158
+trapdoor-dec27,plain,3x3,6,5,93,cleared,5,92
+trapdoor-dec27,lost1,3x3,6,5,93,cleared,4,72
+trapdoor-dec27,trapsafe,3x3,6,5,92,cleared,13,214
+trapdoor-dec27,narrow1,3x3,6,5,93,cleared,5,99
+trapdoor-dec27,trap,3x3,6,5,93,cleared,4,89
+trapdoor-dec27,trapcost,3x3,6,5,93,cleared,4,89
+trapdoor-dec27,trapsafe,3x3,6,5,93,cleared,4,89
+trapdoor-dec27,traprest,3x3,6,5,93,cleared,4,89
+trapdoor-dec27,lost1,3x3,6,5,94,cleared,10,144
+trapdoor-dec27,plain,3x3,6,5,94,cleared,11,196
+trapdoor-dec27,narrow1,3x3,6,5,94,cleared,8,138
+trapdoor-dec27,trap,3x3,6,5,94,cleared,10,171
+trapdoor-dec27,trapcost,3x3,6,5,94,cleared,13,171
+trapdoor-dec27,traprest,3x3,6,5,94,cleared,12,190
+trapdoor-dec27,lost1,3x3,6,5,95,full board,7,82
+trapdoor-dec27,trapsafe,3x3,6,5,94,cleared,8,135
+trapdoor-dec27,plain,3x3,6,5,95,cleared,6,104
+trapdoor-dec27,narrow1,3x3,6,5,95,cleared,9,142
+trapdoor-dec27,trapcost,3x3,6,5,95,cleared,11,112
+trapdoor-dec27,trap,3x3,6,5,95,cleared,7,112
+trapdoor-dec27,traprest,3x3,6,5,95,cleared,5,95
+trapdoor-dec27,plain,3x3,6,5,96,cleared,9,146
+trapdoor-dec27,trapsafe,3x3,6,5,95,cleared,7,136
+trapdoor-dec27,lost1,3x3,6,5,96,cleared,6,107
+trapdoor-dec27,narrow1,3x3,6,5,96,full board,7,111
+trapdoor-dec27,trapcost,3x3,6,5,96,cleared,14,192
+trapdoor-dec27,traprest,3x3,6,5,96,cleared,9,150
+trapdoor-dec27,trap,3x3,6,5,96,cleared,11,192
+trapdoor-dec27,lost1,3x3,6,5,97,cleared,6,94
+trapdoor-dec27,plain,3x3,6,5,97,cleared,8,148
+trapdoor-dec27,trapsafe,3x3,6,5,96,cleared,10,156
+trapdoor-dec27,narrow1,3x3,6,5,97,cleared,8,149
+trapdoor-dec27,traprest,3x3,6,5,97,cleared,7,126
+trapdoor-dec27,trap,3x3,6,5,97,cleared,10,181
+trapdoor-dec27,trapcost,3x3,6,5,97,cleared,15,181
+trapdoor-dec27,trapsafe,3x3,6,5,97,cleared,6,107
+trapdoor-dec27,plain,3x3,6,5,98,cleared,5,96
+trapdoor-dec27,lost1,3x3,6,5,98,cleared,7,100
+trapdoor-dec27,trapcost,3x3,6,5,98,cleared,11,122
+trapdoor-dec27,trap,3x3,6,5,98,cleared,7,122
+trapdoor-dec27,narrow1,3x3,6,5,98,cleared,9,166
+trapdoor-dec27,trapsafe,3x3,6,5,98,cleared,5,90
+trapdoor-dec27,traprest,3x3,6,5,98,cleared,13,198
+trapdoor-dec27,lost1,3x3,6,5,99,cleared,10,162
+trapdoor-dec27,plain,3x3,6,5,99,cleared,9,179
+trapdoor-dec27,narrow1,3x3,6,5,99,cleared,8,157
+trapdoor-dec27,trap,3x3,6,5,99,cleared,9,160
+trapdoor-dec27,trapcost,3x3,6,5,99,cleared,13,160
+trapdoor-dec27,traprest,3x3,6,5,99,cleared,7,122
+trapdoor-dec27,lost1,3x3,6,5,100,full board,3,17
+trapdoor-dec27,trapsafe,3x3,6,5,99,cleared,7,143
+trapdoor-dec27,plain,3x3,6,5,100,cleared,11,176
+trapdoor-dec27,narrow1,3x3,6,5,100,cleared,9,152
+trapdoor-dec27,trap,3x3,6,5,100,cleared,8,127
+trapdoor-dec27,trapcost,3x3,6,5,100,cleared,11,127
+trapdoor-dec27,traprest,3x3,6,5,100,cleared,10,160
+trapdoor-dec27,trapsafe,3x3,6,5,100,cleared,9,160
+trapdoor-tight-dec27,weaver,3x3,5,5,1,cleared,5,94
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,1,cleared,6,87
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,1,cleared,11,87
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,1,full board,8,83
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,1,cleared,7,92
+trapdoor-tight-dec27,mason,3x3,5,5,1,cleared,2,54
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,1,cleared,4,82
+trapdoor-tight-dec27,weaver,3x3,5,5,2,full board,7,105
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,2,cleared,7,114
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,2,cleared,12,114
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,2,cleared,5,111
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,2,cleared,5,102
+trapdoor-tight-dec27,mason,3x3,5,5,2,cleared,5,110
+trapdoor-tight-dec27,weaver,3x3,5,5,3,cleared,7,113
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,3,cleared,7,127
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,2,cleared,7,136
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,3,cleared,10,127
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,3,full board,10,123
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,3,cleared,9,134
+trapdoor-tight-dec27,weaver,3x3,5,5,4,full board,5,40
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,4,cleared,5,81
+trapdoor-tight-dec27,mason,3x3,5,5,3,full board,13,205
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,3,cleared,11,180
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,4,cleared,5,81
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,4,cleared,5,81
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,4,cleared,5,81
+trapdoor-tight-dec27,mason,3x3,5,5,4,cleared,3,70
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,4,cleared,3,65
+trapdoor-tight-dec27,weaver,3x3,5,5,5,cleared,8,151
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,5,cleared,14,164
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,5,cleared,10,164
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,5,full board,12,134
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,5,cleared,5,95
+trapdoor-tight-dec27,mason,3x3,5,5,5,full board,8,104
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,5,cleared,9,143
+trapdoor-tight-dec27,weaver,3x3,5,5,6,cleared,3,64
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,6,cleared,5,88
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,6,cleared,4,70
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,6,cleared,8,88
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,6,cleared,3,67
+trapdoor-tight-dec27,mason,3x3,5,5,6,cleared,3,75
+trapdoor-tight-dec27,weaver,3x3,5,5,7,cleared,2,59
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,6,cleared,3,76
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,7,cleared,4,59
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,7,cleared,8,59
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,7,cleared,5,66
+trapdoor-tight-dec27,mason,3x3,5,5,7,cleared,4,78
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,7,cleared,3,52
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,7,cleared,4,85
+trapdoor-tight-dec27,weaver,3x3,5,5,8,full board,8,93
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,8,cleared,9,109
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,8,cleared,6,109
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,8,cleared,6,94
+trapdoor-tight-dec27,mason,3x3,5,5,8,cleared,6,118
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,8,cleared,8,153
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,8,cleared,8,144
+trapdoor-tight-dec27,weaver,3x3,5,5,9,cleared,6,109
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,9,cleared,4,79
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,9,cleared,6,79
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,9,full board,9,104
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,9,cleared,4,89
+trapdoor-tight-dec27,mason,3x3,5,5,9,cleared,4,89
+trapdoor-tight-dec27,weaver,3x3,5,5,10,full board,6,71
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,9,cleared,5,112
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,10,cleared,9,105
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,10,full board,9,63
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,10,cleared,17,105
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,10,cleared,5,87
+trapdoor-tight-dec27,mason,3x3,5,5,10,full board,6,85
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,10,cleared,5,97
+trapdoor-tight-dec27,weaver,3x3,5,5,11,full board,6,64
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,11,cleared,9,156
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,11,cleared,9,165
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,11,cleared,14,156
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,11,cleared,8,122
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,11,cleared,6,133
+trapdoor-tight-dec27,mason,3x3,5,5,11,cleared,10,193
+trapdoor-tight-dec27,weaver,3x3,5,5,12,cleared,7,143
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,12,cleared,11,182
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,12,cleared,19,182
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,12,full board,19,170
+trapdoor-tight-dec27,mason,3x3,5,5,12,cleared,5,102
+trapdoor-tight-dec27,weaver,3x3,5,5,13,full board,2,16
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,12,cleared,9,169
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,12,cleared,6,101
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,13,full board,3,19
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,13,cleared,7,123
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,13,cleared,10,123
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,13,cleared,6,117
+trapdoor-tight-dec27,mason,3x3,5,5,13,cleared,6,102
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,13,cleared,5,83
+trapdoor-tight-dec27,weaver,3x3,5,5,14,cleared,6,148
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,14,cleared,9,167
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,14,cleared,14,167
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,14,full board,10,125
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,14,cleared,8,128
+trapdoor-tight-dec27,weaver,3x3,5,5,15,full board,2,8
+trapdoor-tight-dec27,mason,3x3,5,5,14,cleared,7,131
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,14,cleared,7,115
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,15,full board,2,5
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,15,cleared,12,168
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,15,cleared,22,168
+trapdoor-tight-dec27,mason,3x3,5,5,15,cleared,2,58
+trapdoor-tight-dec27,weaver,3x3,5,5,16,full board,3,27
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,15,gave up at 40 deals,40,27
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,15,cleared,4,65
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,16,cleared,4,43
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,16,cleared,3,36
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,16,cleared,8,43
+trapdoor-tight-dec27,mason,3x3,5,5,16,full board,3,28
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,16,full board,4,22
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,16,cleared,3,60
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,17,cleared,6,110
+trapdoor-tight-dec27,weaver,3x3,5,5,17,full board,6,77
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,17,cleared,10,110
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,17,cleared,6,102
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,17,cleared,7,111
+trapdoor-tight-dec27,mason,3x3,5,5,17,cleared,7,104
+trapdoor-tight-dec27,weaver,3x3,5,5,18,cleared,5,93
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,17,cleared,8,114
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,18,cleared,6,68
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,18,full board,7,39
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,18,cleared,10,68
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,18,cleared,8,74
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,18,cleared,4,71
+trapdoor-tight-dec27,mason,3x3,5,5,18,full board,7,78
+trapdoor-tight-dec27,weaver,3x3,5,5,19,full board,6,57
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,19,full board,2,6
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,19,cleared,12,133
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,19,cleared,8,133
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,19,cleared,10,164
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,19,cleared,3,63
+trapdoor-tight-dec27,mason,3x3,5,5,19,cleared,3,63
+trapdoor-tight-dec27,weaver,3x3,5,5,20,cleared,5,103
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,20,cleared,11,123
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,20,cleared,8,123
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,20,full board,9,88
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,20,cleared,5,102
+trapdoor-tight-dec27,mason,3x3,5,5,20,cleared,6,106
+trapdoor-tight-dec27,weaver,3x3,5,5,21,cleared,4,91
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,20,cleared,9,116
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,21,cleared,10,151
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,21,full board,6,89
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,21,cleared,14,151
+trapdoor-tight-dec27,mason,3x3,5,5,21,cleared,4,82
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,21,cleared,10,148
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,21,full board,7,66
+trapdoor-tight-dec27,weaver,3x3,5,5,22,cleared,4,85
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,22,cleared,10,93
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,22,cleared,7,68
+trapdoor-tight-dec27,mason,3x3,5,5,22,full board,2,9
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,22,full board,2,9
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,22,cleared,6,93
+trapdoor-tight-dec27,weaver,3x3,5,5,23,full board,6,83
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,22,cleared,6,93
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,23,full board,5,20
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,23,cleared,7,110
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,23,cleared,14,110
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,23,gave up at 40 deals,40,89
+trapdoor-tight-dec27,mason,3x3,5,5,23,cleared,4,79
+trapdoor-tight-dec27,weaver,3x3,5,5,24,cleared,4,70
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,23,cleared,4,75
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,24,full board,6,47
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,24,cleared,8,80
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,24,cleared,5,80
+trapdoor-tight-dec27,mason,3x3,5,5,24,full board,4,39
+trapdoor-tight-dec27,weaver,3x3,5,5,25,full board,3,9
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,24,full board,7,61
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,24,cleared,4,79
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,25,full board,3,10
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,25,cleared,11,98
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,25,cleared,6,98
+trapdoor-tight-dec27,mason,3x3,5,5,25,full board,4,16
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,25,full board,3,10
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,25,cleared,7,105
+trapdoor-tight-dec27,weaver,3x3,5,5,26,full board,3,25
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,26,full board,2,7
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,26,gave up at 40 deals,40,14
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,26,cleared,8,86
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,26,cleared,14,86
+trapdoor-tight-dec27,mason,3x3,5,5,26,cleared,2,52
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,26,cleared,4,67
+trapdoor-tight-dec27,weaver,3x3,5,5,27,cleared,6,130
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,27,cleared,7,120
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,27,cleared,12,120
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,27,cleared,6,130
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,27,full board,15,159
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,27,full board,5,73
+trapdoor-tight-dec27,weaver,3x3,5,5,28,cleared,6,104
+trapdoor-tight-dec27,mason,3x3,5,5,27,full board,10,143
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,28,cleared,10,137
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,28,cleared,18,137
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,28,cleared,15,169
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,28,cleared,9,114
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,28,cleared,6,107
+trapdoor-tight-dec27,mason,3x3,5,5,28,cleared,6,113
+trapdoor-tight-dec27,weaver,3x3,5,5,29,full board,6,76
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,29,cleared,9,126
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,29,cleared,16,126
+trapdoor-tight-dec27,mason,3x3,5,5,29,full board,3,6
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,29,full board,11,134
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,29,full board,4,10
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,29,cleared,8,95
+trapdoor-tight-dec27,weaver,3x3,5,5,30,cleared,3,78
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,30,cleared,8,118
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,30,cleared,12,118
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,30,full board,7,55
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,30,cleared,10,95
+trapdoor-tight-dec27,mason,3x3,5,5,30,full board,7,60
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,30,cleared,3,58
+trapdoor-tight-dec27,weaver,3x3,5,5,31,full board,4,64
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,31,cleared,13,154
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,31,cleared,25,154
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,31,cleared,11,157
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,31,cleared,10,143
+trapdoor-tight-dec27,mason,3x3,5,5,31,cleared,8,140
+trapdoor-tight-dec27,weaver,3x3,5,5,32,full board,2,15
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,31,cleared,6,105
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,32,full board,2,9
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,32,cleared,6,97
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,32,cleared,12,163
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,32,cleared,25,163
+trapdoor-tight-dec27,mason,3x3,5,5,32,cleared,4,86
+trapdoor-tight-dec27,weaver,3x3,5,5,33,cleared,4,85
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,32,cleared,7,135
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,33,cleared,10,116
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,33,full board,5,57
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,33,cleared,15,116
+trapdoor-tight-dec27,mason,3x3,5,5,33,cleared,3,74
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,33,cleared,5,74
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,33,cleared,4,76
+trapdoor-tight-dec27,weaver,3x3,5,5,34,cleared,2,56
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,34,full board,5,21
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,34,cleared,5,51
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,34,cleared,9,51
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,34,cleared,3,49
+trapdoor-tight-dec27,mason,3x3,5,5,34,full board,3,26
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,34,cleared,1,33
+trapdoor-tight-dec27,weaver,3x3,5,5,35,cleared,6,99
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,35,cleared,5,76
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,35,cleared,8,76
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,35,cleared,5,76
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,35,cleared,8,117
+trapdoor-tight-dec27,weaver,3x3,5,5,36,full board,2,5
+trapdoor-tight-dec27,mason,3x3,5,5,35,cleared,5,108
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,36,cleared,4,69
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,36,full board,2,5
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,36,gave up at 40 deals,40,5
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,35,cleared,5,92
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,36,cleared,9,69
+trapdoor-tight-dec27,mason,3x3,5,5,36,cleared,6,122
+trapdoor-tight-dec27,weaver,3x3,5,5,37,cleared,6,92
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,36,full board,5,68
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,37,cleared,6,91
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,37,cleared,8,91
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,37,cleared,7,86
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,37,cleared,6,86
+trapdoor-tight-dec27,mason,3x3,5,5,37,cleared,5,99
+trapdoor-tight-dec27,weaver,3x3,5,5,38,full board,3,11
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,37,cleared,7,99
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,38,cleared,6,95
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,38,cleared,8,95
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,38,cleared,9,99
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,38,cleared,3,65
+trapdoor-tight-dec27,mason,3x3,5,5,38,full board,7,84
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,38,cleared,6,95
+trapdoor-tight-dec27,weaver,3x3,5,5,39,full board,8,88
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,39,cleared,24,158
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,39,cleared,10,111
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,39,cleared,13,158
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,39,full board,2,6
+trapdoor-tight-dec27,weaver,3x3,5,5,40,full board,5,51
+trapdoor-tight-dec27,mason,3x3,5,5,39,cleared,7,139
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,39,cleared,6,135
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,40,cleared,9,106
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,40,cleared,5,53
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,40,cleared,15,106
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,40,cleared,4,78
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,40,cleared,3,59
+trapdoor-tight-dec27,mason,3x3,5,5,40,full board,8,93
+trapdoor-tight-dec27,weaver,3x3,5,5,41,cleared,3,62
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,41,cleared,3,59
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,41,cleared,5,59
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,41,full board,5,56
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,41,gave up at 40 deals,40,59
+trapdoor-tight-dec27,mason,3x3,5,5,41,cleared,6,95
+trapdoor-tight-dec27,weaver,3x3,5,5,42,full board,5,57
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,41,cleared,6,103
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,42,full board,4,7
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,42,cleared,7,110
+trapdoor-tight-dec27,mason,3x3,5,5,42,full board,2,18
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,42,cleared,14,110
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,42,full board,5,20
+trapdoor-tight-dec27,weaver,3x3,5,5,43,full board,2,18
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,42,cleared,10,120
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,43,full board,2,16
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,43,cleared,5,49
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,43,cleared,10,49
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,43,cleared,7,79
+trapdoor-tight-dec27,mason,3x3,5,5,43,cleared,4,72
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,43,cleared,3,57
+trapdoor-tight-dec27,weaver,3x3,5,5,44,cleared,4,103
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,44,full board,2,18
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,44,cleared,8,116
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,44,cleared,15,116
+trapdoor-tight-dec27,mason,3x3,5,5,44,full board,4,50
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,44,full board,5,10
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,44,cleared,8,101
+trapdoor-tight-dec27,weaver,3x3,5,5,45,full board,6,74
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,45,full board,4,53
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,45,cleared,8,136
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,45,cleared,12,136
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,45,gave up at 40 deals,40,54
+trapdoor-tight-dec27,mason,3x3,5,5,45,cleared,3,67
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,45,cleared,6,84
+trapdoor-tight-dec27,weaver,3x3,5,5,46,full board,9,121
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,46,cleared,7,122
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,46,cleared,9,126
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,46,cleared,10,122
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,46,gave up at 40 deals,40,98
+trapdoor-tight-dec27,mason,3x3,5,5,46,cleared,5,108
+trapdoor-tight-dec27,weaver,3x3,5,5,47,cleared,6,128
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,46,cleared,6,110
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,47,cleared,12,155
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,47,cleared,16,155
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,47,full board,12,147
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,47,cleared,10,176
+trapdoor-tight-dec27,weaver,3x3,5,5,48,full board,2,7
+trapdoor-tight-dec27,mason,3x3,5,5,47,cleared,7,138
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,47,cleared,7,128
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,48,full board,2,5
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,48,gave up at 40 deals,40,26
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,48,cleared,24,132
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,48,cleared,13,132
+trapdoor-tight-dec27,mason,3x3,5,5,48,full board,2,8
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,48,full board,2,8
+trapdoor-tight-dec27,weaver,3x3,5,5,49,cleared,4,67
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,49,full board,2,5
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,49,cleared,10,115
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,49,cleared,19,115
+trapdoor-tight-dec27,mason,3x3,5,5,49,cleared,4,86
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,49,cleared,9,131
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,49,cleared,5,96
+trapdoor-tight-dec27,weaver,3x3,5,5,50,full board,5,92
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,50,cleared,8,142
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,50,cleared,7,120
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,50,cleared,9,142
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,50,cleared,6,116
+trapdoor-tight-dec27,mason,3x3,5,5,50,cleared,8,139
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,50,cleared,11,177
+trapdoor-tight-dec27,weaver,3x3,5,5,51,full board,5,74
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,51,cleared,7,98
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,51,cleared,10,98
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,51,full board,5,65
+trapdoor-tight-dec27,mason,3x3,5,5,51,cleared,4,96
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,51,cleared,7,102
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,51,cleared,4,91
+trapdoor-tight-dec27,weaver,3x3,5,5,52,full board,10,105
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,52,cleared,9,149
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,52,cleared,15,149
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,52,full board,11,132
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,52,cleared,9,144
+trapdoor-tight-dec27,mason,3x3,5,5,52,cleared,5,127
+trapdoor-tight-dec27,weaver,3x3,5,5,53,full board,3,18
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,53,cleared,5,54
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,53,cleared,9,54
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,52,full board,11,129
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,53,cleared,6,39
+trapdoor-tight-dec27,mason,3x3,5,5,53,cleared,4,50
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,53,cleared,3,51
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,53,cleared,7,61
+trapdoor-tight-dec27,weaver,3x3,5,5,54,full board,6,53
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,54,full board,6,45
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,54,cleared,8,129
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,54,cleared,12,129
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,54,cleared,10,138
+trapdoor-tight-dec27,mason,3x3,5,5,54,cleared,4,74
+trapdoor-tight-dec27,weaver,3x3,5,5,55,full board,5,64
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,54,cleared,4,74
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,55,cleared,4,84
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,55,cleared,6,84
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,55,cleared,8,103
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,55,cleared,3,77
+trapdoor-tight-dec27,mason,3x3,5,5,55,cleared,5,102
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,55,cleared,4,80
+trapdoor-tight-dec27,weaver,3x3,5,5,56,full board,8,58
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,56,full board,7,40
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,56,cleared,12,77
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,56,cleared,7,77
+trapdoor-tight-dec27,mason,3x3,5,5,56,full board,5,50
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,56,gave up at 40 deals,40,63
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,56,cleared,3,55
+trapdoor-tight-dec27,weaver,3x3,5,5,57,full board,6,92
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,57,cleared,7,107
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,57,cleared,8,108
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,57,cleared,9,107
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,57,cleared,8,121
+trapdoor-tight-dec27,weaver,3x3,5,5,58,full board,3,44
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,57,cleared,5,104
+trapdoor-tight-dec27,mason,3x3,5,5,57,cleared,5,95
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,58,cleared,4,63
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,58,cleared,6,63
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,58,full board,10,73
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,58,gave up at 40 deals,40,55
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,58,cleared,4,90
+trapdoor-tight-dec27,weaver,3x3,5,5,59,cleared,6,108
+trapdoor-tight-dec27,mason,3x3,5,5,58,cleared,4,89
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,59,cleared,5,63
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,59,cleared,4,59
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,59,cleared,4,63
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,59,cleared,4,63
+trapdoor-tight-dec27,weaver,3x3,5,5,60,cleared,3,64
+trapdoor-tight-dec27,mason,3x3,5,5,59,full board,8,104
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,59,cleared,6,123
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,60,full board,5,57
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,60,cleared,7,119
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,60,cleared,11,119
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,60,cleared,4,81
+trapdoor-tight-dec27,mason,3x3,5,5,60,cleared,5,116
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,60,gave up at 40 deals,40,116
+trapdoor-tight-dec27,weaver,3x3,5,5,61,full board,6,55
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,61,full board,4,49
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,61,cleared,7,110
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,61,cleared,10,110
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,61,cleared,7,86
+trapdoor-tight-dec27,weaver,3x3,5,5,62,full board,2,21
+trapdoor-tight-dec27,mason,3x3,5,5,61,cleared,4,71
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,61,cleared,4,70
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,62,full board,4,44
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,62,cleared,7,95
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,62,cleared,13,95
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,62,gave up at 40 deals,40,44
+trapdoor-tight-dec27,mason,3x3,5,5,62,cleared,4,83
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,62,cleared,4,83
+trapdoor-tight-dec27,weaver,3x3,5,5,63,cleared,5,97
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,63,full board,5,25
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,63,cleared,9,110
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,63,cleared,16,110
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,63,cleared,6,122
+trapdoor-tight-dec27,mason,3x3,5,5,63,cleared,4,102
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,63,cleared,6,101
+trapdoor-tight-dec27,weaver,3x3,5,5,64,cleared,5,114
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,64,cleared,4,80
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,64,cleared,4,80
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,64,cleared,4,80
+trapdoor-tight-dec27,mason,3x3,5,5,64,full board,2,7
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,64,cleared,4,80
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,64,full board,2,6
+trapdoor-tight-dec27,weaver,3x3,5,5,65,full board,2,6
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,65,full board,1,5
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,65,cleared,9,144
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,65,cleared,13,186
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,65,cleared,26,186
+trapdoor-tight-dec27,mason,3x3,5,5,65,cleared,6,103
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,65,cleared,6,101
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,66,cleared,7,103
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,66,cleared,9,103
+trapdoor-tight-dec27,weaver,3x3,5,5,66,cleared,10,175
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,66,full board,5,56
+trapdoor-tight-dec27,mason,3x3,5,5,66,full board,9,111
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,66,cleared,8,138
+trapdoor-tight-dec27,weaver,3x3,5,5,67,cleared,1,34
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,66,full board,10,90
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,67,cleared,3,56
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,67,cleared,3,59
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,67,cleared,5,56
+trapdoor-tight-dec27,mason,3x3,5,5,67,cleared,1,29
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,67,cleared,1,29
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,67,cleared,3,51
+trapdoor-tight-dec27,weaver,3x3,5,5,68,full board,6,56
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,68,cleared,6,79
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,68,cleared,8,79
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,68,full board,11,90
+trapdoor-tight-dec27,mason,3x3,5,5,68,cleared,4,71
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,68,cleared,3,59
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,68,cleared,6,91
+trapdoor-tight-dec27,weaver,3x3,5,5,69,cleared,3,80
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,69,cleared,8,109
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,69,cleared,6,109
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,69,cleared,8,105
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,69,cleared,4,94
+trapdoor-tight-dec27,mason,3x3,5,5,69,cleared,4,91
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,69,cleared,7,121
+trapdoor-tight-dec27,weaver,3x3,5,5,70,full board,7,91
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,70,full board,5,26
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,70,cleared,8,100
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,70,cleared,14,100
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,70,gave up at 40 deals,40,48
+trapdoor-tight-dec27,mason,3x3,5,5,70,cleared,5,113
+trapdoor-tight-dec27,weaver,3x3,5,5,71,full board,5,68
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,70,cleared,6,125
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,71,cleared,10,152
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,71,full board,6,82
+trapdoor-tight-dec27,mason,3x3,5,5,71,full board,5,66
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,71,cleared,15,152
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,71,cleared,9,103
+trapdoor-tight-dec27,weaver,3x3,5,5,72,full board,5,73
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,71,full board,7,97
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,72,full board,7,72
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,72,cleared,6,103
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,72,cleared,9,103
+trapdoor-tight-dec27,mason,3x3,5,5,72,cleared,3,75
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,72,cleared,3,65
+trapdoor-tight-dec27,weaver,3x3,5,5,73,full board,4,23
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,72,cleared,10,152
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,73,full board,3,12
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,73,gave up at 40 deals,40,12
+trapdoor-tight-dec27,mason,3x3,5,5,73,full board,2,8
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,73,cleared,10,149
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,73,cleared,18,149
+trapdoor-tight-dec27,weaver,3x3,5,5,74,cleared,4,78
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,73,cleared,5,76
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,74,full board,4,29
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,74,cleared,7,122
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,74,cleared,11,122
+trapdoor-tight-dec27,mason,3x3,5,5,74,full board,5,45
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,74,cleared,5,77
+trapdoor-tight-dec27,weaver,3x3,5,5,75,full board,3,25
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,74,cleared,5,81
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,75,full board,3,24
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,75,gave up at 40 deals,40,24
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,75,cleared,9,139
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,75,cleared,17,139
+trapdoor-tight-dec27,mason,3x3,5,5,75,cleared,5,71
+trapdoor-tight-dec27,weaver,3x3,5,5,76,full board,5,45
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,75,cleared,7,142
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,76,full board,9,40
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,76,cleared,16,165
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,76,cleared,9,165
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,76,cleared,9,97
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,76,full board,7,83
+trapdoor-tight-dec27,mason,3x3,5,5,76,cleared,5,105
+trapdoor-tight-dec27,weaver,3x3,5,5,77,cleared,7,116
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,77,cleared,8,115
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,77,cleared,6,115
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,77,full board,5,32
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,77,cleared,7,116
+trapdoor-tight-dec27,mason,3x3,5,5,77,full board,9,100
+trapdoor-tight-dec27,weaver,3x3,5,5,78,full board,8,102
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,77,cleared,8,147
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,78,cleared,6,113
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,78,cleared,8,113
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,78,cleared,8,110
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,78,cleared,6,114
+trapdoor-tight-dec27,mason,3x3,5,5,78,full board,5,65
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,78,cleared,5,92
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,79,cleared,5,81
+trapdoor-tight-dec27,weaver,3x3,5,5,79,cleared,3,80
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,79,cleared,5,68
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,79,cleared,8,81
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,79,cleared,4,68
+trapdoor-tight-dec27,weaver,3x3,5,5,80,full board,2,5
+trapdoor-tight-dec27,mason,3x3,5,5,79,full board,5,78
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,79,full board,7,88
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,80,full board,2,5
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,80,cleared,9,135
+trapdoor-tight-dec27,mason,3x3,5,5,80,full board,2,15
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,80,cleared,17,135
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,80,cleared,4,88
+trapdoor-tight-dec27,weaver,3x3,5,5,81,full board,2,8
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,80,full board,2,15
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,81,full board,4,14
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,81,cleared,7,118
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,81,cleared,11,118
+trapdoor-tight-dec27,mason,3x3,5,5,81,full board,2,8
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,81,cleared,7,108
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,81,full board,2,7
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,82,cleared,5,78
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,82,cleared,7,78
+trapdoor-tight-dec27,weaver,3x3,5,5,82,cleared,4,105
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,82,full board,4,18
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,82,cleared,4,83
+trapdoor-tight-dec27,mason,3x3,5,5,82,cleared,3,72
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,82,cleared,6,93
+trapdoor-tight-dec27,weaver,3x3,5,5,83,full board,5,68
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,83,cleared,8,123
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,83,cleared,4,85
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,83,cleared,13,123
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,83,cleared,10,141
+trapdoor-tight-dec27,mason,3x3,5,5,83,cleared,7,121
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,83,cleared,8,144
+trapdoor-tight-dec27,weaver,3x3,5,5,84,full board,6,84
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,84,full board,4,14
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,84,gave up at 40 deals,40,69
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,84,cleared,9,154
+trapdoor-tight-dec27,mason,3x3,5,5,84,cleared,4,74
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,84,cleared,5,78
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,84,cleared,16,154
+trapdoor-tight-dec27,weaver,3x3,5,5,85,full board,5,63
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,85,full board,4,44
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,85,cleared,6,87
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,85,cleared,8,87
+trapdoor-tight-dec27,mason,3x3,5,5,85,cleared,3,67
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,85,cleared,5,62
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,85,full board,10,114
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,86,cleared,4,80
+trapdoor-tight-dec27,weaver,3x3,5,5,86,cleared,9,120
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,86,cleared,6,80
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,86,full board,9,70
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,86,full board,2,6
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,86,cleared,4,80
+trapdoor-tight-dec27,mason,3x3,5,5,86,cleared,4,89
+trapdoor-tight-dec27,weaver,3x3,5,5,87,cleared,5,81
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,87,cleared,6,85
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,87,cleared,7,86
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,87,cleared,10,85
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,87,cleared,5,87
+trapdoor-tight-dec27,weaver,3x3,5,5,88,full board,3,13
+trapdoor-tight-dec27,mason,3x3,5,5,87,full board,7,75
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,87,cleared,5,94
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,88,cleared,7,102
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,88,cleared,6,102
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,88,cleared,6,102
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,88,cleared,6,102
+trapdoor-tight-dec27,weaver,3x3,5,5,89,cleared,3,67
+trapdoor-tight-dec27,mason,3x3,5,5,88,cleared,6,123
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,88,full board,10,112
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,89,cleared,6,96
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,89,full board,7,84
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,89,cleared,10,96
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,89,full board,5,53
+trapdoor-tight-dec27,weaver,3x3,5,5,90,full board,1,8
+trapdoor-tight-dec27,mason,3x3,5,5,89,cleared,4,65
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,89,cleared,9,123
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,90,full board,2,9
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,90,cleared,10,104
+trapdoor-tight-dec27,mason,3x3,5,5,90,full board,2,11
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,90,cleared,6,104
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,90,full board,2,11
+trapdoor-tight-dec27,weaver,3x3,5,5,91,full board,5,62
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,90,cleared,13,213
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,91,cleared,13,215
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,91,full board,10,90
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,91,cleared,20,215
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,91,cleared,5,102
+trapdoor-tight-dec27,mason,3x3,5,5,91,full board,4,31
+trapdoor-tight-dec27,weaver,3x3,5,5,92,full board,4,13
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,92,cleared,13,68
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,92,cleared,8,68
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,92,full board,4,20
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,91,cleared,10,176
+trapdoor-tight-dec27,mason,3x3,5,5,92,full board,3,11
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,92,full board,3,11
+trapdoor-tight-dec27,weaver,3x3,5,5,93,cleared,2,56
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,92,gave up at 40 deals,40,67
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,93,cleared,2,53
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,93,cleared,3,53
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,93,cleared,4,69
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,93,cleared,2,53
+trapdoor-tight-dec27,mason,3x3,5,5,93,full board,4,49
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,93,cleared,3,53
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,94,cleared,4,86
+trapdoor-tight-dec27,weaver,3x3,5,5,94,full board,9,132
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,94,cleared,5,86
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,94,full board,7,84
+trapdoor-tight-dec27,mason,3x3,5,5,94,full board,6,58
+trapdoor-tight-dec27,weaver,3x3,5,5,95,full board,2,8
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,94,cleared,4,85
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,94,full board,5,51
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,95,full board,2,8
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,95,cleared,8,118
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,95,cleared,11,118
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,95,gave up at 40 deals,40,50
+trapdoor-tight-dec27,mason,3x3,5,5,95,cleared,2,53
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,95,cleared,4,69
+trapdoor-tight-dec27,weaver,3x3,5,5,96,cleared,8,117
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,96,cleared,8,118
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,96,cleared,13,118
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,96,cleared,11,138
+trapdoor-tight-dec27,mason,3x3,5,5,96,cleared,3,65
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,96,cleared,8,132
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,96,full board,9,90
+trapdoor-tight-dec27,weaver,3x3,5,5,97,full board,7,69
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,97,cleared,7,124
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,97,cleared,12,124
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,97,cleared,7,104
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,97,cleared,5,92
+trapdoor-tight-dec27,mason,3x3,5,5,97,cleared,5,97
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,97,cleared,5,88
+trapdoor-tight-dec27,weaver,3x3,5,5,98,full board,4,41
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,98,full board,4,25
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,98,cleared,11,90
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,98,cleared,6,90
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,98,cleared,3,50
+trapdoor-tight-dec27,weaver,3x3,5,5,99,full board,2,10
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,98,cleared,3,66
+trapdoor-tight-dec27,mason,3x3,5,5,98,full board,9,82
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,99,full board,2,10
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,99,gave up at 40 deals,40,10
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,99,cleared,9,101
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,99,cleared,17,101
+trapdoor-tight-dec27,mason,3x3,5,5,99,cleared,5,106
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,99,full board,7,113
+trapdoor-tight-dec27,weaver,3x3,5,5,100,cleared,8,129
+trapdoor-tight-dec27,weaver+trap,3x3,5,5,100,cleared,6,93
+trapdoor-tight-dec27,weaver+trapcost,3x3,5,5,100,cleared,7,93
+trapdoor-tight-dec27,weaver+traprest,3x3,5,5,100,cleared,6,84
+trapdoor-tight-dec27,mason+traprest,3x3,5,5,100,full board,7,80
+trapdoor-tight-dec27,weaver+trapsafe,3x3,5,5,100,cleared,8,123
+trapdoor-tight-dec27,mason,3x3,5,5,100,cleared,8,124

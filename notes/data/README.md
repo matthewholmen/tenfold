@@ -16,6 +16,8 @@ A deal limit isn't in the data: count a game as cleared within N if `result` is 
 
 **Twelve trays tests:** `@A6` is the layout that shipped, with numbers 1 to 6, an endless Dispenser and no limit; `@noSafe` and `@noDisp` leave one tray out; `@B7` is another layout with numbers 1 to 7. In `twelve-endless` the last digit is the deal limit (`@A5`; `@B7l` = 7). In `twelve-finite`, `@d30l6` = 30 coins in the Dispenser and 6 deals.
 
+**Trapdoor tests** (`trapdoor-dec27`, `trapdoor-tight-dec27`): `trap` = the rule as written, the others are its variants; see [sim-results.md](../sim-results.md).
+
 ## chapters.csv: one campaign or random-run chapter
 | Column | Meaning |
 |---|---|

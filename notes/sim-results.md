@@ -340,3 +340,23 @@ Levels 1 to 3 of a chapter in a row, careful bot, no loss on the way. 11 to 14 g
 - Act 3 can't take many: at 45% a deal, chapters 11 and 12 fell off a cliff.
 - As built it's somewhat harder than before from chapter 8 on (about 39% against 52% over these five). Chapters 3 to 7 hardly notice (91 to 100% even at the 30 / 40 / 45% setting).
 - Each run of three levels meets about 4 obstacles (2.6 before), and all twelve kinds come up on every tray.
+
+## Trapdoor tray (Dec 27 2026, `tools/sim/gap.js`, setups `trap…`)
+Rule from [notes-dec26d.md](notes-dec26d.md): holds 6, the 7th coin drops the whole pile. On the middle tray for the whole level. Player that plans 5 ahead, 100 games per row (margins up to ±10), cleared by deal 8 / 12 / no limit. The bot counts dropped coins as a loss (`TRAPW=3`, the setting it played best with).
+
+| Middle tray | 6 numbers, no obstacles | Weaver, 5 numbers | Board ever full |
+|---|---|---|---|
+| Ordinary | 72 / 96 / 96 | 39 / 41 / 41 | 4%, 59% |
+| Trapdoor as written | 59 / 92 / 100 | 72 / 95 / 100 | never |
+| A drop costs a deal | 32 / 69 / 100 | 27 / 63 / 100 | never |
+| Out of use for 2 deals after a drop | 51 / 88 / 96 | 27 / 33 / 34 | 4%, 66% |
+| **Only your own moves spring it** | 70 / 94 / 99 | 60 / 80 / 81 | never |
+
+"A drop costs a deal" looks a little worse than it is: the bot didn't know about the price.
+
+Campaign chapters 5, 8, 10, 11 and 14, 10 to 14 games per chapter, so only the totals mean anything (about ±12): first try 34% without, **79%** with the Trapdoor as written, 45% (not a clear gain) if only your own moves spring it.
+
+- As written it can't stay on a board: it always has room, so the board never gets stuck and Deal always works. It more than doubles the first-try rate, over what Sort all did for level 3 (60% to 81%).
+- It also punishes at random. Two in three drops came from a deal, not from the player.
+- Sprung only by your own moves, it does nothing on an easy board and a lot on a tight one, and every drop is a choice.
+- Not tested: a Trapdoor for 3 deals only, as in the Random run.
