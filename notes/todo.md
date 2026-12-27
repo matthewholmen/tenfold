@@ -3,6 +3,10 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
+- [ ] **The board as blocks**, dev (Dec 27). Any chapter; turn the room. Then note:
+  - Can you tell what the middle tray is? Its side never shows.
+  - Are the plain blocks plain enough now?
+  - Is black tar clear in the dark rooms (chapter 13)?
 - [ ] **Moves cost**, dev (Dec 27). Menu → Moves cost → On, then any boss. Then note:
   - Is a climbing price tense, or just nagging?
   - Do you plan more, or stop tidying?

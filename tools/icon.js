@@ -27,8 +27,8 @@ g.lineWidth=22;arch(ro);g.stroke();arch(ri);const L=g.createRadialGradient(cx,52
 VW={slots:ALL.map(i=>i===4?${JSON.stringify(PILE)}:[]),ench:Array(9).fill(''),open:Array(9).fill(false),${EMPTY},set:1,paper:p[0]};
 SIZE=3;S1=710;ox=512;oy=755;ang=Math.PI/4;tm=1.2;const w0=LW;LW=5;aim();setRoom(1,p[0]);pile(4,0);LW=w0`;
 const preview = `W=1200;H=630;VW={slots:[[3,3,3,3,1,1],[2,2,2],[],[4,4,4,4,4],[],[1,1,1,1,1,1,1],[2,2],[],[5,5,5,3]],ench:['','spring','','','','','forge','',''],open:Array(9).fill(true),${EMPTY},set:0,paper:'${PAPER}'};
-SIZE=3;walls=true;const m=SIZE*GAP*Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=122;ox=880;oy=(H-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=Math.PI/4;tm=1.2;aim();setRoom(VW.set,VW.paper);
-A.back();A.room();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,0));A.front(0);
+SIZE=3;walls=true;const m=SIZE*GAP*Math.SQRT2,all=m*KY+(HIGH+BD+.12)*KZ;S1=114;ox=880;oy=(H-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=Math.PI/4;tm=1.2;aim();setRoom(VW.set,VW.paper);
+A.back();A.room();dressedNow();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,0));A.front(0);
 const L=g.createLinearGradient(0,0,600,0);L.addColorStop(0,'rgba(38,20,48,.75)');L.addColorStop(1,'rgba(38,20,48,0)');g.fillStyle=L;g.fillRect(0,0,600,H);
 g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#ffeed0';let z=124;do g.font='700 '+--z+'px Skranji';while(g.measureText('${NAME}').width>470);g.fillText('${NAME}',66,300);
 g.font='500 33px DM';['Sort coins into trays.','Ten matching coins become','two of the next number.'].forEach((t,i)=>g.fillText(t,70,364+i*46))`;
