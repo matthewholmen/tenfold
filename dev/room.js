@@ -380,6 +380,9 @@ const BL=(()=>{
   const DRIPS=[[[0,.14,1.02],[.14,.36,.58],[.36,.5,1],[.5,.76,.34],[.76,.9,.96],[.9,w,.8]],[[0,.2,.8],[.2,.36,1.04],[.36,.6,.42],[.6,.74,.98],[.74,.95,.68],[.95,w,1.02]]];
   const pickets=k=>{F(k,-.01,f=>{for(const y of [.24,.84])f.rect(0,y,w,.075,c('#43335a','#251a33'),1.3)});F(k,-.04,f=>{for(let j=0;j<5;j++){const x=(j+.5)*w/5,hi=h-.1;f.rect(x-.045,.08,.09,hi-.2,c('#43335a','#2a1e39'),1.3);f.path(pg([[x-.075,hi-.14],[x,hi+.02],[x+.075,hi-.14]]),TIP,1.2)}})};
   const posts=k=>F(k,0,f=>{for(const x of [0,w-.09])f.rect(x,0,.09,h,c('#43335a','#251a33'),1.4)});
+  const oct=(x,y,q)=>()=>{for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;g[j?'lineTo':'moveTo'](x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()};
+  const bare=(k,M,e)=>e?(M.plate||M.side).call(M,k):M.side(k); // what an obstacle with a picture of its own goes over
+  const sheet=(k,M,e,fn)=>{bare(k,M,e);raise(k,bx(.13,.16,w-.26,h-.32),.05,c('#241833','#140d1d'),c('#382a49','#211730'),1.7);F(k,-.05,f=>{for(const x of [.2,w-.2])for(const y of [.23,h-.23])f.dot(x,y,.028,'#a996bd',.9);fn(f)})};
   const OB={
     // an opening cut into the block itself, with black bars: red light behind them on a plain tray, else what the special tray shows
     gate(k,M,h0,e){const A=arch(.4,.13,.76),on=h0.n;(M.plate||M.side).call(M,k);
@@ -394,7 +397,28 @@ const BL=(()=>{
       F(k,-.07,f=>{for(const s of [-1,1]){f.path(()=>{g.moveTo(m+s*.42,0);g.lineTo(m+s*.2,.4);g.lineTo(m+s*.2,.92);g.lineTo(m+s*.42,h)},0,1.1,'#7f6a9c');for(const y of [.44,.6,.76])f.path(pg([[m+s*.2,y],[m+s*.1,y+.06],[m+s*.2,y+.12]]),TIP,1.1);for(const y of [.52,.8])f.dot(m+s*.38,y,.04,'#a996bd',1)}})})},
     // a fence on two sides; the two open ones are the way coins can go. wall: along x, so its fences face 1 and 3
     wall(k,M){M.side(k);k%2?pickets(k):posts(k)}, lane(k,M){M.side(k);k%2?posts(k):pickets(k)},
-    // all others stand on their slab on top: here only an iron frame
+    // a mirror let into the block: a black frame, and in the glass the same coin twice
+    mirror(k,M,h0,e){bare(k,M,e);raise(k,bx(.16,.14,w-.32,h-.28),.06,c('#2a1e38','#170f20'),c(...IR),1.7);
+      F(k,-.06,f=>{const G1=bx(.27,.25,w-.54,h-.5);f.path(G1,c('#a9e6e6','#6fa9b8'),1.3);g.save();f.path(G1,0,0);g.clip();for(const [a,b] of [[.2,.14],[.44,.05]])f.path(pg([[a,.2],[a+b,.2],[a+b+.5,h],[a+.5,h]]),c('#e4fffb','#9fd3da'),0);g.restore();
+        f.line(m,.25,m,h-.25,1.2);for(const s of [-1,1])f.path(oct(m+s*.17,h/2,.12),s<0?'#ffcf3f':'#ffe9a0',1.3);f.path(G1,0,1.3)})},
+    // the Magnet's shoe in black iron; its ends go red when the next deal comes here
+    lode(k,M,h0,e){bare(k,M,e);const on=h0.n,U=()=>{g.arc(m,.52,.41,Math.PI,Math.PI*2);g.lineTo(m+.41,h);g.lineTo(m+.15,h);g.lineTo(m+.15,.52);g.arc(m,.52,.15,0,Math.PI,true);g.lineTo(m-.15,h);g.lineTo(m-.41,h);g.closePath()};
+      raise(k,U,.06,c('#241833','#140d1d'),c('#43335a','#261a35'),1.7);F(k,-.06,f=>{for(const a of [-.41,.15])f.rect(m+a,h-.27,.26,.27,on?c('#ff4a4a','#c42c3a'):c('#a996bd','#75648a'),1.5)})},
+    // it cracks, and the bottom has fallen out
+    decay(k,M){M.side(k);const J=k%2?[[0,.5],[.16,.34],[.3,.44],[.46,.2],[.62,.36],[.8,.16],[.94,.3],[w,.24]]:[[0,.24],[.14,.34],[.32,.14],[.5,.38],[.66,.22],[.84,.46],[w,.36]];
+      clip(k,whole,()=>F(k,0,f=>{f.path(pg([[0,-.1],...J,[w,-.1]]),c('#241833','#140d1d'),2);
+        for(const [x,y,q] of [[.2,.13,.06],[.52,.08,.075],[.88,.1,.055]])f.path(pg([[x-q,y-q*.7],[x-q*.6,y+q*.8],[x+q*.5,y+q],[x+q,y-q*.4]]),c('#a996bd','#6d5c82'),1.2);
+        for(const [l,L] of [[[[m-.3,h],[m-.2,h-.24],[m-.36,h-.44],[m-.22,h-.72],[m-.3,h-.92]],3.4],[[[m-.2,h-.24],[m-.02,h-.36]],2.6],[[[m+.34,h],[m+.24,h-.3],[m+.38,h-.52],[m+.26,h-.86]],3.4],[[[m+.24,h-.3],[m+.08,h-.5]],2.6]])f.path(()=>l.forEach((p,j)=>g[j?'lineTo':'moveTo'](...p)),0,L,'#1d1429')}))},
+    // a black hatch: the coins wait inside and come up
+    disp(k,M,h0,e){bare(k,M,e);const A=bx(m-.31,.16,.62,h-.34);
+      recess(k,A,.13,c('#241833','#160e20'),c('#7b688f','#4a3b5c'),[m-.31,m+.31,.16],()=>{F(k,.13,f=>f.rect(-.2,-.2,w+.4,h+.4,c('#33254a','#20162f'),0));
+        F(k,.06,f=>{for(let j=0;j<3;j++)f.path(()=>g.roundRect(m-.21,.17+j*.16,.42,.15,.03),['#d8434a','#e79a2a','#3f7fe0'][j],1.3);f.path(pg([[m-.05,.72],[m-.05,.88],[m-.15,.88],[m,1.07],[m+.15,.88],[m+.05,.88],[m+.05,.72]]),'#ffc93c',1.3)})});
+      F(k,0,f=>{f.path(A,0,4.2);f.path(A,0,2.2,'#8a6f9c')})},
+    // which numbers may go in, on a black plate: coins in twos, coins in twos with one left over, or only the low steps lit
+    even(k,M,h0,e){sheet(k,M,e,f=>{for(const x of [-.17,.17])for(const y of [-.17,.17])f.path(oct(m+x,h/2+y,.125),TIP,1.3)})},
+    odd(k,M,h0,e){sheet(k,M,e,f=>{for(const x of [-.17,.17])f.path(oct(m+x,h/2-.17,.125),TIP,1.3);f.path(oct(m,h/2+.17,.125),'#ffc93c',1.3)})},
+    low(k,M,h0,e){sheet(k,M,e,f=>{for(let j=0;j<4;j++)f.rect(m-.35+j*.18,h/2-.31,.15,.16+j*.15,j<2?TIP:'#5a4970',1.2);f.line(m-.38,h/2+.04,m+.38,h/2+.04,4.6);f.path(()=>{g.moveTo(m-.37,h/2+.04);g.lineTo(m+.37,h/2+.04)},0,2.6,'#ff4a4a')})},
+    // anything new that has no drawing yet: an iron frame
     other(k,M){M.side(k);F(k,0,f=>{for(const x of [0,w-.1])f.rect(x,0,.1,h,c(...IR),1.4);f.rect(0,h-.14,w,.14,c(...IR),1.4);for(const x of [.05,w-.05])for(const y of [.2,.62])f.dot(x,y,.022,'#a996bd',.8);for(let j=1;j<4;j++)f.dot(j*w/4,h-.07,.022,'#a996bd',.8)})}};
   OB.shrink=OB.narrow;
   const mix2=v=>v[0]==='#'?'#'+rgb(v).map(n=>Math.round(n*.65).toString(16).padStart(2,'0')).join(''):v;
@@ -407,6 +431,10 @@ const BL=(()=>{
     top(x,y,z,o=1){if(o<=0)return;const K=HON(),q=.35+.65*Math.sqrt(o);floorPlane(x,y,z,f=>{f.path(()=>{const n=16;for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,b=a-Math.PI/n,R1=v=>Math.min(E/Math.max(Math.abs(Math.cos(v)),Math.abs(Math.sin(v))),.68)*q,p=R1(a),s=R1(b);if(!j)g.moveTo(p*Math.cos(a),p*Math.sin(a));else g.quadraticCurveTo(s*Math.cos(b),s*Math.sin(b),p*Math.cos(a),p*Math.sin(a))}g.closePath()},K[0],1.6,bees()?undefined:'#7f6a9c');f.dot(0,0,.47*q,K[1],1);if(o===1)for(const [a,b,s] of [[.47,-.4,.045],[-.42,.45,.05],[.48,.3,.03],[-.47,-.1,.03]])f.dot(a,b,s,HL(),1)})},
     // a tray that has sunk: its side goes into the shade with it
     shade(x,y,u,ks){X0=x;Y0=y;for(const k of ks)if(seen(k))poly([pt(k,0,0),pt(k,w,0),pt(k,w,h),pt(k,0,h)],`rgba(14,6,24,${SHADE*u})`,0)},
+    // is the point X, Y on the side of the block at x, y? The top sliver still belongs to the tray
+    hit(x,y,X,Y,z=0){return edgeSides(x,y).some(k=>{X0=x;Y0=y;if(!seen(k))return false;const l=z*S1*KZ,q=[pt(k,0,0),pt(k,w,0),pt(k,w,h*.93),pt(k,0,h*.93)].map(([a,b],j)=>[a,j>1?b-l:b]);return q.every(([a,b],j)=>{const [A,B]=q[(j+1)%4],[c1,d1]=q[(j+2)%4];return ((A-a)*(Y-b)-(B-b)*(X-a))*((A-a)*(d1-b)-(B-b)*(c1-a))>=0})})},
+    // the yellow line round the block you asked about
+    mark(x,y,u,z=0){X0=x;Y0=y;g.save();g.globalAlpha=u;g.translate(0,-z*S1*KZ);for(const k of edgeSides(x,y))if(seen(k))F(k,0,f=>f.rect(.02,.02,w-.04,h-.04,0,3.4,'#ffc93c'));g.restore()},
     rail(x,y,along,z){const v=E-.09,[X,Y]=along?[x,y]:[x,y];slab(X,Y,along?E:.09,along?.09:E,z,z+.1,['#43335a',...IR]);plane([X,Y,z+.1],along?[0,1,0]:[1,0,0],along?[1,0,0]:[0,1,0],f=>f.path(pg([[-.028,-.33],[-.028,.33],[-.075,.33],[0,.52],[.075,.33],[.028,.33],[.028,-.33],[.075,-.33],[0,-.52],[-.075,-.33]]),'#ffc93c',1.3))},
     iron(x,y,z){floorPlane(x,y,z,f=>{for(const s of [-1,1]){f.path(pg([[-E,s*E],[E,s*E],[E,s*.36],[.36,s*.5],[-.36,s*.5],[-E,s*.36]]),'#43335a',1.4);f.path(pg([[s*E,-E],[s*E,E],[s*.36,E],[s*.5,.36],[s*.5,-.36],[s*.36,-E]]),'#43335a',1.4)}for(const a of [-1,1])for(const b of [-1,1])f.dot(a*.46,b*.46,.035,'#a996bd',1);f.dot(0,0,.49,'#1f1530',1.6)})}};
 })();
@@ -681,8 +709,9 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
   const [X,Y]=P(x,y,0),q=S1*.12;g.lineWidth=3;g.beginPath();g.moveTo(X-q,Y);g.lineTo(X+q,Y);g.moveTo(X,Y-q);g.lineTo(X,Y+q);g.stroke();g.globalAlpha=1}
 // while an item plays (items.js), the board it shows stands in for the real one
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
+function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();dressedSides(now);exitDoor();beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();dressedSides(now);askMark(now);exitDoor();beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
@@ -717,11 +746,14 @@ function pick(px,py){
     if((wide||n)&&Math.abs(u)<=1){const c=b*Math.sqrt(1-u*u);if(py<=Y+c&&py>=Y-t-c){const j=Math.floor(((Y+c-py)/(S1*KZ)-zOf(i))/(T*hk));return [i,Math.max(0,Math.min(n-1,j))]}}
     const q=Math.hypot(px-X,(py-Y+(n?0:zOf(i)*S1*KZ/2))/KY);if(q<best){best=q;nearest=i}}
   return [nearest,nearest<0?0:VW.slots[nearest].length-1]}
+// a tap on the side of the board asks what that tray does
+let asked=null;
+const sideAt=(px,py)=>{aim();return VW.door!=null?-1:cells().slice().sort((a,b)=>depth(...pos(b))-depth(...pos(a))).find(i=>BL.hit(...pos(i),px,py,rise(i)))??-1};
 let pt=null;
 cv.addEventListener('pointerdown',e=>{pt={x:e.clientX,y:e.clientY,a:turnTo??ang,on:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pt||VW.two)return;const dx=e.clientX-pt.x;if(!pt.on&&Math.abs(dx)>10)pt.on=true;if(pt.on){turnTo=null;ang=pt.a-dx/(S1*Math.min(4,(NX+NY)/2))*1.25;go()}});
 const up=e=>{if(!pt)return;const p=pt;pt=null;if(!p.on){if(e.type==='pointerup'&&VW.door!=null){const b=cv.getBoundingClientRect(),l=doorWalls().map((_,j)=>[doorAt(j),j]).filter(q=>q[0]).map(([q,j])=>[Math.hypot((e.clientX-b.left-q[0])/.8,e.clientY-b.top-q[1]),j]).sort((x,y)=>x[0]-y[0]);if(!l.length)faceDoor();else if(l[0][0]<S1*1.1)a.door(l[0][1])}
-    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();a.tap(pick(e.clientX-b.left,e.clientY-b.top)[0])}return}
+    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();const X=e.clientX-b.left,Y=e.clientY-b.top,i=sideAt(X,Y);if(i>=0&&a.ask(i)){asked={i,t:performance.now()};go()}else a.tap(pick(X,Y)[0])}return}
   const q=Math.PI/2,b=p.a/q-.5,m=ang/q-.5-b;turnTo=(Math.round(b)+(Math.abs(m)>.18?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0)+.5)*q;go()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 new ResizeObserver(size).observe(cv);

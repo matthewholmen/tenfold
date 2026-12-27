@@ -7,6 +7,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Can you tell what the middle tray is? Its side never shows.
   - Are the plain blocks plain enough now?
   - Is black tar clear in the dark rooms (chapter 13)?
+  - Tap a side: do you find it, and does it ever open when you meant the tray?
 - [ ] **Moves cost**, dev (Dec 27). Menu → Moves cost → On, then any boss. Then note:
   - Is a climbing price tense, or just nagging?
   - Do you plan more, or stop tidying?
