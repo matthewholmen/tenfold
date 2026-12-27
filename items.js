@@ -202,7 +202,7 @@ return {
   act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
-    if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','peek','keys'])act.v[k]=v[k]}return false},
+    if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},
   view:v=>act?act.v:v,busy:()=>!!act,at(t){frozenAt=t},
   extra(items,now){if(!act)return;sync();act.now=now;act.p+=act.l?Math.min(60,now-act.l):0;act.l=now;const t=frozenAt??act.p;if(t>=act.ms){act=null;R.go();return}act.draw(t,(q,f)=>items.push([q,f]))}}
 };

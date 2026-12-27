@@ -448,3 +448,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **Spikes, third look** (Dec 27 2026, Matt: not obvious which are locked and which are free): both states had the same black tile, and the spikes hide behind piles. Now only a shut tray is black, with a red edge; a free one is the room's own floor with holes. Spikes B has its own icon, down.
 
 **No peeking, level 1 once** (Dec 27 2026, Matt): tapping a face-down coin showed its number for 1.5 s, which took the point out of them; peeking is gone in every mode. Level 1 only teaches, so whoever has finished it starts at level 2, with two deals' worth of coins on six trays. Bundles stay out of the campaign: only Sandbox and the level builder have them.
+
+**Shipped** (Dec 27 2026, third time): no peeking, level 1 once. The Thorn stays dev only (`DEVBOSS`): Matt hasn't tried it yet.

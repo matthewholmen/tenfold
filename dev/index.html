@@ -911,9 +911,11 @@ function drawDoors(k){
   const w=last?0:doorWin(two[0]);S.drs=[{b:two[0],w},{b:two[1],w:last?0:doorWin(two[1],w)}]}
 // The campaign's: two of the act's bosses you haven't met. When only one is left, the other door brings one back from earlier on, or one you passed by, or the
 // Fire. While trays are closed, one door has a new tray (w 'groove'), the harder boss's; the other door, and both later on, have a prize as above
+// bosses still being tried on dev: never drawn in the live game (the sims have no DEV and draw them all)
+const DEVBOSS=['thorn'], bossPool=()=>Object.keys(BOSS).filter(b=>typeof DEV==='undefined'||DEV||!DEVBOSS.includes(b));
 function campDoors(k){
   const pt=wayOf(), a=pt[k], l=[a,...pt.filter((_,n)=>n>k&&fork(n)&&CHAPS[n].a===CHAPS[k].a)], x=pick(l), rest=l.filter(b=>b!==x);
-  const back=Object.keys(BOSS).filter(b=>b!==pt[k-1]&&!pt.slice(k).includes(b)), near=back.filter(b=>Math.abs(hardOf(b)-hardOf(a))<2);
+  const back=bossPool().filter(b=>b!==pt[k-1]&&!pt.slice(k).includes(b)), near=back.filter(b=>Math.abs(hardOf(b)-hardOf(a))<2);
   const two=[x,pick(rest.length?rest:near.length?near:back)];if(rnd(2))two.reverse();
   const h=two.map(hardOf), t=!canGain()?-1:h[0]===h[1]?rnd(2):h[0]>h[1]?0:1, w=two.map(()=>'groove');
   const behind=locked().length-S.pick.length>1&&!fork(k+1); // two trays short right before the act's last boss: a new tray on both doors
@@ -1036,7 +1038,7 @@ function endChap(msg,beat){
     if(e!==null)msg.push(grooveRow(e));if(w)payDoor(b,w,msg);else if(e===null)S.cash+=8}
   else msg.push({ic:b,red:1,t:`${BOSS[b][0]} won`,d:'You used more deals than the limit, so there’s no reward.',lo:3});
   if(!C.run&&k===CHAPS.length-1&&!S.won)S.won=1;
-  if(chIdx(S.level)>=CHAPS.length){const n=chIdx(S.level)-CHAPS.length, was=n?S.eb[n-1]:CHAPS.at(-1).b;S.eb=S.eb.slice(0,n);S.eb[n]=pick(Object.keys(BOSS).filter(x=>x!==was))}
+  if(chIdx(S.level)>=CHAPS.length){const n=chIdx(S.level)-CHAPS.length, was=n?S.eb[n-1]:CHAPS.at(-1).b;S.eb=S.eb.slice(0,n);S.eb[n]=pick(bossPool().filter(x=>x!==was))}
   // a new kind of special tray joins the pool: one plain open tray becomes one
   const nk=chIdx(S.level)?Object.keys(CENCH).find(e=>CENCH[e]===chIdx(S.level)+1):'', free=open().filter(i=>!S.ench[i]);
   if(nk&&!C.run&&C.ench&&free.length&&!S.pick.includes(nk)&&!S.ench.includes(nk)){S.ench[pick(free)]=nk;msg.push({ic:nk,nk:1,t:`Special tray: ${hzNameOf(ENCH[nk][0])}`,d:ENCH[nk][2]})}
