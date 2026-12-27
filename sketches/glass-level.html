@@ -136,16 +136,16 @@ void main(){vec3 N=normalize(vN);float face=clamp(N.z,0.,1.),fr=pow(1.-face,2.2)
  c=mix(c,vec3(1.),up*.2);
  gl_FragColor=vec4(c,al);}`;
 const glass=(a,b,x={})=>{const m=new T3.ShaderMaterial({vertexShader:GV,fragmentShader:GF,transparent:true,uniforms:{a:{value:col(a)},b:{value:col(b)},dens:{value:x.dens??.4},bend:{value:x.bend??.075},ht:{value:x.ht??1},lod:{value:x.lod??2},glow:{value:x.glow??0},sm:{value:x.sm??0},tl:TL,...U}});return m};
-// solid things: black lacquer (k = 0) and polished metal (k = 1). They never look like glass: nothing shows through them
+// solid things: matte black (k = 0) and polished metal (k = 1). They never look like glass: nothing shows through them
 const SF=`uniform vec3 a,b;uniform float k,tl;varying vec3 vN,vP;varying vec2 vS;
 void main(){vec3 N=normalize(vN);float fr=pow(1.-clamp(N.z,0.,1.),2.5),up=smoothstep(.55,.95,dot(N,vec3(0.,cos(tl),sin(tl)))),side=1.-up;
  float win=smoothstep(.12,.06,abs(N.x+.58))*side*smoothstep(-.8,-.2,N.y+.3),dotl=smoothstep(.93,.97,dot(N,normalize(vec3(-.42,.62,.66))));vec3 c;
- if(k<.5){c=mix(a,b,.25+.35*N.y+.4*up);c=mix(c,vec3(.62,.58,.78),fr*.55);c=mix(c,vec3(1.),win*.5+dotl*side*.85+up*.13);}
+ if(k<.5){float l=clamp(dot(N,normalize(vec3(-.5,.62,.6))),0.,1.);c=mix(a,b,.15+.85*l);c+=vec3(.055,.045,.075)*fr;} // matte, like rubber: soft light only, no shine
  else{float s=N.y*.42+N.x*.3+.5+(vP.x-vP.z)*.22+vP.y*.5;s=mix(s,.4+(vP.x-vP.z*.6)*.28,up);
   c=mix(a,b,smoothstep(.12,.42,s));c=mix(c,vec3(1.),.92*smoothstep(.5,.6,s)*smoothstep(.82,.68,s));c=mix(c,a,.55*smoothstep(.84,.9,s)*smoothstep(1.2,1.,s));c=mix(c,a*.6,fr*.5);c=mix(c,vec3(1.),dotl*side*.9);}
  gl_FragColor=vec4(c,1.);}`;
 const solid=(k,a,b)=>keep('s'+k+a,()=>new T3.ShaderMaterial({vertexShader:GV,fragmentShader:SF,uniforms:{a:{value:col(a)},b:{value:col(b)},k:{value:k},ht:{value:1},tl:TL}}));
-const BLACK=()=>solid(0,'#0b0910','#2b2536'),STEEL=()=>solid(1,'#2f3a52','#8fa0bd'),GOLD=()=>solid(1,'#8f5a0a','#f5c545');
+const BLACK=()=>solid(0,'#17141d','#4a4456'),STEEL=()=>solid(1,'#2f3a52','#8fa0bd'),GOLD=()=>solid(1,'#8f5a0a','#f5c545');
 const bevel=(sh,h,b=.03)=>lie(new T3.ExtrudeGeometry(sh,{depth:h-b*2,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:4,curveSegments:20})).translate(0,b,0);
 const rod=(r,l)=>new T3.CapsuleGeometry(r,l,8,20);
 // a soft pile of n coins: a round waist between two coins, a rounded shoulder at both ends. wob = how the outline swells
