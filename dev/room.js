@@ -133,8 +133,12 @@ function trapSign(f,k,x,y,S,col,w){const [l,dots=[]]=a.traps(k)||[[]],X=v=>x+(v-
   f.path(go,0,w,col);for(const [u,v,q] of dots)f.dot(X(u),Y(v),q/24*S,col,0)}
 // h.c = a trap that hasn't gone off: its sign is scratched into the two sides that faced away when the board came up (tback). You have to turn the room to see it
 let tback=[2,3];
+// a used trap: burnt-out plates with the sign in grey, on all sides and on top. Yellow = can still go off, grey = used
+const spent=(f,k,x,y,S,w,W,H)=>{f.rect(x-W/2,y-H/2,W,H,'#2a1420',.8);trapSign(f,k,x,y,S,'#a8949c',w)};
 function block(x,y,z,h){
-  if(!h.trap)return slab(x,y,.46,.46,z,z+TB,floorOf(),(f,w,q,tone,k)=>{f.rect(.05,.045,w-.1,q-.09,0,.7);if(h.c&&tback.includes(k)){f.rect(.05,.045,w-.1,q-.09,'#2a1420',.9);trapSign(f,h.c,w/2,q/2,q*.86,'#ffb02e',S1*.036)}});
+  if(!h.trap){slab(x,y,.46,.46,z,z+TB,floorOf(),(f,w,q,tone,k)=>{f.rect(.05,.045,w-.1,q-.09,0,.7);if(h.c&&tback.includes(k)){f.rect(.05,.045,w-.1,q-.09,'#2a1420',.9);trapSign(f,h.c,w/2,q/2,q*.86,'#ffb02e',S1*.036)}
+    if(h.used)spent(f,h.used,w/2,q/2,q*.8,S1*.034,w-.1,q-.09)});
+    if(h.used)plane([x,y,z+TB],[r[0],r[1],0],[-d[0],-d[1],0],f=>spent(f,h.used,0,0,.46,S1*.05,.62,.62));return}
   const n=h.b||h.next!==undefined?0:h.lv;
   slab(x,y,.46,.46,z,z+TB,temple?TC.dark:C.dark,(f,w,q)=>{const m=n?w*.26:w/2;trapSign(f,h.t,m,q/2,q*.92,temple?'#ffb02e':'#f4efe3',S1*.036);for(let k=0;k<n;k++)f.dot(w*.68+(k-(n-1)/2)*Math.min(.13,.46/n),q/2,.034,temple?'#ffb02e':'#f4efe3',0)});
   plane([x,y,z+TB],[r[0],r[1],0],[-d[0],-d[1],0],f=>trapSign(f,h.t,0,0,.6,temple?'#ffb02e':'#f4efe3',S1*.06))} // and on top, under the coins, turned to you

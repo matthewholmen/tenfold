@@ -79,7 +79,7 @@ const PANEL={
       tile({k:'s',v:2},spot('',1),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
     +num('cols','Room width',1,G.LVMAX,{note:'Big rooms are easier to play on a big screen'})+num('rows','Room depth',1,G.LVROWS)+num('cap','Coins to merge',4,14),
   haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
-    +head('Traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A trap looks like any other tray until it goes off. The only clue is on the back: turn the room to see it.</p>'
+    +head('Traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A trap looks like any other tray until it goes off, once. Leak and Magpie go on until merges break them. The only clue is on the back: turn the room to see it.</p>'
     +onoff('mix','Hide the traps somewhere new each game')
     +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
   coins:()=>{const hi=Math.max(12,L.goal.v,L.deal.hi+1), ex=x=>mod==='tie'?-x:mod==='hid'?G.hide(x):x;
@@ -317,20 +317,20 @@ const TRIES=[
     {},{},{},
     {},{c:[5,5,5,5,5,5]},{}]},
   // traps (Dec 27 2026, notes/traps.md): they hide somewhere new every game (mix), so knowing the level doesn't help
-  {name:'First traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
-    {h:{t:'tdown',k:4}},{},{h:{t:'tswap',k:4}},
-    {},{},{},
-    {h:{t:'talarm',k:4}},{},{}]},
+  {name:'First traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},items:{axe:1,off:1},trays:[
+    {h:{t:'tdown',k:4}},{h:{t:'tdown',k:4}},{h:{t:'talarm',k:4}},
+    {h:{t:'tflip',k:4}},{},{},
+    {},{},{}]},
   {name:'Merge traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
-    {h:{t:'tshort',k:4}},{},{h:{t:'tscat',k:4}},
-    {},{},{},
-    {h:{t:'tpenny',k:4}},{},{}]},
+    {h:{t:'tshort',k:4}},{h:{t:'tshort',k:4}},{h:{t:'tscat',k:4}},
+    {h:{t:'tpenny',k:4}},{h:{t:'tdown',k:4}},{},
+    {},{},{}]},
   {name:'Moving traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
-    {h:{t:'tflip',k:4}},{},{h:{t:'tglue',k:4}},
-    {},{},{},
-    {h:{t:'tdoor',k:4}},{},{}]},
+    {h:{t:'tflip',k:4}},{h:{t:'tflip',k:4}},{h:{t:'tglue',k:4}},
+    {h:{t:'tglue',k:4}},{h:{t:'tdoor',k:4}},{},
+    {},{},{}]},
   {name:'Deal traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
-    {h:{t:'tleak',k:4}},{},{h:{t:'tmag',k:4}},
+    {h:{t:'tleak',k:4}},{h:{t:'tleak',k:4}},{h:{t:'tmag',k:4}},
     {},{},{},
     {},{},{}]}];
 // END TRIES

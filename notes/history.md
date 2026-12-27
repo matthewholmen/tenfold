@@ -429,3 +429,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **The descent goes live** (Dec 27 2026, Matt: a no-frills main page, everything else stays on dev): only the campaign, always the temple look with walls, and Chapters to start anywhere. Its cash ($10 a chapter, $60 at most) and two to four plain items are about what the bot holds by then in the early chapters, less later on. Name stays Tenfold: Gemdelver and Coindelver were considered, the first is hard to say.
 
 **Traps** (Dec 27 2026, Matt: a tray that looks normal but does harm): eleven in the level builder, Fake coin dropped for legibility. The clue on the back gives turning the room a purpose. Their messages were cut to one or two lines after they ran to three at 320 px.
+
+**Traps, second round** (Dec 27 2026, Matt): Swap out (not even bad), traps go off once and leave a used trap that keeps the tray plain, Pickaxe and Off switch disarm a suspected one. The used mark was first a struck-out sign in ink, but it looked like a crack and vanished under a pile.

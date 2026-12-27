@@ -43,7 +43,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Split off the flat game: its own project since Dec 26. The builder is in both.
 - [ ] Element and rarity coins, as a small sketch with one recipe.
 - [x] Forge and a Snake as opposites, Echo out. *Built Dec 26, dev.*
-- [ ] Traps in the campaign? Eleven are built in the level builder on dev ([traps.md](traps.md)). Play the four trial levels first.
+- [ ] Traps in the campaign? Ten are built in the level builder on dev ([traps.md](traps.md)). Play the four trial levels first.
 - [ ] Bomb coin back in the shop, then Drill and Magnet coins.
 - [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
 

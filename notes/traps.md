@@ -1,16 +1,19 @@
 # Traps (Dec 27 2026)
 
-**Built Dec 27, dev only, in the level builder** (Obstacles → Traps, trial levels `/dev/?build#try6` to `#try9`): all of them but the Fake coin, which Matt dropped (legibility). Not in the campaign.
+**Built Dec 27, dev only, in the level builder** (Obstacles → Traps, trial levels `/dev/?build#try6` to `#try9`): ten traps. Not in the campaign. Dropped by Matt: Fake coin (legibility) and Swap (the same piles in other places, so not even bad).
 
 How they work now:
-- A trap lives in `S.hz` like an obstacle. Hidden until `h.s` is set (`hid(h)`): merges don't wear it, items can't find it, no text names it. New code that names or breaks an obstacle must ask `hid()` first.
-- **The clue is on the back:** its sign is on the two sides that faced away when the board came up. One turn shows it. On a board with traps every plain tray stands on the same block, so the block itself gives nothing away.
-- **Once it has gone off** it's dark with its sign showing, says what it does once, and 4 merges break it. Undo takes the move back, not what you've learned.
-- The Trapdoor only goes off on your own moves; deals stop at 6 coins there.
-- Swap does nothing on the middle tray. Any merge lets the Glue go. The Alarm only brings obstacles that merges break.
+- **A trap goes off once and leaves a used trap** (Matt): its sign in grey on burnt-out plates. The tray works as normal, but no obstacle, ice or special tray can come there for the rest of the level. In code: `useUp(i)` → `S.hz[i] = {t:'used', was}` and `S.clr[i]`.
+- **Leak and Magpie go on** (`STAYS`) until 4 merges break them: one coin once is nothing. Then they're used traps too.
+- Hidden until `h.s` is set (`hid(h)`): merges don't wear it, no text names it. New code that names or breaks an obstacle must ask `dull()` first (hidden or used).
+- **Disarming:** the Pickaxe and the Off switch also work on a tray you only suspect (`suspect()`). The Pickaxe leaves a used trap, the Off switch stops it for 3 deals. A wrong guess costs the item, so you can't tap around for free. No scanner: turning the room is the scanner.
+- **The clue is on the back:** its sign is on the two sides that faced away when the board came up. On a board with traps every plain tray stands on the same block. Yellow = can still go off, grey = used.
+- Undo takes the move back, not what you've learned.
+- The Trapdoor only goes off on your own moves; deals stop at 6 coins there until then. The next merge anywhere lets the Glue go.
 - `mix` in a level hides its traps somewhere new every game.
 - Test: `node tools/sim/traps.js`.
-- Bots, 60 games a level, three traps (two for Leak and Magpie): within 5 deals the careful bot wins 73% with no traps, 70% First traps, 65% Merge traps, 57% Moving traps, 72% Deal traps. Differences under about 15 points are luck. The bots don't know what a trap is, so this says little about how it feels.
+- Bots, about 57 games a level, within the 6 deals (careful / deep): no traps 83 / 90%, First 86 / 78%, Merge 75 / 86%, Moving 86 / 86%, Deal 84 / 91%. Differences under about 15 points are luck. The bots don't know what a trap is, so this says little about how it feels.
+- For the campaign later: used traps must be cleared at the start of a level, nothing does that yet.
 
 ## The brainstorm
 
