@@ -119,7 +119,7 @@ function object(k,room){const id=k+room;if(pics[id])return pics[id];const n=240,
 let act=null,pend=null,frozenAt=null;
 const eo=u=>1-(1-u)**3,ei=u=>u*u,io=u=>u*u*(3-2*u),seg=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2;
 const TH=()=>T*hk, shine=v=>temple?gemOf(face(v)):PAL[((typeof face(v)==='object'?7:face(v))-1)%PAL.length], coin=(v,...q)=>A().coin(face(v),...q), tag=(v,...q)=>A().tag(face(v),...q);
-function stack(l,x,y,z,q=1){l.forEach((v,j)=>coin(v,x,y,z+j*TH(),q,j<l.length-1,j>0&&same(l[j-1],v),j<l.length-1&&same(l[j+1],v)));for(let p=0;p<l.length;){let b=p+1;while(b<l.length&&same(l[b],l[p]))b++;tag(l[p],b-p,x,y,z+p*TH());p=b}}
+function stack(l,x,y,z,q=1){l.forEach((v,j)=>coin(v,x,y,z+j*TH(),q,j<l.length-1,j>0&&same(l[j-1],v),j<l.length-1&&same(l[j+1],v)));for(let p=0;p<l.length;){let b=p+1;while(b<l.length&&same(l[b],l[p]))b++;if(b<l.length)tag(l[p],b-p,x,y,z+p*TH());p=b}}
 const held=(f,k,w)=>{const old=[EK,EW];EK=temple?VW.tools??VW.set:1;EW=w;try{things(f,OBJ[k]())}finally{[EK,EW]=old}}; // an object in the room, made of what the room is made of
 const chip=(p,v,q,w)=>{const old=[EK,EW];EK=1;EW=Math.max(1,S1/80);things(rx(rz(roomF(p,q),w),w*.7),[lat([[.5,-.5],[1,0],[.4,.8]],4,shine(v).slice(0,3))],{ss:1});[EK,EW]=old};
 const wave=(x,y,z,R2,al,c)=>{const [X,Y]=P(x,y,z);shape(()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7),0,Math.max(.5,5*al),`rgba(${temple?c:'90,20,30'},${al})`)};
@@ -144,8 +144,8 @@ const ACTS={
       for(let k=0;k<6;k++){const u=seg(t,380+k*120,920+k*120);if(u>0&&u<1)push(8,()=>{const w=k*2.3,[A1,B]=P(x+.35*Math.cos(w),y+.35*Math.sin(w),h+u*.9);g.globalAlpha=.5*(1-u);shape(()=>g.arc(A1,B,S1*(.06+.12*u),0,7),'#eafcff',0);g.globalAlpha=1})}}}},
   // a ring of light climbs the gems and each one turns into the next number as it passes
   up(b,v,i){const s=b.slots[i],n=R.run(s),m=s.length-n,nw=v.slots[i].slice(-n),z0=zOf(i)+m*TH(),[x,y]=pos(i);v.slots[i]=v.slots[i].slice(0,m);return {ms:850,draw(t,push){const u=io(seg(t,80,560)),k=u*n,D=depth(x,y);
-      push(D+.02,()=>{for(let j=0;j<n;j++){const w=k-j,p=w>0?Math.max(0,1-(t-80-480*(j/n))/260):0;coin(w>.5?nw[j]:s[m+j],x,y,z0+j*TH()+p*.05,1+.2*p,j<n-1,j>0,j<n-1)}if(u>=1)tag(nw[0],n,x,y,z0);else if(u<=0)tag(s[m],n,x,y,z0)});
-      if(u<1&&t>40)push(D+.04,()=>{const [X,Y]=P(x,y,z0+k*TH()),R2=S1*.56;glow(X,Y,S1*1.1,'255,225,130',.6);g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle=temple?'#fff2b8':'#fbc40f';g.lineWidth=S1*.07;g.stroke()});
+      push(D+.02,()=>{for(let j=0;j<n;j++){const w=k-j,p=w>0?Math.max(0,1-(t-80-480*(j/n))/260):0;coin(w>.5?nw[j]:s[m+j],x,y,z0+j*TH()+p*.05,1+.2*p,j<n-1,j>0,j<n-1)}});
+      if(t<700)push(D+.04,()=>{const [X,Y]=P(x,y,z0+k*TH()),R2=S1*.56,on=seg(t,0,140)*(1-seg(t,540,700));glow(X,Y,S1*1.1,'255,225,130',.6*on);g.globalAlpha=on;g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle=temple?'#fff2b8':'#fbc40f';g.lineWidth=S1*.07;g.stroke();g.globalAlpha=1});
       if(t>520)push(8,()=>{const w=seg(t,520,850);for(let q=0;q<7;q++){const a=q*.9,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z0+n*TH()+w*.7+(q%3)*.1);star(X,Y,S1*.13*(1-w),'#e8ffd8')}})}}},
   // two piles rise, circle each other and land in each other's place
   swap(b,v,i,j){const l0=[b.slots[i],b.slots[j]],p=pos(i),q=pos(j),z1=[zOf(i),zOf(j)],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,R0=Math.hypot(p[0]-mx,p[1]-my),w0=Math.atan2(p[1]-my,p[0]-mx),o={};v.slots[i]=[];v.slots[j]=[];return {ms:960,draw(t,push){const l=io(seg(t,0,220)),e=ei(seg(t,760,920)),u=io(seg(t,170,790)),lift=1.05*(l-e);
@@ -153,9 +153,10 @@ const ACTS={
         if(u>.02&&u<.98)push(depth(X,Y)-.2,()=>{for(let k=1;k<9;k++){const c2=c-k*.1,[A1,B]=P(mx+R0*Math.cos(c2),my+R0*Math.sin(c2),z+.2);g.globalAlpha=.5*(1-k/9);shape(()=>g.arc(A1,B,S1*.1*(1-k/11),0,7),shine(s.at(-1))[0],0);g.globalAlpha=1}})});
       once(o,'a',t>920,()=>thud(3))}}},
   // the pile opens into a turning ring, then drops back one number at a time
-  sort(b,v,i){const s=b.slots[i],rest=s.map((c,j)=>({v:c,j})),l=v.slots[i].map((c,k)=>{let q=rest.findIndex(r2=>r2.v===c);if(q<0)q=rest.findIndex(r2=>!r2.k&&same(r2.v,c));const [m]=rest.splice(Math.max(0,q),1);return m&&{...m,k,to:c}}).filter(Boolean),[x,y]=pos(i),z0=zOf(i),n=l.length;v.slots[i]=[];return {ms:800+n*55,draw(t,push){const D=depth(x,y);
-      for(const q of l){const o=eo(seg(t,q.j*18,320+q.j*18)),e=seg(t,520+q.k*55,740+q.k*55),w=ang+q.j/n*Math.PI*2+io(seg(t,0,1000))*4.4,m=.74*o*(1-io(Math.min(1,e*1.7))),X=x+m*Math.cos(w),Y=y+m*Math.sin(w),up=z0+.95+.05*Math.sin(t/90+q.j),z=e>0?up+(z0+q.k*TH()-up)*ei(e):z0+q.j*TH()+(up-z0-q.j*TH())*o,c=e>0?q.to:q.v;
-        push(D+(m>.1?.5*(m*Math.cos(w-ang)>0?1:-.6):0)+q.k*.001+.01,()=>{coin(c,X,Y,z,1-.22*m,e>=1&&q.k<n-1&&t>740+(q.k+1)*55,0,0);if(e<1&&m>.1)tag(c,1,X,Y,z)})}
+  sort(b,v,i){const s=b.slots[i],rest=s.map((c,j)=>({v:c,j})),l=v.slots[i].map((c,k)=>{let q=rest.findIndex(r2=>r2.v===c);if(q<0)q=rest.findIndex(r2=>!r2.k&&same(r2.v,c));const [m]=rest.splice(Math.max(0,q),1);return m&&{...m,k,to:c}}).filter(Boolean),[x,y]=pos(i),z0=zOf(i),n=l.length,end=v.slots[i];v.slots[i]=[];return {ms:760+n*55,draw(t,push){const D=depth(x,y);
+      v.slots[i]=end.slice(0,l.filter(q=>t>=740+q.k*55).length); // what has landed is an ordinary pile again
+      for(const q of l){if(t>=740+q.k*55)continue;const o=eo(seg(t,q.j*18,320+q.j*18)),e=seg(t,520+q.k*55,740+q.k*55),w=ang+q.j/n*Math.PI*2+io(seg(t,0,1000))*4.4,m=.74*o*(1-io(Math.min(1,e*1.7))),X=x+m*Math.cos(w),Y=y+m*Math.sin(w),up=z0+.95+.05*Math.sin(t/90+q.j),z=e>0?up+(z0+q.k*TH()-up)*ei(e):z0+q.j*TH()+(up-z0-q.j*TH())*o,c=e>0?q.to:q.v;
+        push(D+(m>.1?.5*(m*Math.cos(w-ang)>0?1:-.6):0)+q.k*.001+.01,()=>{coin(c,X,Y,z,1-.22*m,0,0,0)})}
       if(t<700)push(D-.5,()=>glow(...P(x,y,z0+.9),S1*1.2,'150,190,255',.4*seg(t,0,200)*(1-seg(t,500,700))))}}},
   // a rainbow springs over the tray and sinks into its rim
   rainbow(b,v,i){const [x,y]=pos(i);v.rb[i]=0;return {ms:1000,draw(t,push){const D=depth(x,y),a=io(seg(t,0,400))*Math.PI,e=ei(seg(t,560,840));
@@ -164,7 +165,7 @@ const ACTS={
   // three bolts, the pile glows white hot and closes up into the next number
   fuse(b,v,i){const s=b.slots[i],n=R.run(s),m=s.length-n,run=s.slice(m),made=v.slots[i].slice(m),z0=zOf(i)+m*TH(),[x,y]=pos(i),o={};v.slots[i]=v.slots[i].slice(0,m);return {ms:950,draw(t,push){const D=depth(x,y),c=ei(seg(t,400,600)),hot=seg(t,100,560);
       if(t<610)push(D+.02,()=>{const j=t<400?Math.sin(t*.09)*.02*hot:0;run.forEach((q,k)=>coin(q,x+r[0]*j,y+r[1]*j,z0+k*TH()*(1-c*.8),1+.08*c,k<n-1,k>0,k<n-1));glow(...P(x,y,z0+n*TH()*.5),S1*(.7+.8*hot),'255,240,190',.75*hot)});
-      else if(made.length)push(D+.02,()=>{const w=t-610,q=1+.35*Math.exp(-w/90)*Math.cos(w/45);made.forEach((c2,k)=>coin(c2,x,y,z0+k*TH(),q,k<made.length-1,k>0,k<made.length-1));tag(made[0],made.length,x,y,z0)});
+      else if(made.length)push(D+.02,()=>{const w=t-610,q=1+.35*Math.exp(-w/90)*Math.cos(w/45);made.forEach((c2,k)=>coin(c2,x,y,z0+k*TH(),q,k<made.length-1,k>0,k<made.length-1))});
       [[70,-.7],[200,.6],[330,.05]].forEach(([at,e],k)=>{const u=seg(t,at,at+130);if(u<=0||u>=1)return;push(9,()=>{const [X,Y]=P(x,y,z0+n*TH()),X0=X+e*S1*1.4,Y0=Y-S1*2.2,pt=[[X0,Y0]];for(let q=1;q<7;q++)pt.push([X0+(X-X0)*q/7+(rnd(q+k*9)-.5)*S1*.36,Y0+(Y-Y0)*q/7]);pt.push([X,Y]);g.globalAlpha=1-u*u;for(const [w,c2] of [[S1*.15,INK],[S1*.1,'#ffc93c'],[S1*.045,'#fff']]){g.beginPath();pt.forEach((p,q)=>q?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=c2;g.lineWidth=w;g.stroke()}g.globalAlpha=1;glow(X,Y,S1*.9,'255,220,110',.8*(1-u))})});
       once(o,'a',t>610,()=>{thud(4);if(temple&&made.length)burst.push({i,t:act.now,v:face(made[0]),z:z0+2*TH()})})}}},
   // it lands on the pile, the fuse burns down, and the tray is empty
@@ -189,20 +190,26 @@ const ACTS={
       if(sz>.02)push(D+.6,()=>{const f0=ry(roomF([0,0,0]),.55),L=1.7*S0,pv=[0,1,2].map(q=>[x,y,z][q]+f0.X[q]*L),f=rz({...f0,s:sz},Math.PI/2-th);f.o=[0,1,2].map(q=>pv[q]+f.Y[q]*(L-.6*S0));held(f,'axe',Math.max(1.3,S1/52))});
       hits.forEach((w,k)=>{const u=seg(t,w,w+320);if(u>0&&u<1)push(9,()=>{wave(x,y,.05,.4+(k?.8:.35)*eo(u),.7*(1-u),'255,235,190');glow(...P(x,y,.3),S1*(k?1.1:.7)*(1-u*.3),'255,235,170',.6*(1-u))})});
       once(o,'a',t>hits[0],()=>thud(3));once(o,'b',t>hits[1],()=>{thud(6);R.bits(i,cols);jump(i,1.7)})}}},
-  // every gem on the board flies to its own number's tray
-  all(b,v){const go=ALL.filter(i=>v.open[i]&&JSON.stringify(b.slots[i])!==JSON.stringify(v.slots[i])),src=go.flatMap(i=>b.slots[i].map((c,j)=>({v:c,f:i,j,z:zOf(i)+j*TH()}))),l=[],want=go.flatMap(i=>v.slots[i].map((c,k)=>({c,t:i,k,z:zOf(i,v.slots[i].length)+k*TH()})));
-    for(const ok of [(s,w)=>s.f===w.t&&s.v===w.c,(s,w)=>s.v===w.c,(s,w)=>same(s.v,w.c),()=>true])for(const w of want){if(w.d)continue;const q=src.findIndex(s=>ok(s,w));if(q<0)continue;const [s]=src.splice(q,1);w.d=1;l.push({...s,to:w.c,t:w.t,k:w.k,z2:w.z,w:(b.slots[s.f].length-1-s.j)*32+s.f*12})}
-    go.forEach(i=>v.slots[i]=[]);const end=Math.max(0,...l.map(q=>q.w))+620;return {ms:end+60,draw(t,push){for(const q of l){const u=io(seg(t,q.w,q.w+600)),a=pos(q.f),c=pos(q.t),X=a[0]+(c[0]-a[0])*u,Y=a[1]+(c[1]-a[1])*u,z=q.z*(1-u)+q.z2*u+Math.sin(u*Math.PI)*(q.f!==q.t?1.15:.35);
-      push(depth(X,Y)+(u>0&&u<1?.7:.01)+q.k*.001*u+q.j*.001*(1-u),()=>{const cov=u>=1?l.some(p=>p.t===q.t&&p.k===q.k+1&&t>p.w+600):u<=0&&l.some(p=>p.f===q.f&&p.j===q.j+1&&t<p.w),c2=u>.5?q.to:q.v;coin(c2,X,Y,z,1,cov,0,0);if(u>0&&u<1)tag(c2,1,X,Y,z)})}}}}};
+  // every gem that isn't in its place yet flies to its own number's tray. They leave a pile from the top and land in one from the bottom,
+  // and lie in the ordinary pile until they leave and from the moment they land: nothing jumps when the act is over
+  all(b,v){const go=ALL.filter(i=>v.open[i]&&JSON.stringify(b.slots[i])!==JSON.stringify(v.slots[i])),end=v.slots.slice(),l=[],stay={},gap=Math.min(12,100/go.length);
+    for(const i of go){let k=0;while(k<end[i].length&&b.slots[i][k]===end[i][k])k++;stay[i]=k}
+    const src=go.flatMap((i,n)=>b.slots[i].map((c,j)=>({v:c,f:i,j,z:zOf(i)+j*TH(),w:(b.slots[i].length-1-j)*30+n*gap})).slice(stay[i])).sort((p,q)=>p.w-q.w),want=go.flatMap(i=>end[i].map((c,k)=>({c,t:i,k,z:zOf(i,end[i].length)+k*TH()})).slice(stay[i]));
+    for(const ok of [(s,w)=>s.v===w.c,(s,w)=>same(s.v,w.c),()=>true])for(const w of want){if(w.d)continue;const q=src.findIndex(s=>ok(s,w));if(q<0)continue;const [s]=src.splice(q,1);w.d=1;l.push({...s,to:w.c,t:w.t,k:w.k,z2:w.z})}
+    for(const i of go){let last=0;for(const q of l.filter(q=>q.t===i).sort((p,q)=>p.k-q.k))last=q.e=Math.max(q.w+580,last+34)}
+    const all=Math.max(1,...l.map(q=>q.e)),fast=Math.max(1,all/1040);return {ms:all/fast+30,draw(t0,push){const t=t0*fast;
+      for(const i of go){const down=l.filter(q=>q.t===i&&t>=q.e).length,left=l.filter(q=>q.f===i&&t<q.w).length;v.slots[i]=down?end[i].slice(0,stay[i]+down):b.slots[i].slice(0,stay[i]+left)}
+      for(const q of l){if(t<q.w||t>=q.e)continue;const u=io((t-q.w)/(q.e-q.w)),a=pos(q.f),c=pos(q.t),X=a[0]+(c[0]-a[0])*u,Y=a[1]+(c[1]-a[1])*u,z=q.z*(1-u)+q.z2*u+Math.sin(u*Math.PI)*(q.f!==q.t?1.15:.35);
+        push(depth(X,Y)+.02+.7*Math.min(1,6*u*(1-u))+q.k*.001*u+q.j*.001*(1-u),()=>coin(u>.5?q.to:q.v,X,Y,z,1,0,0,0))}}}}};
 const copy=v=>({...v,slots:v.slots.map(s=>s.slice()),rb:v.rb.slice(),ice:v.ice.slice(),fire:v.fire.slice()});
 const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},
   view:v=>act?act.v:v,busy:()=>!!act,at(t){frozenAt=t},
-  extra(items,now){if(!act)return;sync();act.now=now;act.p+=act.l?Math.min(60,now-act.l):0;act.l=now;const t=frozenAt??act.p;if(t>=act.ms){act=null;R.go();return}act.draw(t,(q,f)=>items.push([q,f]))}}
+  extra(items,now){if(!act)return;sync();act.now=now;act.p+=act.l?Math.min(60,now-act.l):0;act.l=now;const t=frozenAt??act.p;act.draw(Math.min(t,act.ms),(q,f)=>items.push([q,f]));if(t>=act.ms){act=null;R.go()}}} // the last picture is still the act's: without it the coins were gone for one frame
 };

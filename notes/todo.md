@@ -3,6 +3,7 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
+- [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
 - [ ] **Spikes and the Thorn**, dev (Dec 27). Menu → Modes → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
   - Can you tell which corners are up, also at the back behind a full pile?
   - Do you plan for the next deal, or just wait for the spikes to go down?

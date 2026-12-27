@@ -450,3 +450,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **No peeking, level 1 once** (Dec 27 2026, Matt): tapping a face-down coin showed its number for 1.5 s, which took the point out of them; peeking is gone in every mode. Level 1 only teaches, so whoever has finished it starts at level 2, with two deals' worth of coins on six trays. Bundles stay out of the campaign: only Sandbox and the level builder have them.
 
 **Shipped** (Dec 27 2026, third time): no peeking, level 1 once. The Thorn stays dev only (`DEVBOSS`): Matt hasn't tried it yet.
+
+**Animations, a once-over** (Dec 27 2026, Matt: the trays that turn black feel off, the others dip but don't dim; Sort all glitches as the coins settle): a blocked tray now sinks twice as deep into a real pit and shades over 0.2 s; the old floor was swapped for a black square in one frame. Sort all landed coins out of order and drew one frame without any coins at the end of its act (every item's act did). Also smoothed: coins put back down (they snapped), swapping picked piles, dealt coins, obstacles coming and going, the light of +1, the dark spot under a pile (it came before the coins did).

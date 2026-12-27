@@ -54,7 +54,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - `room.js` never changes `S`. `render()` hands it a snapshot (`showRoom()`), and moves, merges and items have one-line hooks (`ROOM.moved`, `.thrown`, `.act`…).
 - The flat board is still in the page, unseen, for screen readers and all animation timing. An animation made only for the flat board doesn't show in the room.
 - Two looks, `PLAIN` and `TEMPLE`: a new tray or obstacle needs a drawing in both. Six rooms in the temple look (`ROOMAT` says which chapter is where, `PAPERS` holds each background colour); coins, trays, obstacles and padlocks are the same in all six.
-- Walls and floor are kept pictures: anything new that changes the floor must go in the key in `scene()`.
+- Walls and floor are kept pictures: anything new that changes the floor must go in the key in `scene()`. Sunk trays aren't in them: `pit()` draws those, `pile()` puts the shade on, `sag(i)` = how far tray i is from its usual height.
 - **Never cover a coin's number.** **A special tray replaces its floor tile** (Matt, Dec 27): flat, no height, nothing sticks up. Only the Magnet lies on top of its tile (`ebOf()`), its poles towards an outside edge you can see at the start (`poles()`). Its picture is painted in the four corners the pile leaves free (`slate()`, `corners()`, `signs()`), the same drawing in both looks. At the edge of the board it takes over the block's side too, thicker than the stone (`RIMS`, `skirt()`): a new special tray needs a side there. **What lies on the floor stays put when the room turns** (Matt, Dec 27): Magnet, Snake's head, corner pictures, padlocks, trap signs (`pinned()`, `lying()`). Only numbers and number signs keep facing you. The merge count sits between two piles (`count()`), slime leaves the middle of the pile free.
 - **Keys** lie as you see the room, also after a turn (`spotOf()`): Q left corner, E back, C right, Z front, S middle; QWE, ASD and ZXC are straight rows.
 - **A full tray** has one light round its base (`full()`); a tray with room shows nothing. The top block has no side number.
@@ -73,8 +73,9 @@ Plain words for someone who has never played a game like this: short sentences, 
 ## What Matt has settled
 - **Clean**: few words, focus on the board, sheets that fit the screen (320 × 568) without scrolling. New sheets follow the shop: pictures in a grid, one panel of words.
 - **Trays are their own sign**: shape shows the rule. No badges, no printed names, no extra marks. Black = obstacle, colour = help, red = needs you now, yellow = this one.
-- A tray you can't use dips; never mark it by changing its colour. It gives too much away.
-- Selecting lifts only the picked coins. No outlines, no dimming.
+- A tray you can't use sinks into a pit and goes into the shade, coins and all, every kind the same way (Matt, Dec 27). No other mark on it.
+- Selecting lifts only the picked coins. No outlines.
+- **Nothing jumps**: what appears, goes or changes height does so over a few frames. An item's act leaves the ordinary piles in place as its coins land (`v.slots` in `ACTS`), so the end of the act can't be seen.
 - Animations act out the rule and never block play (`hold()`, `hurry()`). Honour reduced motion.
 - Harder means more numbers to juggle, never bigger goals. Don't name or offer builds.
 - Offers in the shop stay random; no guaranteed answer before a boss.
