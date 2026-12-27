@@ -422,3 +422,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 - Matt on the Frost: good, but the background more abstract than a scene (the turning gears in the Machine are the measure; the aurora may stay). Mountains out, snowflakes in; then the other 13 rooms, all with a pattern behind them. 3.7 to 4.8 ms a frame on the Mac, like the Frost.
 - Only frost, moss and spider silk also get on the trays: honey or slime on every tray would look like Sticky. The curtain, station, mirrors and tent hang nothing else on their walls.
 - The sun on the wall is gone, in every room (Matt: a weird graphic that stands out). That wall is bare; idol, door and painting stay.
+- **Keys turned by one** (Dec 26, Matt: Q should be the corner, not A): Q left corner, E back, C right, Z front. QWE, ASD and ZXC are now straight rows of trays; before, the corners were W, A, D and X.
+- The Trickster's stage, the Conductor's station and the Jester's circus tent felt goofy (Matt); he likes the other eleven. Now moon phases, copper pipes and loose diamonds.

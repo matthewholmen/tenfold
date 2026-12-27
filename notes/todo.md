@@ -52,7 +52,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
 - [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). All 14 are built, *Dec 26, dev*. Play them and note: which one is too busy, too dull or hard to read? On a real phone: is it smooth?
 - [ ] Take the old flat modes out of this project's menu and code.
-- [ ] Keyboard directions still don't make sense. Parked: mobile first.
+- [ ] Keyboard directions: turned by one key on Dec 26 (Q = left corner). See if they make sense now.
 
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.

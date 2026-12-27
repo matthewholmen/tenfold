@@ -1,5 +1,5 @@
 # The room is the boss (Dec 26 2026)
-Matt: no literal boss; floor, walls, trays and obstacles all turn into it. Legibility first. Names aren't set in stone. Backgrounds are patterns, not scenes. All built in `dev/bossrooms.js`; looks only, no rule changed.
+Matt: no literal boss; floor, walls, trays and obstacles all turn into it. Legibility first. Names aren't set in stone. Backgrounds are patterns, not scenes. The rooms are one set: **one material and one shape each**, no places (stage, station, circus) and no props: those felt goofy. All built in `dev/bossrooms.js`; looks only, no rule changed.
 
 What every boss room keeps: the coins' colours and numbers, the shape of each tray, black = obstacle.
 
@@ -10,12 +10,12 @@ What every boss room keeps: the coins' colours and numbers, the shape of each tr
 | **Beekeeper** | Honeycomb walls, honey dripping everywhere (plus the bees and the hive) | Large glowing cells |
 | **Mason** | Half-built brick with scaffolding | Giant bricks sliding past |
 | **Vise** | Riveted steel with warning stripes, jaws on top | Two toothed jaws, closing slowly |
-| **Trickster** | A stage: red curtains, gold fringe | Diamonds and two moving spotlights |
-| **Conductor** | A tiled station on a wooden trestle | A map of its lines, trains running |
+| **Trickster** | Dark stone with the phases of the moon, smoke below, pale fire | Eclipses: a dark disc sliding over a pale one |
+| **Conductor** | Copper pipes, some gone green; copper lines in the floor run the way the fences do | Wide bands that bend together |
 | **Tollkeeper** | A border post: barriers, red lamps flashing | Wide barrier stripes |
 | **Twins** | A hall of mirrors, glass shards below | A slow kaleidoscope |
 | **Rot** | Moss, mushrooms, roots | Growth rings, breathing |
 | **Turnstile** | A machine full of slime; arrows show where the sticky line goes | Large turning arrows |
 | **Checkerboard** | A chessboard; dark squares odd, light squares even | A tilted chessboard |
 | **Weaver** | Webs on walls and floor, hanging threads | Two huge webs |
-| **Jester** | A striped tent with flags and running bulbs | Turning sunrays |
+| **Jester** | Diamonds in dark stone, thrown about; every floor diamond turned its own way | Large diamonds, turning |

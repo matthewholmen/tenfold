@@ -31,8 +31,8 @@ let W=0,H=0,S1=60,ox=0,oy=0,ang=Math.PI/4,d=[0,0],r=[0,0];
 const aim=()=>{d=[Math.cos(ang),Math.sin(ang)];r=[-d[1],d[0]]};
 const P=(x,y,z)=>[ox+(x*r[0]+y*r[1])*S1,oy+(x*d[0]+y*d[1])*S1*KY-z*S1*KZ];
 const depth=(x,y)=>x*d[0]+y*d[1];
-// where tray i lies as you see it (after a turn that's still going on): 0–8 = QWE / ASD / ZXC, so W is the back corner, S the middle, X the front corner
-const spotOf=i=>{const a=Math.round((turnTo??ang)/(Math.PI/2)-.5)*Math.PI/2+Math.PI/4,[x,y]=pos(i),c=Math.cos(a),s=Math.sin(a),n=v=>Math.sign(Math.round(v*2/GAP));return (n(x*c+y*s)+1)*3+n(-x*s+y*c)+1};
+// where tray i lies as you see it (after a turn that's still going on): 0–8 = QWE / ASD / ZXC, each a straight row of trays: Q the left corner, E the back, C the right, Z the front, S the middle
+const spotOf=i=>{const a=Math.round((turnTo??ang)/(Math.PI/2)-.5)*Math.PI/2+Math.PI/4,[x,y]=pos(i),c=Math.cos(a),s=Math.sin(a),n=v=>Math.sign(Math.round(v*2/GAP));return [1,2,5,0,4,8,3,6,7][(n(x*c+y*s)+1)*3+n(-x*s+y*c)+1]};
 const ink=(w=1.5)=>{g.strokeStyle=INK;g.lineWidth=w*LW;g.stroke()};
 const poly=(pts,fill,w=1.5)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(w)ink(w)};
 // draw in the plane through o with axes u and v, in tiles; lines keep their width

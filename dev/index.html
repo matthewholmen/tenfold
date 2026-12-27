@@ -32,9 +32,9 @@ const ROOMAT=[0,0,0,1,1,1,1,2,2,2,3,3,4,4], RUNROOMAT=[0,0,1,1,2,2,3,4], PLAINRO
 // The room is the boss (Dec 26 2026, dev/bossrooms.js): during the fight its room takes over. set = its number there, paper = the page's colour, tint = what
 // sheets and buttons lean to, tools = the room whose items it borrows (else the one you're in)
 const MOOD={frost:{set:7,paper:'#10263d',tint:'#4f9fd8',tools:2},miser:{set:8,paper:'#25180b',tint:'#c08a35'},bees:{set:9,paper:'#2c1a08',tint:'#c98a2a'},mason:{set:10,paper:'#2c1515',tint:'#c0705a'},
-  vise:{set:11,paper:'#141a26',tint:'#7288ac'},trick:{set:12,paper:'#230a26',tint:'#b0509a'},conductor:{set:13,paper:'#122024',tint:'#5f979a'},toll:{set:14,paper:'#1f1228',tint:'#9a6ab8'},
+  vise:{set:11,paper:'#141a26',tint:'#7288ac'},trick:{set:12,paper:'#15101f',tint:'#8478a4'},conductor:{set:13,paper:'#0f1f1d',tint:'#62998c'},toll:{set:14,paper:'#1f1228',tint:'#9a6ab8'},
   twins:{set:15,paper:'#181338',tint:'#8474dc'},rot:{set:16,paper:'#1a1f0d',tint:'#8ca045'},turnstile:{set:17,paper:'#0f1d18',tint:'#5a9a74'},checker:{set:18,paper:'#1f1229',tint:'#9a72b4'},
-  weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#2a0e26',tint:'#c0558f'}};let mood='';
+  weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#210f1b',tint:'#a65a72'}};let mood='';
 const roomAt=(k,run)=>run?RUNROOMAT[Math.min(k,RUNROOMAT.length-1)]:ROOMAT[k]??5;
 let room=0;try{const run=JSON.parse(localStorage.getItem(PFX+'cfg')||'null')?.mode==='run',d=JSON.parse(localStorage.getItem(PFX+(run?'runsave':'v3'))||'null');if(d?.cp===(run?2:1)&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0),run)}catch(e){} // before the first paint
 const isDark=()=>skin||(look?look==='dark':DARKMQ.matches);
@@ -2213,7 +2213,7 @@ function applyCfg(){
 // the key legend under the board (mouse and trackpad only): no "Space deals" while the board can't deal (the campaign's first level)
 function keysText(){
   const first=C.camp&&S&&S.level===1; // no deals and no shop on the campaign's first level
-  $('keys').textContent=[roomOn()?COLS===3&&ROWS===3?'Keys lie like the trays: W back, S middle, X front':'':`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].filter(Boolean).join(' · ')}
+  $('keys').textContent=[roomOn()?COLS===3&&ROWS===3?'Keys lie like the trays: Q left, E back, C right, Z front':'':`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].filter(Boolean).join(' · ')}
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
 const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
@@ -3809,7 +3809,7 @@ addEventListener('keydown',e=>{
   if(S.drs&&atDoor()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const j=e.key==='ArrowLeft'?0:1;if(dsel!==j)pickDoor(j);return}
   if(roomOn()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();return ROOM.turn(e.key==='ArrowLeft'?1:-1)}
   if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();deal();return}
-  let k=KEYS.indexOf(e.key.toLowerCase());if(k>=0&&roomOn()&&(k=ROOM.trayAt(k))<0)return; // in the room the keys lie as you see it: W back, S middle, X front
+  let k=KEYS.indexOf(e.key.toLowerCase());if(k>=0&&roomOn()&&(k=ROOM.trayAt(k))<0)return; // in the room the keys lie as you see it: Q left, E back, C right, Z front
   if(k>=0&&!e.repeat){e.preventDefault();tap(k,null)}
 });
 
