@@ -132,11 +132,19 @@ function block(x,y,z,h){
   const n=h.b||h.next!==undefined?0:h.lv;
   slab(x,y,.46,.46,z,z+TB,temple?TC.dark:C.dark,(f,w,q)=>{const m=n?w*.26:w/2;trapSign(f,h.t,m,q/2,q*.92,temple?'#ffb02e':'#f4efe3',S1*.036);for(let k=0;k<n;k++)f.dot(w*.68+(k-(n-1)/2)*Math.min(.13,.46/n),q/2,.034,temple?'#ffb02e':'#f4efe3',0)});
   plane([x,y,z+TB],[r[0],r[1],0],[-d[0],-d[1],0],f=>trapSign(f,h.t,0,0,.6,temple?'#ffb02e':'#f4efe3',S1*.06))} // and on top, under the coins, turned to you
+// the Gate (Dec 27 2026, Matt): red rings spread out from the pile while it waits for this deal's first move, then it goes quiet. u = 1 waiting, 0 used;
+// GM = half its block, a bit wider than the others so the rings show. gt[i] = u on its way there, gu = that of the tray being drawn
+const GM=.53,gt=[];let gu=null;
+function beat(x,y,z,m,u){
+  const now=still.matches?0:performance.now()/1000,box=()=>[[-m,-m],[m,-m],[m,m],[-m,m]].map(([p,q])=>P(x+p,y+q,z)),edge=()=>{box().forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath()};
+  if(u>.02){g.save();g.beginPath();edge();g.clip();floorPlane(x,y,z,f=>{for(let k=0;k<3;k++){const v=still.matches?(k+.5)/3:(now*.55+k/3)%1;f.path(()=>g.arc(0,0,.38+.4*v,0,7),0,S1*.075*(1-v*.5),`rgba(255,70,60,${u*(1-v*.75)})`)}});g.restore()}
+  if(u<.98)floorPlane(x,y,z,f=>f.path(()=>g.arc(0,0,.44,0,7),0,2.5,`rgba(150,110,140,${.8*(1-u)})`));
+  g.beginPath();edge();ink();if(temple&&u>.02){const [X,Y]=P(x,y,z);glow(X,Y,S1*.95,'255,50,50',.3*u)}}
 // draws the base; returns how high the coins start
 function stand(e,h,x,y,z,n){
   if(e){(BASE[e]||BASE.bank)(x,y,z);z+=EB}
   if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}
-  slab(x,y,.46,.46,z,z+HB,C.dark,h.b||h.next!==undefined?null:pips(h.lv));z+=HB;const up=lift0(h,n);
+  const m=h.t==='gate'&&!e?GM:.46;slab(x,y,m,m,z,z+HB,C.dark,h.b||h.next!==undefined?null:pips(h.lv));z+=HB;if(h.t==='gate')beat(x,y,z,m,gu??(h.n?1:0));const up=lift0(h,n);
   if(h.t==='narrow'||h.t==='shrink')drum(x,y,z,up);
   if(h.t==='sticky')slab(x,y,.45,.45,z,z+.3,C.honey,(f,w,q,tone)=>f.path(()=>{g.moveTo(0,q);g.lineTo(0,.17);g.bezierCurveTo(.05,.08,.13,.08,.17,.18);g.bezierCurveTo(.22,.24,.28,.22,.32,.12);g.bezierCurveTo(.36,.02,.46,.02,.5,.13);g.bezierCurveTo(.54,.25,.62,.22,.67,.17);g.bezierCurveTo(.73,.1,.82,.1,w,.19);g.lineTo(w,q)},tone(['','#ffd968','#e0a020']),.9));
   if(h.t==='lode')shoe(x,y,z,.14,C.dark,h.n?C.red:C.white);
@@ -150,7 +158,6 @@ function around(i,h,x,y,z,top){
   if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall',X=a?x:x+s*.45,Y=a?y+s*.45:y;l.push([X,Y,()=>slab(X,Y,a?.46:.035,a?.035:.46,z,z+.42,C.dark,(f,w,q)=>{if(w>.5)arrow2(f,w,q)})])}
   if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45;
     l.push([X,Y,()=>{g.globalAlpha=.62;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.45,C.glass,(f,w,q)=>{if(w>.5){f.line(.18,q-.5,.42,q-.16,2);f.line(.3,q-.52,.5,q-.24,2)}});g.globalAlpha=1}])}
-  if(t==='gate'){const c=h.n?C.red:C.beige,H=z+.5+1.65*hk;for(const s of [-1,1])l.push([x+s*.43,y,()=>slab(x+s*.43,y,.035,.09,z,H,c)]);l.push([x,y,()=>slab(x,y,.465,.09,H,H+.13,c),1])}
   return l}
 // a number sign on a post at the back corner, always facing you, always just above the pile
 function sign(h,x,y,z,top){
@@ -318,7 +325,7 @@ const TEMPLE={
   stand(e,h,x,y,z,n){
     if(e){(BASE[e]||BASE.bank)(x,y,z);z+=EB}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}
-    slab(x,y,.46,.46,z,z+HB,TC.dark,h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB;const up=lift0(h,n);
+    const m=h.t==='gate'&&!e?GM:.46;slab(x,y,m,m,z,z+HB,TC.dark,h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB;if(h.t==='gate')beat(x,y,z,m,gu??(h.n?1:0));const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){prism(x,y,z,z+up,R,['#5a4a66','#43344f','#271b33','#7d6b8c']);const [X,Y]=P(x,y,z+up/2),q=Math.min(up*S1*.3,S1*.15),yy=Y+R*S1*KY;if(q>S1*.07)skull(X,yy,q)}
     if(h.t==='sticky'){slab(x,y,.45,.45,z,z+.3,TC.honey,(f,w,q,tone)=>{f.path(()=>{g.moveTo(0,q);g.lineTo(0,.15);g.bezierCurveTo(.05,.03,.13,.03,.17,.16);g.bezierCurveTo(.22,.24,.28,.22,.32,.1);g.bezierCurveTo(.36,.0,.46,.0,.5,.12);g.bezierCurveTo(.54,.25,.62,.22,.67,.15);g.bezierCurveTo(.73,.05,.82,.05,w,.19);g.lineTo(w,q)},tone(['',TC.honey[0],TC.honey[3]||'#74c02e']),1.1);f.dot(.4,.17,.03,HL(),1);f.dot(.75,.21,.022,HL(),1)},bees()&&(f=>combs(f)));
       for(let k=0;k<3;k++){const u=still.matches?.6:(tm*.45+k*.37)%1,a=k*2.1+.6,[X,Y]=P(x+.41*Math.cos(a),y+.41*Math.sin(a),z+.3);shape(()=>g.arc(X,Y-u*S1*.03,S1*.05*u,0,7),HL(),1)}const [X,Y]=P(x+d[0]*.4,y+d[1]*.4,z+.15);glow(X,Y,S1*.7,bees()?'255,190,40':'120,240,40',.18)}
@@ -333,8 +340,6 @@ const TEMPLE={
       slab(X,Y,a?.46:.04,a?.04:.46,z,z+.35,W1,(f,w,q)=>{if(w<.5)return;f.rect(.05,.04,w-.1,q-.08,'#2a1a35',1);g.save();f.path(()=>{const b=.12,m=w/2,yy=q/2;g.moveTo(m-.33,yy);g.lineTo(m-.18,yy+b);g.lineTo(m-.18,yy+.045);g.lineTo(m+.18,yy+.045);g.lineTo(m+.18,yy+b);g.lineTo(m+.33,yy);g.lineTo(m+.18,yy-b);g.lineTo(m+.18,yy-.045);g.lineTo(m-.18,yy-.045);g.lineTo(m-.18,yy-b);g.closePath()},'#ffc93c',0);g.restore()})}])}
     if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45;
       l.push([X,Y,()=>{g.globalAlpha=.42;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,TC.glass);g.globalAlpha=1;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,null,(f,w,q)=>{if(w<.5)return;f.rect(.04,.04,w-.08,q-.08,0,5.5);f.rect(.04,.04,w-.08,q-.08,0,3,'#ffc93c');for(let k=0;k<2;k++){const u=still.matches?.4+k*.3:(tm*.25+k*.5)%1;f.path(()=>g.ellipse(w/2,q/2,.36*u,.58*u,0,0,7),0,1.8,`rgba(225,255,250,${1-u})`)}})}])}
-    if(t==='gate'){const c=h.n?TC.red:W1,H=z+.5+1.65*hk;for(const s of [-1,1])l.push([x+s*.43,y,()=>slab(x+s*.43,y,.04,.09,z,H,c,(f,w,q)=>{for(let k=.2;k<q;k+=.24)f.line(0,k,w,k,1)})]);
-      l.push([x,y,()=>{slab(x,y,.5,.11,H,H+.15,h.n?TC.yellow:W1);const [X,Y]=P(x,y,H+.1);skull(X,Y,S1*.17,h.n?'#ff3b2f':'')},1])}
     return l},
   sign(h,x,y,z,top){const s=h.t==='even'?'2 4 6':h.t==='odd'?'1 3 5':`1–${h.v}`,bx=x-d[0]*.62,by=y-d[1]*.62,Z=Math.max(z+.4,top-.08),[X,Y]=P(bx,by,Z),[,Y0]=P(bx,by,z-HB),w=S1*(s.length>3?.74:.5),q=S1*.29,dk=h.t==='odd',lo=h.t==='low';
     g.lineCap='butt';shape(()=>{g.moveTo(X,Y0);g.lineTo(X,Y)},0,8,INK);shape(()=>{g.moveTo(X,Y0);g.lineTo(X,Y)},0,4.5,'#a8683a');g.lineCap='round';
@@ -459,8 +464,8 @@ function pile(i,now){
   if(h&&['even','odd','low'].includes(h.t))A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   const brim=s.caps?.[i]&&n>=s.caps[i]&&down>-.05;if(brim&&!s.ench[i])full(x,y);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
-  const zs=A.stand(s.ench[i],h,x,y,down,n);if(brim&&s.ench[i])full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
-  if(worn()){if(h&&h.t!=='lode'&&!h.trap&&h.t!=='plinth')BR.trim(SG,x,y,.46,.46,foot+down,.06,i+9)}const z0=oz!=null?pool(x,y,zs,oz):zs,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
+  gu=h?.t==='gate'?gt[i]??null:null;const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;if(brim&&s.ench[i])full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
+  if(worn()){if(h&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=h.t==='gate'&&!s.ench[i]?GM:.46;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=oz!=null?pool(x,y,zs,oz):zs,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());
   let slide=0;if(feed[i]){const t=(now-feed[i].t)/320;if(t<1)slide=feed[i].k*T*hk*(1-t)**2;else delete feed[i]}
@@ -532,13 +537,14 @@ function tick(now){
   const want=VW.held>=0?1:0;if(lift!==want){lift=ease(lift,want,45,.02);if(lift!==want)more=true}
   const wk=low?.22:1;if(hk!==wk){hk=ease(hk,wk,70,.004);if(hk!==wk)more=true}
   for(const i of ALL){const w=VW.down[i]?1:0;if(sink[i]!==w){sink[i]=ease(sink[i],w,60,.02);if(sink[i]!==w)more=true}}
+  for(const i of ALL){const h=VW.hz[i];if(h?.t!=='gate'){delete gt[i];continue}const w=h.n?1:0;if((gt[i]??=w)!==w){gt[i]=ease(gt[i],w,130,.01);if(gt[i]!==w)more=true}}
   if(VW.base2)VW.base2.forEach((b,i)=>{if(!b)return;rz[i]=ease(rz[i]??b.h,b.h,90,.004);if(rz[i]!==b.h)more=true});else rz.length=0;
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   draw(now);
   if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length)go();
-  else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
+  else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-function size(){const top=walls?HIGH:1.85; // without walls: just room for a gate at the back
+function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
   const w=(NX+NY)*GAP/Math.SQRT2,all=w*KY+(top+.2)*KZ;S1=Math.min((W-12)/w,(H-8)/all,130);ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
 function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;go()}
@@ -829,7 +835,7 @@ return {
   // one special tray or obstacle, for the Guide, the shop and the item slots
   picture(k,ench){const id=k+(ench?'!':'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=104*q;
     aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;ox=55;oy=ench?68:78;ang=Math.PI/4;aim();tm=.4;const e=ench?k:'',h=ench||k==='ice'?null:{t:k,b:1,lv:0,d:0,n:k==='shrink'?2:1,v:3,...(a.traps(k)?{trap:1}:{})};
-      if(k==='gate'||k==='mirror'){S1=40;oy=88}
+      if(k==='mirror'){S1=40;oy=88}
       const n=h?.trap?0:k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=h?HB:0,z=(e?EB:0)+foot+(h?lift0(h,n):0);
       if(h&&['even','odd','low'].includes(k))A.sign(h,0,0,foot,z+n*T);A.stand(e,h,0,0,0,n);const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());
       for(let j=0;j<n;j++)A.coin(2,0,0,z+j*T,1,j<n-1,j>0,j<n-1);p.filter(a=>a[3]||depth(a[0],a[1])>=-.01).forEach(a=>a[2]());if(k==='ice')A.iceBlock(0,0,0,.8,3)});
