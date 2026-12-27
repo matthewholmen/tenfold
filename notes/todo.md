@@ -38,6 +38,14 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Shop: only the item you tap is selected. *Dec 26, dev.*
 - [x] New thumbnail: icon and link preview in the descent's look. *Dec 26, dev; the live icon waits for the descent to ship.*
 
+## From the fourth Dec 26 notes ([notes-dec26d.md](notes-dec26d.md))
+- [x] Pickaxe, horseshoe magnet, padlocks, clearer Sticky, keys that follow the room. *Built Dec 26, dev.* Then note: is the Pickaxe too strong on a boss?
+- [ ] Split off the flat game. *Claude:* freeze a copy as its own project, then take the old modes out here, after the descent ships. Open: does the level builder move out too?
+- [ ] Element and rarity coins, as a small sketch with one recipe.
+- [ ] Forge and a Snake as opposites, Echo out; a Trapdoor tray. Sim first.
+- [ ] Bomb coin back in the shop, then Drill and Magnet coins.
+- [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
+
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.
 - **Harder means more numbers to juggle, never bigger goals** (Dec 23). The fun is the puzzle, not more merges.

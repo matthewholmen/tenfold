@@ -645,7 +645,7 @@ const ITEMS={hammer:['Smash','Tap a tray to smash the matching coins on top'],up
   torch:['Thaw','Tap a frozen tray to thaw it'],rainbow:['Rainbow',`Tap a tray. For ${RBN} moves it takes any coin`],
   down:['−1','Tap a tray: its top coins go down by one'],swap:['Swap','Tap two trays to swap their coins'],
   sort:['Sort','Tap a tray to group its coins by number'],siphon:['Gather','Tap a tray: matching coins on top of other trays jump onto it'],
-  all:['Sort all','Tap any tray to sort the whole board'],off:['Off switch','Tap a tray to turn its obstacle off'],
+  all:['Sort all','Tap any tray to sort the whole board'],off:['Off switch','Tap a tray to turn its obstacle off'],axe:['Pickaxe','Tap a tray to break its obstacle for good'],
   fuse:['Fuse','Tap a tray with 7+ matching coins on top to merge them now'],dyna:['Dynamite','Tap a tray to empty it'],
   forecast:['Forecast',''],hold:['Hold',''],rewind:['Rewind','']};
 const ITEMKEYS=Object.keys(ITEMS);
@@ -758,12 +758,18 @@ function turnOff(i){S.off[i]={n:OFFN,h:S.hz[i],ice:S.ice[i]};S.hz[i]=null;S.ice[
 function offEnd(i){const {h,ice}=S.off[i];S.off[i]=null;S.ice[i]=ice;if(h){S.hz[i]=h;if(h.t==='sticky')h.n=0;if(h.t==='gate')h.n=1;h.d=0} // coins on a Sticky tray start loose
   if(h||ice)back.push({i,t:ice?'ice':h.t})}
 const offTick=()=>{for(const i of open()){const o=S.off[i];if(o&&o.n>0&&!--o.n){if(primed(i))o.n=-1;else offEnd(i)}}};
-// would the Off switch get a stuck board going again?
-const offHelps=()=>{if(!(S.items.off>0))return false;const it=S.items;
-  for(const i of open()){if(!canOff(i))continue;const h=S.hz[i], ice=S.ice[i];S.items={...it,off:0};turnOff(i);const ok=!isOver();S.off[i]=null;S.hz[i]=h;S.ice[i]=ice;S.items=it;if(ok)return true}
+// The Pickaxe (rare item, Dec 26 2026): the obstacle or ice is gone for good, a boss's or a switched-off one too. S.clr[i] = a boss's layout, the Frost and a
+// custom level's dealer leave this tray alone until the fight is over
+const canBreak=i=>i!==TR&&isOpen(i)&&(!!S.hz[i]||frozen(i)||!!S.off[i]);
+function breakObs(i){S.hz[i]=null;S.ice[i]=0;S.off[i]=null;if(bossOf(S.level)||C.lvl)S.clr[i]=1}
+// would the Off switch or the Pickaxe get a stuck board going again?
+const offHelps=()=>{const it=S.items;
+  for(const [k,can,use] of [['off',canOff,turnOff],['axe',canBreak,breakObs]])if(it[k]>0)for(const i of open()){if(!can(i))continue;
+    const h=S.hz[i], ice=S.ice[i], o=S.off[i], c=S.clr[i];S.items={...it,off:0,axe:0};use(i);const ok=!isOver();S.off[i]=o;S.hz[i]=h;S.ice[i]=ice;S.clr[i]=c;S.items=it;if(ok)return true}
   return false};
 function bossSet(d){
   const b=bossOf(S.level), m=b&&BOSS[b][3]?BOSS[b][3](d):{};
+  for(const i of open())if(S.clr[i])delete m[i]; // broken with the Pickaxe
   if(C.run)for(const i of open())if(S.tt[i]){const h=S.th[i], t=m[i];delete m[i]; // under a special tray it waits
     if(t){if(!h?.b||h.t!==t)S.th[i]={t,b:1,lv:0,n:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0}}else if(h?.b)S.th[i]=null}
   for(const i of open()){const o=S.off[i], h=o?.h, t=m[i];if(!o)continue;delete m[i]; // switched off: it waits
@@ -792,7 +798,7 @@ const CHAPS=[
   CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],10),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:3,echo:4,magnet:5,spring:6};
-const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
+const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
   lucky:1,wild:2,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
 const chIdx=l=>Math.floor((l-1)/CHL), lvIn=l=>(l-1)%CHL;
@@ -842,7 +848,7 @@ function doorWin(b,not){
   if(C.run&&h<2&&!traysFull())l.push(...(h?['tr_echo','tr_forge']:['tr_gold','tr_safe','tr_magnet']));
   if(!h&&room)l.push(...Object.keys(SHOP).filter(k=>SHOP[k][0]==='Item'&&!RARE[k]&&shopOk(k)).sort(()=>rng()-.5).slice(0,2));
   if((h===2||h&&!C.run)&&S.charms.length<3)l.push(...Object.keys(SHOP).filter(k=>SHOP[k][0]==='Charm'&&shopOk(k)));
-  if(h===2&&!C.run&&room&&!S.items.all&&shopOk('all'))l.push('all');
+  if(h===2&&!C.run&&room)l.push(...Object.keys(RARE).filter(k=>!S.items[k]&&shopOk(k)));
   const q=l.filter(x=>x!==not);return pick(q.length?q:l)}
 function drawDoors(k){
   if(!C.run)return campDoors(k);
@@ -927,7 +933,7 @@ function placeObs(msg,r){
 // the boss level starts: every leftover obstacle and block of ice goes, then the boss's own layout
 function bossStart(msg){
   const b=bossOf(S.level);
-  S.hz=Array(N).fill(null);S.ice=Array(N).fill(0);S.fr=Array(N).fill(0);S.fd=0;S.th=Array(N).fill(null);S.off=Array(N).fill(null);
+  S.hz=Array(N).fill(null);S.ice=Array(N).fill(0);S.fr=Array(N).fill(0);S.fd=0;S.th=Array(N).fill(null);S.off=Array(N).fill(null);S.clr=Array(N).fill(0);
   for(const s of S.slots)for(let p=0;p<s.length;p++)s[p]=unhide(s[p]);
   bossSet(0);
   msg.push({ic:b,red:1,t:`Boss: ${BOSS[b][0]}`,d:`${BOSS[b][1]} ${C.run&&chIdx(S.level)===RUNC.length-1?'Beat it to clear the run.':`Beat it in ${par(S)} deals to win${winText()}.`}`});
@@ -966,7 +972,7 @@ function payLevel(msg,l0,p0){
 // Trays, special-tray kinds, items, charms, special coins, cash and score stay.
 function endChap(msg,beat){
   const k=chIdx(S.level), b=bossOf(S.level);delete S.drs;
-  swept={slots:S.slots.map(a=>a.slice()),ice:S.ice.slice(),hz:S.hz.map(h=>h&&{...h}),rb:S.rb.slice(),tray:S.tray.slice(),off:S.off.slice()};S.off=Array(N).fill(null);
+  swept={slots:S.slots.map(a=>a.slice()),ice:S.ice.slice(),hz:S.hz.map(h=>h&&{...h}),rb:S.rb.slice(),tray:S.tray.slice(),off:S.off.slice()};S.off=Array(N).fill(null);S.clr=Array(N).fill(0);
   S.slots=Array.from({length:N},()=>[]);S.ice=Array(N).fill(0);S.hz=Array(N).fill(null);S.rb=Array(N).fill(0);S.tray=[];
   if(C.run){Object.assign(swept,{ench:S.ench.slice(),tt:S.tt.slice(),th:S.th.slice()});S.ench=Array(N).fill('');S.tt=Array(N).fill(0);S.th=Array(N).fill(null)} // placed special trays go with the board
   Object.assign(S,{aim:{},fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,xd:0,fr:Array(N).fill(0),dealsLv:0,level:S.level+1});
@@ -1136,7 +1142,7 @@ function lvlStart(draw){
   return add}
 // the obstacles the dealer moves around, at deal d (0 = the start). m = the effect that put it there; they only land on trays without one
 function lvlLay(d){
-  const put=(i,t,m)=>{const o=S.off[i], h={t,b:1,m,lv:0,n:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};if(o)o.h||=h;else S.hz[i]||=h}, mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+  const put=(i,t,m)=>{if(S.clr[i])return;const o=S.off[i], h={t,b:1,m,lv:0,n:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};if(o)o.h||=h;else S.hz[i]||=h}, mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
   for(const k of ['turn','toll','jest']){
     const n=lvlFx(k,d);if(!n)continue;
     const had=open().filter(i=>S.hz[i]?.m===k&&S.hz[i].t==='gate');
@@ -1151,7 +1157,7 @@ function lvlLay(d){
 // right after a deal: Frost and Fire
 function lvlDealt(){
   const ice=lvlFx('frost',S.dealsLv), hot=lvlFx('fire',S.dealsLv), fz=[];
-  for(let q=0;q<ice&&open().filter(i=>!frozen(i)).length>2;q++){const c=open().filter(i=>!frozen(i)&&!S.off[i]&&S.slots[i].length&&!primed(i));if(!c.length)break;const i=pick(c);S.ice[i]=breakN();fz.push(i)}
+  for(let q=0;q<ice&&open().filter(i=>!frozen(i)).length>2;q++){const c=open().filter(i=>!frozen(i)&&!S.off[i]&&!S.clr[i]&&S.slots[i].length&&!primed(i));if(!c.length)break;const i=pick(c);S.ice[i]=breakN();fz.push(i)}
   if(fz.length)S.fz=fz; // this deal's own merges don't crack them
   if(hot)ignite(hot)}
 // locked trays that open after enough merges
@@ -1387,7 +1393,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -1488,6 +1494,7 @@ const SHOP={
   sort:['Item','Sort','Group a tray’s coins by number, biggest group on top.',8],
   all:['Item','Sort all','Sorts the whole board: each number gets its own tray.',12],
   off:['Item','Off switch','Turn off a tray’s obstacle or ice for 3 deals.',9],
+  axe:['Item','Pickaxe','Break a tray’s obstacle or ice for good, a boss’s too.',14],
   siphon:['Item','Gather','Pick a tray: matching top coins from other trays jump onto it.',6],
   fuse:['Item','Fuse','Merge a tray now if 7 or more matching coins sit on top.',6],
   dyna:['Item','Dynamite','Empty a whole tray.',9],
@@ -1518,7 +1525,7 @@ const SHOP={
 const BAGK=['less','more','retire','short','gval','echo'];
 const bagKey=k=>{const [t,v]=k.split(':');return [t,+v]};
 const retired=()=>Object.values(S.vb).filter(b=>b.r).length;
-const RARE={all:.15}; // rare offers: the chance a campaign shop has one, never while you hold one
+const RARE={all:.15,axe:.15}; // rare offers: each one's chance to be in a campaign shop, at most one a shop, never while you hold one
 const itemsFull=()=>C.camp&&itemsHeld()>=itemMax();
 const trayKey=k=>k.startsWith('tr_')?k.slice(3):''; // a special tray on sale or in hand: 'tr_gold'
 function offerOf(k){
@@ -1554,7 +1561,7 @@ function newShop(){
     const it=ks.filter(k=>SHOP[k][0]==='Item'&&!RARE[k]), last=ks.filter(k=>SHOP[k][0]!=='Item');
     if(S.charms.length>=3)last.sort((a,b)=>(SHOP[a][0]==='Charm')-(SHOP[b][0]==='Charm')); // no free slot: charms last
     if(C.run)return {offers:[...last.slice(0,2),'tr_'+pick(Object.keys(RUNTRAY)),...it.slice(0,1)],sold:[],rr:2}; // two that last, a special tray, an item
-    const rare=ks.find(k=>RARE[k]&&!S.items[k]);if(rare&&rng()<RARE[rare])it.splice(1,0,rare);
+    const rare=ks.find(k=>RARE[k]&&!S.items[k]&&rng()<RARE[k]);if(rare)it.splice(1,0,rare);
     return {offers:[...last.slice(0,2),...it.slice(0,2)],sold:[],rr:2}}
   const o=ks.slice(0,SHOPN), ch=ks.find(k=>SHOP[k][0]==='Charm');
   if(ch&&!o.some(k=>SHOP[k][0]==='Charm')){if(o.length<SHOPN)o.push(ch);else o[SHOPN-1]=ch}
@@ -1726,7 +1733,7 @@ function doDeal(){worn=[];back=[];landed=null;noteAims();dealTick();S.shop=null;
   const add=addCoins(S);S.fd=fd;offTick();refill();S.dealsLv++;if(ob&&ob!=='fd')dropObs(ob);
   // the Frost freezes a groove at each deal (never more than 3 at once)
   if(bossOf(S.level)==='frost'&&open().filter(i=>frozen(i)||S.off[i]?.ice).length<3){
-    const c=open().filter(i=>!frozen(i)&&!S.off[i]&&S.slots[i].length&&!primed(i));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
+    const c=open().filter(i=>!frozen(i)&&!S.off[i]&&!S.clr[i]&&S.slots[i].length&&!primed(i));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
   if(bossOf(S.level)==='fire')ignite();
   if(C.lvl){lvlDealt();S.pd=S.el||0}
   if(C.run)trayTick();
@@ -1773,6 +1780,7 @@ function doItem(k,i,j){
     if(k==='all'){if(!sortBoard())return null}
     else if(k==='torch'){if(!frozen(i))return null;S.ice[i]=0;if(hasC('frost')&&C.shop){S.cash+=2;out.push('Frostbite +$2')}}
     else if(k==='off'){if(!canOff(i))return null;turnOff(i)}
+    else if(k==='axe'){if(!canBreak(i))return null;breakObs(i)}
     else if(frozen(i))return null;
     else if(k==='rainbow')S.rb[i]=RBN;
     else if(k==='swap'){if(j==null||j===i||!isOpen(j)||j===TR||frozen(j))return null;[S.slots[i],S.slots[j]]=[S.slots[j],S.slots[i]];[S.fr[i],S.fr[j]]=[S.fr[j],S.fr[i]]}
@@ -2161,7 +2169,7 @@ function applyCfg(){
 // the key legend under the board (mouse and trackpad only): no "Space deals" while the board can't deal (the campaign's first level)
 function keysText(){
   const first=C.camp&&S&&S.level===1; // no deals and no shop on the campaign's first level
-  $('keys').textContent=[`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].join(' · ')}
+  $('keys').textContent=[roomOn()?'Keys lie like the trays: W back, S middle, X front':`Keys ${KEYS[0].toUpperCase()}–${KEYS.filter(Boolean).at(-1).toUpperCase()} pick trays`,...(C.puz?['Space restarts']:first||C.lvl&&!C.lvl.deal.on?[]:['Space deals']),...(DEV?['Backspace undoes']:[]),...(roomOn()?['Arrows turn the room']:[]),...(C.puz||C.camp||C.lvl?[]:['P opens the shop'])].join(' · ')}
 const P=(o,x,y,z)=>[o[0]+.866*(x-y), o[1]+.5*(x+y)-z]; // true isometric
 const pts=(o,a)=>a.map(([x,y,z])=>P(o,x,y,z).map(n=>n.toFixed(1)).join(',')).join(' ');
 const poly=(o,a,fill,extra='')=>`<polygon points="${pts(o,a)}" fill="${fill}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"${extra}/>`;
@@ -2480,6 +2488,7 @@ function coinIcon(raw,n=4){const k=skin&&(raw===16?'twin':Object.keys(DECK).find
 const DECK={wild:9000,lucky:1016,twin:2016,key:3016,bomb:4016,seed:5016,lead:6016,mimic:7000,copper:8016,ghost:13016}; // how each deck coin is drawn (grey face, kind's top and badge)
 // Line icons (24×24, ink stroke) for items, upgrades and enchantments. Deck coins use coinIcon instead.
 const ICO={
+  axe:'<path d="M5 20 14.5 9.500"/><path d="M6.500 5.500C11 2.500 17.500 4 20 6.500c2 2.500 2.500 7.500.5 11.500C20 13 18.500 10.500 16 8.500S10.500 5 6.500 5.500z" fill="#d9cbb6"/>',
   hammer:'<path d="M4.5 19.5l8-8"/><path d="M9.6 6.4l4-4 8 8-4 4z" fill="#d9cbb6"/><path d="M13.6 10.4l-2.8-2.8"/>',
   up:'<circle cx="12" cy="12" r="9" fill="#b5dc9e"/><path d="M12 17V7.5M7.5 11.5 12 7l4.5 4.5"/>',
   torch:'<path d="M12 21.5c-4 0-6.5-2.6-6.5-6.3 0-4.4 4.2-6.2 4.4-11.7 3.4 2.2 8.6 6.6 8.6 11.7 0 3.7-2.5 6.3-6.5 6.3z" fill="#f7c58f"/><path d="M12 21.5c-1.8 0-2.7-1.2-2.7-2.8 0-2 2.7-3.2 2.7-5.5 1.6 1.4 2.7 3.2 2.7 5.5 0 1.6-.9 2.8-2.7 2.8z" fill="#f6e38c"/>',
@@ -3244,7 +3253,7 @@ function campItems(){
     +(C.run?S.tb.map(k=>b('tr_'+k,enchTile(k),hzNameOf(ENCH[k][0])+' tray',' spt')).join(''):'')}
 // the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
 let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
-const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,swap:1,off:1}; // up to 10 endless chapters
+const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
 const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});if(C.run&&J.kit){S.tb=['gold','echo'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
   sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;render(q.add);save();between()};
 const mrow=(a,ic,t,d='')=>`<button class="mt" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`; // a tile: d = a setting's value
@@ -3385,15 +3394,16 @@ function placeTray(k,i){
   mo(el(i),[[0,{y:-12}],[190,{y:3,e:FALL}],[330,{y:0,e:OUT}]]);toast(`${hzNameOf(ENCH[k][0])} for ${RUNP.dur} deals`);if(!autoMerge(420))checkOver()}
 const offName=o=>o.ice?'Ice':hzName(o.h.t);
 function useItem(k,i,j){
-  const snap=JSON.stringify(S), n=k==='hammer'&&i!==TR?runLen(S.slots[i]):0, ice=S.ice[i];
+  const snap=JSON.stringify(S), n=k==='hammer'&&i!==TR?runLen(S.slots[i]):0, ice=S.ice[i], gone=k==='axe'&&canBreak(i)&&(S.ice[i]?'Ice':S.off[i]?offName(S.off[i]):hzName(S.hz[i].t));
   const hit=n&&[...el(i).querySelectorAll('.c')].slice(-n).map(e=>e.outerHTML).join(''), len=n&&S.slots[i].length, col=n&&pal(top(S.slots[i])), m=doItem(k,i,j);
-  if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));if(k==='forecast')return toast('The forecast is already showing');if(k==='all')toast('Already sorted');if(k==='off')toast(S.off[i]?'That one is already off':'That tray has no obstacle');if(armA>=0){armA=-1;render()}return nope(j??i)}
+  if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));if(k==='forecast')return toast('The forecast is already showing');if(k==='all')toast('Already sorted');if(k==='off'||k==='axe')toast(k==='off'&&S.off[i]?'That one is already off':'That tray has no obstacle');if(armA>=0){armA=-1;render()}return nope(j??i)}
   undo=k==='hold'?null:snap;if(k==='hold')rw=snap;armed=null;armA=-1;sel=-1;
   if(k==='off')toast(`${offName(S.off[i])} off for ${OFFN} deals`);
+  if(gone)toast(`${gone} gone for good`);
   const ms=roomOn()?ROOM.act(k,i,j):0; // how long the room takes to play it
   render(k==='all'?Object.fromEntries(open().filter(q=>!frozen(q)&&hz(q)!=='disp').map(q=>[q,S.slots[q].length])):k==='up'||k==='down'?{[i]:runLen(S.slots[i])}:{},k==='all'?'in':'pop');save();
   said(m,1);
-  if(!ms){if(k==='hammer')smash(i,hit,len-n,len,col);if(k==='torch')melt(i,ice)}
+  if(!ms){if(k==='hammer')smash(i,hit,len-n,len,col);if(k==='torch')melt(i,ice);if(k==='axe')shatter(i,ice?['#bfe4f6','#8fcbe8','#e6f5fc']:[INK])}
   if(!autoMerge(ms||k==='hammer'?ms||1000:k==='torch'?1500:k==='all'?900:420))checkOver();
 }
 // Rewind: back to the state before the last deal, minus the Rewind used
@@ -3752,7 +3762,7 @@ addEventListener('keydown',e=>{
   if(S.drs&&atDoor()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();const j=e.key==='ArrowLeft'?0:1;if(dsel!==j)pickDoor(j);return}
   if(roomOn()&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();return ROOM.turn(e.key==='ArrowLeft'?1:-1)}
   if(e.key===' '&&!e.target.closest?.('button')){e.preventDefault();deal();return}
-  const k=KEYS.indexOf(e.key.toLowerCase());
+  let k=KEYS.indexOf(e.key.toLowerCase());if(k>=0&&roomOn())k=ROOM.trayAt(k); // in the room the keys lie as you see it: W back, S middle, X front
   if(k>=0&&!e.repeat){e.preventDefault();tap(k,null)}
 });
 

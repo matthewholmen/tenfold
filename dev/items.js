@@ -87,6 +87,7 @@ const OBJ={
   sort:()=>[0,1,2].map(k=>gm([2,3,1][k],0,-.86+k*.56,0,.72-0*k,.56)),
   all:()=>[gm(2,-.66,-.62,-.1,.36,1.0),gm(1,0,-.62,.1,.36,1.5),gm(3,.66,-.62,-.1,.36,.7),bx(0,-.78,0,1.12,.14,.46,'a')],
   off:()=>{const c=Math.cos(lev),n=Math.sin(lev),q=.1,b=-.58,l=1.12;return [bx(0,-.78,0,.82,.2,.5,'a'),bx(0,-.52,0,.34,.1,.26,'b'),ext([[-q*c,b+q*n],[q*c,b-q*n],[q*c+l*n,b-q*n+l*c],[-q*c+l*n,b+q*n+l*c]],0,.09,'h'),ball((l+.12)*n,b+(l+.12)*c,0,.25,GEMS[lev>0?0:3].slice(0,3))]},
+  axe:()=>[lat([[.09,-1.1],[.11,.62]],16,'h'),lat([[.15,-1.12],[.15,-.9]],16,'b'),ext([[-1.02,.12],[-.62,.52],[-.2,.72],[.2,.72],[.62,.52],[1.02,.12],[.56,.3],[.2,.4],[-.2,.4],[-.56,.3]],0,.13,'a'),bx(0,.56,0,.2,.24,.2,'b')],
   rainbow:()=>[...RB.map((c,k)=>ext(ring(.88-k*.18,1.06-k*.18,0,Math.PI,24).map(([x,y])=>[x,y-.36]),0,.2-.012*k,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)])),bx(-.79,-.56,0,.36,.2,.32,'a'),bx(.79,-.56,0,.36,.2,.32,'a')],
   fuse:()=>[{at0:[0,0,-.5],back:1,fn:([X,Y],s)=>glow(X,Y,s*1.2*GL,'255,215,90',.5)},ext([[.22,1.02],[-.56,-.14],[-.06,-.14],[-.24,-1.02],[.56,.2],[.06,.2]],0,.17,GEMS[2].slice(0,3))],
   dyna:()=>[...[[-.33,-.05],[.33,-.05],[0,.3]].map(([x,z])=>lat([[.26,-.95],[.3,-.88],[.3,.42],[.24,.5]],12,GEMS[0].slice(0,3),{at:[x,0,z]})),...[[-.33,-.05],[.33,-.05],[0,.3]].map(([x,z])=>lat([[.32,-.32],[.32,-.12]],12,'b',{at:[x,0,z]})),{at0:[0,.5,.3],fn:([X,Y],s)=>{g.lineCap='round';for(const [w,c] of [[EW*3.4,INK],[EW*1.5,'#f3e3b8']])shape(()=>{g.moveTo(X,Y);g.quadraticCurveTo(X+s*.02,Y-s*.36,X+s*.32,Y-s*.4)},0,w,c)}},spark(.34,.92,.3,.27)],
@@ -104,7 +105,7 @@ const OBJ={
   seed:()=>[gm(4,0,-.9,0,.8,.46),lat([[.08,-.5],[.06,.2]],10,['#a5e07a','#5fb64c','#2f7a3c']),...[1,-1].map(s=>ext([[0,.1],[.2,.62],[.62,.86],[.84,.8],[.72,.4],[.4,.12]].map(([x,y])=>[x*s,y]),0,.07,['#a5e07a','#5fb64c','#2f7a3c']))],
   parx:()=>[gm(1,0,-1,0,.74,.36),gm(3,0,-.64,0,.74,.36),ext([[-.2,1],[-.2,.42],[-.54,.42],[0,-.12],[.54,.42],[.2,.42],[.2,1]],0,.17,W3)]};
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
-const POSE={hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],lucky:[.35,-.25,0],wild:[.35,-.35,0],twin:[.4,-.35,0],seed:[.35,-.4,0],parx:[.4,-.35,0]};
+const POSE={axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],lucky:[.35,-.25,0],wild:[.35,-.35,0],twin:[.4,-.35,0],seed:[.35,-.4,0],parx:[.4,-.35,0]};
 const pics={};
 function object(k,room){const id=k+room;if(pics[id])return pics[id];const n=240,c=document.createElement('canvas');c.width=c.height=n;
   R.aside(c.getContext('2d',{willReadFrequently:true}),{s:n*.36,w:n},()=>{sync();const old=[EK,EW,GL];EK=room;EW=n*.024;GL=.7;const [a,b,e]=POSE[k]||[.42,-.5,0];try{things(rz(ry(rx(flatF([0,0,0]),a),b),e),OBJ[k](),{ss:2})}finally{[EK,EW,GL]=old}});sync();
@@ -174,12 +175,20 @@ const ACTS={
         push(9,()=>{const [X,Y]=P(x,y,.45);if(k<1){glow(X,Y,S1*(1.4+1.4*eo(k)),'255,190,80',1-k);if(k<.35)shape(()=>{for(let q=0;q<20;q++){const a=q/20*6.283,m=S1*(q%2?.55:1.05)*(1+k*1.4);g.lineTo(X+m*Math.cos(a),Y+m*Math.sin(a)*.8)}g.closePath()},k<.17?'#fff6c9':'#ff9a2e',2);wave(x,y,.03,.4+1.5*eo(k),.8*(1-k),'255,220,150')}
           for(let q=0;q<7;q++){const w=seg(u,150+q*18,650+q*26);if(w<=0||w>=1)continue;const a=q*.9;g.globalAlpha=.75*(1-w);shape(()=>g.arc(X+Math.cos(a)*S1*.55*eo(w),Y+Math.sin(a)*S1*.35*eo(w)-S1*.7*w,S1*(.14+.2*w),0,7),q%2?'#8f8089':'#5d4a66',1);g.globalAlpha=1}});flyBits(dust,i,u,push)}}}},
   // the lever stands up over the tray and is thrown over; the obstacle goes at that moment
-  off(b,v,i){const [x,y]=pos(i),hz1=v.hz[i],hit=520,o={};v.hz=v.hz.slice();v.hz[i]=b.hz[i];v.ice[i]=b.ice[i];return {ms:980,draw(t,push){
+  off(b,v,i){const [x,y]=pos(i),hz1=v.hz[i],hit=520,o={};v.hz=v.hz.slice();v.hz[i]=b.hz[i]&&{...b.hz[i],next:0};v.ice[i]=b.ice[i];return {ms:980,draw(t,push){
       if(t>=hit){v.hz[i]=hz1;v.ice[i]=0}
       const z=topZ(i)+.5,sz=.5*Math.min(back(seg(t,0,220)),1-ei(seg(t,790,970))),D=depth(x,y);
       if(sz>.02)push(D+.4,()=>{const l0=lev;lev=-.62+1.24*ei(seg(t,320,hit));try{held(roomF([x,y,z],sz),'off',Math.max(1.2,S1/58))}finally{lev=l0}});
       if(t>hit)push(9,()=>{const k=seg(t,hit,hit+360);if(k<1)wave(x,y,.03,.4+.7*eo(k),.7*(1-k),'255,220,150')});
       once(o,'a',t>hit,()=>{thud(3);pop[i]=act.now})}}},
+  // two blows of the pickaxe; at the second the obstacle flies to pieces
+  axe(b,v,i){const [x,y]=pos(i),hz1=v.hz[i],hits=[330,680],o={},cols=b.ice[i]?['#bfe4f6','#8fcbe8','#e6f5fc']:[INK,'#5d2b45','#cfc3b4'];v.hz=v.hz.slice();v.hz[i]=b.hz[i]&&{...b.hz[i],next:0};v.ice[i]=b.ice[i];return {ms:1080,draw(t,push){
+      if(t>=hits[1]){v.hz[i]=hz1;v.ice[i]=0}
+      const D=depth(x,y),S0=.6,sz=S0*Math.min(back(seg(t,0,180)),1-ei(seg(t,860,1060))),h=t<=hits[0]?0:1,a0=h?hits[0]:0,z=.32,
+        th=t<hits[1]?(u=>u<.55?.25+eo(u/.55)*.95:1.2*(1-ei((u-.55)/.45)))(seg(t,a0,hits[h])):eo(seg(t,hits[1]+80,1000))*.8;
+      if(sz>.02)push(D+.6,()=>{const f0=ry(roomF([0,0,0]),.55),L=1.7*S0,pv=[0,1,2].map(q=>[x,y,z][q]+f0.X[q]*L),f=rz({...f0,s:sz},Math.PI/2-th);f.o=[0,1,2].map(q=>pv[q]+f.Y[q]*(L-.6*S0));held(f,'axe',Math.max(1.3,S1/52))});
+      hits.forEach((w,k)=>{const u=seg(t,w,w+320);if(u>0&&u<1)push(9,()=>{wave(x,y,.05,.4+(k?.8:.35)*eo(u),.7*(1-u),'255,235,190');glow(...P(x,y,.3),S1*(k?1.1:.7)*(1-u*.3),'255,235,170',.6*(1-u))})});
+      once(o,'a',t>hits[0],()=>thud(3));once(o,'b',t>hits[1],()=>{thud(6);R.bits(i,cols);jump(i,1.7)})}}},
   // every gem on the board flies to its own number's tray
   all(b,v){const go=ALL.filter(i=>v.open[i]&&JSON.stringify(b.slots[i])!==JSON.stringify(v.slots[i])),src=go.flatMap(i=>b.slots[i].map((c,j)=>({v:c,f:i,j,z:zOf(i)+j*TH()}))),l=[],want=go.flatMap(i=>v.slots[i].map((c,k)=>({c,t:i,k,z:zOf(i,v.slots[i].length)+k*TH()})));
     for(const ok of [(s,w)=>s.f===w.t&&s.v===w.c,(s,w)=>s.v===w.c,(s,w)=>same(s.v,w.c),()=>true])for(const w of want){if(w.d)continue;const q=src.findIndex(s=>ok(s,w));if(q<0)continue;const [s]=src.splice(q,1);w.d=1;l.push({...s,to:w.c,t:w.t,k:w.k,z2:w.z,w:(b.slots[s.f].length-1-s.j)*32+s.f*12})}
@@ -190,7 +199,7 @@ const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100,off:980}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1300,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','peek','keys'])act.v[k]=v[k]}return false},

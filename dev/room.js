@@ -28,6 +28,8 @@ let W=0,H=0,S1=60,ox=0,oy=0,ang=Math.PI/4,d=[0,0],r=[0,0];
 const aim=()=>{d=[Math.cos(ang),Math.sin(ang)];r=[-d[1],d[0]]};
 const P=(x,y,z)=>[ox+(x*r[0]+y*r[1])*S1,oy+(x*d[0]+y*d[1])*S1*KY-z*S1*KZ];
 const depth=(x,y)=>x*d[0]+y*d[1];
+// where tray i lies as you see it (after a turn that's still going on): 0–8 = QWE / ASD / ZXC, so W is the back corner, S the middle, X the front corner
+const spotOf=i=>{const a=Math.round((turnTo??ang)/(Math.PI/2)-.5)*Math.PI/2+Math.PI/4,[x,y]=pos(i),c=Math.cos(a),s=Math.sin(a),n=v=>Math.sign(Math.round(v*2/GAP));return (n(x*c+y*s)+1)*3+n(-x*s+y*c)+1};
 const ink=(w=1.5)=>{g.strokeStyle=INK;g.lineWidth=w*LW;g.stroke()};
 const poly=(pts,fill,w=1.5)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(w)ink(w)};
 // draw in the plane through o with axes u and v, in tiles; lines keep their width
@@ -80,9 +82,17 @@ function tag(v,n,x,y,z){const [X0,Y]=P(x,y,z+n*T/2),h=n*T*S1*KZ,s=Math.min(R*S1*
 // EB, HB = their heights. Everything is drawn at (x,y) from height z up.
 const EB=.24,HB=.14;
 const bar3=(x,y,z,h,mid,end)=>near([[x-.35,y,()=>slab(x-.35,y,.11,.44,z,z+h,end)],[x,y,()=>slab(x,y,.24,.44,z,z+h,mid)],[x+.35,y,()=>slab(x+.35,y,.11,.44,z,z+h,end)]]);
+// a horseshoe magnet lying down, its ends always towards you: the arch shows behind the pile, the two white ends in front
+function shoe(x,y,z,h,mid,end){
+  const at=(a,b,q)=>P(x+r[0]*a+d[0]*b,y+r[1]*a+d[1]*b,q),O=.55,I=.2,B=.56,A0=.02,E=B-.2,arc=(q,n=10)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),A0-q*Math.sin(k/n*Math.PI)]);
+  const inn=arc(I,8),face=(p,q,c)=>poly([at(...p,z),at(...q,z),at(...q,z+h),at(...p,z+h)],c,0);
+  poly([...inn,[I,B],[-I,B]].map(p=>at(...p,z)),INK,0);for(let k=0;k<8;k++)face(inn[k],inn[k+1],mix(mid[2],INK,.25)); // the hollow, and the inside of the arch
+  for(const s of [-1,1])poly([at(s*I,B,z),at(s*O,B,z),at(s*O,B,z+h),at(s*I,B,z+h)],s<0?end[2]:end[1]);
+  const top=[[-O,B],...arc(O),[O,B],[I,B],...inn.slice().reverse(),[-I,B]].map(p=>at(...p,z+h));poly(top,mid[0],0);
+  for(const s of [-1,1])poly([[s*O,E],[s*O,B],[s*I,B],[s*I,E]].map(p=>at(...p,z+h)),end[0],1.1);poly(top)}
 const BASE={
   gold:(x,y,z)=>slab(x,y,.46,.46,z,z+EB,C.yellow,(f,w,h)=>{f.rect(.05,.045,w-.1,h-.09,0,.9);f.text('+$2',w/2,h/2,.19)}),
-  magnet:(x,y,z)=>bar3(x,y,z,EB,C.red,C.white),
+  magnet:(x,y,z)=>shoe(x,y,z,EB,C.red,C.white),
   spring:(x,y,z)=>{slab(x,y,.44,.44,z,z+.05,C.teal);for(const q of [.07,.105,.14,.175]){const [X,Y]=P(x,y,z+q);g.beginPath();g.ellipse(X,Y,S1*.36,S1*.36*KY,0,0,7);ink(4.5);g.strokeStyle='#d3ecec';g.lineWidth=2;g.stroke()}slab(x,y,.44,.44,z+.19,z+EB,C.teal)},
   forge:(x,y,z)=>slab(x,y,.46,.46,z,z+EB,C.orange,(f,w,h)=>{f.line(0,h/2,w,h/2,.8);for(const q of [.12,.8])f.line(q,0,q,h/2,.8);for(const q of [.05,.87])f.line(q,h/2,q,h,.8);f.path(()=>{g.moveTo(w/2-.2,0);g.lineTo(w/2-.2,.06);g.quadraticCurveTo(w/2-.18,.2,w/2,.2);g.quadraticCurveTo(w/2+.18,.2,w/2+.2,.06);g.lineTo(w/2+.2,0);g.closePath()},INK);f.path(()=>{g.moveTo(w/2-.12,0);g.lineTo(w/2-.07,.11);g.lineTo(w/2-.02,.05);g.lineTo(w/2+.04,.14);g.lineTo(w/2+.12,0);g.closePath()},'#fbc40f',0)}),
   safe:(x,y,z)=>slab(x,y,.46,.46,z,z+EB,C.steel,(f,w,h)=>{f.rect(.05,.04,w-.1,h-.08,0,.9);f.dot(w/2,h/2,.075,'#fff');f.line(w/2-.05,h/2,w/2+.05,h/2);f.line(w/2,h/2-.05,w/2,h/2+.05);f.dot(.14,h/2,.018,INK,0);f.dot(w-.14,h/2,.018,INK,0)}),
@@ -100,7 +110,7 @@ function stand(e,h,x,y,z,n){
   slab(x,y,.46,.46,z,z+HB,C.dark,h.b||h.next!==undefined?null:pips(h.lv));z+=HB;const up=lift0(h,n);
   if(h.t==='narrow'||h.t==='shrink')drum(x,y,z,up);
   if(h.t==='sticky')slab(x,y,.45,.45,z,z+.3,C.honey,(f,w,q,tone)=>f.path(()=>{g.moveTo(0,q);g.lineTo(0,.17);g.bezierCurveTo(.05,.08,.13,.08,.17,.18);g.bezierCurveTo(.22,.24,.28,.22,.32,.12);g.bezierCurveTo(.36,.02,.46,.02,.5,.13);g.bezierCurveTo(.54,.25,.62,.22,.67,.17);g.bezierCurveTo(.73,.1,.82,.1,w,.19);g.lineTo(w,q)},tone(['','#ffd968','#e0a020']),.9));
-  if(h.t==='lode')bar3(x,y,z,.14,C.dark,h.n?C.red:C.white);
+  if(h.t==='lode')shoe(x,y,z,.14,C.dark,h.n?C.red:C.white);
   if(h.t==='decay')slab(x,y,.42,.42,z,z+.16,C.stone,(f,w,q,t,k)=>{for(const [a,b] of [[.16,.05],[.42,-.06],[.66,.04]]){f.path(()=>{g.moveTo(a,q);g.lineTo(a+b,q*.6);g.lineTo(a-b*.4,q*.35);g.lineTo(a+b*.6,0)},0,1.4)}});
   if(h.t==='disp')slab(x,y,.45,.45,z,z+.36,C.dark,(f,w,q)=>{f.rect(.08,.06,w-.16,q-.12,0,1);f.path(()=>{const m=w/2;g.moveTo(m,.29);g.lineTo(m+.12,.18);g.lineTo(m+.045,.18);g.lineTo(m+.045,.08);g.lineTo(m-.045,.08);g.lineTo(m-.045,.18);g.lineTo(m-.12,.18);g.closePath()},'#f4efe3',0)},f=>f.dot(0,0,.42,INK));
   return z+up}
@@ -146,6 +156,14 @@ function room(){
     poly(Q,mix(C[wa][2],C[wa][1],Math.max(0,Math.min(1,lit))),0);plane(o,[t[0],t[1],0],[0,0,1],f=>{f.line(0,.12,n,.12);DECOR[artOf(k)](f,n)});poly(Q)});
   const mir=new Set;s.hz.forEach((h,i)=>{if(h?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
   for(const i of cells()){const [x,y]=pos(i);floorPlane(x,y,0,f=>{f.rect(-GAP/2,-GAP/2,GAP,GAP,0,.7);if(sink[i]>.01)f.rect(-.47,-.47,.94,.94,C.dark[2]);else if(G.isOpen(i))f.dot(0,0,R,C[fl][1],.9);if(mir.has(i)){f.rect(-.48,-.48,.96,.96,0,5);f.rect(-.48,-.48,.96,.96,0,2.5,'#c5e4ed')}})}}
+// a padlock on a dark plate, the same in all six rooms, so a closed spot never passes for floor. It faces you, and stays low enough to leave the pile behind it alone
+function padlock(x,y,o=0,z=0){slab(x,y,.44,.44,z,z+.07,['#4a3557','#33223f','#211429'],null,f=>f.rect(-.37,-.37,.74,.74,0,1.3,'#8a6f9c'));
+  const [X0,Y]=P(x,y,z+.07),X=X0+o*S1,q=S1*.19,K=TC.yellow;
+  shape(()=>g.ellipse(X,Y+q*.95,q*1.35,q*.45,0,0,7),'rgba(8,3,16,.5)',0);
+  for(const [w,c] of [[q*.62,INK],[q*.34,'#cfd8e6']])shape(()=>{g.moveTo(X-q*.62,Y-q*.3);g.lineTo(X-q*.62,Y-q*.8);g.arc(X,Y-q*.8,q*.62,Math.PI,0);g.lineTo(X+q*.62,Y-q*.3)},0,w,c);
+  shape(()=>g.roundRect(X-q,Y-q*.45,q*2,q*1.5,q*.25),K[1],1.6);shape(()=>g.rect(X-q*.82,Y-q*.3,q*1.64,q*.24),K[0],0);
+  shape(()=>{g.arc(X,Y+q*.18,q*.24,0,7)},INK,0);shape(()=>g.rect(X-q*.1,Y+q*.2,q*.2,q*.5),INK,0)}
+const jolt=(i,now)=>{if(!shake[i])return 0;const t=(now-shake[i])/320;if(t<1)return Math.sin(t*18)*.05*(1-t);delete shake[i];return 0};
 // a spot that isn't open yet: bare floor with a small padlock
 function lock(i,now){let [X,Y]=P(...pos(i),0);const q=S1*.1;if(shake[i]){const t=(now-shake[i])/320;if(t<1)X+=Math.sin(t*18)*.05*(1-t)*S1;else delete shake[i]}
   g.beginPath();g.arc(X,Y-q*.5,q*.62,Math.PI,0);g.lineTo(X+q*.62,Y);g.moveTo(X-q*.62,Y-q*.5);g.lineTo(X-q*.62,Y);ink(2.2);g.beginPath();g.roundRect(X-q,Y-q*.1,q*2,q*1.5,q*.3);g.fillStyle=PAPER;g.fill();ink();g.beginPath();g.arc(X,Y+q*.6,q*.2,0,7);g.fillStyle=INK;g.fill()}
@@ -196,7 +214,6 @@ function cap(x,y,z1,q,K){const pt=(a,m,z)=>P(x+Math.cos(a)*q*m,y+Math.sin(a)*q*m
 const big=(t,X,Y,s,sy=1)=>{g.save();g.translate(X,Y);g.scale(1,sy);g.font=`700 ${s}px Skranji,"DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=Math.max(2.4,s*.2);g.strokeText(t,0,0);g.fillStyle='#fff';g.fillText(t,0,0);g.restore()};
 const gemOf=v=>typeof v==='object'?(v.k==='hid'?['#8f86a3','#675d7d','#3f3654','#c9c0dc']:GEMS[7]):GEMS[(v-1)%GEMS.length];
 const eyes=(X,Y,w,q,c)=>{for(const s of [-1,1]){glow(X+s*w,Y,q*4,c==='#ffd34a'?'255,200,60':c==='#ff3b2f'?'255,60,40':'70,240,255',.5);shape(()=>g.ellipse(X+s*w,Y,q,q*.75,s*.25,0,7),c,1)}};
-const blink=(s=0)=>still.matches||(tm*.35+s)%1>.06;
 
 const TEMPLE={
   coin(v,x,y,z,q=1,covered,below){const K=gemOf(v);gem(x,y,z,z+T,R*q,K,below);if(covered)return;cap(x,y,z+T,R*q,K);
@@ -238,11 +255,6 @@ const TEMPLE={
       if(mir.has(i)){f.rect(-.47,-.47,.94,.94,0,6);f.rect(-.47,-.47,.94,.94,0,3,'#6ff5ea')}});
       if(i%4===2){const [X,Y]=P(x+.5,y+.5,0);for(const a of [-2.3,-1.6,-.9])leaf(X,Y,S1*.07,a,'#5a9c44')}}
     },
-  // a spot that isn't open yet: a pit with something in it
-  lock(i,now){const [x,y]=pos(i);let o=0;if(shake[i]){const t=(now-shake[i])/320;if(t<1)o=Math.sin(t*18)*.05*(1-t)*S1;else delete shake[i]}
-    const w=.36,co=z=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(x+a*w,y+b*w,z)),A2=co(0);g.save();poly(A2,'#0d0616',0);g.beginPath();A2.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
-    SIDES.forEach(s=>{if(s[0]*d[0]+s[1]*d[1]>=0)return;const t=[-s[1],s[0]],q=(u,z)=>P(x+s[0]*w+t[0]*u,y+s[1]*w+t[1]*u,z);poly([q(-w,0),q(w,0),q(w,-.17),q(-w,-.17)],hall()[0][2],1);poly([q(-w,-.17),q(w,-.17),q(w,-.3),q(-w,-.3)],'#241634',0)});
-    const [X,Y]=P(x+d[0]*.1,y+d[1]*.1,0);if(blink(i*.13))eyes(X+o,Y,S1*.09,S1*.042,'#ffd34a');g.restore();poly(A2,0,2)},
   tall:{
     // the guardian: a stone idol that keeps deals away
     safe(x,y,z,H){slab(x,y,.1,.1,z,z+H-.08,TC.rock,(f,w,h)=>{const m=Math.max(1,Math.floor((h+.02)/.42));for(let k=0;k<m;k++){const t=h-.4-k*.42;f.line(0,t,w,t,1);for(const e of [.055,.145])f.dot(e,t+.27,.03,k?'#2a1a35':'#59f0ff',1);f.rect(.04,t+.07,.12,.08,'#2a1a35',.8);f.line(.08,t+.07,.08,t+.15,.8);f.line(.12,t+.07,.12,t+.15,.8);f.line(.1,t+.17,.1,t+.25,1)}});slab(x,y,.13,.13,z+H-.08,z+H,TC.yellow);const [X,Y]=P(x,y,z+H-.22);glow(X,Y+S1*.07,S1*.3,'70,240,255',.4+.12*Math.sin(tm*2.4))},
@@ -262,7 +274,7 @@ const TEMPLE={
   base:{
     gold(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.yellow,(f,w,h)=>{f.rect(.04,.035,w-.08,h-.07,0,1);for(const q of [.17,w-.17]){f.path(()=>{g.moveTo(q-.07,h/2);g.lineTo(q,h/2+.065);g.lineTo(q+.07,h/2);g.lineTo(q,h/2-.065);g.closePath()},'#e3263f',1)}f.text('×2',w/2,h/2,.2)});
       for(let k=0;k<3;k++){const u=still.matches?.5:(tm*.5+k/3+x*.2)%1,[X,Y]=P(x+r[0]*(k-1)*.42+d[0]*.3,y+r[1]*(k-1)*.42+d[1]*.3,z+EB);star(X,Y,S1*.11*Math.sin(u*Math.PI))}},
-    magnet(x,y,z){bar3(x,y,z,EB,TC.red,TC.white);const [a,b]=P(x+d[0]*.55-r[0]*.42,y+d[1]*.55-r[1]*.42,z+.12),[A]=P(x+r[0]*.42,y+r[1]*.42,0),j=Math.floor(tm*9);if(still.matches||j%7<4){for(const [w,c] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=7;k++)g.lineTo(a+(A-a)*k/7,b+(k<7?(rnd(j+k)-.5)*S1*.2:0))},0,w,c)}},
+    magnet(x,y,z){shoe(x,y,z,EB,TC.red,TC.white);const [a,b]=P(x+d[0]*.55-r[0]*.42,y+d[1]*.55-r[1]*.42,z+.12),[A]=P(x+r[0]*.42,y+r[1]*.42,0),j=Math.floor(tm*9);if(still.matches||j%7<4){for(const [w,c] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=7;k++)g.lineTo(a+(A-a)*k/7,b+(k<7?(rnd(j+k)-.5)*S1*.2:0))},0,w,c)}},
     spring(x,y,z){slab(x,y,.46,.46,z,z+.05,TC.rock);for(const [q,R2] of [[.085,.4],[.165,.37]]){const [X,Y]=P(x,y,z+q),e=()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7);shape(e,'#2f7a3c',S1*.12+3.2,INK);shape(e,0,S1*.12,'#5fb64c');g.setLineDash([S1*.07,S1*.09]);shape(e,0,S1*.05,'#f3e08a');g.setLineDash([])}},
     forge(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.orange,(f,w,h)=>{const c=()=>{g.moveTo(0,h*.6);g.lineTo(w*.14,h*.35);g.lineTo(w*.3,h*.7);g.lineTo(w*.46,h*.3);g.lineTo(w*.62,h*.62);g.lineTo(w*.8,h*.3);g.lineTo(w,h*.55);g.moveTo(w*.3,h*.7);g.lineTo(w*.36,h);g.moveTo(w*.62,h*.62);g.lineTo(w*.56,h);g.moveTo(w*.46,h*.3);g.lineTo(w*.5,0)};f.path(c,0,5.5,'#e2401c');f.path(c,0,2.4,'#ffd34a')});const [X,Y]=P(x+d[0]*.5,y+d[1]*.5,z+.1);glow(X,Y,S1*.75,'255,110,30',.3+.07*Math.sin(tm*3))},
     safe(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.rock,(f,w,h)=>{f.rect(.05,.04,w-.1,h-.08,0,1);f.path(()=>{g.moveTo(w/2-.2,h/2);g.quadraticCurveTo(w/2,h/2+.15,w/2+.2,h/2);g.quadraticCurveTo(w/2,h/2-.15,w/2-.2,h/2)},'#f4ecff',1);f.dot(w/2,h/2,.055,'#23cfe0',1);f.dot(w/2,h/2,.02,INK,0)})},
@@ -274,7 +286,7 @@ const TEMPLE={
     if(h.t==='narrow'||h.t==='shrink'){prism(x,y,z,z+up,R,['#5a4a66','#43344f','#271b33','#7d6b8c']);const [X,Y]=P(x,y,z+up/2),q=Math.min(up*S1*.3,S1*.15),yy=Y+R*S1*KY;if(q>S1*.07)skull(X,yy,q)}
     if(h.t==='sticky'){slab(x,y,.45,.45,z,z+.3,TC.honey,(f,w,q,tone)=>{f.path(()=>{g.moveTo(0,q);g.lineTo(0,.15);g.bezierCurveTo(.05,.03,.13,.03,.17,.16);g.bezierCurveTo(.22,.24,.28,.22,.32,.1);g.bezierCurveTo(.36,.0,.46,.0,.5,.12);g.bezierCurveTo(.54,.25,.62,.22,.67,.15);g.bezierCurveTo(.73,.05,.82,.05,w,.19);g.lineTo(w,q)},tone(['','#c9f76a','#74c02e']),1.1);f.dot(.4,.17,.03,'#f1ffc4',1);f.dot(.75,.21,.022,'#f1ffc4',1)});
       for(let k=0;k<3;k++){const u=still.matches?.6:(tm*.45+k*.37)%1,a=k*2.1+.6,[X,Y]=P(x+.41*Math.cos(a),y+.41*Math.sin(a),z+.3);shape(()=>g.arc(X,Y-u*S1*.03,S1*.05*u,0,7),'#dcff8f',1)}const [X,Y]=P(x+d[0]*.4,y+d[1]*.4,z+.15);glow(X,Y,S1*.7,'120,240,40',.18)}
-    if(h.t==='lode'){bar3(x,y,z,.14,TC.dark,h.n?TC.red:TC.white);if(h.n){const [X,Y]=P(x,y,z+.1);glow(X,Y,S1*.8,'255,40,50',.32+.12*Math.sin(tm*4))}}
+    if(h.t==='lode'){shoe(x,y,z,.14,TC.dark,h.n?TC.red:TC.white);if(h.n){const [X,Y]=P(x,y,z+.1);glow(X,Y,S1*.8,'255,40,50',.32+.12*Math.sin(tm*4))}}
     if(h.t==='decay'){slab(x,y,.42,.42,z,z+.16,TC.stone,(f,w,q)=>{for(const [a,b] of [[.14,.06],[.42,-.07],[.68,.05]])f.path(()=>{g.moveTo(a,q);g.lineTo(a+b,q*.6);g.lineTo(a-b*.4,q*.35);g.lineTo(a+b*.6,0)},0,2.2)});for(let k=0;k<5;k++){const a=k*1.3+.4,u=still.matches?.4:(tm*.7+k*.23)%1,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z+.1-u*.12);shape(()=>g.rect(X,Y,3,3),`rgba(232,215,190,${1-u})`,0)}}
     if(h.t==='disp')slab(x,y,.45,.45,z,z+.36,['#a8683a','#854a28','#57291b'],(f,w,q)=>{f.line(0,q*.5,w,q*.5,1);for(const a of [.05,w-.17])f.rect(a,0,.12,q,'#f7b52c',1);f.path(()=>{const m=w/2;g.moveTo(m,.32);g.lineTo(m+.14,.18);g.lineTo(m+.05,.18);g.lineTo(m+.05,.06);g.lineTo(m-.05,.06);g.lineTo(m-.05,.18);g.lineTo(m-.14,.18);g.closePath()},'#ffe98a',1.2)},f=>{f.dot(0,0,.43,'#1a0c14')});
     return z+up},
@@ -328,6 +340,16 @@ function fires(x,y,z0,z1){const n=3;for(let k=0;k<n;k++){const s=(k-1)*.3,[X,Y]=
 function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Math.sin(now/260+i);g.globalAlpha=.55;const z=A.stand(e,null,x,y,0,0);g.globalAlpha=1;
   floorPlane(x,y,0,f=>{f.rect(-.52,-.52,1.04,1.04,0,5);f.rect(-.52,-.52,1.04,1.04,0,2.5+u*1.5,temple?'#ffe27a':'#fbc40f')});
   const [X,Y]=P(x,y,z),q=S1*(.17+.02*u);g.beginPath();g.arc(X,Y,q,0,7);g.fillStyle=temple?'#ffe27a':'#fbc40f';g.fill();ink();g.strokeStyle='#2a1420';g.lineWidth=3;g.beginPath();g.moveTo(X-q*.5,Y);g.lineTo(X+q*.5,Y);g.moveTo(X,Y-q*.5);g.lineTo(X,Y+q*.5);g.stroke()}
+// stuck coins: slime over the shoulders of the pile, running down both sides into the puddle. The middle stays free, that's where the numbers are
+function slime(x,y,z0,z1,now){const K=temple?TC.honey:C.honey,[X,Y1]=P(x,y,z1),Y0=P(x,y,z0)[1],a=R*S1*1.1,b=a*KY,h=Y0-Y1,fr=q=>Math.sqrt(Math.max(0,1-q*q))*b;
+  g.save();g.globalAlpha=.86;
+  for(const s of [-1,1]){const e=u=>X+s*a*u; // one side: from the outline in to about half way, its lower edge in drips
+    shape(()=>{g.moveTo(e(1),Y1);g.lineTo(e(1.04),Y0);g.quadraticCurveTo(e(1.3),Y0+b*.5,e(.98),Y0+b*.62);g.quadraticCurveTo(e(.8),Y0+fr(.8)+b*.2,e(.66),Y0+fr(.7));
+      g.bezierCurveTo(e(.78),Y0+fr(.8)-h*.5,e(.6),Y1+fr(.7)+h*.35,e(.56),Y1+fr(.56)+Math.min(h*.5,S1*.16));g.quadraticCurveTo(e(.5),Y1+fr(.5)+Math.min(h*.3,S1*.05),e(.42),Y1+fr(.42));g.quadraticCurveTo(e(.8),Y1+fr(.8)*.8,e(1),Y1);g.closePath()},K[s<0?2:1],1.4);
+    shape(()=>{g.moveTo(e(.86),Y1+b*.55);g.lineTo(e(.87),Y1+b*.55+h*.55)},0,S1*.035,K[0])}
+  shape(()=>{g.ellipse(X,Y1,a,b,0,0,7);g.moveTo(X+a*.7,Y1);g.ellipse(X,Y1,a*.7,b*.68,0,0,Math.PI*2,true)},K[0],1.3); // a rim round the top number
+  g.globalAlpha=1;for(const [u,q] of [[-2.5,.05],[-2.15,.028],[-.6,.035]])shape(()=>g.arc(X+Math.cos(u)*a*.86,Y1+Math.sin(u)*b*.85,S1*q,0,7),temple?'#f1ffc4':'#fff6cf',0);
+  g.restore()}
 function pile(i,now){
   const s=VW,c=s.slots[i],h=s.hz[i],[X,Y]=pos(i);let x=X,y=Y,sq=1,q=1,hop=0;
   if(shake[i]){const t=(now-shake[i])/320;if(t>=1)delete shake[i];else if(t>0){const w=Math.sin(t*18)*.05*(1-t);x+=r[0]*w;y+=r[1]*w}}
@@ -352,13 +374,14 @@ function pile(i,now){
   for(let j=dunk;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)A.coin(face(raw(j)),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hop,j>dunk&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
   if(sq===1&&!slide&&hk>.85)for(let p=dunk;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up)&&b!==pk&&p!==pk)b++;A.tag(face(raw(p)),b-p,x,y,z(p));p=b}
   if(sq===1&&hk>.85)for(let j=dunk;j<show;j++)mark(c[j],x,y,z(j));
+  if(h?.t==='sticky'&&h.n&&n&&sq===1&&!fly.some(f=>f.b===i))slime(x,y,z0+dunk*T*hk,z0+n*T*hk);
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
   if(h?.t==='decay'&&h.d&&n){const [cx,cy]=P(x+d[0]*R,y+d[1]*R,z0+n*T*hk),H=n*T*hk*S1*KZ;for(let k=0;k<h.d;k++){const o=(k?.5:-.5)*R*S1;g.beginPath();g.moveTo(cx+o,cy-3);g.lineTo(cx+o+5,cy+H*.3);g.lineTo(cx+o-4,cy+H*.55);g.lineTo(cx+o+3,cy+H*.85);ink(2.6)}}
   parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
   if(s.ice[i]>0)A.iceBlock(x,y,down,Math.max(.8,zOf(i,n)+n*T*hk+.1)+down,s.ice[i]);
   g.restore();
   if(focus===i)floorPlane(x,y,0,f=>f.rect(-.53,-.53,1.06,1.06,0,3,temple?'#fff':INK));
-  if(s.keys[i]){const [A1,B1]=P(x+d[0]*.7,y+d[1]*.7,0);g.globalAlpha=.6;g.fillStyle=temple?'#fdeecb':INK;g.font='700 11px "DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.keys[i],A1,B1);g.globalAlpha=1}}
+  if(s.keys[spotOf(i)]){const [A1,B1]=P(x+d[0]*.7,y+d[1]*.7,0);g.globalAlpha=.6;g.fillStyle=temple?'#fdeecb':INK;g.font='700 11px "DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s.keys[spotOf(i)],A1,B1);g.globalAlpha=1}}
 // obstacles that break one at a time (the campaign): the next to go carries the number of merges it still needs, on the near edge
 // where two piles meet on screen: it's drawn over the piles in front and never covers a number. There's never more than one such mark
 function count(i,n){const [x,y]=pos(i),[X,Y]=P(x+r[0]*GAP*.354+d[0]*.24,y+r[1]*GAP*.354+d[1]*.24,.06),q=S1*.17;shape(()=>g.arc(X,Y,q,0,7),temple?'#ffb02e':C.dark[1],1.6);
@@ -561,16 +584,6 @@ function room2(){
   const mir=new Set;S().hz.forEach((q,i)=>{if(q?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
   for(const i of cells()){const [x,y]=pos(i);floorPlane(x,y,0,f=>tile(i,f,mir.has(i)))}
 }
-// a spot that isn't open yet
-function lock2(i,now){let [x,y]=pos(i);if(shake[i]){const t=(now-shake[i])/320;if(t<1){const o=Math.sin(t*18)*.05*(1-t);x+=r[0]*o;y+=r[1]*o}else delete shake[i]}
-  const w=.36,co=(z,m=w)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([p,q])=>P(x+p*m,y+q*m,z)),[X,Y]=P(x,y,0),q=S1;
-  if(SG===0){slab(x,y,.4,.4,0,.1,ST.F[0],null,f=>{f.path(pathOf([[-.4,.1],[-.12,.02],[.06,-.14],[.02,-.4]]),0,2);f.path(pathOf([[-.12,.02],[.02,.2],[.3,.24]]),0,1.4);f.dot(.16,.05,.13,0,1.2)});return}
-  if(SG===3){slab(x,y,.4,.4,0,.08,['#6f7d8b','#4d5a68','#303b48'],null,f=>{f.path(pathOf([[-.4,-.4],[.4,.4]]),0,1.8);f.path(pathOf([[-.4,.4],[.4,-.4]]),0,1.8);f.dot(0,0,.12,'#c9302c',1.4);f.dot(0,0,.05+.02*pulse(3,i),'#ffb0a0',0)});return}
-  if(SG===4){for(let k=0;k<3;k++){const u=still.matches?k/3:(tm*.3+k/3)%1,A2=co(u*.5,.38);g.globalAlpha=1-u;g.beginPath();A2.forEach((p,j)=>j?g.lineTo(...p):g.moveTo(...p));g.closePath();g.strokeStyle='#ff5a8a';g.lineWidth=2*LWS();g.stroke()}g.globalAlpha=1;glow(X,Y-q*.1,q*.6,'255,80,130',.4);return}
-  const A2=co(0);g.save();poly(A2,SG===5?'#000':'#04121a',0);g.beginPath();A2.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
-  if(SG===2){glow(X,Y,q*.6,'60,230,230',.5);for(let k=0;k<2;k++){const u=still.matches?.5:(tm*.3+k/2+i*.1)%1;shape(()=>g.ellipse(X,Y,q*.4*u,q*.4*u*KY,0,0,7),0,1.6,`rgba(160,255,245,${1-u})`)}if(blink(i*.13))eyes(X,Y,q*.09,q*.04,'#7dfff0')}
-  else for(let k=0;k<9;k++)shape(()=>g.arc(X+(rnd(k+i)-.5)*q*.8,Y+(rnd(k+i+5)-.5)*q*.6,1+rnd(k)*1.2,0,7),'#fff',0);
-  g.restore();poly(A2,0,1.8);if(SG===5){g.beginPath();A2.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.strokeStyle='#9ecbff';g.lineWidth=1.4;g.stroke()}}
 function back2(){const s=S1,bg=BG;g.fillStyle=bg;g.fillRect(0,0,W,H);
   if(SG===0){const G2=g.createLinearGradient(0,0,0,H*.75);G2.addColorStop(0,bg);G2.addColorStop(.3,'#8a4660');G2.addColorStop(.52,'#f08a5c');G2.addColorStop(1,bg);g.fillStyle=G2;g.fillRect(0,0,W,H*.75);glow(ox+s*1.5,oy-s*1.9,s*1.6,'255,200,120',.6);shape(()=>g.arc(ox+s*1.5,oy-s*1.9,s*.4,0,7),'#ffe2a0',0);
     for(const [u,q] of [[.06,1.5],[.17,1.0],[.86,1.2],[.97,1.8]]){const X=W*u,Y=oy+s*.2,w=s*.14;shape(()=>{g.rect(X-w,Y-s*q,w*2,s*q+s);g.rect(X-w*1.5,Y-s*q-s*.1,w*3,s*.14)},'#5a3450',0)}const G3=g.createLinearGradient(0,oy-s*.6,0,oy+s*1.2);G3.addColorStop(0,BG+'00');G3.addColorStop(1,bg);g.fillStyle=G3;g.fillRect(0,oy-s*.6,W,H)}
@@ -582,8 +595,8 @@ function back2(){const s=S1,bg=BG;g.fillStyle=bg;g.fillRect(0,0,W,H);
   if(SG===5){glow(ox-s*1.4,oy-s*2.2,s*2.4,'150,70,220',.35);glow(ox+s*1.6,oy+s*1.1,s*2.2,'40,110,230',.32);const X=ox-s*1.85,Y=oy-s*2.5,q=s*.46;shape(()=>g.arc(X,Y,q,0,7),'#e08a5a',0);g.save();g.beginPath();g.arc(X,Y,q,0,7);g.clip();for(const [y,c] of [[-.5,'#f4b98a'],[-.05,'#c96a48'],[.35,'#f0a878']])shape(()=>g.ellipse(X,Y+q*y,q*1.2,q*.16,-.2,0,7),c,0);shape(()=>g.arc(X-q*.6,Y+q*.2,q*1.25,0,7,false),'rgba(10,4,30,.35)',0);g.restore();shape(()=>g.ellipse(X,Y,q*1.75,q*.42,-.25,-.35,Math.PI+.35),0,3,'#ffe0b8')}}
 function front2(){
   if(still.matches)return;for(let k=0;k<(SG===5?10:7);k++){const u=(tm*(.05+.05*rnd(k))+rnd(k+20))%1,x=(rnd(k+40)-.5)*3.3+.14*Math.sin(tm+k),y=(rnd(k+60)-.5)*3.3,[X,Y]=P(x,y,.1+(ST.fall?1-u:u)*2.4);g.globalAlpha=Math.sin(u*Math.PI);if(SG===4)shape(()=>g.rect(X-1,Y-4,2,8),ST.dust[k%2],0);else shape(()=>g.arc(X,Y,SG===0&&k%3===0?2.4:1.7,0,7),ST.dust[k%2],0)}g.globalAlpha=1}
-// the temple draws itself; every other room stands in for its floor, walls and sky (one picture, scene()), closed spots and air
-const T1={room:TEMPLE.room,lock:TEMPLE.lock,back:TEMPLE.back,front:TEMPLE.front};
+// the temple draws itself; every other room stands in for its floor, walls and sky (one picture, scene()) and air
+const T1={room:TEMPLE.room,back:TEMPLE.back,front:TEMPLE.front};
 // drawing a whole room every frame is slow, and little in it moves. So it's kept as pictures: the sky is drawn again about six times
 // a second, walls and floor twelve times, and at once when the room turns or a tray changes (that's what the keys are for)
 const kept={};
@@ -592,7 +605,7 @@ function keep(id,every,key,draw){const m=g.getTransform().a,k=kept[id]||={c:docu
   g.drawImage(k.c,0,0,W,H)}
 const scene=()=>keep('room',.08,[ang,walls,SIZE,sink,VW.open,VW.slots.map(s=>s.length>0),VW.hz.map(h=>h?.t==='mirror'),!!VW.two].join(';'),()=>{keep('sky',.16,'',back2);room2()});
 const setRoom=(k,paper)=>{BG=paper;SG=SETS[k]===undefined?1:k;ST=SETS[SG]};
-Object.assign(TEMPLE,{room:()=>SG===1?T1.room():scene(),lock:(i,now)=>SG===1?T1.lock(i,now):lock2(i,now),back(){if(SG===1)T1.back()},
+Object.assign(TEMPLE,{room:()=>SG===1?T1.room():scene(),lock:(i,now)=>padlock(...pos(i),jolt(i,now)),back(){if(SG===1)T1.back()},
   front(now){edges();SG===1?T1.front():front2();bursts(now)}});
 // ---- the way out after a boss (VW.door = the room behind it, 0–5): the door on wall 1 stands open and light from the next room falls in.
 // VW.two: two doors, the second on wall 2, each {b, w} = pictures of its boss and its prize; VW.on = the one picked. The room can't turn then, so
@@ -622,7 +635,7 @@ function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const
 // ==== END OF THE WAY DOWN
 const pics={};
 // the items as solid objects and what they do in the room: items.js. It draws with what's handed over here
-const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,big,rnd,gemOf,GEMS,TC,PAL,RAIN,face,same,floorPlane,cv,go:()=>go(),run:a.run,A:()=>A,still:()=>still.matches,
+const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,big,rnd,gemOf,GEMS,TC,PAL,RAIN,face,same,floorPlane,cv,go:()=>go(),run:a.run,bits:(i,c)=>bits.push({i,t:performance.now(),z:.3,c}),A:()=>A,still:()=>still.matches,
   vars:()=>({g,S1,ox,oy,d,r,ang,VW,tm,hk,temple,INK,burst,pop}),aside:(ctx,o,fn)=>aside(ctx,()=>{W=H=o.w;S1=o.s;ox=oy=o.w/2;ang=Math.PI/4;tm=.4;aim();fn()})});
 const tint=v=>temple?[gemOf(v)[0],'#1c0d24',gemOf(v)[2]]:[PAL[(v-1)%PAL.length][0],'#4a0f16',PAL[(v-1)%PAL.length][2]];
 return {
@@ -649,6 +662,7 @@ return {
   shake(i,wait=0){if(i<9&&!still.matches){shake[i]=performance.now()+wait;go()}},
   bits(i,c){if(!still.matches){bits.push({i,t:performance.now(),z:topZ(i)*.5+.2,c});go()}},
   focus(i){focus=i;go()},
+  trayAt:k=>cells().find(i=>spotOf(i)===k)??-1, // the tray that lies where key k is
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   get low(){return low},set low(v){low=v;go()},
