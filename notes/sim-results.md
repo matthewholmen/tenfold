@@ -391,3 +391,22 @@ At most so many moves between two deals. Plain 3 × 3 board, 5 numbers, make fou
 - A budget for the whole level instead (43 games): 80 moves 35% / 51%, 100 moves 65% / 70%.
 - Clumsy play (one random move in four) didn't clearly cost more under any limit; those rows are small.
 - The bots don't try to save moves, so a person would probably do better than this.
+
+## Noise: moves raise the price of the next deal (Dec 27 2026, `tools/sim/noise.js`)
+Matt's idea, after Clank!: you're fighting the temple. Boss fights only. After some free moves each one adds to the price of the next deal, a merge takes some off, and a deal past the boss's limit adds $5, then $10, $20… You pay when you deal; can't pay = the run is over. It replaces the button that sells deals and the bigger piles. Nothing is in the game.
+
+205 boss fights a cell (chapters 2, 3, 4, 5, 7, 9, 11, 13), the same boards for every rule, arriving with about $48 (the bot kept $20 back in the shop). Free moves / $ a move / $ off a merge / first deal past the limit.
+
+| Rule | Careful | Clumsy (1 move in 4 random) | Care pays | Paid a fight, careful | Moves a deal |
+|---|---|---|---|---|---|
+| Today | 70% | 77% | −7 ±7 | $10 | 20 |
+| Only deals past the limit cost ($5, 10, 20) | 70% | 77% | −7 ±7 | $9 | 20 |
+| **Gentle 12 / 1 / 3 / 5** | 69% | 64% | +5 ±8 | $20 | 15 |
+| **Harsh 8 / 2 / 3 / 5** | 61% | 49% | +12 ±8 | $34 | 13 |
+
+- Today clumsy moves cost nothing; noise turns that round.
+- The careful bot only ever went broke after the boss's limit. Clumsy play also went broke before it.
+- A bot that doesn't know about noise wins 54% under the gentle rule, one that does 69% (85 fights).
+- No merge discount: $29 a fight instead of $20. No free moves: 56% won (even with $5 off a merge). Free moves between 8 and 15 hardly matter at $1 a move.
+- A poor start: arriving with $10, $30 or $60 wins 61 / 68 / 69% (gentle), 48 / 53 / 58% (harsh). So there is a spiral, a small one (85 fights a cell).
+- Not tested: a whole run on one life, where paying a boss leaves less for the next shop. Chapter 5's numbers are off: the bot shuffles for ever in small rooms, which a person wouldn't.

@@ -75,3 +75,5 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 `node tools/sim/traps.js` checks the rule of each of the ten traps.
 
 `node tools/sim/spikes.js` checks the spikes, the Thorn's corners and the way out of a stuck board.
+
+`node tools/sim/noise.js` tests moves that raise the price of the next deal, in boss fights: `--make` plays up to the bosses and keeps the boards, `--from` fights them under each rule. See its header.

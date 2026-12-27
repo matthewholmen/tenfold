@@ -66,7 +66,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Decided (Matt, Dec 27 2026)
 - **A run is one life.** *Claude:* and one act long; the length isn't settled.
-- **Extra deals have to fit that.** Today: in a boss fight a button sells one for $4, doubling; without it deals go on, with bigger piles and no reward. Matt's idea: going over the limit costs a lot of gold by itself. *Claude:* the Deal button shows the price once you're out ($5, 10, 20…), and if you can't pay, the run ends. Replaces the separate button and the bigger piles. Not built or simmed.
+- **Moves and deals are one system** (Matt's idea, after Clank!): in boss fights moves raise the price of the next deal, merges lower it, deals past the limit cost a lot, and if you can't pay the run ends. Gold is your life. Replaces the button that sells deals and the bigger piles. Simmed Dec 27 ([sim-results.md](sim-results.md)), not built. *Claude:* 12 free moves, $1 a move, $3 off a merge, $5 / 10 / 20 past the limit; harsher deeper down (8 free, $2 a move).
 - **Extra obstacles for cash are what Challenges are** (Matt): one system, not two. Challenges aren't in the campaign yet.
 - **Move limit:** worth testing. Simmed Dec 27 ([sim-results.md](sim-results.md)): 12 to 15 moves a deal is where it starts to matter. *Claude:* try 15 as one boss, not everywhere.
 - **Wired trays:** good, for later. **Glass look:** paused.

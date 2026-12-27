@@ -25,6 +25,7 @@ function score(G) {
     if (s.length >= G.CAP && (no || !G.ready(s))) sc -= W.dead;
     const t = G.top(s); tops.set(t, (tops.get(t) || 0) + 1);
   }
+  if (G.noise) sc -= G.noise(); // noise.js: what the next deal would cost
   // two grooves showing the same top value can be combined later
   for (const n of tops.values()) if (n > 1) sc += W.fit * (n - 1);
   return sc;
