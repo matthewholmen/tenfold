@@ -321,8 +321,13 @@ function frame(dt){time+=dt;U.time.value=still?0:time;runTweens(dt*1000);
     U.pass.value=0;U.bg.value=blank;rd.setRenderTarget(rt);rd.clear();rd.render(scene,cam);rd.setRenderTarget(null);late.forEach(m=>m.visible=true);
     U.pass.value=1;U.bg.value=rt.texture}
   rd.render(scene,cam)}
-let sharp=2,slow=0; // a phone that can't keep up gets a slightly softer picture
-function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,sharp);rd.setPixelRatio(pr);rd.setSize(W,H,false);rt.setSize(Math.max(2,W*pr/2|0),Math.max(2,H*pr/2|0));U.res.value.set(W,H);
+// Sharpness: as sharp as the screen, up to 3. When frames come slowly, one softer step is tried and kept only if it makes them faster.
+// A phone in Low Power Mode shows 30 frames a second however little there is to draw, so softer wouldn't help there (Matt's phone, Dec 27 2026)
+const STEPS=[3,2,1.5].filter((q,k,a)=>k===a.length-1||q<=Math.max(1.5,devicePixelRatio||1));let step=0,sharp=STEPS[0],times=[],before=0,settled=false;
+function pace(ms){if(settled||ms>250)return;times.push(ms);if(times.length<40)return;const m=times.slice(10).sort((a,b)=>a-b)[15];times=[]; // the first few frames after a change don't count
+  if(before&&m>before*.85){step--;settled=true}else if(m>22&&step<STEPS.length-1){before=m;step++}else{before=0;return}
+  sharp=STEPS[step];size()}
+function size(){W=innerWidth;H=innerHeight;const pr=Math.min(devicePixelRatio||1,sharp);rd.setPixelRatio(pr);rd.setSize(W,H,false);{const q=Math.min(pr,2)/2;rt.setSize(Math.max(2,W*q|0),Math.max(2,H*q|0))};U.res.value.set(W,H);
   S1=Math.min(W/5.25,(H-150)/6.1);U.zoom.value=S1*5.25/W;cam.left=-W/2/S1;cam.right=W/2/S1;const off=-6/S1;cam.top=H/2/S1+off;cam.bottom=-H/2/S1+off;cam.updateProjectionMatrix()}
 
 // ---------- Input ----------
@@ -343,6 +348,6 @@ addEventListener('resize',size);
 
 await Promise.race([Promise.all(['900 40px Nunito'].map(f=>document.fonts.load(f,'0123456789'))),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
 size();go();
-let last=performance.now();rd.setAnimationLoop(now=>{const ms=now-last,dt=Math.min(.04,ms/1000);last=now;if(ms<80)slow=Math.max(0,slow+(ms>22?1:-1));if(slow>45&&sharp>1.2){sharp-=.4;slow=0;size()}frame(dt)});
-window.STUDY={frame,Q,G,get view(){return view},tap,deal,undo,turn,go,get piles(){return piles},rd,hurry,set ang(v){ang=v;turnTo=null}};
+let last=performance.now();rd.setAnimationLoop(now=>{const ms=now-last,dt=Math.min(.04,ms/1000);last=now;pace(ms);frame(dt)});
+window.STUDY={frame,pace,get sharp(){return sharp},Q,G,get view(){return view},tap,deal,undo,turn,go,get piles(){return piles},rd,hurry,set ang(v){ang=v;turnTo=null}};
 </script></body></html>

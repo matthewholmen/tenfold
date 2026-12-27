@@ -29,5 +29,5 @@ Ice, sticky, fences, gate, narrow · forge, gold, magnet. Its rules are a small 
 - **Later chapters** also need: face-down coins, mirror, decay, odd, even, low, dispenser; and coins from 9 up, which repeat colours and shapes now.
 - The six rooms going down and the 14 boss rooms have no glass version yet.
 - It draws with three.js (WebGL) from the web. The game's room is a plain 2D canvas with no libraries, so this would be a new drawing file and an offline copy of three.js.
-- Speed on a real phone is not checked. On the Mac it takes about 5 to 7 ms a frame.
+- On Matt's iPhone in Low Power Mode (30 frames a second at most) the page took the cap for slowness and turned blurry; fixed Dec 27 (`pace()`: softer is kept only if it helps). Real speed on a phone is still not measured. On the Mac it takes about 5 to 7 ms a frame.
 - Weakest spot for reading: white numbers on the light blue 1s.
