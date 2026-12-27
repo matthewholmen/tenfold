@@ -43,6 +43,11 @@ function plane(o,u,v,draw){
   draw({text:(s,x,y,h)=>{g.save();g.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);g.translate(x,y);g.scale(h/20,-h/20);g.fillStyle=INK;g.font=(temple?'700 20px Skranji,':'800 20px ')+'"DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,1);g.restore()},rect:(x,y,w,h,f,l,q)=>put(()=>g.rect(x,y,w,h),f,l,q),dot:(x,y,q,f,l)=>put(()=>g.arc(x,y,q,0,7),f,l),
     line:(x,y,X,Y,l)=>put(()=>{g.moveTo(x,y);g.lineTo(X,Y)},0,l),path:put})}
 const floorPlane=(x,y,z,f)=>plane([x,y,z],[1,0,0],[0,1,0],f);
+// Pictures on the floor lie still and turn with the room (Matt, Dec 27 2026); only numbers and number signs keep facing you.
+// D0, R0 = towards you and to your right, as the room lies when a level starts. pinned() = draw round 0,0 in pixels as if seen from there
+const Q0=Math.SQRT1_2,D0=[Q0,Q0],R0=[-Q0,Q0];
+const lying=(x,y,z,f)=>plane([x,y,z],[R0[0],R0[1],0],[-D0[0],-D0[1],0],f);
+const pinned=(X,Y,f)=>{const w=ang-Math.PI/4,c=Math.cos(w),s=Math.sin(w);g.save();g.transform(c,s*KY,-s/KY,c,X,Y);f();g.restore()};
 // upright box: side(k,face,tone) decorates each side you can see; u and v run 0–1
 const SIDES=[[1,0],[0,1],[-1,0],[0,-1]], artOf=k=>VW?.two&&k===2?1:k; // what hangs on a wall; with two doors open, wall 2 gets a door too
 function box(b,z0,z1,col,side,top){
@@ -108,10 +113,10 @@ function shoe(x,y,z,h,mid,end,a=0){
   const pts=[[-O,B],[-O,E],...out,[O,E],[O,B],[I,B],[I,E],...inn,[-I,E],[-I,B]],n=pts.length,o=out.length+4,up=l=>l.map(rot).map(p=>P(x+p[0],y+p[1],z+h)); // sides before o-1 are the outside
   solid(x,y,pts.map(rot),z,z+h,k=>Math.min(pts[k][1],pts[(k+1)%n][1])>=E?end:mid,k=>k>=o&&k<n-1);
   poly(up(pts),mid[0],0);for(const s of [-1,1])poly(up([[s*O,E],[s*O,B],[s*I,B],[s*I,E]]),end[0],1.1);poly(up(pts))}
-// the Magnet's poles point out of the room, on a side you can see; in the middle of the board to one of the two sides nearest you. When the
-// room turns they swing round. mg[i] = the angle now (0 = towards +y), mu = that of the tray being drawn, mb = it's full, so its tile gets the light
-const mg=[];let mu=0,mb=false;
-function poles(i){const w=turnTo??ang,c=Math.cos(w),s=Math.sin(w),[x,y]=pos(i),v=SIDES.map((n,k)=>[n,(n[0]*x+n[1]*y+ES>half(k)[0]-.01?4:0)+(n[0]*c+n[1]*s>.001?8:0)+(n[1]*c-n[0]*s)]).sort((a,b)=>b[1]-a[1])[0][0];return Math.atan2(-v[0],v[1])}
+// the Magnet's poles point out of the room, on a side you can see when the level starts, and stay there when it turns.
+// mu = the angle of the tray being drawn (0 = towards +y), mb = it's full, so its tile gets the light
+let mu=0,mb=false;
+function poles(i){const [x,y]=pos(i),v=SIDES.map((n,k)=>[n,(n[0]*x+n[1]*y+ES>half(k)[0]-.01?4:0)+(n[0]+n[1]>0?8:0)+(n[1]-n[0])*Q0]).sort((a,b)=>b[1]-a[1])[0][0];return Math.atan2(-v[0],v[1])}
 const BASE={}; // the special trays, filled in below (flat tiles)
 const arr=(f,m,y,w,h,c='#fff')=>f.path(()=>{g.moveTo(m-w*.45,y);g.lineTo(m-w*.45,y+h*.45);g.lineTo(m-w,y+h*.45);g.lineTo(m,y+h);g.lineTo(m+w,y+h*.45);g.lineTo(m+w*.45,y+h*.45);g.lineTo(m+w*.45,y);g.closePath()},c,.9);
 const pips=n=>(f,w,h)=>{for(let q=0;q<n;q++)f.dot(w/2+(q-(n-1)/2)*.15,h/2,.034,'#f4efe3',0)};
@@ -131,10 +136,10 @@ const spent=(f,k,x,y,S,w,W,H)=>{f.rect(x-W/2,y-H/2,W,H,'#2a1420',.8);trapSign(f,
 function block(x,y,z,h){
   if(!h.trap){slab(x,y,.46,.46,z,z+TB,floorOf(),(f,w,q,tone,k)=>{f.rect(.05,.045,w-.1,q-.09,0,.7);if(h.c&&tback.includes(k)){f.rect(.05,.045,w-.1,q-.09,'#2a1420',.9);trapSign(f,h.c,w/2,q/2,q*.86,'#ffb02e',S1*.036)}
     if(h.used)spent(f,h.used,w/2,q/2,q*.8,S1*.034,w-.1,q-.09)});
-    if(h.used)plane([x,y,z+TB],[r[0],r[1],0],[-d[0],-d[1],0],f=>spent(f,h.used,0,0,.46,S1*.05,.62,.62));return}
+    if(h.used)lying(x,y,z+TB,f=>spent(f,h.used,0,0,.46,S1*.05,.62,.62));return}
   const n=h.b||h.next!==undefined?0:h.lv;
   slab(x,y,.46,.46,z,z+TB,temple?TC.dark:C.dark,(f,w,q)=>{const m=n?w*.26:w/2;trapSign(f,h.t,m,q/2,q*.92,temple?'#ffb02e':'#f4efe3',S1*.036);for(let k=0;k<n;k++)f.dot(w*.68+(k-(n-1)/2)*Math.min(.13,.46/n),q/2,.034,temple?'#ffb02e':'#f4efe3',0)});
-  plane([x,y,z+TB],[r[0],r[1],0],[-d[0],-d[1],0],f=>trapSign(f,h.t,0,0,.6,temple?'#ffb02e':'#f4efe3',S1*.06))} // and on top, under the coins, turned to you
+  lying(x,y,z+TB,f=>trapSign(f,h.t,0,0,.6,temple?'#ffb02e':'#f4efe3',S1*.06))} // and on top, under the coins
 // the Gate (Dec 27 2026, Matt): red rings spread out from the pile while it waits for this deal's first move, then it goes quiet. u = 1 waiting, 0 used;
 // GM = half its block, a bit wider than the others so the rings show. gt[i] = u on its way there, gu = that of the tray being drawn
 const GM=.53,gt=[];let gu=null;
@@ -185,18 +190,18 @@ function room(){
     poly(Q,mix(C[wa][2],C[wa][1],Math.max(0,Math.min(1,lit))),0);plane(o,[t[0],t[1],0],[0,0,1],f=>{f.line(0,.12,n,.12);if(n>1.8)DECOR[artOf(k)](f,n)});poly(Q)});
   const mir=new Set;s.hz.forEach((h,i)=>{if(h?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
   for(const i of cells()){const [x,y]=pos(i);floorPlane(x,y,0,f=>{f.rect(-GAP/2,-GAP/2,GAP,GAP,0,.7);if(sink[i]>.01)f.rect(-.47,-.47,.94,.94,C.dark[2]);else if(G.isOpen(i))f.dot(0,0,R,C[fl][1],.9);if(mir.has(i)){f.rect(-.48,-.48,.96,.96,0,5);f.rect(-.48,-.48,.96,.96,0,2.5,'#c5e4ed')}})}}
-// a padlock on a dark plate, the same in all six rooms, so a closed spot never passes for floor. It faces you, and stays low enough to leave the pile behind it alone
+// a padlock on a dark plate, the same in all six rooms, so a closed spot never passes for floor. It lies on its plate, and stays low enough to leave the pile behind it alone
 function padlock(x,y,o=0,z=0){slab(x,y,.44,.44,z,z+.07,boss()?ST.lock.slice(0,3):['#4a3557','#33223f','#211429'],null,f=>f.rect(-.37,-.37,.74,.74,0,1.3,boss()?ST.lock[3]:'#8a6f9c'));if(worn())BR.trim(SG,x,y,.44,.44,z+.07,.05,3);
-  const [X0,Y]=P(x,y,z+.07),X=X0+o*S1,q=S1*.19,K=TC.yellow;
+  const [X0,Y0]=P(x,y,z+.07),X=0,Y=0,q=S1*.19,K=TC.yellow;pinned(X0+o*S1,Y0,()=>{
   shape(()=>g.ellipse(X,Y+q*.95,q*1.35,q*.45,0,0,7),'rgba(8,3,16,.5)',0);
   for(const [w,c] of [[q*.62,INK],[q*.34,'#cfd8e6']])shape(()=>{g.moveTo(X-q*.62,Y-q*.3);g.lineTo(X-q*.62,Y-q*.8);g.arc(X,Y-q*.8,q*.62,Math.PI,0);g.lineTo(X+q*.62,Y-q*.3)},0,w,c);
   shape(()=>g.roundRect(X-q,Y-q*.45,q*2,q*1.5,q*.25),K[1],1.6);shape(()=>g.rect(X-q*.82,Y-q*.3,q*1.64,q*.24),K[0],0);
   shape(()=>{g.arc(X,Y+q*.18,q*.24,0,7)},INK,0);shape(()=>g.rect(X-q*.1,Y+q*.2,q*.2,q*.5),INK,0);
-  if(icy())shape(()=>{g.moveTo(X-q*1.08,Y-q*.2);g.quadraticCurveTo(X-q,Y-q*.72,X-q*.4,Y-q*.6);g.quadraticCurveTo(X,Y-q*.78,X+q*.45,Y-q*.6);g.quadraticCurveTo(X+q,Y-q*.7,X+q*1.08,Y-q*.2);g.lineTo(X+q*.75,Y+q*.12);g.lineTo(X+q*.5,Y-q*.2);g.lineTo(X-q*.35,Y-q*.24);g.lineTo(X-q*.6,Y+q*.3);g.lineTo(X-q*.8,Y-q*.2);g.closePath()},'#f4fbff',1.3)}
+  if(icy())shape(()=>{g.moveTo(X-q*1.08,Y-q*.2);g.quadraticCurveTo(X-q,Y-q*.72,X-q*.4,Y-q*.6);g.quadraticCurveTo(X,Y-q*.78,X+q*.45,Y-q*.6);g.quadraticCurveTo(X+q,Y-q*.7,X+q*1.08,Y-q*.2);g.lineTo(X+q*.75,Y+q*.12);g.lineTo(X+q*.5,Y-q*.2);g.lineTo(X-q*.35,Y-q*.24);g.lineTo(X-q*.6,Y+q*.3);g.lineTo(X-q*.8,Y-q*.2);g.closePath()},'#f4fbff',1.3)})}
 const jolt=(i,now)=>{if(!shake[i])return 0;const t=(now-shake[i])/320;if(t<1)return Math.sin(t*18)*.05*(1-t);delete shake[i];return 0};
 // a spot that isn't open yet: bare floor with a small padlock
 function lock(i,now){let [X,Y]=P(...pos(i),0);const q=S1*.1;if(shake[i]){const t=(now-shake[i])/320;if(t<1)X+=Math.sin(t*18)*.05*(1-t)*S1;else delete shake[i]}
-  g.beginPath();g.arc(X,Y-q*.5,q*.62,Math.PI,0);g.lineTo(X+q*.62,Y);g.moveTo(X-q*.62,Y-q*.5);g.lineTo(X-q*.62,Y);ink(2.2);g.beginPath();g.roundRect(X-q,Y-q*.1,q*2,q*1.5,q*.3);g.fillStyle=PAPER;g.fill();ink();g.beginPath();g.arc(X,Y+q*.6,q*.2,0,7);g.fillStyle=INK;g.fill()}
+  const X0=X,Y0=Y;X=Y=0;pinned(X0,Y0,()=>{g.beginPath();g.arc(X,Y-q*.5,q*.62,Math.PI,0);g.lineTo(X+q*.62,Y);g.moveTo(X-q*.62,Y-q*.5);g.lineTo(X-q*.62,Y);ink(2.2);g.beginPath();g.roundRect(X-q,Y-q*.1,q*2,q*1.5,q*.3);g.fillStyle=PAPER;g.fill();ink();g.beginPath();g.arc(X,Y+q*.6,q*.2,0,7);g.fillStyle=INK;g.fill()})}
 // ---- The temple look: the same board and rules, drawn as a ruined temple at night. Every function here stands in for
 // the plain one of the same name and keeps its measurements, so taps, heights and dips work the same in both looks.
 const LINE_W=1.45; // outlines are heavier than in the plain look
@@ -248,23 +253,24 @@ const eyes=(X,Y,w,q,c)=>{for(const s of [-1,1]){glow(X+s*w,Y,q*4,c==='#ffd34a'?'
 
 const KEYK=['#54473d','#36302b','#1a1613','#a08a5c'];
 const JADE=['#7fe07a','#45b058','#1f6b45','#b9f5a0']; // the snake: [top, lit side, dark side, shine]
-// the snake's head lies on its own coils, always at the corner nearest you: when the room turns it slides round. Seen from above, snout to the front
-function snakeHead(x,y,z){const m=ES-.13,u=(m-.02)/Math.max(Math.abs(d[0]),Math.abs(d[1])),[X,Y]=P(x+d[0]*u,y+d[1]*u,z),q=S1*.175,w=still.matches?0:Math.sin(tm*1.8)*q*.12,h=S1*.07,at=l=>()=>{l.forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](X+w+a*q,Y+b*q));g.closePath()};
+// the snake's head lies on its own coils, at the corner nearest you when the level starts. Seen from above, snout to the corner
+function snakeHead(x,y,z){const m=ES-.13,u=m-.02,[X0,Y0]=P(x+u,y+u,z),X=0,Y=0,q=S1*.175,w=still.matches?0:Math.sin(tm*1.8)*q*.12,h=S1*.07,at=l=>()=>{l.forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](X+w+a*q,Y+b*q));g.closePath()};
   const L=[[-.7,-1.15],[.7,-1.15],[1.35,-.45],[1.2,.25],[.5,.85],[-.5,.85],[-1.2,.25],[-1.35,-.45]];
+  for(const [c,l] of [[INK,3.2],[JADE[2],0]])for(let k=0;k<=3;k++)pinned(X0,Y0+h*k/3,()=>shape(at(L),c,l,INK)); // its side, down to the coils
+  pinned(X0,Y0,()=>{
   if((tm*.6)%1<.3)shape(()=>{g.moveTo(X+w,Y+q*.9);g.lineTo(X+w,Y+q*1.7);g.lineTo(X+w-q*.35,Y+q*2.1);g.moveTo(X+w,Y+q*1.7);g.lineTo(X+w+q*.35,Y+q*2.1)},0,2.4,'#ff4d5a');
-  shape(at([[1.35,-.45],[1.2,.25],[.5,.85],[-.5,.85],[-1.2,.25],[-1.35,-.45]].flatMap(([a,b],k,l)=>k===l.length-1?[[a,b],...l.slice().reverse().map(([a,b])=>[a,b+h/q])]:[[a,b]])),JADE[2],1.6);
   shape(at(L),JADE[0],0);shape(at([[-.7,-1.15],[.7,-1.15],[.45,.1],[-.45,.1]]),JADE[3],0);shape(at([[-.7,-1.15],[-.45,.1],[-.5,.85],[-1.2,.25],[-1.35,-.45]]),JADE[1],0);shape(at(L),0,1.6);
   shape(at([[0,-1],[.3,-.6],[0,-.2],[-.3,-.6]]),'#e3263f',1);
-  for(const e of [-1,1]){shape(at([[e*.42,.1],[e*1.05,-.32],[e*1.05,.12],[e*.6,.36]]),'#ffe14d',1);shape(()=>g.ellipse(X+w+e*q*.78,Y+q*.08,q*.1,q*.2,0,0,7),INK,0);shape(()=>g.arc(X+w+e*q*.2,Y+q*.62,q*.08,0,7),INK,0)}}
+  for(const e of [-1,1]){shape(at([[e*.42,.1],[e*1.05,-.32],[e*1.05,.12],[e*.6,.36]]),'#ffe14d',1);shape(()=>g.ellipse(X+w+e*q*.78,Y+q*.08,q*.1,q*.2,0,0,7),INK,0);shape(()=>g.arc(X+w+e*q*.2,Y+q*.62,q*.08,0,7),INK,0)}})}
 const AWAKE=['#8fb4e0','#5f86bd','#3a5488']; // the Safe: blue stone, so it doesn't pass for floor
 // ---- the special trays, painted on their floor tile. The pile leaves the four corners free, so that's where the picture is
 const colOf=k=>(temple?TC:C)[k]||C[k], slate=(x,y,z,c,f)=>floorPlane(x,y,z,p=>{p.rect(-ES,-ES,ES*2,ES*2,c,1.8);f?.(p)});
-// small pictures in the corners, upright as you see the room
-const signs=(x,y,z,f,q=.4)=>{for(const a of [-1,1])for(const b of [-1,1])plane([x+a*q,y+b*q,z],[r[0],r[1],0],[-d[0],-d[1],0],p=>f(p,a*d[0]+b*d[1]))};
+// small pictures in the corners, upright as the room lies when a level starts
+const signs=(x,y,z,f,q=.4)=>{for(const a of [-1,1])for(const b of [-1,1])lying(x+a*q,y+b*q,z,f)};
 const gemAt=(f,a,b,m,c)=>f.path(()=>{for(const [u,v] of [[-m,0],[0,m],[m,0],[0,-m]])g.lineTo(a+u,b+v);g.closePath()},c,1.2);
 Object.assign(BASE,{
   gold(x,y,z){const c=colOf('yellow');slate(x,y,z,c[0],f=>{f.rect(-.49,-.49,.98,.98,c[1],1.2);f.rect(-.43,-.43,.86,.86,c[0],1);f.dot(0,0,.42,c[1],1.2)});corners(x,y,z,.4,(f,a,b)=>gemAt(f,a,b,.085,temple?'#e3263f':'#fff'));
-    if(temple)for(let k=0;k<3;k++){const u=still.matches?.5:(tm*.5+k/3+x*.2)%1,[X,Y]=P(x+r[0]*(k-1)*.62+d[0]*.3,y+r[1]*(k-1)*.62+d[1]*.3,z);star(X,Y,S1*.11*Math.sin(u*Math.PI))}},
+    if(temple)for(let k=0;k<3;k++){const u=still.matches?.5:(tm*.5+k/3+x*.2)%1,[X,Y]=P(x+R0[0]*(k-1)*.62+D0[0]*.3,y+R0[1]*(k-1)*.62+D0[1]*.3,z);star(X,Y,S1*.11*Math.sin(u*Math.PI))}},
   // the horseshoe lies on a dark tile, sparks between its poles
   magnet(x,y,z){slate(x,y,z,temple?'#6b1f3a':C.steel[1],f=>f.rect(-.5,-.5,1,1,temple?'#43102a':C.steel[2],1.2));if(mb)full(x,y,z+.01,ES-.02);
     const u=(SHOE.O+SHOE.I)/2,v=SHOE.B+.02,c=Math.cos(mu),s=Math.sin(mu),at=q=>P(x+q*c-v*s,y+q*s+v*c,z+ebOf('magnet')*.6),[a,b]=at(-u),[A1,B1]=at(u),j=Math.floor(tm*9);
@@ -489,7 +495,7 @@ function pile(i,now){
   if(h&&['even','odd','low'].includes(h.t))A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   const brim=s.caps?.[i]&&n>=s.caps[i]&&down>-.05;if(brim&&!s.ench[i])full(x,y);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
-  gu=h?.t==='gate'?gt[i]??null:null;if(s.ench[i]==='magnet'){mu=mg[i]??poles(i);mb=brim}const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;mu=0;mb=false;if(brim&&s.ench[i]&&s.ench[i]!=='magnet')full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
+  gu=h?.t==='gate'?gt[i]??null:null;if(s.ench[i]==='magnet'){mu=poles(i);mb=brim}const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;mu=0;mb=false;if(brim&&s.ench[i]&&s.ench[i]!=='magnet')full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
   if(worn()){if(h&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=h.t==='gate'&&!s.ench[i]?GM:.46;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=oz!=null?pool(x,y,zs,oz):zs,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());
@@ -563,7 +569,6 @@ function tick(now){
   const wk=low?.22:1;if(hk!==wk){hk=ease(hk,wk,70,.004);if(hk!==wk)more=true}
   for(const i of ALL){const w=VW.down[i]?1:0;if(sink[i]!==w){sink[i]=ease(sink[i],w,60,.02);if(sink[i]!==w)more=true}}
   for(const i of ALL){const h=VW.hz[i];if(h?.t!=='gate'){delete gt[i];continue}const w=h.n?1:0;if((gt[i]??=w)!==w){gt[i]=ease(gt[i],w,130,.01);if(gt[i]!==w)more=true}}
-  for(const i of ALL){if(VW.ench[i]!=='magnet'){delete mg[i];continue}let w=poles(i);const m=mg[i]??=w;while(w-m>Math.PI+.01)w-=2*Math.PI;while(m-w>Math.PI+.01)w+=2*Math.PI;if(m!==w){mg[i]=ease(m,w,110,.01);if(mg[i]!==w)more=true}}
   if(VW.base2)VW.base2.forEach((b,i)=>{if(!b)return;rz[i]=ease(rz[i]??b.h,b.h,90,.004);if(rz[i]!==b.h)more=true});else rz.length=0;
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   draw(now);
@@ -848,11 +853,11 @@ return {
   hit(cx,cy){const b=cv.getBoundingClientRect();return pick(cx-b.left,cy-b.top)[0]}, // the tray at a place on the page (the builder)
   // one coin, and a small picture of a whole room (the builder's list)
   coinPic(raw){const id='c'+raw;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=96;aside(c.getContext('2d'),()=>{S1=96;ox=48;oy=66;ang=Math.PI/4;aim();A.coin(face(raw),0,0,0);mark(raw,0,0,0)});return pics[id]=c.toDataURL()},
-  snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}],mg0=mg.splice(0);
+  snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}];
     aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=true;ang=Math.PI/4;tm=.4;const m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;aim();
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room,E=kept.sky;delete kept.room;delete kept.sky;
       try{A.back();A.room();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;kept.sky=E;if(!D)delete kept.room;if(!E)delete kept.sky}});
-    mg.push(...mg0);[temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
+    [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   get low(){return low},set low(v){low=v;go()},
