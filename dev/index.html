@@ -624,7 +624,7 @@ const TRAYCAP=3;
 // always has a Gold groove (Matt: "a good default") plus one other.
 const ENCH={gold:['GOLD ×2','#fad830','Merges here give double XP.'],magnet:['MAGNET','#f59a86','Deals here only drop coins that match its top coin.'],
   bank:['BANK','#9ed285','Each merge here pays $1 more than the last one here.'],
-  spring:['SPRING','#7fd3c2','A merge here throws the new coins onto a tray next door.'],
+  spring:['SNAKE','#7fd3c2','Makes 3 coins and throws them next door, match or not.'],
   forge:['FORGE · 3 COINS','#f7ab6d','A merge here makes 3 coins instead of 2.'],
   safe:['SAFE · NO DEALS','#adc3e4','Deals never drop coins here. Use it to park coins.'],
   echo:['ECHO','#c9acf3','A merge here drops a free coin of the new number next door.'],
@@ -793,11 +793,11 @@ const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merg
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
-  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,6),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
+  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,8),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
   CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,6,4],8),CH(2,'twins',['mirror'],[7,12],[2,4,4,4],6),CH(2,'rot',['decay'],[7,12],[2,2,2,2],11),
-  CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],10),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
+  CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],12),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
-const CENCH={gold:1,safe:2,forge:3,echo:4,magnet:5,spring:6};
+const CENCH={gold:1,safe:2,forge:3,spring:4,magnet:5}; // spring = the Snake. Echo left (Dec 26 2026): old saves and the level builder still have it
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
   lucky:1,wild:2,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
@@ -812,7 +812,7 @@ const CAMPHARD={conductor:2,weaver:2,toll:2,vise:2,jester:2,mason:1,frost:1,bees
 const HOME=Object.fromEntries(CHAPS.map(c=>[c.b,c])), WAYS={};
 const fork=k=>k>0&&!!CHAPS[k+1]&&CHAPS[k+1].a===CHAPS[k].a;
 function wayChap(k,b){const d=CHAPS[k];if(!b||b===d.b)return d;
-  const h=HOME[b], early=h&&CHAPS.indexOf(h)>k, mk=early?[...d.mk.slice(0,3),Math.max(2,d.mk[3]-2)]:d.mk; // met before its usual place: its level asks for two coins fewer
+  const h=HOME[b], early=h&&CHAPS.indexOf(h)>k, mk=early?[...d.mk.slice(0,3),Math.min(4,d.mk[3])]:d.mk; // met before its usual place: never more than four coins, never fewer than two merges
   return WAYS[k+b]||=CH(d.a,b,h?.o||[],CAMPHARD[b]>1?[Math.max(d.r[0],d.r[1]-4),d.r[1]]:d.r,mk,h?.a===d.a?h.lim:BOSS[b][2][d.a-1]+1)} // a boss from another act: its limit for this act
 const wayOf=(st=S)=>st.pt||CHAPS.map(c=>c.b);
 const chap=(l,st=S)=>{const k=chIdx(l);if(C.run)return runChap(k,st);if(k<CHAPS.length)return wayChap(k,st?.pt?.[k]);
@@ -826,13 +826,13 @@ const campShop=k=>C.run?k in SHOPCH:(SHOPCH[k]||99)<=chIdx(S.level)+1;
 // ---- Random run (Dec 24 2026, from the sim's --random runs in tools/sim/slots.js). It plays on the campaign's rules (C.camp is on too) with these changes:
 // RUNC chapters, a random boss and one random obstacle in each (S.rn), everything on sale from the start, one life: out of room = the run is over.
 // Special trays aren't part of the board: you buy them, hold them (S.tb) and place them. A placed one lasts RUNP.dur deals (S.tt[i] = deals left)
-// and switches off the obstacle under it, which waits in S.th[i] and comes back afterwards. Echo and Spring are one kind here, with Echo's rule.
+// and switches off the obstacle under it, which waits in S.th[i] and comes back afterwards. 
 const RUNP={items:3,trays:2,dur:3}; // slots, and how many deals a special tray lasts
 const RUNC=[[1,3,[1,2,4,4]],[1,4,[2,4,4,4]],[2,5,[2,4,4,6]],[3,6,[4,4,6,6]],[4,7,[4,6,6,8]],[5,8,[4,6,8,8]],[6,9,[6,8,8,10]],[7,10,[6,8,10,12]]]; // dealt numbers lo–hi, coins to make on the 4 levels
 const RUNLIM=8; // every boss's deal limit
 const RUNLATER={frost:3,toll:3,bees:3,mason:3,vise:3,conductor:5,weaver:5}; // the first chapter a hard boss can turn up in
 const RUNOBS=['sticky','ice','wall','narrow','fd','lane','gate','mirror','decay','odd','even','low','disp'];
-const RUNTRAY={gold:5,safe:5,forge:8,echo:6,magnet:5}; // the kinds on sale, and their price
+const RUNTRAY={gold:5,safe:5,forge:8,spring:6,magnet:5}; // the kinds on sale, and their price
 function runDraw(){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}, bs=mix(Object.keys(BOSS)), os=mix(RUNOBS);
   return RUNC.map((_,n)=>({b:bs.splice(bs.findIndex(b=>(RUNLATER[b]||1)<=n+1),1)[0],o:n?os[n]:''}))}
@@ -845,7 +845,7 @@ const RUNHARD={weaver:2,vise:2,conductor:2,jester:2,bees:2,checker:1,mason:1}, h
 const RUNWIN=[6,10,16], CAMPWIN=[8,12,16], winCash=b=>(C.run?RUNWIN:CAMPWIN)[hardOf(b)]; // the cash prize, for an easy, a harder and a hard boss; also what you get when you have no room for the other prize
 function doorWin(b,not){
   const h=hardOf(b), l=[winCash(b)], room=itemsHeld()<itemMax();
-  if(C.run&&h<2&&!traysFull())l.push(...(h?['tr_echo','tr_forge']:['tr_gold','tr_safe','tr_magnet']));
+  if(C.run&&h<2&&!traysFull())l.push(...(h?['tr_spring','tr_forge']:['tr_gold','tr_safe','tr_magnet']));
   if(!h&&room)l.push(...Object.keys(SHOP).filter(k=>SHOP[k][0]==='Item'&&!RARE[k]&&shopOk(k)).sort(()=>rng()-.5).slice(0,2));
   if((h===2||h&&!C.run)&&S.charms.length<3)l.push(...Object.keys(SHOP).filter(k=>SHOP[k][0]==='Charm'&&shopOk(k)));
   if(h===2&&!C.run&&room)l.push(...Object.keys(RARE).filter(k=>!S.items[k]&&shopOk(k)));
@@ -998,6 +998,15 @@ function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[
 // leaving the shop between chapters: the next chapter starts
 function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
 // Campaign's level-ups: the goal is met, so go up a level (several, if one merge made enough)
+// A level is done: the coins made for it are handed in and leave the board, higher ones too, so the next level can't be half done before it starts
+// (Dec 26 2026: old 5s merging into 6s used to finish a boss in one move). handed = [tray, place in the pile, coin] for the UI
+let handed=[];
+function handIn(){
+  const v=goalV();
+  for(const i of open()){const s=S.slots[i], out=x=>V(x)>=v&&V(x)<100;if(!s.some(out))continue;
+    s.forEach((x,k)=>{if(out(x))handed.push([i,k,x])});S.slots[i]=s.filter(x=>!out(x));
+    if(S.fr[i]&&!fireAt(i))S.fr[i]=0;if(hz(i)==='sticky'&&!S.slots[i].length)S.hz[i].n=0}
+}
 function campUps(r){
   const msg=[];if(C.run&&S.won)return msg;
   while(S.mk>=goalN()){
@@ -1005,7 +1014,7 @@ function campUps(r){
     payLevel(msg,l0,p0);
     if(C.run&&l0===RUNC.length*CHL){swept={won:0};S.won=1;msg.length=0;break} // the last boss: the run is cleared. swept: the UI shows the merge before the card
     if(cstop(l0)==='boss'){endChap(msg,beat);continue}
-    S.level++;S.dealsLv=0;S.mk=0;
+    handIn();S.level++;S.dealsLv=0;S.mk=0;
     const first=msg.length;arrive(msg,r);
     msg.splice(first,0,...chapIntro());
   }
@@ -1811,7 +1820,9 @@ const takeBlock=(f,t)=>!!offLine(f,t)||!!shutWhy(t);
 // Echo charm on Gold.
 const echoes=(i,v)=>(S.ench[i]==='echo'?1:0)+(hasC('echo')&&S.ench[i]==='gold'?1:0)+(C.bag&&vb(v-1).e?1:0);
 // coins a merge of `run` on groove i makes: 2, 3 with a twin (4 with Heavy pockets), one more on a Forge
-const madeBy=(i,run)=>(run.some(x=>K(x)===2)?(hasC('heavy')?4:3):2)+(S.ench[i]==='forge'?1:0);
+// (the Snake too, outside the old puzzles: it makes three and always throws them)
+const snake=i=>S.ench[i]==='spring'&&(!!C.camp||!!C.lvl);
+const madeBy=(i,run)=>(run.some(x=>K(x)===2)?(hasC('heavy')?4:3):2)+(S.ench[i]==='forge'||snake(i)?1:0);
 // Where a merge on groove i would send coins: {v: new value, made, sp: the Spring's target or -1, to: [[groove, coins]…]}.
 // Targets are open neighbours with room that aren't frozen, merging too (r) or behind a Wall/Lane: a matching top first,
 // else an empty one (up, down, left, right), and coins from one merge keep together.
@@ -1826,7 +1837,13 @@ function planOf(i,lock=true,r=[],b=null){
     const j=was.find(j=>ok.includes(j))??ok.find(got)??ok.find(j=>top(S.slots[j])===v)??ok[0]??-1;
     if(j>=0){const g=got(j);if(g)g[1]+=n;else p.to.push([j,n])}
     return j};
-  if(S.ench[i]==='spring')p.sp=send(made);
+  // the Snake: all of them onto a match, else an empty tray, else any tray next door. With no tray that has room for all of them they spread out,
+  // and only what fits nowhere stays (p.left)
+  if(snake(i)){p.left=0;if((p.sp=send(made))<0){
+    const l=nbrs(i).filter(j=>!frozen(j)&&!r.includes(j)&&hz(j)!=='disp'&&roomOf(j)>0&&!takeBlock(i,j)&&!keepOut(j,v)), all=was.find(j=>l.includes(j)&&roomOf(j)>=made)??l.find(j=>roomOf(j)>=made);
+    if(all!=null){p.sp=all;p.to.push([all,made])}
+    else{p.left=made;for(const j of l){const n=Math.min(p.left,roomOf(j));if(n){p.to.push([j,n]);p.left-=n;if(p.sp<0)p.sp=j}}}}}
+  else if(S.ench[i]==='spring')p.sp=send(made);
   for(let e=echoes(i,v);e>0;e--)send(1);
   return p;
 }
@@ -1843,15 +1860,15 @@ function doMerge(r=mergeable(),keep={}){
     const gv=C.bag&&vb(v-1).g;if(gv)g*=2; // Bag mode gold value: double XP and $2
     const bank=C.shop&&S.ench[i]==='bank'?++S.bk[i]:0; // Bank: the nth merge here pays $n more
     const cs=C.shop?(C.camp||C.lvl?0:1)+3*has(1)+(hasC('chain')?S.streak:0)+(gv?2:0)+bank+((C.camp||C.lvl)&&S.ench[i]==='gold'?GOLDPAY:0):0;cash+=cs;
-    const pl=planOf(i,true,r,b), made=pl.made, ec=pl.to.reduce((a,x)=>a+x[1],0)-(pl.sp>=0?made:0);
-    if((C.camp||C.lvl?.goal.t==='make')&&v>=goalV())S.mk+=made+ec; // Campaign's level goal: coins made, Forge / twin / Echo extras included
-    if(pl.sp>=0){msg.push('Spring');if(S.pz)S.pz.sp++}
+    const pl=planOf(i,true,r,b), made=pl.made, ec=pl.to.reduce((a,x)=>a+x[1],0)-(pl.sp>=0?made-(pl.left||0):0);
+    if((C.camp||C.lvl?.goal.t==='make')&&v===goalV())S.mk+=made+ec; // the level goal: coins made, Forge / twin / Echo extras included. Only that number: ten old goal coins merging up isn't progress (Dec 26 2026)
+    if(pl.sp>=0){msg.push(snake(i)?'Snake':'Spring');if(S.pz)S.pz.sp++}
     if(ec){msg.push(ec>1?`Echo ×${ec}`:'Echo');if(S.pz)S.pz.ec++}
     S.slots[i]=s.slice(0,b);S.fr[i]=0;gain+=g;
     if(hz(i)==='decay')S.hz[i].d=0;
-    if(hz(i)==='sticky'&&!b&&pl.sp>=0)S.hz[i].n=0; // the coins a merge makes stay stuck too, till the obstacle breaks (Dec 26 2026); only an emptied tray lets go
-    if(pl.sp<0){S.slots[i].push(...Array(made).fill(v));add[i]=(add[i]||0)+made} // otherwise they spring away
-    for(const [j,n] of pl.to){S.slots[j].push(...Array(n).fill(v));add[j]=(add[j]||0)+n;fly.push([i,j,n,j===pl.sp?made:0])}
+    if(hz(i)==='sticky'&&!b&&pl.sp>=0&&!pl.left)S.hz[i].n=0; // the coins a merge makes stay stuck too, till the obstacle breaks (Dec 26 2026); only an emptied tray lets go
+    const stay=pl.sp<0?made:pl.left||0;if(stay){S.slots[i].push(...Array(stay).fill(v));add[i]=(add[i]||0)+stay} // the rest springs away
+    for(const [j,n] of pl.to){S.slots[j].push(...Array(n).fill(v));add[j]=(add[j]||0)+n;fly.push([i,j,n,pl.left!=null?n:j===pl.sp?made:0])}
     S.best=Math.max(S.best,v);S.merges++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
     if(has(3)){const kg=gainGroove();if(kg!==null)msg.push('Key',grooveRow(kg));else if(C.shop){cash+=5;msg.push('Key +$5')}}
     if(has(4))bombs.push(i);
@@ -2087,7 +2104,7 @@ function showRoom(add={},kind='in',edit=null){
 const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),set:k,paper:PAPERS[k]}}; // for a small picture of a level
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
     peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:room,paper:PAPERS[room],door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&COLS===3&&ROWS===3?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -2573,7 +2590,7 @@ const ICO={
   shop:'<path d="M5 12.5V20h14v-7.5" fill="#fffaf2"/><path d="M3.5 9.5 5 4h14l1.5 5.5"/><path d="M3.5 9.5h17a2.8 2.8 0 0 1-5.7 0 2.8 2.8 0 0 1-5.6 0 2.8 2.8 0 0 1-5.7 0z" fill="#f2cf6b"/><path d="M10 20v-4.5h4V20"/>',
   gold:'<path d="M3.5 18.5l3-9h11l3 9z" fill="#f2cf6b"/><path d="M9 13.5h6"/>',
   bank:'<path d="M3.5 9 12 3.5 20.5 9z" fill="#b5dc9e"/><path d="M5.5 11v6.5M10 11v6.5M14 11v6.5M18.5 11v6.5M3.5 20.5h17"/>',
-  spring:'<path d="M5 21h14"/><path d="M8 18.5l8-1.8-8-1.8 8-1.8-8-1.8 8-1.8" fill="none"/><path d="M12 8.5V2.5M9.3 5.2 12 2.5l2.7 2.7"/>',
+  spring:'<path d="M4 20.500h13a3 3 0 0 0 0-6H8.500a3 3 0 0 1 0-6H13" fill="none" stroke-width="3.400"/><path d="M13 8.500c0-2.500 1.500-4 4-4s4 1.500 4 3.500-1.800 3.500-4 3.500-4-1-4-3z" fill="#9ed285"/><path d="M17.500 7.400v.1"/>',
   forge:'<path d="M3 6.5h13.5c0 2.5 2 3.5 4.5 3.5v1.5h-6.5L13 14.5h2.5V18h-8v-3.5H10L8.5 11.5H6c-2 0-3-2.2-3-5z" fill="#9ea2a9"/><path d="M5 21h14"/>',
   safe:'<rect x="3.5" y="3.5" width="17" height="15" rx="2" fill="#c9d3e0"/><circle cx="12" cy="11" r="3.6" fill="#fffaf2"/><path d="M12 7.4V9M6.5 18.5v2.5M17.5 18.5v2.5"/>',
   fill:'<path d="M3.500 11h17l-2.500 9.500H6z" fill="#b5dc9e"/><path d="M8.500 3.500 12 7l3.500-3.500M9 15.500l3 2.500 3-2.500"/>',
@@ -3266,8 +3283,8 @@ function campItems(){
 // the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
 let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
 const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
-const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});if(C.run&&J.kit){S.tb=['gold','echo'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
-  sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;render(q.add);save();between()};
+const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});if(C.run&&J.kit){S.tb=['gold','spring'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
+  sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;handed=[];render(q.add);save();between()};
 const mrow=(a,ic,t,d='')=>`<button class="mt" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`; // a tile: d = a setting's value
 const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function drawMenu(){
@@ -3497,7 +3514,7 @@ function merge(chain=0,lead=0){ // lead: how much longer the coins on their way 
   hold(left=>{
     const st0=S.slots.map((_,i)=>stOf(i));
     if(clean()){const q=r.find(i=>planOf(i).v>=goalV());gFrom=q==null?null:boxOf(q)}
-    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), la=lvAdd, sw=swept, S0=S;lvAdd=swept=null;
+    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), la=lvAdd, sw=swept, S0=S, hd=handed;lvAdd=swept=null;handed=[];
     if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
     pays.forEach(([i,g,cs])=>{const b=boxOf(i);const t=C.camp||C.lvl?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
     if(msg.includes('Goal done'))goalPop=true;if(msg.some(x=>x.ic==='shop'))undo=null;
@@ -3507,7 +3524,7 @@ function merge(chain=0,lead=0){ // lead: how much longer the coins on their way 
       const now={};for(const k in sw)now[k]=S[k];
       Object.assign(S,sw);render(add,'mg');Object.assign(S,now);save();flyIn(fly,add);
       busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;render(la||{},'in');save();if(msg.length)tell(msg);next()},still?60:1300);return}
-    const play=()=>{flyIn(fly,add);feedIn();
+    const play=()=>{flyIn(fly,add);if(hd.length&&roomOn())ROOM.left(hd);feedIn();
       for(const i of freed)if(!S.hz[i])coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // the merge that breaks it pops them out of the honey
       for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
     if(left>0&&!still&&!la&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out

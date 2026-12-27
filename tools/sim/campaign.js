@@ -14,6 +14,8 @@ const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal } =
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = 6;
 const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.slots[i].length; return c / (o.length * G.CAP); };
+// how many of the goal's coins the board could make right now, if every pile were sorted: a level's head start
+const pot = G => { const c = {}, V = G.goalV(); for (const i of G.open()) for (const x of G.S.slots[i]) if (G.V(x)) c[G.V(x)] = (c[G.V(x)] || 0) + 1; let m = 0; for (let v = 1; v < V; v++) { m = 2 * Math.floor((c[v] || 0) / G.CAP); if (v + 1 < V) c[v + 1] = (c[v + 1] || 0) + m; } return m; };
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 
 // play chapters from..to (1-based) for one seed; returns one record per chapter
@@ -41,7 +43,7 @@ function runJob(j) {
       : t >= 0 && j.door === 'tray' ? t : t >= 0 && j.door === 'prize' ? 1 - t : any;
     if (cur.dn != null) n = j.same ? cur.dn : 1 - cur.dn; cur.dn = n;
     cur.ds = d[n]; G.takeDoor(n); if (new Set(G.wayOf()).size < 11 || G.bossOf(G.S.level + 3) !== cur.ds.b) throw Error('path'); };
-  let cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
+  let hs = null, cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
   for (;;) {
     settle(G);
     const S = G.S;
@@ -64,12 +66,15 @@ function runJob(j) {
     const nOb = G.lvIn(S.level) === 2 ? S.hz.filter(h => h && !h.b).length + S.ice.filter(x => x > 0).length : -1; // obstacles that can break, on level 3
     if (nOb >= 0) { if (!cur.l3) cur.l3 = { m: S.merges, n: nOb, left: nOb, gone: [] }; if (nOb < cur.l3.left) { cur.l3.gone.push(S.merges - cur.l3.m); cur.l3.left = nOb; } cur.l3.end = S.merges - cur.l3.m; }
     if (a.k === 'all') cur.all++;
+    if (!hs || hs.l !== S.level || hs.att !== cur.att) hs = { l: S.level, att: cur.att, p: pot(G), n: G.goalN(), m0: S.merges, mv: 0 };
+    if (a.type !== 'deal') hs.mv++;
     const before = { level: S.level, deals: S.dealsLv, par: G.par(S) }, isDeal = a.type === 'deal';
     if (isDeal && G.canXd() && S.dealsLv >= before.par && !process.env.NOXD && G.doXd()) { cur.xd++; before.par++; } // out of deals in a boss fight: buy one more
     if (isDeal) cur.fills.push(fill(G));
     since = isDeal ? 0 : since + 1;
     apply(G, a);
     if (G.S.level !== before.level) {
+      (cur.hs ||= [])[G.lvIn(before.level)] = { p: hs.p, n: hs.n, m: G.S.merges - hs.m0, mv: hs.mv, d: before.deals + (isDeal ? 1 : 0) };
       cur.deals[G.lvIn(before.level)] = before.deals + (isDeal ? 1 : 0);
       if (G.chIdx(G.S.level) !== G.chIdx(before.level)) { // the boss is done
         (cur.tr ||= []).push([G.bossOf(before.level), 0]);
@@ -129,6 +134,8 @@ if (process.env.CAMPW) {
     if (process.argv.includes('--l3')) for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) { // how the obstacle level goes
       const l = by[k].map(r => r.l3).filter(Boolean); if (!l.length || k < 1) continue; const av = f => (l.reduce((a, x) => a + f(x), 0) / l.length).toFixed(1);
       console.log(`  ch ${k + 1}: can break ${av(x => x.n)}, still there before the last merge ${av(x => x.left)}, merges in the level ${av(x => x.end + 1)}; Sort all used ${(by[k].reduce((a, r) => a + r.all, 0) / by[k].length).toFixed(2)}`); }
+    if (process.argv.includes('--head')) { console.log('head start: levels where the board could already make the whole goal / over in 1 merge or without a deal; median merges, moves');
+      for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) console.log(`  ch ${String(k + 1).padStart(2)}  ` + [0, 1, 2, 3].map(l => { const h = by[k].map(r => r.hs?.[l]).filter(Boolean); return h.length ? `L${l + 1} ${pc(h.filter(x => x.p >= x.n).length, h.length)}/${pc(h.filter(x => x.m <= 1 || !x.d).length, h.length)} ${med(h.map(x => x.m))}, ${med(h.map(x => x.mv))}`.padEnd(24) : ''; }).join('')); }
     if (process.argv.includes('--table')) { const t = {}; for (const r of all) for (const [b, l] of r.tr || []) { const e = t[`${b}@${r.ch < 14 ? G.chap(r.ch * 4 + 1).a : 4}`] ||= [0, 0, 0, 0]; e[0]++; if (l) e[1]++; if (l === 3) e[2]++; if (l === 4) e[3]++; }
       console.log('boss@act: chapter lost (on level 3 / on the boss), tries: ' + Object.entries(t).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, e]) => `${k} ${pc(e[1], e[0]).trim()} (${e[2]}/${e[3]}) ${e[0]}`).join(', ')); }
     console.log(`tries for the chapters played: ${(all.reduce((a, r) => a + r.att, 0) / all.length).toFixed(2)} a chapter, ${pc(all.filter(r => r.att === 1 && !r.forced).length, all.length).trim()} first try, ${pc(all.filter(r => r.forced).length, all.length).trim()} forced`);
