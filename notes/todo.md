@@ -40,11 +40,19 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## From the fourth Dec 26 notes ([notes-dec26d.md](notes-dec26d.md))
 - [x] Pickaxe, horseshoe magnet, padlocks, clearer Sticky, keys that follow the room. *Built Dec 26, dev.* Then note: is the Pickaxe too strong on a boss?
-- [ ] Split off the flat game. *Claude:* freeze a copy as its own project, then take the old modes out here, after the descent ships. Open: does the level builder move out too?
+- [x] Split off the flat game: its own project since Dec 26. The builder is in both.
 - [ ] Element and rarity coins, as a small sketch with one recipe.
-- [ ] Forge and a Snake as opposites, Echo out; a Trapdoor tray. Sim first.
+- [x] Forge and a Snake as opposites, Echo out. *Built Dec 26, dev.*
+- [ ] A Trapdoor tray. Sim first.
 - [ ] Bomb coin back in the shop, then Drill and Magnet coins.
 - [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
+
+## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
+- [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Are the lights enough, or too much?
+- [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
+- [ ] Bosses that show their rule. *Claude:* Frost and Turnstile next.
+- [ ] Take the old flat modes out of this project's menu and code.
+- [ ] Keyboard directions still don't make sense. Parked: mobile first.
 
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.

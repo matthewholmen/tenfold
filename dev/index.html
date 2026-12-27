@@ -717,7 +717,10 @@ const BOSS={miser:['The Miser','Dealt piles have only 1–2 coins, and one extra
   twins:['The Twins','Both side columns are Mirrors. Each copies a coin once per deal.',[4,5,7],()=>layAll(c=>c===0||c===COLS-1?'mirror':'')],
   vise:['The Vise','The four corners hold only 6 coins, so nothing merges there.',[5,7,10],()=>layAll((c,r)=>corner(c,r)?'narrow':'')],
   rot:['The Rot','Every 3rd move, coins in the four corners drop by one.',[5,7,9],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
-  bees:['The Beekeeper','The corners and centre are Sticky: coins stay stuck there.',[5,7,9],()=>layAll((c,r)=>corner(c,r)||!edge(c,r)?'sticky':'')],
+  // Dec 26 2026: three bees walk round the outer trays, one tray further with every deal, and take their honey along (it was a fixed layout: corners and centre)
+  bees:['The Beekeeper','Coins stick in honey. With each deal the bees carry it on.',[5,7,9],d=>{
+    const mx=(COLS-1)/2, my=(ROWS-1)/2, an=i=>Math.atan2(rowOf(i)-my,i%COLS-mx), l=open().filter(i=>edge(i%COLS,rowOf(i))).sort((a,b)=>an(a)-an(b)), n=Math.min(3,Math.floor(l.length/2)), m={};
+    for(let k=0;k<n;k++)m[l[(d+Math.floor(k*l.length/n))%l.length]]='sticky';return m}],
   // Dec 24 2026: the middle column went free when the signs began to block moves (all nine signed: the bot won 17 / 4 / 0 of 24 instead of 24 / 18 / 2)
   checker:['The Checkerboard','The side columns take only odd or only even numbers.',[5,7,9],()=>layAll((c,r)=>c===0||c===COLS-1?(c+r)%2?'even':'odd':'')],
   // Dec 22 2026 (Matt: bosses that act between deals). S.fr[i] = the value burning on tray i; see fireAt(), ignite()
@@ -793,7 +796,7 @@ const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merg
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
-  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,8),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
+  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,6),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
   CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,6,4],8),CH(2,'twins',['mirror'],[7,12],[2,4,4,4],6),CH(2,'rot',['decay'],[7,12],[2,2,2,2],11),
   CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],12),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
@@ -808,12 +811,12 @@ const cstop=l=>{const n=lvIn(l);return n===3?'boss':n===2&&chIdx(l)?'haz':''}; /
 // Chapter 1 and each act's last one are fixed; before every other one there are two doors (fork).
 // CAMPHARD: how hard a boss is for the sim's bot anywhere but its default place (node tools/sim/campaign.js --ways). A hard one (2) brings only five
 // numbers along: with six or seven the bot almost never beat the Conductor, the Weaver or the Tollkeeper
-const CAMPHARD={conductor:2,weaver:2,toll:2,vise:2,jester:2,mason:1,frost:1,bees:1,checker:1};
+const CAMPHARD={conductor:2,weaver:2,toll:2,vise:2,jester:2,mason:1,frost:1,checker:1};
 const HOME=Object.fromEntries(CHAPS.map(c=>[c.b,c])), WAYS={};
 const fork=k=>k>0&&!!CHAPS[k+1]&&CHAPS[k+1].a===CHAPS[k].a;
 function wayChap(k,b){const d=CHAPS[k];if(!b||b===d.b)return d;
-  const h=HOME[b], early=h&&CHAPS.indexOf(h)>k, mk=early?[...d.mk.slice(0,3),Math.min(4,d.mk[3])]:d.mk; // met before its usual place: never more than four coins, never fewer than two merges
-  return WAYS[k+b]||=CH(d.a,b,h?.o||[],CAMPHARD[b]>1?[Math.max(d.r[0],d.r[1]-4),d.r[1]]:d.r,mk,h?.a===d.a?h.lim:BOSS[b][2][d.a-1]+1)} // a boss from another act: its limit for this act
+  const h=HOME[b], early=h&&CHAPS.indexOf(h)>k, mk=early?[...d.mk.slice(0,3),Math.min(4,d.mk[3])]:d.mk; // met before its usual place: never more than four coins (two merges), and two more deals
+  return WAYS[k+b]||=CH(d.a,b,h?.o||[],CAMPHARD[b]>1?[Math.max(d.r[0],d.r[1]-4),d.r[1]]:d.r,mk,(h?.a===d.a?h.lim:BOSS[b][2][d.a-1]+1)+(early?2:0))} // a boss from another act: its limit for this act
 const wayOf=(st=S)=>st.pt||CHAPS.map(c=>c.b);
 const chap=(l,st=S)=>{const k=chIdx(l);if(C.run)return runChap(k,st);if(k<CHAPS.length)return wayChap(k,st?.pt?.[k]);
   const n=k-CHAPS.length, lo=CHAPS.at(-1).r[0]+1+n;return CH(3,st?.eb?.[n]||'miser',[],[lo,lo+ENDW-1],CHAPS.at(-1).mk,ENDLIM)};
@@ -841,7 +844,7 @@ const runChap=(k,st=S)=>{k=Math.min(k,RUNC.length-1);const [lo,hi,mk]=RUNC[k], x
 // hold, an item's or a charm's key, or a number = cash; the last boss wins the run instead). The run's own next boss (S.rn) is one of them; the one you
 // leave takes the other's place later in the run, if it had one, so no boss comes twice. The two are
 // about as hard (RUNHARD, at most one step apart: 2 beats the sim's bot in about a third of its fights or more, 0 hardly ever), or everyone would just take the easy one
-const RUNHARD={weaver:2,vise:2,conductor:2,jester:2,bees:2,checker:1,mason:1}, hardOf=b=>(C.run?RUNHARD:CAMPHARD)[b]||0;
+const RUNHARD={weaver:2,vise:2,conductor:2,jester:2,bees:1,checker:1,mason:1}, hardOf=b=>(C.run?RUNHARD:CAMPHARD)[b]||0;
 const RUNWIN=[6,10,16], CAMPWIN=[8,12,16], winCash=b=>(C.run?RUNWIN:CAMPWIN)[hardOf(b)]; // the cash prize, for an easy, a harder and a hard boss; also what you get when you have no room for the other prize
 function doorWin(b,not){
   const h=hardOf(b), l=[winCash(b)], room=itemsHeld()<itemMax();
@@ -2104,7 +2107,7 @@ function showRoom(add={},kind='in',edit=null){
 const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),set:k,paper:PAPERS[k]}}; // for a small picture of a level
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),boss:bossOf(S.level),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
     peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:room,paper:PAPERS[room],door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&COLS===3&&ROWS===3?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -2603,7 +2606,7 @@ const ICO={
   magnet:'<path d="M4.5 3.5h5v8.5a2.5 2.5 0 0 0 5 0V3.5h5V12a7.5 7.5 0 0 1-15 0z" fill="#e46b5c"/><path d="M4.5 7.5h5M14.5 7.5h5"/><path d="M5 4h4v3H5zM15 4h4v3h-4z" fill="#fffaf2" stroke="none"/>',
 };
 // bosses made of one curse borrow its icon
-Object.assign(ICO,{mason:ICO.wall,conductor:ICO.lane,turnstile:ICO.oneway,toll:ICO.gate,twins:ICO.mirror,vise:ICO.narrow,rot:ICO.decay,bees:ICO.sticky,
+Object.assign(ICO,{mason:ICO.wall,conductor:ICO.lane,turnstile:ICO.oneway,toll:ICO.gate,twins:ICO.mirror,vise:ICO.narrow,rot:ICO.decay,bees:'<ellipse cx="8.500" cy="7" rx="3" ry="4.500" fill="#fffaf2" transform="rotate(-24 8.500 7)"/><ellipse cx="14.500" cy="7" rx="3" ry="4.500" fill="#fffaf2" transform="rotate(24 14.500 7)"/><ellipse cx="11.500" cy="14.500" rx="8" ry="5.500" fill="#ffc62e"/><path d="M7.200 9.800h2.600v9.400H7.200zM11.600 9.200h2.600v10.600h-2.600z" fill="'+INK+'" stroke="none"/><circle cx="16.800" cy="13.200" r=".7"/>',
   weaver:'<path d="M8 3v18M16 3v18M3 8h18M3 16h18"/><rect x="8" y="8" width="8" height="8" fill="'+INK+'"/>',
   jester:'<path d="M4 17 2.5 7l5.5 4L12 4l4 7 5.500-4L20 17z" fill="#c9b0ec"/><path d="M4 20.500h16"/><circle cx="12" cy="3.500" r="1.300" fill="#f2cf6b"/>',
   boss:'<path d="M20 4v5l-9 7-4 4-3-3 4-4 7-9z" fill="#d9cbb6"/><path d="M6.5 11.5l6 6M3 21l3-3"/>',
@@ -3524,7 +3527,8 @@ function merge(chain=0,lead=0){ // lead: how much longer the coins on their way 
       const now={};for(const k in sw)now[k]=S[k];
       Object.assign(S,sw);render(add,'mg');Object.assign(S,now);save();flyIn(fly,add);
       busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;render(la||{},'in');save();if(msg.length)tell(msg);next()},still?60:1300);return}
-    const play=()=>{flyIn(fly,add);if(hd.length&&roomOn())ROOM.left(hd);feedIn();
+    const play=()=>{flyIn(hd.length?[]:fly,add);if(hd.length&&roomOn())ROOM.left(hd); // handed in: they rise from where they landed
+      feedIn();
       for(const i of freed)if(!S.hz[i])coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // the merge that breaks it pops them out of the honey
       for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
     if(left>0&&!still&&!la&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out

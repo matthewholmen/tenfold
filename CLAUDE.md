@@ -18,9 +18,10 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 ## Where things are
 - **Edit only in `dev/`.** The root is the live page. `tools/ship.sh` checks `dev/` and copies it to the root; it never commits or pushes.
 - `dev/index.html`: rules and interface. The game logic sits between `// RULES ─` and `// END RULES`.
-- `dev/room.js`: draws the turning room. `dev/items.js`: items as solid objects and what they do in the room. `dev/builder.js`: the level builder (dev only).
+- `dev/room.js`: draws the turning room. `dev/items.js`: items as solid objects and what they do in the room. `dev/builder.js`: the level builder (dev only); it draws the same room, 1 × 1 to 8 × 8.
 - `tools/sim/`: bots that play the real rules ([README](tools/sim/README.md)). `sketches/`: mock-ups, not part of the game. `room/`: made by `tools/room-app.js`, don't edit.
-- Live: https://matthewholmen.github.io/tenfold/ · dev: https://matthewholmen.github.io/tenfold/dev/ (GitHub Pages from `main`, repo `matthewholmen/tenfold`, public). This folder is its own git repo; the home folder is one too, don't commit there.
+- Live: https://matthewholmen.github.io/tenfold/ · dev: https://matthewholmen.github.io/tenfold/dev/ (GitHub Pages from `main`, repo `matthewholmen/tenfold`, public). Pushing to dev is always fine, Matt works alone. This folder is its own git repo; the home folder is one too, don't commit there.
+- The flat game lives on its own: `/Users/coolmatt/Claude Apps/Tenfold Flat`, https://github.com/matthewholmen/tenfold-flat. Don't build anything new for flat trays here.
 - Artifact: slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`, private, published from `dev/` with `publish_files`; send `room.js`, `items.js` and `dm-sans.woff2` along.
 - Preview: `.claude/launch.json` → `coinsort`. Test on another address than Matt's own games (`127.0.0.1` keeps separate saves from `localhost`).
 - A new file the page needs also goes in `FILES` in `dev/sw.js` (offline copy) and in `tools/ship.sh`.
@@ -28,6 +29,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 ## The game now
 **The default is the descent**: the campaign, played in a 3 × 3 room you turn, going down through six rooms. Judge and build everything against it. On dev only so far; live is still the older campaign with flat trays. Before it ships: `node tools/icon.js --live`, then delete the root's `icon.svg`.
 - 14 chapters of 4 levels, then endless. A level: make a number of coins of one value. Level 3 brings the chapter's obstacle, level 4 is the boss with a deal limit. `CHAPS` is the table; **read a chapter through `chap()`, never `CHAPS[k]`**, because doors change the bosses.
+- **Goals**: only the number asked for counts. A finished level's coins are handed in and leave the board (`handIn()`), so nobody starts a level half done.
 - After a boss: place the new tray if you won one, pick a door, shop, play. Nothing else may stop the player there.
 - A lost chapter can be tried again from its doors (`S.ck`).
 - **Obstacles** break one at a time, 4 merges each (`STAGE`); a chapter's own stays for its whole level; a boss's never break. Most deals can also bring one the player already knows (`rollObs()`).
@@ -35,6 +37,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
   - Off switch: one tray's obstacle or ice off for 3 deals. It waits in `S.off[i]`, out of `S.hz` and `S.ice`, so code that places, moves or counts obstacles must look there too.
   - Pickaxe: gone for good, a boss's too. `S.clr[i]` = the boss and the Frost leave that tray alone until the fight is over.
 - **Special trays**: one of each kind at most, each brought by its own chapter (`CENCH`).
+- **Snake** (key `spring`): makes 3 coins and always throws them next door, match or not. Echo is out of the campaign (old saves and the builder still know it).
 - **Sticky**: coins moved in stay, and so do the coins a merge makes. Deals pass over the tray while it holds stuck coins.
 - **Saves**: `coinsort.*` on dev, `tenfold.*` live. `norm()` patches old saves; a new field in `S` needs a line there and in `clone` in `tools/sim/play.js`.
 - Dev has more under Menu → Modes: Random run, Temple, Puzzle, Bosses, Adventure, Bag, Classic, Sandbox, and the level builder (`/dev/?build`). All but the Random run use the flat trays. Details in the history.
@@ -46,6 +49,9 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - Walls and floor are kept pictures: anything new that changes the floor must go in the key in `scene()`.
 - **Never cover a coin's number.** Tall parts stand at `tallAt()`, the merge count sits between two piles (`count()`), slime leaves the middle of the pile free.
 - **Keys** lie as you see the room, also after a turn (`spotOf()`): W back corner, S middle, X front corner, A left, D right.
+- **How full a tray is**: `places()` draws one light per place on the near edges, `full()` a ring round the top coin. The top block has no side number.
+- **Bosses show their rule**: the Beekeeper is the example (`swarm()`, `hive()`, `VW.boss`). Ideas for the rest: [notes/notes-dec26e.md](notes/notes-dec26e.md).
+- `NX`, `NY` = the room's size. Never assume 3 × 3 in a drawing.
 - Item pictures and acts: `OBJ`, `POSE` and `ACTS` in `items.js`. It checks depth for every pixel; don't go back to sorting faces.
 
 ## Words
@@ -71,7 +77,7 @@ Plain words for someone who has never played a game like this: short sentences, 
 
 ## Checks
 - `node tools/sim/custom.js --runs 200`: random levels, catches crashes.
-- `node tools/sim/campaign.js --runs 24 --only 5,6`: balance of a few chapters. All 14 take about two minutes; run chapters in parts, at the same time. Differences of a few points are luck at 24 runs.
+- `node tools/sim/campaign.js --runs 24 --only 5,6`: balance of a few chapters. Add `--head` to see levels that start nearly done. All 14 take about two minutes; run chapters in parts, at the same time. Differences of a few points are luck at 24 runs.
 - `node tools/sim/save.js 5:4 8:3 --deals 2`: campaign saves to look at; put one in `coinsort.v3`.
 - Look at a change in the browser at 320 × 568 and on desktop, in at least the Ruins and one dark room.
 - Not checked yet on a real phone: speed, battery, the blurred top edge (`#topedge`).
