@@ -410,6 +410,22 @@ function buzz(now){let busy=false;for(const [n,b] of hum.entries()){const t=stil
   bee(X,Y,q,u>0&&u<1?X1<X0?-1:1:1)}
   return busy}
 // ==== END OF THE BEES
+// the other bosses (bosses.js): on a shelf in the far corner. act = when it acts, just after a deal's coins are down, casts = what's on its way from the boss to a tray
+const FIG=window.makeBosses?.({ink:()=>INK,lw:()=>LW,star,text:(t,x,y,s)=>{g.fillStyle='#fff';g.font='800 20px "DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(x,y);g.scale(s/20,s/20);g.fillText(t,0,1);g.restore()}});
+const ACT=900,FLYBY=460,boss=()=>VW.door==null&&FIG?.has(VW.boss)?VW.boss:'';
+let act=-9e9,came=-9e9,casts=[],head=[0,0];
+function figure(now){for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const fc=-(a*d[0]+b*d[1])/Math.SQRT2,al=Math.min(1,Math.max(0,(fc-.76)/.16));if(!al)continue;
+  const x=a*(NX*GAP/2-.31),y=b*(NY*GAP/2-.31),z=HIGH-.64,q=S1*.45,u=still.matches?0:Math.max(0,Math.min(1,(now-act)/ACT)),c=still.matches?1:Math.min(1,Math.max(0,(now-came)/420));
+  g.save();g.globalAlpha=al;if(walls)slab(x,y,.3,.3,z-.1,z,C.stone);const [X,Y]=P(x,y,z);head=[X,Y-q*.8];
+  if(temple)glow(X,Y-q*.8,q*2.4,'255,226,190',.2);const up=1-(1-c)**3*Math.cos(c*7);if(c>0)FIG.draw(g,VW.boss,X,Y+q*.02,q*Math.max(.05,up),still.matches?1.2:tm,u<1?u:0);g.restore()}
+  return !still.matches&&(now-act<ACT||now-came<420)}
+function throws(now){casts=casts.filter(c=>now-c.t<FLYBY);for(const [n,c] of casts.entries()){const u=(now-c.t)/FLYBY;if(u<0)continue;const [x,y]=pos(c.i),[X,Y]=P(x,y,topZ(c.i)+.15),e=u*u*(3-2*u);
+  FIG.thrown(g,VW.boss,head[0]+(X-head[0])*e,head[1]+(Y-head[1])*e-Math.sin(Math.PI*u)*S1*.5,S1*.55*(.7+.5*u),n,u*5)}return casts.length>0}
+const markOf=(v,i)=>v.ice[i]>0?'ice':v.hz[i]?.b?v.hz[i].t:'';
+function watch(old,v,dealt,now){if(!FIG?.has(v.boss)){casts=[];return}
+  if(old.boss!==v.boss||old.door!=null&&v.door==null){came=now;casts=[];return}
+  if(v.boss==='rot'){const at=cells().filter(i=>v.hz[i]?.t==='decay'&&old.hz[i]?.d>v.hz[i].d);if(at.length){act=now;casts=at.map(i=>({i,t:now+120}))}return}
+  if(!dealt)return;act=now+320;if(FIG.throws(v.boss))casts=cells().filter(i=>v.open[i]&&markOf(v,i)&&markOf(v,i)!==markOf(old,i)).map((i,n)=>({i,t:now+480+n*70}))}
 // stuck coins: slime over the shoulders of the pile, running down both sides into the puddle. The middle stays free, that's where the numbers are
 function slime(x,y,z0,z1,i,run=1){const K=temple?TC.honey:C.honey,h=P(x,y,z0)[1]-P(x,y,z1)[1],X=P(x,y,z1)[0],as=temple?OCT:[...Array(28).keys()].map(k=>k*Math.PI/14);
   const ring=m=>as.map(a=>P(x+Math.cos(a)*R*m,y+Math.sin(a)*R*m,z1)),o=ring(1.07),sx=o.slice().sort((a,b)=>a[0]-b[0]),L=sx[0],E=sx.at(-1);
@@ -480,12 +496,12 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 // while an item plays (items.js), the board it shows stands in for the real one
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}let alive=!!boss()&&figure(now);const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):A.lock(i,now)]);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
       A.coin(face(f.c),x,y,z,f.out?1-u*u:1);}])}
-  IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();for(const i of cells())if(VW.open[i]&&VW.hz[i]?.next)count(i,VW.hz[i].next);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
+  IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(casts.length&&boss()&&throws(now))alive=true;if(alive)go();for(const i of cells())if(VW.open[i]&&VW.hz[i]?.next)count(i,VW.hz[i].next);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
   bits=bits.filter(b=>now-b.t<650);for(const b of bits){const u=(now-b.t)/650;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);g.globalAlpha=1-u*u;for(let k=0;k<11;k++){const w=k*.571+b.i,m=S1*(.3+.75*Math.sqrt(u)),q=S1*(.05+.02*(k%3));g.save();g.translate(X+Math.cos(w)*m,Y+Math.sin(w)*m*.6-S1*1.1*u*(1-u)+S1*.35*u*u);g.rotate(w+u*4);g.beginPath();g.rect(-q,-q*.7,q*2,q*1.4);g.fillStyle=b.c[k%b.c.length];g.fill();ink(1);g.restore()}g.globalAlpha=1}}
 function tick(now){
   raf=0;if(cv.offsetParent===null||!VW.slots.length){last=0;return}
@@ -498,7 +514,7 @@ function tick(now){
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   draw(now);
   if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length)go();
-  else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
+  else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||boss()||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a gate at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
@@ -721,7 +737,7 @@ function oneDoor(k,sign,on,off){
   shape(()=>{g.moveTo(...at(-.4,0));g.lineTo(...at(.4,0));g.lineTo(...at(.8,1.5));g.lineTo(...at(-.8,1.5));g.closePath()},G3,0);
   if(!sign)return;
   // its boss on a sign over the door, its prize on the floor in front
-  const [X,Y]=P(s[0]*h,s[1]*h,1.82),q=S1*.33;shape(()=>g.arc(X,Y,q,0,7),on?'#ffcf4b':'#241833',2);if(!on)shape(()=>g.arc(X,Y,q*.88,0,7),0,1.2,'#fff3d6');put(sign.b,X,Y,q*1.36);
+  const [X,Y]=P(s[0]*h,s[1]*h,1.82),q=S1*.33;shape(()=>g.arc(X,Y,q,0,7),on?'#ffcf4b':'#241833',2);if(!on)shape(()=>g.arc(X,Y,q*.88,0,7),0,1.2,'#fff3d6');put(sign.b,X,Y,q*1.55);
   if(sign.w){const [X1,Y1]=at(0,.62);g.beginPath();g.ellipse(X1,Y1,S1*.26,S1*.26*KY,0,0,7);g.fillStyle='rgba(20,8,34,.35)';g.fill();put(sign.w,X1,Y1-S1*.2,S1*.62)}}
 const doorAt=(j=0)=>{aim();const k=doorWalls()[j];return VW.door!=null&&k!=null&&doorBack(k)?P(...SIDES[k].map(v=>v*half(k)[0]),.7):null};
 function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const k of [0,1,-1,2])if(doorWalls().every(w=>doorBack(w,(b+k+.5)*q))){turnTo=(b+k+.5)*q;go();return}}
@@ -741,7 +757,7 @@ return {
     if(!old.slots.length)keep=[];for(const i of keep)for(const k of ['slots','ench','hz','ice','fire','rb','tt'])v[k][i]=old[k][i];
     if(v.door!=null){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null);v.open=v.open.map(()=>false)} // at the door the room is empty, so nothing stands in front of it
     VW=v;if(v.door!=null&&old.door==null)faceDoor();if(jump)fly=[];CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3))size();
-    if(bees())swarm(now);
+    if(bees())swarm(now);if(!still.matches)watch(old,v,!jump&&kind==='in'&&Object.values(add).some(Boolean),now);
     for(const i of ALL)if(squash[i]&&!keep.includes(i))delete squash[i];
     if(!still.matches)for(const k in add){const i=+k,c=v.slots[i],n=add[i];if(keep.includes(i)||!n)continue;
       if(kind==='in'){const z=zOf(i),w=Math.random()*110;for(let j=0;j<n;j++){const p=c.length-n+j,q=z+p*T*hk;fly.push({c:c[p],k:j,b:i,p:[...pos(i),q+2.6],q:[...pos(i),q],t:now+w+j*42,ms:250,drop:1,wait:1})}}
@@ -769,6 +785,8 @@ return {
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper);const D=kept.room,E=kept.sky;delete kept.room;delete kept.sky;
       try{A.back();A.room();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;kept.sky=E;if(!D)delete kept.room;if(!E)delete kept.sky}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper);return c.toDataURL()},
+  // a boss on its own, for the doors
+  portrait(b){if(!FIG?.has(b)&&b!=='bees')return '';const id='b'+b;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=200;aside(c.getContext('2d'),()=>b==='bees'?bee(100,118,118,1):FIG.draw(g,b,100,172,92,1.2));return pics[id]=c.toDataURL()},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   get low(){return low},set low(v){low=v;go()},

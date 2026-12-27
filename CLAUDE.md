@@ -18,11 +18,11 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 ## Where things are
 - **Edit only in `dev/`.** The root is the live page. `tools/ship.sh` checks `dev/` and copies it to the root; it never commits or pushes.
 - `dev/index.html`: rules and interface. The game logic sits between `// RULES ─` and `// END RULES`.
-- `dev/room.js`: draws the turning room. `dev/items.js`: items as solid objects and what they do in the room. `dev/builder.js`: the level builder (dev only); it draws the same room, 1 × 1 to 8 × 8.
+- `dev/room.js`: draws the turning room. `dev/items.js`: items as solid objects and what they do in the room. `dev/bosses.js`: the bosses as figures. `dev/builder.js`: the level builder (dev only); it draws the same room, 1 × 1 to 8 × 8.
 - `tools/sim/`: bots that play the real rules ([README](tools/sim/README.md)). `sketches/`: mock-ups, not part of the game. `room/`: made by `tools/room-app.js`, don't edit.
 - Live: https://matthewholmen.github.io/tenfold/ · dev: https://matthewholmen.github.io/tenfold/dev/ (GitHub Pages from `main`, repo `matthewholmen/tenfold`, public). Pushing to dev is always fine, Matt works alone. This folder is its own git repo; the home folder is one too, don't commit there.
 - The flat game lives on its own: `/Users/coolmatt/Claude Apps/Tenfold Flat`, https://github.com/matthewholmen/tenfold-flat. Don't build anything new for flat trays here.
-- Artifact: slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`, private, published from `dev/` with `publish_files`; send `room.js`, `items.js` and `dm-sans.woff2` along.
+- Artifact: slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`, private, published from `dev/` with `publish_files`; send `room.js`, `items.js`, `bosses.js` and `dm-sans.woff2` along.
 - Preview: `.claude/launch.json` → `coinsort`. Test on another address than Matt's own games (`127.0.0.1` keeps separate saves from `localhost`).
 - A new file the page needs also goes in `FILES` in `dev/sw.js` (offline copy) and in `tools/ship.sh`.
 
@@ -50,7 +50,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Never cover a coin's number.** Tall parts stand at `tallAt()`, the merge count sits between two piles (`count()`), slime leaves the middle of the pile free.
 - **Keys** lie as you see the room, also after a turn (`spotOf()`): W back corner, S middle, X front corner, A left, D right.
 - **A full tray** has one light round its base (`full()`); a tray with room shows nothing. The top block has no side number.
-- **Bosses show their rule**: the Beekeeper is the example (`swarm()`, `hive()`, `VW.boss`). Ideas for the rest: [notes/notes-dec26e.md](notes/notes-dec26e.md).
+- **Every boss is a figure** on a shelf in the far corner that acts after a deal (`FIG` in `bosses.js`; `figure()`, `watch()`, `throws()` in `room.js`), and its face is on the doors and in the Guide (`bossPic()`). Its eyes must show above a full back pile. Looks only. The Beekeeper goes further: it acts out its rule (`swarm()`, `hive()`). Rule ideas for the rest: [notes/notes-dec26e.md](notes/notes-dec26e.md).
 - `NX`, `NY` = the room's size. Never assume 3 × 3 in a drawing.
 - Item pictures and acts: `OBJ`, `POSE` and `ACTS` in `items.js`. It checks depth for every pixel; don't go back to sorting faces.
 

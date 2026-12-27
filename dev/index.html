@@ -542,7 +542,7 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 <div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
 <div class="modal" id="pzc"><div class="card"><div class="pzt" id="pzt"></div><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
 
-<script src="items.js"></script><script src="room.js"></script>
+<script src="items.js"></script><script src="bosses.js"></script><script src="room.js"></script>
 <script>
 {
 const KEY=PFX+(BUILD?'bplay':'v3'), CFGKEY=PFX+(BUILD?'bcfg':'cfg');
@@ -2112,7 +2112,7 @@ const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),se
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
   return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cap:CAP}),boss:bossOf(S.level),caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h})),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
-    peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:room,paper:PAPERS[room],door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
+    peek:peek&&peek.i!==TR?{i:peek.i,j:peek.j,c:unhide(S.slots[peek.i][peek.j])}:null,hall:gone,set:room,paper:PAPERS[room],door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(bossPic(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:finePtr.matches&&!edit&&COLS===3&&ROWS===3?KEYS.map(k=>k.toUpperCase()):[]}}
 const boxOf=i=>roomOn()&&i!==TR?ROOM.rect(i):el(i).getBoundingClientRect(); // where a tray is on the page
 // once the room turns, "row" and "column" mean nothing, but the line between two fences does
@@ -2376,6 +2376,7 @@ const atDoor=()=>!!S.dr&&(roomOn()||!!S.drs)&&!S.pick.length&&S.won!==1&&!S.over
 // Two doors: the first tap on one, or on its card under the room, says what's behind it, a second tap or the button goes in
 let dsel=-1, dselT=0; // the door picked, and when
 const prizeIco=w=>typeof w==='number'?ico('lucky'):trayKey(w)?enchTile(trayKey(w)):ico(w);
+const bossPic=b=>{const u=ROOM?.portrait(b);return u?`<img class="ico" alt="" src="${u}">`:ico(b)}; // the boss itself (bosses.js), else its symbol
 const picOf=h=>/<img/.test(h)?h.match(/src="([^"]*)"/)[1]:'data:image/svg+xml,'+encodeURIComponent(h.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')); // an icon, for the room to draw
 function pickDoor(j){
   if(busy||!atDoor()||newsOn()||shopOn||!S.drs?.[j])return;
@@ -2386,7 +2387,7 @@ function drawDoorCards(on){
   const l=on&&S.drs;document.querySelector('main').classList.toggle('two',!!l);if(!l){$('doors').innerHTML='';return}
   if(!$('doors').children.length)$('doors').innerHTML='<button class="drc" data-d="0"></button><button class="drc" data-d="1"></button><div id="dsay" aria-live="polite"></div>';
   l.forEach((q,j)=>{const b=$('doors').children[j];b.classList.toggle('on',dsel===j);b.setAttribute('aria-pressed',dsel===j);
-    b.innerHTML=`${ico(q.b)}<strong>${BOSS[q.b][0]}</strong>${q.w?`<span>${prizeIco(q.w)}${winName(q.w)}</span>`:''}`});
+    b.innerHTML=`${bossPic(q.b)}<strong>${BOSS[q.b][0]}</strong>${q.w?`<span>${prizeIco(q.w)}${winName(q.w)}</span>`:''}`});
   const q=l[dsel], line=(t,d)=>`<p><b>${t}</b> ${d}</p>`;
   $('dsay').innerHTML=!q?`<p>${l[0].w?'Each door leads to a boss. Beat it in time to win its prize.':'Each door leads to a last boss. Beat it to clear the run.'}</p>`
     :line(BOSS[q.b][0],BOSS[q.b][1])+(typeof q.w==='string'?line(winName(q.w),trayKey(q.w)?ENCH[trayKey(q.w)][2]:q.w==='groove'?'One more tray to use, your pick.':SHOP[q.w][2]):'')}
@@ -2755,7 +2756,7 @@ function campBook(){
     upgrades:['Shop upgrades that change your trays and deals for the rest of the game.',
       shopL(['parx','ench'],k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
     bosses:['Each chapter ends with a boss that has one rule. Beat it within its deal limit to win the prize on its door: a new tray, cash, an item or a charm.',
-      some(met.map(([i,c])=>[i,row(ico(c.b),BOSS[c.b][0],BOSS[c.b][1],`${c.lim} deals`,1)]))]}}
+      some(met.map(([i,c])=>[i,row(bossPic(c.b),BOSS[c.b][0],BOSS[c.b][1],`${c.lim} deals`,1)]))]}}
 const BOOKTABS={basics:'Basics',grooves:'Trays',hazards:'Obstacles',items:'Items',charms:'Charms',coins:'Special coins',upgrades:'Upgrades',bosses:'Bosses',bag:'Bag'};
 const BOOKIC={basics:'deal',grooves:'gold',hazards:'gate',items:'hammer',charms:'piggy',coins:'lucky',upgrades:'parx',bosses:'boss',bag:'bag'};
 let bookAt=-1; // the entry picked; none = the tab's own line
