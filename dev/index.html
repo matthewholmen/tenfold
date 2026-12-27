@@ -839,9 +839,9 @@ const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merg
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
-  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,6),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,6],MK,6),CH(1,'vise',['narrow'],[3,7],MK,6),
-  CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,6,4],8),CH(2,'twins',['mirror'],[7,12],[2,4,4,4],6),CH(2,'rot',['decay'],[7,12],[2,2,2,2],11),
-  CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[10,15],[2,2,4,4],12),CH(3,'jester',[],[10,16],[2,2,2,4],10)];
+  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,7),CH(1,'frost',['ice'],[2,6],MK,7),CH(1,'mason',['wall'],[3,7],MK,7),CH(1,'vise',['narrow'],[3,7],MK,6),
+  CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,4,4],8),CH(2,'twins',['mirror'],[7,12],[2,4,4,4],6),CH(2,'rot',['decay'],[8,12],[2,2,2,2],13),
+  CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[11,15],[2,2,4,4],12),CH(3,'jester',[],[11,16],[2,4,4,4],10)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:3,spring:4,magnet:5}; // spring = the Snake. Echo left (Dec 26 2026): old saves and the level builder still have it
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
@@ -1047,8 +1047,9 @@ function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return
 // A level is done: the coins made for it are handed in and leave the board, higher ones too, so the next level can't be half done before it starts
 // (Dec 26 2026: old 5s merging into 6s used to finish a boss in one move). handed = [tray, place in the pile, coin] for the UI
 let handed=[];
+// Before a boss the number right below the goal goes too (Dec 27 2026: with a tray of nines ready, the fight was over in a move or two)
 function handIn(){
-  const v=goalV();
+  const v=goalV()-(cstop(S.level+1)==='boss'?1:0);
   for(const i of open()){const s=S.slots[i], out=x=>V(x)>=v&&V(x)<100;if(!s.some(out))continue;
     s.forEach((x,k)=>{if(out(x))handed.push([i,k,x])});S.slots[i]=s.filter(x=>!out(x));
     if(S.fr[i]&&!fireAt(i))S.fr[i]=0;if(hz(i)==='sticky'&&!S.slots[i].length)S.hz[i].n=0}
@@ -2848,7 +2849,7 @@ function campBook(){
       row(coin(4),'Merge',`${cap1(NW[CAP]||String(CAP))} matching coins in one tray become two of the next number.`),
       row(coin(5),'Make the coins','The top of the screen shows the coins this level asks for. Merging makes them, and each one you make fills a spot. Tap it to read the goal in words.'),
       row(ico('deal'),'Deals','Tap Deal to drop new coins on your trays. The dots show how many are left. Each unused one pays $1. Past the last one, deals drop extra coins.'),
-      row(ico('boss'),'Bosses','Each chapter ends with a boss that has its own rule. Beat it within its deal limit to win the prize. Then the board starts clean, and you often choose between two doors: each shows a boss and its prize.'),
+      row(ico('boss'),'Bosses','Each chapter ends with a boss. The coins you made and the number just below them leave the board first. Beat it within its deal limit to win a prize. Then you often pick one of two doors.'),
       ...(roomOn()?[row(ico('turn'),'Turn the room','Swipe the board, or tap the arrows, to see the other sides. The button at the top left lowers the piles so you can see over them.')]:[]),
       row(ico('trick'),'Peek',roomOn()?'Tap a face-down coin to see its number.':'Tap a coin buried under others to see its number.'),
       row(ico('shop'),'Cash and the shop','Gold trays, saved deals and some coins pay cash. The shop opens after every boss. In a boss fight you can also buy extra deals.'),
