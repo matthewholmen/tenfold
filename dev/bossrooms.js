@@ -51,6 +51,10 @@ const moon=(f,x,y,q,u)=>{f.dot(x,y,q,'#1d1729',1.2);const c=cos(u*2*pi),e=u<.5?1
 const pipe=(f,x,z0,z1,w,old)=>{f.rect(x-w,z0,w*2,z1-z0,old?'#4f786e':'#a9663f',1.1);f.rect(x-w*.62,z0,w*.5,z1-z0,old?'#83ab9f':'#dc9a6c',0);f.rect(x+w*.5,z0,w*.42,z1-z0,'rgba(20,10,20,.24)',0)};
 const GEM=['#7a2940','#2b5c66','#4f3364','#46303b','#5d2136','#24464f'];
 
+// a thorny stem along at(u), u from 0 to 1: m thorns, w = half its thickness
+const stem=(f,at,m,w,seed)=>{const go=()=>{for(let j=0;j<=30;j++)g[j?'lineTo':'moveTo'](...at(j/30))};for(let j=0;j<m;j++){const u=(j+.5)/m,[x,y]=at(u),[X,Y]=at(u+.01),o=Math.atan2(Y-y,X-x)+(j%2?1:-1)*(pi/2-.35),q=.06,l=.15+.07*rnd(j+seed*9),c=Math.cos(o),e=Math.sin(o);f.path(()=>{g.moveTo(x-e*q,y+c*q);g.lineTo(x+c*l,y+e*l);g.lineTo(x+e*q,y-c*q);g.closePath()},j%3?'#d9657f':'#f08a9c',1)}
+  ln(f,go,s*w*2+3,'#1c0d24');ln(f,go,s*w*2,'#3f1c2c');ln(f,go,s*w*.6,'#7a3a50')};
+
 const ROOMS={
 // ==== 7 the Frost
 7:{wear:1,F:[['#b4d6ea','#76a5c4','#3a6488'],['#92cbec','#558fb8','#27557f']],veil:'rgba(10,40,80,.12)',H:.98,tick:'#ffffff',line:'255,255,255',lock:['#5f86a6','#3d6080','#23405c','#d4efff'],
@@ -195,7 +199,19 @@ const ROOMS={
   trim:{draw(f,w,l){const m=Math.max(3,Math.round(w*5)),q=w/m,h=.03+l*.4;for(let j=0;j<m;j++)f.path(shut([[j*q,-h],[(j+.5)*q,-h*.15],[(j+1)*q,-h],[(j+.5)*q,-h*1.85]]),GEM[(j*2)%GEM.length],.7)}},col:['#281621','#5c3f4b'],
   under:hangers(9,(p,q,v,j)=>{const l=.3+.5*v;poly([q(-.1,l*.35),q(0,0),q(.1,l*.35),q(0,l)],GEM[(j*2+1)%GEM.length],1.1);poly([q(-.1,l*.35),q(0,0),q(0,l)],'rgba(255,225,190,.16)',0)}),
   back(){base('#5a2a44');big(i=>{const D1=q=>()=>{g.moveTo(q*1.15,0);g.lineTo(0,q*.72);g.lineTo(-q*1.15,0);g.lineTo(0,-q*.72);g.closePath()},c=['215,90,110','80,165,175','165,110,195','215,90,110'][i%4];fill(D1(1),`rgba(${c},.13)`);line(D1(.74),.035,`rgba(${c},.26)`);fill(D1(.42),`rgba(${c},.13)`)},[[.05,-1.8,1.5,.09],[.97,-2.0,1.35,-.12],[.95,1.35,1.6,.07],[.03,1.6,1.25,-.11],[.5,-3.1,.7,.14]])},
-  air:drift({n:9,c:['#f0c98a','#e6a0ac'],q:1.2,up:1,v:.03,al:.55})}
+  air:drift({n:9,c:['#f0c98a','#e6a0ac'],q:1.2,up:1,v:.03,al:.55})},
+// ==== 21 the Thorn: dark stems grown through rose stone, every one of them pointed
+21:{bare:1,F:[['#b98a92','#8a5c68','#4d2c3a'],['#7c4453','#582d3c','#331823']],veil:'rgba(36,4,16,.14)',H:.98,tick:'#ffd0d8',line:'255,130,150',lock:['#552a38','#3b1b27','#210d15','#ff9cb0'],fire:['#a8204a','#ff6d84','#ffe6e4','255,90,120'],tc:{dark:['#47293a','#2f1826','#180a13'],rock:['#c4a5ab','#94747d','#5e4450']},
+  skin:(f,n,k)=>bricks(f,n,k,'#8a4c5c','#431f2d'),
+  over(f,n,k){tint(f,n,'rgba(60,8,28,.22)');for(let j=0;j<3;j++)stem(f,u=>[u*n,.28+j*.58+.2*sin(u*7+j*2.1+k)],22,.05,j+k*3)},
+  eaves(f,n,k,HH){along(n,HH,(x0,x1,z,j)=>{for(let i=0;i<3;i++){const w=(x1-x0)/3,x=x0+(i+.5)*w,h=.13+.15*rnd(j*3+i+k*5);f.path(()=>{g.moveTo(x-w*.42,z);g.quadraticCurveTo(x-w*.05,z+h*.4,x+w*.12,z+h);g.quadraticCurveTo(x+w*.22,z+h*.35,x+w*.42,z);g.closePath()},i%2?'#d9657f':'#b8405f',1.1)}})},
+  // a ring of thorns cut into each square, pointing outwards
+  tile(i,f,e,v){for(let j=0;j<4;j++){const w=j*pi/2+pi/4,p=(r1,o)=>[r1*cos(w+o),r1*sin(w+o)];f.path(()=>{g.moveTo(...p(e*.9,-.2));g.quadraticCurveTo(...p(e*1.02,-.02),...p(e*1.3,.03));g.quadraticCurveTo(...p(e*1.04,.12),...p(e*.9,.2));g.closePath()},'rgba(70,18,40,.42)',0)}},
+  trim:{top:'#d9657f',draw:(f,w,l)=>{const m=Math.max(4,Math.round(w*6)),q=w/m,e=.03+l*.15;f.path(()=>{g.moveTo(0,0);g.lineTo(w,0);for(let j=m;j>0;j--){const b=j*q;g.lineTo(b,-e);g.quadraticCurveTo(b-q*.4,-e*1.2,b-q*.6,-e-l*1.1);g.quadraticCurveTo(b-q*.75,-e*1.2,b-q,-e)}g.closePath()},'#c14a68',.8)}},col:['#2a0f1b','#6d3446'],
+  under:hangers(9,(p,q,v,j)=>{const l=.3+.55*v,A=p(-.09),B=p(.09),C=q(.07*(j%2?1:-1),l),M=q(0,l*.45);shape(()=>{g.moveTo(...A);g.quadraticCurveTo(M[0]-s*.05,M[1],...C);g.quadraticCurveTo(M[0]+s*.06,M[1],...B);g.closePath()},j%3?'#5a2438':'#b8405f',1.1)}),
+  // a few huge thorns that come in from the edges, slowly up and down in turns, like the ones on the board
+  back(){base('#6d1c38');const n=5;for(const e of [-1,1])for(let j=0;j<n;j++){const y=oy+s*(-3.1+j*1.35+(e>0?.65:0)),u=.5+.5*sin(t*.5+(j%2)*pi+(e>0?1.2:0)),l=s*(1.05+.5*u),x=e<0?-s*.15:W+s*.15,h=s*.42;fill(()=>{g.moveTo(x,y-h);g.quadraticCurveTo(x-e*l*.45,y-h*.35,x-e*l,y+h*.5);g.quadraticCurveTo(x-e*l*.4,y+h*.45,x,y+h);g.closePath()},(j%2)?'rgba(255,120,150,.13)':'rgba(255,120,150,.2)')}},
+  air:drift({n:9,c:['#ff9cb0','#ffd0d8'],q:1.4,v:.03,al:.6})}
 };
 // every function starts with the room as it's drawn now (its size, its angle, the time)
 for(const R of Object.values(ROOMS))for(const k of ['skin','over','eaves','tile','drift','under','back','air'])if(R[k]){const f=R[k];R[k]=(...l)=>{sync();return f(...l)}}

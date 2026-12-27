@@ -360,3 +360,19 @@ Campaign chapters 5, 8, 10, 11 and 14, 10 to 14 games per chapter, so only the t
 - It also punishes at random. Two in three drops came from a deal, not from the player.
 - Sprung only by your own moves, it does nothing on an easy board and a lot on a tight one, and every drop is a choice.
 - Not tested: a Trapdoor for 3 deals only, as in the Random run.
+
+## Spikes and the Thorn (Dec 27 2026, `tools/sim/gap.js`, setups `thorn…`, `spikes3`; `spikemove` = turn with every move)
+Fights won, player that plans 2 ahead / 5 ahead. No deal limit for the first, the boss's own limit for the second. About 60 games a row, margins about ±14.
+
+| | 2 ahead | 5 ahead | Planning pays |
+|---|---|---|---|
+| **Four corners in pairs, every deal (built)** | 48% | 84% | +35 |
+| The same, every move | 77% | 90% | +24 |
+| Three spiked trays, every deal | 59% | 78% | +19 |
+| The same, every move | 73% | 93% | +31 |
+
+40 games each: spikes on eight trays 0%, on two columns 3%; for comparison the Conductor 20% / 55% (+35) and the Tollkeeper 40% / 48%.
+
+- The Thorn rewards planning about as much as the Conductor does.
+- As a campaign boss (`campaign.js --ways`, 24 games each) it's cleared 79% in chapter 4, 96% in 7, 46% in 9, 75% in 13. The target is about half, so it's on the easy side except in 9.
+- Trial level "Spikes" (7 deals): 60% planning 2 ahead, 80% planning 5 ahead.

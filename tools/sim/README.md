@@ -73,3 +73,5 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 `node tools/sim/temple.js` checks Temple mode's rooms and finds new boards (`--find t3`).
 
 `node tools/sim/traps.js` checks the rule of each of the ten traps.
+
+`node tools/sim/spikes.js` checks the spikes, the Thorn's corners and the way out of a stuck board.

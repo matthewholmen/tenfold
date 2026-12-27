@@ -3,6 +3,10 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
+- [ ] **Spikes and the Thorn**, dev (Dec 27). Menu → Modes → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
+  - Can you tell which corners are up, also at the back behind a full pile?
+  - Do you plan for the next deal, or just wait for the spikes to go down?
+  - Too easy? The bot clears it 79% of the time in chapter 4, 96% in 7, 46% in 9, 75% in 13.
 - [ ] **Special trays as floor tiles, and new balance**, dev (Dec 27). Then note: can you still find the Forge and the Safe when they're at the back? Are chapters 3 and 4 a fight now? The Gate pulses red now instead of standing tall: do you notice it in time?
 - [ ] **The campaign in the turning room**, branch `room-campaign`, on dev. Then note:
   - Do you turn the room, or play from one side?
@@ -30,7 +34,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Temple**, dev only: Menu → Modes → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
 
 ## New obstacle ideas
-- [ ] **Spikes** (Matt, Dec 27): spikes round a tray that go up and down by turns, after every deal or every move. A picture to start from is in `sketches/low-gate.html`, C. *Claude, to settle first:* up = nothing in or out, down = a plain tray; every move makes you plan the order, every deal is calmer. It should show beforehand which state comes next, and never be the only way out of a stuck board (`isOver()`).
+- [x] **Spikes** (Matt, Dec 27): built on dev, with the boss the Thorn; see the top of this list. *Claude, not decided:* a chapter of its own in the campaign?
 
 ## From the second Dec 26 notes ([notes-dec26b.md](notes-dec26b.md))
 - **Decided:** the descent is the default version from now on.

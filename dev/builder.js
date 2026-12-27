@@ -148,7 +148,7 @@ function trayPanel(){
     +head('Obstacle')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
-    +(t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
+    +(t.h.t==='spikes'?seg(p+'.h.v','At the start',[[0,'Down'],[1,'Up']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=lockPanel(i);
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
   h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${coinPic(x)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
@@ -332,14 +332,19 @@ const TRIES=[
   {name:'Deal traps',cols:3,rows:3,lim:6,stop:1,brk:4,mix:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},trays:[
     {h:{t:'tleak',k:4}},{h:{t:'tleak',k:4}},{h:{t:'tmag',k:4}},
     {},{},{},
-    {},{},{}]}];
+    {},{},{}]},
+  // spikes (Dec 27 2026): three trays, two up first and one down first, so the board is never the same two deals running
+  {name:'Spikes',cols:3,rows:3,lim:7,stop:1,brk:4,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},items:{off:1},trays:[
+    {h:{t:'spikes',v:1,k:0}},{},{},
+    {},{h:{t:'spikes',v:0,k:0}},{},
+    {},{},{h:{t:'spikes',v:1,k:0}}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
   Object.assign(l,{name:BOSS[k][0],lim:BOSS[k][2][0],goal:{t:'make',v:5,n:4}});l.deal.hi=4;
   if(k==='miser'){l.deal.pmin=1;l.deal.pmax=2;l.deal.hi=5;l.goal.v=6}
   else if(eff)for(const f in eff)l.fx[f]={n:eff[f][0],e:eff[f][1]};
-  else{G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const m=BOSS[k][3](0);for(const i in m)l.trays[i].h={t:m[i],k:0,v:3}}
+  else{G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const m=BOSS[k][3](0);for(const i in m)l.trays[i].h={t:m[i],k:0,v:m[i]==='spikes'?+(i%8===0):3}}
   return l}
 function drawList(){
   const box=$('lblist'), y=box.scrollTop;

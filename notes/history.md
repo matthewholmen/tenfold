@@ -440,3 +440,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 **The Magnet is back on top** (Dec 27 2026, Matt: it had a certain charm sitting up there): .2 high on its dark tile, the only raised special tray. Its poles face out so you can see them.
 **Shipped** (Dec 27 2026, second time): flat special trays with their look down the board's edge, the pulsing Gate, new balance (harder early bosses, lower late walls).
 **Floor pictures stay put** (Dec 27 2026, Matt): the Magnet's poles and the Snake's head used to swing round to face you, like the numbers. Now you turn round them.
+
+**Spikes and the Thorn** (Dec 27 2026, Matt: design the spikes, and a boss around them): the spikes turn with every deal, not every move, because moves are free and turning per move made it easier and invited fiddling. The Thorn has them on the corners only: on eight trays the bots never won. Its corners take turns, so there's always a pair open and you can see which closes next.

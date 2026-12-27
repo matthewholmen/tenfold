@@ -18,10 +18,12 @@ const LAY = {
   weaver: (c, r, C, R) => !corner(c, r, C, R) || c && r ? '' : c || r ? 'lane' : 'wall', vise: (...a) => corner(...a) ? 'narrow' : '', rot: (...a) => corner(...a) ? 'decay' : '',
   bees: (...a) => corner(...a) || !edge(...a) ? 'sticky' : '', checker: (c, r) => (c + r) % 2 ? 'even' : 'odd', twins: (c, r, C) => c === 0 || c === C - 1 ? 'mirror' : '',
 };
-const P = { plain: {} };
+// the Thorn: spk(up first, up second); thornall and thorncols are layouts that were far too hard. spikemove = they flip with every move, not every deal
+const spk = (a, b) => ({ h: (...x) => a(...x) ? { t: 'spikes', v: 1 } : b(...x) ? { t: 'spikes', v: 0 } : '' });
+const P = { plain: {}, thorn: spk((c, r, C, R) => corner(c, r, C, R) && !c === !r, corner), thorncols: spk(c => c === 0, c => c === 2), thornall: spk((c, r) => (c + r) % 2 === 0, (c, r) => (c + r) % 2), spikemove: { f: ['spikemove'] } };
 for (const k in LAY) P[k] = { h: LAY[k] };
 Object.assign(P, { miser: { pm: [1, 2] }, frost: { fx: { frost: { n: 1, e: 1 } } }, trick: { fx: { dark: { n: 100, e: 1 } } }, fire: { fx: { fire: { n: 2, e: 1 } } }, turnstile: { fx: { turn: { n: 1, e: 1 } } }, toll: { fx: { toll: { n: 1, e: 1 } } }, jester: { fx: { jest: { n: 4, e: 1 } } } });
-for (const k of ['wall', 'lane', 'sticky', 'gate', 'narrow', 'decay', 'mirror', 'even', 'odd', 'low']) P[k + '3'] = { k, n: 3 };
+for (const k of ['wall', 'lane', 'sticky', 'gate', 'narrow', 'decay', 'mirror', 'even', 'odd', 'low', 'spikes']) P[k + '3'] = { k, n: 3 };
 P.evenin3 = { k: 'even', n: 3, mv: { o: 1 } }; P.oddin3 = { k: 'odd', n: 3, mv: { o: 1 } }; P.lowin3 = { k: 'low', n: 3, mv: { o: 1 } };
 P.checkerin = { h: LAY.checker, mv: { o: 1 } }; P.stripes = { h: (c, r) => ['odd', '', 'even'][c % 3], mv: { o: 1 } };
 P.halfcheck = { h: (c, r, C, R) => corner(c, r, C, R) ? ((c ? 1 : 0) + (r ? 1 : 0)) % 2 ? 'even' : 'odd' : '', mv: { o: 1 } };
@@ -68,6 +70,7 @@ function doDeal(){worn=[];`],
 function patches(f) {
   const on = k => f.includes(k), p = [];
   if (on('trap')) p.push(...trapPatch(on));
+  if (on('spikemove')) p.push(["h.t==='spikes'?1-h.n:0}", "h.t==='spikes'?h.n:0}"], ["S.fz=-1;if(C.lvl)S.mvs++;", "S.fz=-1;if(C.lvl)S.mvs++;for(const i of open())if(hz(i)==='spikes')S.hz[i].n=1-S.hz[i].n;"]); // they flip with every move, not every deal
   if (on('solitaire')) p.push(["return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;", "return n>0&&(!s.length||fits(top(s),mv)||wild(t)||top(s)===mv+1)?n:0;"]);
   if (on('evens')) p.push(["C.bag&&vb(v,st).m||CAP;", "v%2?CAP:8;"]);
   if (on('vacancy')) p.push(["const room=openOf(st).filter(i=>dealable(i,st));", "let room=openOf(st).filter(i=>dealable(i,st));{const q=room.filter(i=>st.slots[i].length);if(q.length)room=q}"]);
@@ -84,7 +87,7 @@ function patches(f) {
 }
 function level(x, seed) {
   const N = x.cols * x.rows, trays = Array.from({ length: N }, () => ({})), rnd = seeded(seed * 409 + 7);
-  if (x.h) trays.forEach((t, i) => { const k = x.h(i % x.cols, Math.floor(i / x.cols), x.cols, x.rows); if (k) t.h = { t: k, k: 0 }; });
+  if (x.h) trays.forEach((t, i) => { const k = x.h(i % x.cols, Math.floor(i / x.cols), x.cols, x.rows); if (k) t.h = typeof k === 'string' ? { t: k, k: 0 } : { ...k, k: 0 }; });
   if (x.n) { const o = [...trays.keys()]; for (let i = N; i > 1;) { const j = Math.floor(rnd() * i--); [o[i], o[j]] = [o[j], o[i]]; } for (const i of o.slice(0, x.n)) trays[i].h = { t: x.k, k: 0, v: Math.ceil(x.nums / 2) }; } // the same trays for every kind
   for (const i in x.e) trays[i].e = x.e[i];
   if (x.d) trays[4].h = { t: 'disp', k: 0, m: x.d.m };
