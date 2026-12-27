@@ -85,14 +85,24 @@ function tag(v,n,x,y,z){const [X0,Y]=P(x,y,z+n*T/2),h=n*T*S1*KZ,s=Math.min(R*S1*
 // EB, HB = their heights. Everything is drawn at (x,y) from height z up.
 const EB=.24,HB=.14;
 const bar3=(x,y,z,h,mid,end)=>near([[x-.35,y,()=>slab(x-.35,y,.11,.44,z,z+h,end)],[x,y,()=>slab(x,y,.24,.44,z,z+h,mid)],[x+.35,y,()=>slab(x+.35,y,.11,.44,z,z+h,end)]]);
-// a horseshoe magnet lying down, its ends always towards you: the arch shows behind the pile, the two white ends in front
+// an upright block with any outline, fixed to its tile: it turns with the room. pts = the outline in tiles from (x,y); col(k) = the colours of side k;
+// the sides in hol belong to a hollow and are drawn first; art(k,f,w,h) draws on side k
+function solid(x,y,pts,z0,z1,col,hol=()=>false,art){
+  const n=pts.length,at=(k,z)=>P(x+pts[k%n][0],y+pts[k%n][1],z),turn=Math.sign(pts.reduce((m,p,k)=>{const q=pts[(k+1)%n];return m+p[0]*q[1]-q[0]*p[1]},0));
+  const N=pts.map((p,k)=>{const q=pts[(k+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [(q[1]-p[1])/l*turn,(p[0]-q[0])/l*turn]}),see=k=>depth(...N[k%n])>.001;
+  for(const inner of [true,false])for(let k=0;k<n;k++){if(!see(k)||hol(k)!==inner)continue;const c=col(k),m=N[k],lit=Math.max(0,Math.min(1,((m[0]*r[0]+m[1]*r[1])/.7071+1)/2)),f=inner?mix(c[2],INK,.25):mix(c[2],c[1],lit),A0=at(k,z0),B0=at(k+1,z0),B1=at(k+1,z1),A1=at(k,z1);
+    poly([A0,B0,B1,A1],f,0);g.strokeStyle=f;g.lineWidth=.8;g.stroke();
+    if(art&&!inner){const p=pts[k],q=pts[(k+1)%n],w=Math.hypot(q[0]-p[0],q[1]-p[1]),rt=(q[0]-p[0])*r[0]+(q[1]-p[1])*r[1]>0,[o,e]=rt?[p,q]:[q,p];plane([x+o[0],y+o[1],z0],[(e[0]-o[0])/w,(e[1]-o[1])/w,0],[0,0,1],v=>art(k,v,w,z1-z0))}
+    if(!inner){shape(()=>{g.moveTo(...A0);g.lineTo(...B0)});for(const [j,o,u,v] of [[k+n-1,k,A0,A1],[k+1,k,B0,B1]])if(!see(j)||N[j%n][0]*N[o][0]+N[j%n][1]*N[o][1]<.6)shape(()=>{g.moveTo(...u);g.lineTo(...v)})}}
+  }
+// a horseshoe magnet lying down, square on its tile: the arch on one side, the two white ends on the other
+const SHOE={O:.47,I:.17,B:.47,E:.25};
 function shoe(x,y,z,h,mid,end){
-  const at=(a,b,q)=>P(x+r[0]*a+d[0]*b,y+r[1]*a+d[1]*b,q),O=.55,I=.2,B=.56,A0=.02,E=B-.2,arc=(q,n=10)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),A0-q*Math.sin(k/n*Math.PI)]);
-  const inn=arc(I,8),face=(p,q,c)=>poly([at(...p,z),at(...q,z),at(...q,z+h),at(...p,z+h)],c,0);
-  poly([...inn,[I,B],[-I,B]].map(p=>at(...p,z)),INK,0);for(let k=0;k<8;k++)face(inn[k],inn[k+1],mix(mid[2],INK,.25)); // the hollow, and the inside of the arch
-  for(const s of [-1,1])poly([at(s*I,B,z),at(s*O,B,z),at(s*O,B,z+h),at(s*I,B,z+h)],s<0?end[2]:end[1]);
-  const top=[[-O,B],...arc(O),[O,B],[I,B],...inn.slice().reverse(),[-I,B]].map(p=>at(...p,z+h));poly(top,mid[0],0);
-  for(const s of [-1,1])poly([[s*O,E],[s*O,B],[s*I,B],[s*I,E]].map(p=>at(...p,z+h)),end[0],1.1);poly(top)}
+  const {O,I,B,E}=SHOE,arc=(q,n)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),-q*Math.sin(k/n*Math.PI)]),out=arc(O,14),inn=arc(I,10).reverse();
+  const pts=[[-O,B],[-O,E],...out,[O,E],[O,B],[I,B],[I,E],...inn,[-I,E],[-I,B]],n=pts.length,o=out.length+4,up=l=>l.map(p=>P(x+p[0],y+p[1],z+h)); // sides before o-1 are the outside
+  poly([...inn,[-I,B],[I,B]].map(p=>P(x+p[0],y+p[1],z)),INK,0);
+  solid(x,y,pts,z,z+h,k=>Math.min(pts[k][1],pts[(k+1)%n][1])>=E?end:mid,k=>k>=o&&k<n-1);
+  poly(up(pts),mid[0],0);for(const s of [-1,1])poly(up([[s*O,E],[s*O,B],[s*I,B],[s*I,E]]),end[0],1.1);poly(up(pts))}
 const BASE={
   gold:(x,y,z)=>slab(x,y,.46,.46,z,z+EB,C.yellow,(f,w,h)=>{f.rect(.05,.045,w-.1,h-.09,0,.9);f.text('+$2',w/2,h/2,.19)}),
   magnet:(x,y,z)=>shoe(x,y,z,EB,C.red,C.white),
@@ -225,6 +235,7 @@ const big=(t,X,Y,s,sy=1)=>{g.save();g.translate(X,Y);g.scale(1,sy);g.font=`700 $
 const gemOf=v=>typeof v==='object'?(v.k==='hid'?['#8f86a3','#675d7d','#3f3654','#c9c0dc']:GEMS[7]):GEMS[(v-1)%GEMS.length];
 const eyes=(X,Y,w,q,c)=>{for(const s of [-1,1]){glow(X+s*w,Y,q*4,c==='#ffd34a'?'255,200,60':c==='#ff3b2f'?'255,60,40':'70,240,255',.5);shape(()=>g.ellipse(X+s*w,Y,q,q*.75,s*.25,0,7),c,1)}};
 
+const JADE=['#7fe07a','#45b058','#1f6b45','#b9f5a0']; // the snake: [top, lit side, dark side, shine]
 const TEMPLE={
   coin(v,x,y,z,q=1,covered,below){const K=gemOf(v);gem(x,y,z,z+T,R*q,K,below);if(covered)return;cap(x,y,z+T,R*q,K);
     const [X,Y]=P(x,y,z+T);if(typeof v!=='object'&&v>GEMS.length)shape(()=>g.ellipse(X,Y,R*S1*.62*q,R*S1*.36*q,0,0,7),0,2,'#ffe27a');big(v.t??v,X,Y+R*S1*.03,R*S1*q*(v>9?.7:.82),.84)},
@@ -268,12 +279,19 @@ const TEMPLE={
   tall:{
     // the guardian: a stone idol that keeps deals away
     safe(x,y,z,H){slab(x,y,.1,.1,z,z+H-.08,TC.rock,(f,w,h)=>{const m=Math.max(1,Math.floor((h+.02)/.42));for(let k=0;k<m;k++){const t=h-.4-k*.42;f.line(0,t,w,t,1);for(const e of [.055,.145])f.dot(e,t+.27,.03,k?'#2a1a35':'#59f0ff',1);f.rect(.04,t+.07,.12,.08,'#2a1a35',.8);f.line(.08,t+.07,.08,t+.15,.8);f.line(.12,t+.07,.12,t+.15,.8);f.line(.1,t+.17,.1,t+.25,1)}});slab(x,y,.13,.13,z+H-.08,z+H,TC.yellow);const [X,Y]=P(x,y,z+H-.22);glow(X,Y+S1*.07,S1*.3,'70,240,255',.4+.12*Math.sin(tm*2.4))},
-    // the serpent: its neck is the spring
-    spring(x,y,z,H){const [X,Y0]=P(x,y,z),Y=Y0-(H-.1)*S1*KZ,h=Y0-Y,sw=Math.sin(tm*1.8)*S1*.03,q=S1*.085,p=()=>{g.moveTo(X+q,Y0+2);g.bezierCurveTo(X-q*3,Y0-h*.3,X+q*3+sw,Y0-h*.6,X+sw,Y)};
-      g.lineCap='round';shape(p,0,q*2+3.4,INK);shape(p,0,q*2,'#5fb64c');shape(p,0,q*.9,'#f3e08a');g.setLineDash([2,5]);shape(p,0,q*.9,'#c79a3c');g.setLineDash([]);
-      const A=X+sw,B=Y;if((tm*.6)%1<.3)shape(()=>{g.moveTo(A,B+q*1.4);g.lineTo(A,B+q*2.6);g.lineTo(A-q*.4,B+q*3.1);g.moveTo(A,B+q*2.6);g.lineTo(A+q*.4,B+q*3.1)},0,2,'#ff4d5a');
-      shape(()=>{g.moveTo(A-q*1.1,B-q*1.5);g.quadraticCurveTo(A-q*2.3,B-q*.2,A-q*.8,B+q*1.3);g.quadraticCurveTo(A,B+q*1.8,A+q*.8,B+q*1.3);g.quadraticCurveTo(A+q*2.3,B-q*.2,A+q*1.1,B-q*1.5);g.quadraticCurveTo(A,B-q*2,A-q*1.1,B-q*1.5)},'#76cf5c',1.5);
-      for(const s of [-1,1]){shape(()=>g.ellipse(A+s*q*.85,B-q*.35,q*.45,q*.55,s*.3,0,7),'#ffe14d',1);shape(()=>g.ellipse(A+s*q*.85,B-q*.3,q*.1,q*.42,0,0,7),INK,0)}},
+    // the cobra: its neck comes up out of the coils it sits on, thick at the foot, with a hood; the head always looks at you
+    spring(x,y,z,H){const [X,Y0]=P(x,y,z),s=S1,h=H*s*KZ,top=Y0-h,sw=Math.sin(tm*1.8)*s*.02,hd=top+s*.13,free=Y0-hd-s*.34; // hd: middle of the head; the hood takes .34 below it, the neck the rest
+      const R0=[[0,.14,.035],[.07,.11,.05],[.2,.092,.055],[.45,.085,.05],[.7,.085,.03],[1,.1,0]].map(([t,w,o])=>[X+o*s+sw*t,Y0+s*.03-t*(free+s*.03),w*s]).concat([[.1,.2],[.2,.235],[.3,.19],[.36,.1]].map(([u,w])=>[X+sw,hd+s*(.34-u),w*s]));
+      const side=(m,n)=>()=>{R0.forEach(([a,b,w],k)=>k?g.lineTo(a+w*m,b):g.moveTo(a+w*m,b));[...R0].reverse().forEach(([a,b,w])=>g.lineTo(a+w*n,b));g.closePath()};
+      shape(side(-1,1),JADE[1],0);shape(()=>{const [[a,b,w],[a1,b1,w1]]=R0;g.moveTo(a-w,b);g.lineTo(a1-w1,b1);g.lineTo(a1+w1,b1);g.lineTo(a+w,b);g.closePath()},JADE[0],0);const band=(m,n,e)=>()=>{const l=R0.slice(1),[a,b,w]=R0[0];g.moveTo(a+w*e,b);l.forEach(([a,b,w])=>g.lineTo(a+w*m,b));l.reverse().forEach(([a,b,w])=>g.lineTo(a+w*n,b));g.closePath()};shape(band(-1,-.45,-1),JADE[2],0);shape(band(.62,1,1),JADE[0],0);shape(()=>{const l=R0.slice(1);l.forEach(([a,b,w],k)=>k?g.lineTo(a-w*.45,b):g.moveTo(a-w*.45,b));l.reverse().forEach(([a,b,w])=>g.lineTo(a+w*.45,b));g.closePath()},'#ffe08a',1);
+      const rung=(a,b,w)=>shape(()=>{g.moveTo(a-w*.45,b);g.lineTo(a+w*.45,b)},0,1);for(let k=1;k<R0.length;k++){const [a,b,w]=R0[k-1],[a1,b1,w1]=R0[k],n=Math.max(1,Math.round((b-b1)/(s*.09)));for(let j=0;j<n;j++){const u=j/n;if(k>2||j)rung(a+(a1-a)*u,b+(b1-b)*u,w+(w1-w)*u)}}
+      shape(()=>{for(const m of [-1,1])R0.forEach(([a,b,w],k)=>k?g.lineTo(a+w*m,b):g.moveTo(a+w*m,b))},0,1.6);
+      const A1=X+sw,q=s*.1,pt=l=>()=>{l.forEach(([a,b],k)=>k?g.lineTo(A1+a*q,hd+b*q):g.moveTo(A1+a*q,hd+b*q));g.closePath()};
+      if((tm*.6)%1<.3)shape(()=>{g.moveTo(A1,hd+q);g.lineTo(A1,hd+q*1.9);g.lineTo(A1-q*.4,hd+q*2.4);g.moveTo(A1,hd+q*1.9);g.lineTo(A1+q*.4,hd+q*2.4)},0,2.4,'#ff4d5a');
+      const L=[[-.75,-1.25],[.75,-1.25],[1.4,-.45],[1.2,.35],[.55,1.2],[-.55,1.2],[-1.2,.35],[-1.4,-.45]];
+      shape(pt(L),JADE[1],0);shape(pt([[-.75,-1.25],[-.5,-.5],[-.55,1.2],[-1.2,.35],[-1.4,-.45]]),JADE[2],0);shape(pt([[-.75,-1.25],[.75,-1.25],[.5,-.5],[-.5,-.5]]),JADE[3],0);shape(pt([[.5,-.5],[.75,-1.25],[1.4,-.45],[1.2,.35],[.55,1.2]]),JADE[0],0);shape(pt(L),0,1.6);
+      shape(pt([[0,-1.15],[.34,-.72],[0,-.3],[-.34,-.72]]),'#e3263f',1);
+      for(const e of [-1,1]){shape(pt([[e*.3,.12],[e*1.05,-.3],[e*1,.2],[e*.5,.42]]),'#ffe14d',1);shape(()=>g.ellipse(A1+e*q*.7,hd+q*.1,q*.1,q*.24,0,0,7),INK,0);shape(()=>g.arc(A1+e*q*.2,hd+q*.85,q*.08,0,7),INK,0)}},
     forge(x,y,z,H){slab(x,y,.075,.075,z,z+H-.36,TC.rock,(f,w,h)=>{for(let q=.16;q<h;q+=.2)f.line(0,q,w,q,1)});const [X,Y]=P(x,y,z+H-.3),q=S1*.15;
       shape(()=>{g.moveTo(X-q,Y-q*.5);g.quadraticCurveTo(X-q*.7,Y+q*.55,X,Y+q*.6);g.quadraticCurveTo(X+q*.7,Y+q*.55,X+q,Y-q*.5);g.closePath()},'#f2ab2c');shape(()=>g.ellipse(X,Y-q*.5,q,q*.42,0,0,7),'#7a2a16');flame(X,Y-q*.4,q*.72,x*3+y)},
     echo(x,y,z,H){const [X,Y0]=P(x,y,z),Y=Y0-(H-.22)*S1*KZ+Math.sin(tm*2)*S1*.025,q=S1*.12;
@@ -284,8 +302,12 @@ const TEMPLE={
   base:{
     gold(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.yellow,(f,w,h)=>{f.rect(.04,.035,w-.08,h-.07,0,1);for(const q of [.17,w-.17]){f.path(()=>{g.moveTo(q-.07,h/2);g.lineTo(q,h/2+.065);g.lineTo(q+.07,h/2);g.lineTo(q,h/2-.065);g.closePath()},'#e3263f',1)}f.text('×2',w/2,h/2,.2)});
       for(let k=0;k<3;k++){const u=still.matches?.5:(tm*.5+k/3+x*.2)%1,[X,Y]=P(x+r[0]*(k-1)*.42+d[0]*.3,y+r[1]*(k-1)*.42+d[1]*.3,z+EB);star(X,Y,S1*.11*Math.sin(u*Math.PI))}},
-    magnet(x,y,z){shoe(x,y,z,EB,TC.red,TC.white);const [a,b]=P(x+d[0]*.55-r[0]*.42,y+d[1]*.55-r[1]*.42,z+.12),[A]=P(x+r[0]*.42,y+r[1]*.42,0),j=Math.floor(tm*9);if(still.matches||j%7<4){for(const [w,c] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=7;k++)g.lineTo(a+(A-a)*k/7,b+(k<7?(rnd(j+k)-.5)*S1*.2:0))},0,w,c)}},
-    spring(x,y,z){slab(x,y,.46,.46,z,z+.05,TC.rock);for(const [q,R2] of [[.085,.4],[.165,.37]]){const [X,Y]=P(x,y,z+q),e=()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7);shape(e,'#2f7a3c',S1*.12+3.2,INK);shape(e,0,S1*.12,'#5fb64c');g.setLineDash([S1*.07,S1*.09]);shape(e,0,S1*.05,'#f3e08a');g.setLineDash([])}},
+    magnet(x,y,z){const v=SHOE.B+.02,u=(SHOE.O+SHOE.I)/2,[a,b]=P(x-u,y+v,z+.12),[A1,B1]=P(x+u,y+v,z+.12),j=Math.floor(tm*9),spark=()=>{if(still.matches||j%7<4)for(const [w,c] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=7;k++)g.lineTo(a+(A1-a)*k/7,b+(B1-b)*k/7+(k<7?(rnd(j+k)-.5)*S1*.2:0))},0,w,c)};
+      if(d[1]<0)spark();shoe(x,y,z,EB,TC.red,TC.white);if(d[1]>=0)spark()},
+    // the snake lies coiled in a square: two turns of its body, the pile on top
+    spring(x,y,z){const sq=(e,c)=>[[-e+c,-e],[e-c,-e],[e,-e+c],[e,e-c],[e-c,e],[-e+c,e],[-e,e-c],[-e,-e+c]],m=EB/2,skin=o=>(k,f,w,h)=>{if(w<.3)return;const n=4;for(let j=0;j<n;j++){const u=w*(j+.5)/n+o,q=.062;if(u>w-.05)continue;f.path(()=>{g.moveTo(u-q,h/2);g.lineTo(u,h/2+.04);g.lineTo(u+q,h/2);g.lineTo(u,h/2-.04);g.closePath()},'#ffd84d',1)}};
+      for(const [e,z0,o] of [[.47,z,0],[.45,z+m,.08]]){const p=sq(e,.12);solid(x,y,p,z0,z0+m,()=>JADE,undefined,skin(o));poly(p.map(([a,b])=>P(x+a,y+b,z0+m)),JADE[0])}
+      poly(sq(.3,.08).map(([a,b])=>P(x+a,y+b,z+EB)),JADE[2],1.3)},
     forge(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.orange,(f,w,h)=>{const c=()=>{g.moveTo(0,h*.6);g.lineTo(w*.14,h*.35);g.lineTo(w*.3,h*.7);g.lineTo(w*.46,h*.3);g.lineTo(w*.62,h*.62);g.lineTo(w*.8,h*.3);g.lineTo(w,h*.55);g.moveTo(w*.3,h*.7);g.lineTo(w*.36,h);g.moveTo(w*.62,h*.62);g.lineTo(w*.56,h);g.moveTo(w*.46,h*.3);g.lineTo(w*.5,0)};f.path(c,0,5.5,'#e2401c');f.path(c,0,2.4,'#ffd34a')});const [X,Y]=P(x+d[0]*.5,y+d[1]*.5,z+.1);glow(X,Y,S1*.75,'255,110,30',.3+.07*Math.sin(tm*3))},
     safe(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.rock,(f,w,h)=>{f.rect(.05,.04,w-.1,h-.08,0,1);f.path(()=>{g.moveTo(w/2-.2,h/2);g.quadraticCurveTo(w/2,h/2+.15,w/2+.2,h/2);g.quadraticCurveTo(w/2,h/2-.15,w/2-.2,h/2)},'#f4ecff',1);f.dot(w/2,h/2,.055,'#23cfe0',1);f.dot(w/2,h/2,.02,INK,0)})},
     echo(x,y,z){slab(x,y,.46,.46,z,z+EB,TC.lilac,(f,w,h)=>{for(const q of [.22,w-.22])for(const [m,c] of [[.09,'#f0dcff'],[.055,'#9a62e8'],[.02,'#fff']])f.dot(q,h/2,m,c,m>.03?1:0);f.path(()=>{g.moveTo(w/2,h*.85);g.lineTo(w/2+.06,h/2);g.lineTo(w/2,h*.15);g.lineTo(w/2-.06,h/2);g.closePath()},'#f0dcff',1)})}},
