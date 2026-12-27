@@ -397,28 +397,26 @@ function buzz(now){for(const [n,b] of hum.entries()){const u=still.matches?1:Mat
   return hum.some((b,n)=>now-b.t-n*90<820)}
 // ==== END OF THE BEES
 // stuck coins: slime over the shoulders of the pile, running down both sides into the puddle. The middle stays free, that's where the numbers are
-function slime(x,y,z0,z1,now){const K=temple?TC.honey:C.honey,[X,Y1]=P(x,y,z1),Y0=P(x,y,z0)[1],a=R*S1*1.1,b=a*KY,h=Y0-Y1,fr=q=>Math.sqrt(Math.max(0,1-q*q))*b;
-  g.save();g.globalAlpha=.86;
-  for(const s of [-1,1]){const e=u=>X+s*a*u; // one side: from the outline in to about half way, its lower edge in drips
-    shape(()=>{g.moveTo(e(1),Y1);g.lineTo(e(1.04),Y0);g.quadraticCurveTo(e(1.3),Y0+b*.5,e(.98),Y0+b*.62);g.quadraticCurveTo(e(.8),Y0+fr(.8)+b*.2,e(.66),Y0+fr(.7));
-      g.bezierCurveTo(e(.78),Y0+fr(.8)-h*.5,e(.6),Y1+fr(.7)+h*.35,e(.56),Y1+fr(.56)+Math.min(h*.5,S1*.16));g.quadraticCurveTo(e(.5),Y1+fr(.5)+Math.min(h*.3,S1*.05),e(.42),Y1+fr(.42));g.quadraticCurveTo(e(.8),Y1+fr(.8)*.8,e(1),Y1);g.closePath()},K[s<0?2:1],1.4);
-    shape(()=>{g.moveTo(e(.86),Y1+b*.55);g.lineTo(e(.87),Y1+b*.55+h*.55)},0,S1*.035,K[0])}
-  shape(()=>{g.ellipse(X,Y1,a,b,0,0,7);g.moveTo(X+a*.7,Y1);g.ellipse(X,Y1,a*.7,b*.68,0,0,Math.PI*2,true)},K[0],1.3); // a rim round the top number
-  g.globalAlpha=1;for(const [u,q] of [[-2.5,.05],[-2.15,.028],[-.6,.035]])shape(()=>g.arc(X+Math.cos(u)*a*.86,Y1+Math.sin(u)*b*.85,S1*q,0,7),temple?HL():'#fff6cf',0);
+function slime(x,y,z0,z1,i){const K=temple?TC.honey:C.honey,h=P(x,y,z0)[1]-P(x,y,z1)[1],X=P(x,y,z1)[0],as=temple?OCT:[...Array(28).keys()].map(k=>k*Math.PI/14);
+  const ring=m=>as.map(a=>P(x+Math.cos(a)*R*m,y+Math.sin(a)*R*m,z1)),o=ring(1.07),sx=o.slice().sort((a,b)=>a[0]-b[0]),L=sx[0],E=sx.at(-1);
+  const rim=sx.filter(p=>p===L||p===E||p[1]>L[1]+(E[1]-L[1])*(p[0]-L[0])/(E[0]-L[0])),a=(E[0]-L[0])/2; // the near edge of the top coin, left to right: the drips hang from it
+  const edge=X1=>{let k=1;while(k<rim.length-1&&rim[k][0]<X1)k++;const [p,q]=[rim[k-1],rim[k]];return p[1]+(q[1]-p[1])*Math.max(0,Math.min(1,(X1-p[0])/((q[0]-p[0])||1)))};
+  const hash=k=>{const v=Math.sin((i+1)*12.99+k*78.23)*43758.5;return v-Math.floor(v)},lip=S1*.045,N=8,drips=[];
+  for(let k=0;k<N;k++){const u=-.9+1.8*(k+.2+.6*hash(k))/N,out=Math.abs(u)>.42,w=S1*(out?.05+.035*hash(k+9):.03+.015*hash(k+9)); // long ones at the sides, only drops in the middle: the numbers are there
+    drips.push({x:X+u*a,w,l:out?Math.max(S1*.1,h*(.25+.75*hash(k+20)))+(still.matches?0:S1*.012*Math.sin(tm*1.3+k*2)):S1*(.02+.05*hash(k+20))})}
+  g.save();g.globalAlpha=.9;
+  shape(()=>{rim.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.lineTo(E[0],E[1]+lip);
+    for(const {x:X1,w,l} of drips.slice().reverse()){const y1=edge(X1)+lip,b=y1+l,R1=Math.min(E[0],X1+w*1.5),L1=Math.max(L[0],X1-w*1.5);g.lineTo(R1,edge(R1)+lip);
+      g.bezierCurveTo(X1+w*.7,y1+lip*.3,X1+w*.6,y1+l*.3,X1+w*.62,b-w*.4);g.bezierCurveTo(X1+w*1.15,b+w*.9,X1-w*1.15,b+w*.9,X1-w*.62,b-w*.4);g.bezierCurveTo(X1-w*.6,y1+l*.3,X1-w*.7,y1+lip*.3,L1,edge(L1)+lip)}
+    g.lineTo(L[0],L[1]+lip);g.closePath()},K[1],1.4);
+  for(const {x:X1,w,l} of drips)if(l>S1*.12){const y1=edge(X1)+lip;shape(()=>{g.moveTo(X1-w*.2,y1+l*.35);g.lineTo(X1-w*.25,y1+l*.9)},0,Math.max(1.4,w*.3),K[0])}
+  const n=ring(.74).reverse();shape(()=>{o.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();n.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath()},K[0],1.3); // a rim as wide as the coin's own bevel
+  g.globalAlpha=1;for(const [t,q] of [[-2.4,.036],[-2.1,.02],[-.7,.026]]){const [X0,Y0]=P(x,y,z1);shape(()=>g.arc(X0+Math.cos(t)*a*.86,Y0+Math.sin(t)*a*KY*.86,S1*q,0,7),temple?HL():'#fff6cf',0)}
   g.restore()}
-// how full a tray is: one light per place along its two near edges, lit from left to right as you see it. All lit = one unbroken line, no room left.
-// A Narrow tray simply has fewer
-// a full pile: the same light round its top coin, for when the piles in front hide the tray's edge
-function full(x,y,z,q){const o=a=>P(x+Math.cos(a)*R*q*.97,y+Math.sin(a)*R*q*.97,z),ring=()=>{if(temple){OCT.forEach((a,k)=>k?g.lineTo(...o(a)):g.moveTo(...o(a)));g.closePath()}else{const [X,Y]=P(x,y,z);g.ellipse(X,Y,R*S1*q*.96,R*S1*KY*q*.96,0,0,7)}};
-  g.save();g.lineJoin='round';for(const [c,w] of [[INK,.085],[temple?'#ffe9a8':'#fffaf2',.045]]){g.beginPath();ring();g.strokeStyle=c;g.lineWidth=S1*w;g.stroke()}g.restore()}
-function places(x,y,cap,n){
-  const m=.5,sx=d[0]<0?-1:1,sy=d[1]<0?-1:1,near=[sx*m,sy*m],ends=[[sx*m,-sy*m],[-sx*m,sy*m]].sort((a,b)=>a[0]*r[0]+a[1]*r[1]-b[0]*r[0]-b[1]*r[1]),
-    at=u=>{const [a,b,t]=u<.5?[ends[0],near,u*2]:[near,ends[1],u*2-1];return P(x+a[0]+(b[0]-a[0])*t,y+a[1]+(b[1]-a[1])*t,.01)},
-    on=temple?'#ffe9a8':C.dark[1],off=temple?'rgba(18,8,30,.6)':'rgba(74,15,22,.22)',w=S1*.05,seg=(u,v,c,l)=>{g.beginPath();g.moveTo(...at(u));if(u<.5&&v>.5)g.lineTo(...at(.5));g.lineTo(...at(v));g.strokeStyle=c;g.lineWidth=l;g.stroke()};
-  g.save();g.lineCap='round';g.lineJoin='round';
-  if(n>=cap){seg(.04,.96,INK,w*1.9);seg(.04,.96,on,w)}
-  else for(let k=0;k<cap;k++){const u=.04+.92*(k+.22)/cap,v=.04+.92*(k+.78)/cap;if(k<n)seg(u,v,INK,w*1.8);seg(u,v,k<n?on:off,w)}
-  g.restore()}
+// a full tray: one light all the way round its base. Nothing on a tray that still has room (Matt, Dec 26 2026: a light per place was too busy)
+function full(x,y){const m=.505,c=[[-m,-m],[m,-m],[m,m],[-m,m]].map(([a,b])=>P(x+a,y+b,.01)),[X,Y]=P(x,y,0);
+  if(temple)glow(X,Y,S1*1.05,'255,214,120',.3);
+  g.save();g.lineJoin='round';for(const [k,w] of [[INK,.1],[temple?'#ffe9a8':C.dark[1],.055]]){g.beginPath();c.forEach((p,n)=>n?g.lineTo(...p):g.moveTo(...p));g.closePath();g.strokeStyle=k;g.lineWidth=S1*w;g.stroke()}g.restore()}
 function pile(i,now){
   const s=VW,c=s.slots[i],h=s.hz[i],[X,Y]=pos(i);let x=X,y=Y,sq=1,q=1,hop=0;
   if(shake[i]){const t=(now-shake[i])/320;if(t>=1)delete shake[i];else if(t>0){const w=Math.sin(t*18)*.05*(1-t);x+=r[0]*w;y+=r[1]*w}}
@@ -432,7 +430,7 @@ function pile(i,now){
   const foot=(s.ench[i]?EB:0)+(h?HB:0);
   if(s.rb[i]>0)RAIN.forEach((c,k)=>floorPlane(x,y,0,f=>{const m=.565-k*.03;f.rect(-m,-m,m*2,m*2,0,S1*.036,c)}));
   if(h&&['even','odd','low'].includes(h.t))A.sign(h,x,y,foot,zOf(i,n)+n*T*hk);
-  if(s.caps?.[i]&&down>-.05)places(x,y,s.caps[i],n);
+  if(s.caps?.[i]&&n>=s.caps[i]&&down>-.05)full(x,y);
   const z0=A.stand(s.ench[i],h,x,y,down,n),parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   const tall=A.tall[s.ench[i]];if(tall)tall(...tallAt(x,y),foot+down,TALL());
@@ -443,9 +441,8 @@ function pile(i,now){
   const cut=j=>j===c.length-up-1||j===pk-1; // coins above this one are lifted off it
   for(let j=dunk;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)A.coin(face(raw(j)),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hop,j>dunk&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
   if(sq===1&&!slide&&hk>.85)for(let p=dunk;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up)&&b!==pk&&p!==pk)b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
-  if(s.caps?.[i]&&show===c.length&&show>=s.caps[i]&&sq===1&&!hop&&!up&&!(h?.t==='sticky'&&h.n))full(x,y,z(show-1)+T*hk,q); // no room left
   if(sq===1&&hk>.85)for(let j=dunk;j<show;j++)mark(c[j],x,y,z(j));
-  if(h?.t==='sticky'&&h.n&&n&&sq===1&&!fly.some(f=>f.b===i))slime(x,y,z0+dunk*T*hk,z0+n*T*hk);
+  if(h?.t==='sticky'&&h.n&&n&&sq===1&&!fly.some(f=>f.b===i))slime(x,y,z0+dunk*T*hk,z0+n*T*hk,i);
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
   if(h?.t==='decay'&&h.d&&n){const [cx,cy]=P(x+d[0]*R,y+d[1]*R,z0+n*T*hk),H=n*T*hk*S1*KZ;for(let k=0;k<h.d;k++){const o=(k?.5:-.5)*R*S1;g.beginPath();g.moveTo(cx+o,cy-3);g.lineTo(cx+o+5,cy+H*.3);g.lineTo(cx+o-4,cy+H*.55);g.lineTo(cx+o+3,cy+H*.85);ink(2.6)}}
   parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());

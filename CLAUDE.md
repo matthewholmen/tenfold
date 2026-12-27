@@ -30,7 +30,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 **The default is the descent**: the campaign, played in a 3 × 3 room you turn, going down through six rooms. Judge and build everything against it. On dev only so far; live is still the older campaign with flat trays. Before it ships: `node tools/icon.js --live`, then delete the root's `icon.svg`.
 - 14 chapters of 4 levels, then endless. A level: make a number of coins of one value. Level 3 brings the chapter's obstacle, level 4 is the boss with a deal limit. `CHAPS` is the table; **read a chapter through `chap()`, never `CHAPS[k]`**, because doors change the bosses.
 - **Goals**: only the number asked for counts. A finished level's coins are handed in and leave the board (`handIn()`), so nobody starts a level half done.
-- After a boss: place the new tray if you won one, pick a door, shop, play. Nothing else may stop the player there.
+- After a boss: place the new tray if you won one, pick a door, shop, play. Nothing else may stop the player there. **Inside a chapter no card ever opens**, not before a boss either: its rule is the hint line until the first deal, other news is a toast.
 - A lost chapter can be tried again from its doors (`S.ck`).
 - **Obstacles** break one at a time, 4 merges each (`STAGE`); a chapter's own stays for its whole level; a boss's never break. Most deals can also bring one the player already knows (`rollObs()`).
 - **Items**: five at most. `SHOP` = texts and prices, `SHOPCH` = first chapter a thing is sold in, `RARE` = the rare ones and their chance per shop (Sort all, Pickaxe; at most one a shop).
@@ -49,7 +49,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - Walls and floor are kept pictures: anything new that changes the floor must go in the key in `scene()`.
 - **Never cover a coin's number.** Tall parts stand at `tallAt()`, the merge count sits between two piles (`count()`), slime leaves the middle of the pile free.
 - **Keys** lie as you see the room, also after a turn (`spotOf()`): W back corner, S middle, X front corner, A left, D right.
-- **How full a tray is**: `places()` draws one light per place on the near edges, `full()` a ring round the top coin. The top block has no side number.
+- **A full tray** has one light round its base (`full()`); a tray with room shows nothing. The top block has no side number.
 - **Bosses show their rule**: the Beekeeper is the example (`swarm()`, `hive()`, `VW.boss`). Ideas for the rest: [notes/notes-dec26e.md](notes/notes-dec26e.md).
 - `NX`, `NY` = the room's size. Never assume 3 × 3 in a drawing.
 - Item pictures and acts: `OBJ`, `POSE` and `ACTS` in `items.js`. It checks depth for every pixel; don't go back to sorting faces.

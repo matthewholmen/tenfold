@@ -2243,7 +2243,8 @@ function tell(m){
     if(C.camp&&S.shop?.bt){ // a chapter is over: a short message over the room, no card to close
       if(S.won!==1)toast(overText(rows),2800);
       const S0=S;setTimeout(()=>{if(S===S0)between()},still?60:1400);return}
-    if(clean()&&rows.every(x=>x.lv||x.lo)&&lvIn(S.level))return; // only a new goal and some cash: the header shows both
+    if(clean()&&lvIn(S.level)){ // no card inside a chapter (Matt, Dec 26 2026): the header shows the goal and the cash, the hint a boss's rule, a short message the rest
+      const l=bossOf(S.level)&&!S.dealsLv?[]:rows.filter(x=>!x.lv&&!x.lo);if(l.length)toast(l.length>1?l.map(x=>x.t).join(' · '):`${l[0].t}. ${l[0].d}`,3600);return}
     if(rows.every(x=>x.lv))txt.push(...rows.map(x=>x.t));
     else{news=(news||[]).concat(rows);const mine=news;setTimeout(()=>{if(news===mine){newsT=Date.now();drawNews()}},clean()&&!still?1300:650)}
   }
@@ -3270,7 +3271,7 @@ function quiet(t){
   if(on&&sel!==toldSel&&k){told[k]=(told[k]||0)+1;try{localStorage.setItem(PFX+'told',JSON.stringify(told))}catch(e){}}toldSel=on?sel:-1;
   if(S.level===1||S.pick.length||armed)return t;
   if(gates().length){const d=S.level+'/'+S.dealsLv;if(gateTold!==d){gateTold=d;told.gate1=(told.gate1||0)+1}return told.gate1>3&&sel<0?'':t}
-  return PLAINHINT.includes(t)||b&&sel<0&&t===BOSS[b][1]||on&&k&&told[k]>3?'':t}
+  return PLAINHINT.includes(t)||b&&S.dealsLv&&sel<0&&t===BOSS[b][1]||on&&k&&told[k]>3?'':t}
 // what the hint line says: level 1 teaches by what you just did, level 2 says what Deal is, then the usual hints
 function campHint(){
   if(armed||S.pick.length||gates().length)return '';

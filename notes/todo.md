@@ -48,7 +48,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
 
 ## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
-- [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Are the lights enough, or too much?
+- [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Can you still see a full tray in the back, now only its base lights up?
 - [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
 - [ ] Bosses that show their rule. *Claude:* Frost and Turnstile next.
 - [ ] Take the old flat modes out of this project's menu and code.

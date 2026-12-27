@@ -13,7 +13,7 @@ Matt's answers and new notes, in order. *Claude:* marks a suggestion Matt hasn't
 - **Snake** replaces Echo in chapter 4. A merge makes 3 coins and always throws them: to a match, else an empty tray, else any tray next door. No single tray has room for all three: they spread out. Only what fits nowhere stays.
 - **Goals:** see below.
 - **Side numbers:** the top block has none any more. The blocks under it keep theirs, or you'd only have their colour.
-- **How full a tray is:** one light per place along its near edges. Full = the lights join into one line, and the top coin gets the same ring, so you see it behind other piles too. A Narrow tray has 6 lights.
+- **A full tray** has a light round its base. (First version had a light per place and a ring on the top coin: too busy.)
 - **Beekeeper:** a hive in the corner and three bees. The tray under a bee has honey. Every deal each bee flies one tray on and takes its honey along.
 
 ## Answers
