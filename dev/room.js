@@ -260,7 +260,7 @@ const TEMPLE={
       plane([s[0]*h-t[0]*w,s[1]*h-t[1]*w,0],[t[0],t[1],0],[0,0,1],f=>{
         for(let row=0;row<7;row++){const z=row*.33,o=row%2*.25;for(let j=0;j<n*2+1;j++){const a=Math.max(0,j*.5-o),b=Math.min(n,j*.5+.5-o),v=rnd(k*50+row*7+j);if(b<=a||z+.33>H[Math.min(5,Math.floor((a+b)/2/sg))])continue;
           if(v>.72)f.rect(a,z,b-a,.33,mix(Wl[2],Wl[1],Math.min(1,lit+.25)),.6);else if(v<.16)f.rect(a,z,b-a,.33,mix(Wl[2],INK,.25),.6);else f.rect(a,z,b-a,.33,0,.6)}}
-        if(n>1.8)MURAL[artOf(k)](f,n)});
+        if(n>1.8)MURAL[artOf(k)]?.(f,n)});
       poly(Q,'rgba(20,10,38,.42)'); // the walls step back so the gems stand out
       if(k===1||k===2){const a=k===1?n-.3:.3;vine([at(a,H[Math.floor(a/sg)]),at(a-.08,1.45),at(a+.07,1.25),at(a-.05,1.1),at(a+.03,.85)])}
       for(const u of [.42,n-.42]){const m=Math.max(0,Math.min(1,.5+3*(t[0]*d[0]+t[1]*d[1])*Math.sign(u-w)));if(m>.05)fires.push(()=>{ // only the torch nearer you, none behind the back pile
@@ -345,15 +345,14 @@ const TEMPLE={
 };
 function skull(X,Y,q,eye='#2a1a35'){shape(()=>{g.moveTo(X-q*.5,Y+q*.95);g.lineTo(X-q*.55,Y+q*.45);g.bezierCurveTo(X-q*1.4,Y+q*.2,X-q*1.15,Y-q,X,Y-q);g.bezierCurveTo(X+q*1.15,Y-q,X+q*1.4,Y+q*.2,X+q*.55,Y+q*.45);g.lineTo(X+q*.5,Y+q*.95);g.closePath()},eye?'#f3e8d6':'#a79bab',1.5);
   for(const s of [-1,1])shape(()=>g.ellipse(X+s*q*.42,Y-q*.05,q*.27,q*.3,0,0,7),'#2a1a35',0);if(eye==='#ff3b2f')eyes(X,Y-q*.05,q*.42,q*.16,eye);shape(()=>{g.moveTo(X,Y+q*.22);g.lineTo(X-q*.1,Y+q*.42);g.lineTo(X+q*.1,Y+q*.42);g.closePath()},'#2a1a35',0);shape(()=>{for(const s of [-.2,0,.2]){g.moveTo(X+s*q,Y+q*.62);g.lineTo(X+s*q,Y+q*.92)}},0,1)}
-// what's on the four walls: idol, magic door, painting, sun
+// what's on the walls: idol, magic door, painting; the fourth is bare
 const MURAL=[
  (f,n)=>{const m=n/2,s='#8d7fa8',k='#241634';f.path(()=>{g.moveTo(m-.62,.42);g.lineTo(m-.7,1.3);g.lineTo(m-.45,1.82);g.lineTo(m+.45,1.82);g.lineTo(m+.7,1.3);g.lineTo(m+.62,.42);g.closePath()},s,2);f.path(()=>{g.moveTo(m-.6,1.42);g.lineTo(m-.08,1.28);g.lineTo(m+.08,1.28);g.lineTo(m+.6,1.42);g.lineTo(m+.5,1.6);g.lineTo(m-.5,1.6);g.closePath()},'#b3a6c9',1.4);
   for(const e of [-.32,.32]){f.dot(m+e,1.16,.14,k,1.4);f.dot(m+e,1.16,.055+.035*(.5+.5*Math.sin(tm*2)),'#ff3b2f',0);f.dot(m+e*2.35,.95,.09,'#f7b52c',1.4);f.dot(m+e*2.35,.95,.04,k,0)}f.path(()=>{g.moveTo(m-.1,1.2);g.lineTo(m-.16,.86);g.lineTo(m+.16,.86);g.lineTo(m+.1,1.2)},'#b3a6c9',1.4);f.rect(m-.42,.5,.84,.26,k,1.4);for(let i=0;i<5;i++)f.rect(m-.38+i*.157,i%2?.5:.6,.13,.16,'#efe4cf',1);f.dot(m,1.7,.07,'#c078ff',1.2)},
  (f,n)=>{const m=n/2,arch=(w,h)=>()=>{g.moveTo(m-w,0);g.lineTo(m-w,h);g.arc(m,h,w,Math.PI,0,true);g.lineTo(m+w,0);g.closePath()};f.path(arch(.62,1),'#a597bf',2);for(let i=1;i<8;i++){const a=i*Math.PI/8;f.path(()=>{g.moveTo(m+.45*Math.cos(a),1+.45*Math.sin(a));g.lineTo(m+.62*Math.cos(a),1+.62*Math.sin(a))},0,1)}f.path(arch(.45,1),'#0f2f56',1.8);
   for(let i=0;i<4;i++){const u=((still.matches?.2:tm*.18)+i/4)%1,q=1-u;f.path(()=>g.ellipse(m,.8,.4*q,.6*q,.3+u,0,7),['#1b6fa8','#22b5c4','#5ff0df','#d5fff6'][Math.min(3,Math.floor(u*4))],0)}f.dot(m,1.52,.07,'#ffc93c',1.2)},
  (f,n)=>{const m=n/2,c='#f3cf86';f.rect(m-.72,.5,1.44,1.15,'#3b2748',1.8);f.path(()=>{g.moveTo(m-.6,1.35);g.quadraticCurveTo(m-.35,1.6,m-.1,1.35);g.quadraticCurveTo(m-.35,1.15,m-.6,1.35);g.moveTo(m-.35,1.2);g.lineTo(m-.35,1.02);g.quadraticCurveTo(m-.2,.98,m-.17,1.08)},0,2.4,c);f.dot(m-.35,1.36,.06,c,0);
-  f.path(()=>{g.moveTo(m+.1,1.12);for(const [a,b] of [[.2,1.5],[.3,1.25],[.4,1.5],[.5,1.25],[.6,1.12]])g.lineTo(m+a,b);g.closePath()},0,2.4,c);f.path(()=>{g.moveTo(m-.62,.72);for(let i=0;i<8;i++)g.lineTo(m-.62+(i+1)*.155,i%2?.72:.84)},0,2.2,'#4fd3c4');f.dot(m+.35,.98,.055,'#e3263f',0)},
- (f,n)=>{const m=n/2,z=1.15;f.path(()=>{for(let i=0;i<24;i++){const a=i*Math.PI/12,q=i%2?.42:.62;g.lineTo(m+q*Math.cos(a),z+q*Math.sin(a))}g.closePath()},'#d98a1f',1.8);f.dot(m,z,.42,'#f7b52c',1.6);f.dot(m,z,.34,'#ffd65a',1);for(const s of [-.13,.13])f.path(()=>{g.moveTo(m+s-.06,z+.06);g.quadraticCurveTo(m+s,z+.12,m+s+.06,z+.06)},0,2);f.path(()=>{g.moveTo(m-.13,z-.1);g.quadraticCurveTo(m,z-.22,m+.13,z-.1)},0,2);f.dot(m,z+.22,.05,'#e3263f',1)}];
+  f.path(()=>{g.moveTo(m+.1,1.12);for(const [a,b] of [[.2,1.5],[.3,1.25],[.4,1.5],[.5,1.25],[.6,1.12]])g.lineTo(m+a,b);g.closePath()},0,2.4,c);f.path(()=>{g.moveTo(m-.62,.72);for(let i=0;i<8;i++)g.lineTo(m-.62+(i+1)*.155,i%2?.72:.84)},0,2.2,'#4fd3c4');f.dot(m+.35,.98,.055,'#e3263f',0)}];
 // ---- which look is on
 STAND.spring=TEMPLE.tall.spring;BASE.spring=TEMPLE.base.spring; // the Snake is a snake in the plain room too
 const PLAIN={coin,tag,stand,around,tall:STAND,sign,iceBlock,room,lock,back(){g.fillStyle=PAPER;g.fillRect(0,0,W,H)},front(){}};
@@ -539,7 +538,7 @@ function edges(){for(const [y0,y1] of [[0,26],[H,H-26]]){const G2=g.createLinear
 function bursts(now){burst=burst.filter(b=>now-b.t<700);for(const b of burst){const u=(now-b.t)/700;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);glow(X,Y,S1*1.5,'255,225,140',.95*(1-u));g.globalAlpha=1-u;shape(()=>g.ellipse(X,Y,S1*(.35+.75*u),S1*(.35+.75*u)*.57,0,0,7),0,4,'#ffe98a');for(let k=0;k<10;k++){const a=k*.628+b.i,m=S1*(.25+1.05*Math.sqrt(u));star(X+Math.cos(a)*m,Y+Math.sin(a)*m*.7-S1*.4*u*(1-u)*2,S1*.13*(1-u*.6),k%2?gemOf(b.v)[0]:'#fff6c9')}g.globalAlpha=1}}
 // ==== THE WAY DOWN (Dec 26 2026): in the temple look the campaign goes through six rooms, drawn over the same floor, piles and trays.
 // SG = the room being drawn (VW.set, from the page's ROOMAT): 0 Ruins, 1 Temple (the original, drawn by TEMPLE itself), 2 Deep, 3 Machine, 4 Core, 5 Other Side.
-// Each has its own stone, sky, underside, closed spots and four wall pieces: idol, door, painting, sun. The sketch: sketches/descent.html.
+// Each has its own stone, sky, underside, closed spots and three wall pieces: idol, door, painting. The sketch: sketches/descent.html.
 let HUNG=1, SG=1, ST=null, WP=null, BG='#120a20'; // ST: the room's colours (SETS); BG: the page's colour, which the room melts into; WP: the wall being drawn, for light on it
 // ln: a line without the ink outline; wg: light at a point of the wall being drawn
 const ln=(f,p,w,c)=>{f.path(p,0,0);g.strokeStyle=c;g.lineWidth=w*LWS();g.stroke()}, LWS=()=>Math.max(.55,Math.min(1.25,S1/85));
@@ -606,16 +605,7 @@ const PAINT=[
  (f,m)=>{f.rect(m-.78,.46,1.56,1.26,'#fff',0);g.save();f.path(()=>g.rect(m-.74,.5,1.48,1.18),'#f6cf8c',0);g.clip();f.dot(m+.4,1.4,.14,'#fff6d8',0);f.path(()=>{g.moveTo(m-.8,.95);g.quadraticCurveTo(m-.3,1.2,m+.1,.96);g.quadraticCurveTo(m+.4,.85,m+.8,1.05);g.lineTo(m+.8,.4);g.lineTo(m-.8,.4)},'#dca062',0);
    f.path(shut([[m-.5,.72],[m-.22,1.16],[m+.06,.72]]),'#fff3d6',1.4);f.path(shut([[m-.3,.72],[m-.22,1.0],[m-.12,.72]]),'#7c5030',1);f.path(shut([[m+.2,.56],[m+.62,.56],[m+.56,.76],[m+.26,.76]]),'#7c5030',1.2);f.path(pathOf([[m-.22,1.16],[m-.22,1.32],[m-.06,1.27],[m-.22,1.22]]),'#c9302c',1.2);g.restore();f.path(()=>g.rect(m-.74,.5,1.48,1.18),0,1.8);wg(m,1.1,1.2,'255,220,150',.45)}];
 
-// ---- the sun
-const rays=(m,z,n,a1,b1,o=0)=>()=>{for(let i=0;i<n*2;i++){const w=o+i*Math.PI/n,q=i%2?a1:b1;g.lineTo(m+q*Math.cos(w),z+q*Math.sin(w))}g.closePath()};
-const SUN=[
- (f,m)=>{const z=1.1;f.path(rays(m,z,12,.42,.62),'#a8875a',1.8);f.dot(m,z,.42,'#c2a26c',1.6);f.dot(m,z,.34,'#b8924f',1);for(const s of [-.13,.13])f.path(pathOf([[m+s-.06,z+.06],[m+s+.06,z+.06]]),0,2);f.path(()=>{g.moveTo(m-.13,z-.1);g.quadraticCurveTo(m,z-.18,m+.13,z-.1)},0,2);f.path(shut([[m+.3,z+.62],[m+.2,z+.3],[m+.36,z+.12],[m+.66,z+.1],[m+.66,z+.62]]),SETS[0].F[1][1],1.3);f.path(()=>{for(let i=0;i<7;i++){const w=2.4+i*.3;g.moveTo(m+.38*Math.cos(w),z+.38*Math.sin(w));g.arc(m+.38*Math.cos(w),z+.38*Math.sin(w),.03,0,7)}},'#f2c14a',0)},
- OLD(3),
- (f,m)=>{const z=1.1;wg(m,z,1.2,'150,110,255',.4);for(let i=0;i<12;i++){const w=i*Math.PI/6,q=i%2?.5:.66,c=CY[i%2],p=(a1,b1)=>[m+a1*Math.cos(w)-b1*Math.sin(w),z+a1*Math.sin(w)+b1*Math.cos(w)];f.path(shut([p(.26,-.08),p(q*.7,-.08),p(q,0),p(q*.7,.08),p(.26,.08)]),c[1],1.2);f.path(shut([p(.26,0),p(q*.7,0),p(q,0),p(q*.7,.08),p(.26,.08)]),c[0],0)}f.dot(m,z,.3,'#dffffb',1.5);f.dot(m,z,.2+.03*pulse(2),'#fff',0);wg(m,z,.6,'200,255,250',.8)},
- (f,m)=>{const z=1.08;f.dot(m,z,.66,'#1a2733',1.8);for(let i=0;i<24;i++){const w=i*Math.PI/12;f.path(pathOf([[m+.6*Math.cos(w),z+.6*Math.sin(w)],[m+.65*Math.cos(w),z+.65*Math.sin(w)]]),0,1.4,'#c98a33')}[[.52,.5,.055,'#9fd0d8'],[.38,-.8,.05,'#e8794a'],[.25,1.3,.035,'#e9e2d2']].forEach(([q,v,s,c],i)=>{ln(f,()=>g.arc(m,z,q,0,7),2,'#c98a33');const w=T0()*v*.6+i*2;f.dot(m+q*Math.cos(w),z+q*Math.sin(w),s,c,1.2)});cog(f,m,z,.17,8,T0()*.3,['#ffd65a','#d98a1f'],'#d98a1f');wg(m,z,.5,'255,190,70',.7)},
- (f,m)=>{const z=1.08;wg(m,z,1.3,'110,180,255',.55);f.dot(m,z,.64,'#0a1022',1.8);[[.6,.4,'#5fe6ff'],[.48,-.7,'#a78bff'],[.36,1.1,'#5fe6ff'],[.25,-1.6,'#fff']].forEach(([q,v,c],i)=>{for(let k=0;k<3;k++){const w=T0()*v+k*2.09;ln(f,()=>g.arc(m,z,q,w,w+1.4),3.2-i*.4,c)}});f.dot(m,z,.13+.02*pulse(5),'#fff',0);wg(m,z,.5,'255,255,255',.95)},
- (f,m)=>{const z=1.08;wg(m,z,1.9,'255,190,90',.75);for(let i=0;i<14;i++){const w=i*.45+T0()*.05,q=.52+.12*Math.sin(tm*1.4+i*2);f.path(()=>{g.moveTo(m+.38*Math.cos(w-.13),z+.38*Math.sin(w-.13));g.quadraticCurveTo(m+q*Math.cos(w-.05),z+q*Math.sin(w-.05),m+(q+.05)*Math.cos(w+.1),z+(q+.05)*Math.sin(w+.1));g.quadraticCurveTo(m+q*.8*Math.cos(w+.12),z+q*.8*Math.sin(w+.12),m+.38*Math.cos(w+.15),z+.38*Math.sin(w+.15))},'#ff9a3d',0)}f.dot(m,z,.42,'#ffc24d',0);f.dot(m,z,.34,'#ffe9a8',0);f.dot(m-.05,z+.05,.22,'#fff',0)}];
-const WALLS=[IDOL,DOOR,PAINT,SUN];
+const WALLS=[IDOL,DOOR,PAINT]; // the fourth wall is bare (Matt: the sun stood out)
 
 // ==== THE BOSSES' ROOMS (Dec 26 2026, Matt: the room is the boss): while you fight a boss, its room takes over the one you're in. SG 7 and up; the page's
 // MOOD says which boss has which, and the rooms themselves are in bossrooms.js. The coins' colours and numbers never change
@@ -647,7 +637,7 @@ for(const k in BR.ROOMS){SETS[k]=BR.ROOMS[k];SKIN[k]=BR.ROOMS[k].skin}
 // the wall tops of the ruined, rough and smooth rooms, six heights along each wall
 const tops=k=>[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map(z=>{const w=z-.35;return ST.top||(SG===4?1.98:SG===3?1.92:w*ST.H)});
 // what hangs on wall k
-const hang=(k,f,n)=>{if(n>1.8)WALLS[artOf(k)][HUNG](f,n/2)};
+const hang=(k,f,n)=>{if(n>1.8)WALLS[artOf(k)]?.[HUNG](f,n/2)};
 const ofWall=(k,fn)=>{const [h,w]=half(k),n=w*2,s=SIDES[k],t=[-s[1],s[0]];WP=(u,z)=>P(s[0]*h+t[0]*(u-w),s[1]*h+t[1]*(u-w),z);plane([s[0]*h-t[0]*w,s[1]*h-t[1]*w,0],[t[0],t[1],0],[0,0,1],f=>fn(f,n));WP=null};
 // ---- what the block of ground is made of, and what holds it up
 function under(low1){
