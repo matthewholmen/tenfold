@@ -9,7 +9,7 @@ const { seeded } = require('./load.js');
 // Merges made so far count a lot, so moves that merge win.
 const W = { empty: 30, run: 1, pure: 12, brk: 10, dead: 15, merge: 60, fit: 4, level: +(process.env.WLEVEL ?? 0), mk: +(process.env.WMK ?? 0) }; // level / mk: Campaign only (env vars for tuning the bot)
 function score(G) {
-  const S = G.S; let sc = S.merges * W.merge;
+  const S = G.S; let sc = S.merges * W.merge - (S.tdw || 0); // tdw: coins lost down a Trapdoor (gap.js), nothing in the real game
   // Campaign: levels are goals (make N coins of value V), not XP. A level reached is worth more than any board, coins made toward the goal count too.
   if (G.C.camp) sc += S.level * W.level + S.mk * W.mk;
   const tops = new Map();

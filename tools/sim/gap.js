@@ -32,6 +32,9 @@ Object.assign(P, { solitaire: { f: ['solitaire'] }, evens: { f: ['evens'] }, qui
 // long = no goal to reach, so a game shows how many deals a board survives (read `deals`, not the clear rate); flat = every number equally likely
 // resort1 = one use of a power-up that gathers every coin and lays each number out on its own tray, like the store games have
 Object.assign(P, { long: { long: 1 }, flat: { flat: 1 }, open7: { gone: [2, 5] }, resort1: { it: { resort: 1 } }, resort2: { it: { resort: 2 } } });
+// Trapdoor on the middle tray: holds 6, the 7th coin drops the whole pile. trapcost: a drop also uses up a deal. traprest: after a drop the doors hang open,
+// and the tray is out of use, for 2 deals. trapsafe: deals never spring it, only your own moves. TRAPW = what the bot thinks a dropped coin of number 1 is worth (see trapPatch)
+Object.assign(P, { trap: { f: ['trap'] }, trapcost: { f: ['trap', 'trapcost'] }, traprest: { f: ['trap', 'traprest'] }, trapsafe: { f: ['trap', 'trapsafe'] }, narrow1: { h: (c, r) => c === 1 && r === 1 ? 'narrow' : '' } });
 const PIECES = ['solitaire', 'evens', 'vacancy', 'quick', 'deep', 'riser', 'sorter', 'spark', 'leader', 'twin', 'flip', 'pluck', 'melt', 'dyna', 'lean'];
 const SETS = {
   bosses: ['plain', 'weaver', 'conductor', 'mason', 'checker', 'checkerin', 'bees', 'turnstile', 'toll', 'vise', 'rot', 'twins', 'miser', 'frost', 'trick', 'fire', 'jester'],
@@ -52,8 +55,19 @@ function setup(s) {
   for (const k of (m[4] || 'plain').split('+')) { const p = P[k]; if (!p) throw Error('no setup ' + k); for (const q in p) x[q] = q === 'f' ? x.f.concat(p.f) : typeof p[q] === 'object' && !Array.isArray(p[q]) ? { ...x[q], ...p[q] } : p[q]; }
   return x;
 }
+// S.tdw = what the dropped coins were worth to the bot (bots.js takes it off the board's score), S.tdn / S.tdd = drops by a move / by a deal, S.tdc = coins dropped
+function trapPatch(on, w = +(process.env.TRAPW ?? 3)) {
+  return [["function doDeal(){worn=[];", `let TDD=0;const tdShut=(st=S)=>st.tdo>0;
+function trapDrop(deal){const s=S.slots[4];if(s.length<=6)return;for(const x of s)S.tdw=(S.tdw||0)+${w}*V(x);S.tdc=(S.tdc||0)+s.length;S[deal?'tdd':'tdn']=(S[deal?'tdd':'tdn']||0)+1;s.length=0;S.fr[4]=0;
+  ${on('trapcost') ? 'S.dealsLv++;' : ''}${on('traprest') ? 'S.tdo=2;' : ''}}
+function doDeal(){worn=[];`],
+  ["S.fz=-1;if(C.lvl)S.mvs++;", "S.fz=-1;if(C.lvl)S.mvs++;if(t===4)trapDrop(0);"],
+  ["const add=addCoins(S);S.fd=fd;", `TDD=${on('trapsafe') ? 1 : 0};const add=addCoins(S);TDD=0;if(S.tdo>0)S.tdo--;trapDrop(1);S.fd=fd;`],
+  ["const capOf=(i,st=S)=>i===TR?TRAYCAP:", "const capOf=(i,st=S)=>i===TR?TRAYCAP:i===4&&tdShut(st)?0:i===4&&TDD?6:"]];
+}
 function patches(f) {
   const on = k => f.includes(k), p = [];
+  if (on('trap')) p.push(...trapPatch(on));
   if (on('solitaire')) p.push(["return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;", "return n>0&&(!s.length||fits(top(s),mv)||wild(t)||top(s)===mv+1)?n:0;"]);
   if (on('evens')) p.push(["C.bag&&vb(v,st).m||CAP;", "v%2?CAP:8;"]);
   if (on('vacancy')) p.push(["const room=openOf(st).filter(i=>dealable(i,st));", "let room=openOf(st).filter(i=>dealable(i,st));{const q=room.filter(i=>st.slots[i].length);if(q.length)room=q}"]);
@@ -122,7 +136,7 @@ function play(j) {
     if (!a.m && !a.k) for (const i of G.open()) if (G.shutWhy(i)) shut[i] = (shut[i] || 0) + 1;
     act(a); if (opened == null && G.S.lk) opened = G.S.dealsLv;
   }
-  return { c: j.c, bot: j.bot, s: j.s, end, d: G.S.dealsLv, mv, opened, shut };
+  return { c: j.c, bot: j.bot, s: j.s, end, d: G.S.dealsLv, mv, opened, shut, td: [G.S.tdn || 0, G.S.tdd || 0, G.S.tdc || 0] };
 }
 
 if (process.env.GAPW) {
@@ -142,7 +156,7 @@ if (process.env.GAPW) {
     console.log(`${all.length} games, ${jobs.length} not played, ${Math.round((Date.now() - t0) / 1000)} s${err ? `, ${err} crashed` : ''}. Same limit for all = ${D0} deals (careful clears ~60% of ${cs[0]}); own limit = ~60% on that setup`);
     console.log('setup'.padEnd(24) + 'runs  careful: ' + `in ${D0}  no limit  full board  moves/deal | own limit  sloppy careful deep | mistakes cost  planning pays`);
     for (const c of cs) { const [s, k, d] = ['sloppy', 'careful', 'deep'].map(b => by(c, b)), kv = Object.values(k); if (!kv.length) continue; const D = lim(k), r = (m, D) => avg(Object.values(m).map(x => at(x, D)));
-      console.log(c.padEnd(24) + String(kv.length).padStart(4) + '          ' + pc(r(k, D0)) + '   ' + pc(r(k, MAXD)) + '      ' + pc(avg(kv.map(x => x.end === 'full' ? 1 : 0))) + '      ' + (avg(kv.map(x => x.mv / Math.max(1, x.d)))).toFixed(1).padStart(5) + '    |   ' + (D === MAXD ? 'none' : String(D)).padStart(4) + '     ' + pc(r(s, D)) + ' ' + pc(r(k, D)) + '  ' + pc(r(d, D)) + ' |  ' + diff(k, s, D) + '    ' + diff(d, k, D)); }
+      console.log(c.padEnd(24) + String(kv.length).padStart(4) + '          ' + pc(r(k, D0)) + '   ' + pc(r(k, MAXD)) + '      ' + pc(avg(kv.map(x => x.end === 'full' ? 1 : 0))) + '      ' + (avg(kv.map(x => x.mv / Math.max(1, x.d)))).toFixed(1).padStart(5) + '    |   ' + (D === MAXD ? 'none' : String(D)).padStart(4) + '     ' + pc(r(s, D)) + ' ' + pc(r(k, D)) + '  ' + pc(r(d, D)) + ' |  ' + diff(k, s, D) + '    ' + diff(d, k, D) + (c.includes('trap') ? `   drops a game, own / by a deal / coins lost: ${[0, 1, 2].map(q => avg(Object.values(d).map(x => x.td[q])).toFixed(1)).join(' / ')}` : '')); }
   }
 }
-module.exports = { play, patches, level, setup };
+module.exports = { trapPatch, play, patches, level, setup };
