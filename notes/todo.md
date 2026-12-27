@@ -127,6 +127,7 @@ The most design work, and what makes builds happen by themselves.
 
 ## Worth a try on the side
 - **Diagonal trays, concept only** (Matt, Dec 25): the middle column half a row lower, trays that trade only along a diagonal, and a faint floor grid. Playable sketch in both looks: [../sketches/temple.html](../sketches/temple.html), notes in [temple.md](temple.md).
+- **Glass look, concept only** (Matt, Dec 27): coins as soft coloured glass, obstacles black, special trays metal. Playable sketch: [../sketches/glass.html](../sketches/glass.html), notes in [glass-look.md](glass-look.md).
 - **Hand-made puzzle maps:** make a batch in the level builder and see which are the most fun and the hardest. Good ones can become bosses or chapters.
 
 ## Parked
