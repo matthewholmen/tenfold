@@ -37,6 +37,10 @@ Object.assign(P, { long: { long: 1 }, flat: { flat: 1 }, open7: { gone: [2, 5] }
 // Trapdoor on the middle tray: holds 6, the 7th coin drops the whole pile. trapcost: a drop also uses up a deal. traprest: after a drop the doors hang open,
 // and the tray is out of use, for 2 deals. trapsafe: deals never spring it, only your own moves. TRAPW = what the bot thinks a dropped coin of number 1 is worth (see trapPatch)
 Object.assign(P, { trap: { f: ['trap'] }, trapcost: { f: ['trap', 'trapcost'] }, traprest: { f: ['trap', 'traprest'] }, trapsafe: { f: ['trap', 'trapsafe'] }, narrow1: { h: (c, r) => c === 1 && r === 1 ? 'narrow' : '' } });
+// m8 = at most 8 moves between two deals (a full board with no moves left is lost); m8r = every merge gives one back
+// b80 = 80 moves for the whole level, to spend when you like
+for (const n of [40, 60, 80, 100, 120]) P['b' + n] = { mb: n };
+for (const n of [4, 5, 6, 8, 10, 12, 15, 18, 20, 25]) { P['m' + n] = { ml: n }; P['m' + n + 'r'] = { ml: n, f: ['refund'] }; }
 const PIECES = ['solitaire', 'evens', 'vacancy', 'quick', 'deep', 'riser', 'sorter', 'spark', 'leader', 'twin', 'flip', 'pluck', 'melt', 'dyna', 'lean'];
 const SETS = {
   bosses: ['plain', 'weaver', 'conductor', 'mason', 'checker', 'checkerin', 'bees', 'turnstile', 'toll', 'vise', 'rot', 'twins', 'miser', 'frost', 'trick', 'fire', 'jester'],
@@ -119,8 +123,9 @@ function play(j) {
     for (let b = 0; b < s.length;) { let e = b; while (e < s.length && G.V(s[e]) === G.V(s[b])) e++; if (e < s.length) for (const t of G.open()) if (t !== i && G.roomOf(t) >= e - b && (!G.S.slots[t].length || G.top(G.S.slots[t]) === G.V(s[b])) && !G.blocked(i, t)) out.push({ k, i, b, n: e - b, t }); b = e; } } return out; };
   const S1 = f => { const S0 = G.S; G.setRng(DUMMY); try { return f(S0); } finally { G.S = S0; G.setRng(G.rng); } };
   // the best plan of up to `depth` moves, or null if nothing beats the board as it is
+  let used = 0, m0 = 0; const left = () => x.mb ? x.mb - mv : x.ml ? x.ml - used + (x.f.includes('refund') ? G.S.merges - m0 : 0) : 1e9;
   const plan = () => S1(S0 => { let front = [{ S: S0, p: [] }], best = null, bs = val() + .5; const seen = new Set();
-    for (let d = 0; d < depth; d++) { const next = [];
+    for (let d = 0; d < Math.min(depth, left()); d++) { const next = [];
       for (const { S, p } of front) { G.S = S; const ms = moves(); for (const a of ms) { G.S = cp(S); act(a); const key = JSON.stringify(G.S.slots) + G.S.merges; if (seen.has(key)) continue; seen.add(key); next.push({ S: G.S, p: [...p, a], v: val() }); } }
       next.sort((a, b) => b.v - a.v); front = next.slice(0, width); if (front.length && front[0].v > bs) { bs = front[0].v; best = front[0].p; } if (!front.length) break; }
     return best; });
@@ -132,12 +137,13 @@ function play(j) {
     if (G.S.dealsLv >= MAXD) { end = 'long'; break; }
     if (G.isOver()) { const a = bestOf(items(), -Infinity); if (!a) { end = 'full'; break; } act(a); continue; }
     let a = null;
+    if (left() <= 0) { if (x.mb) { end = 'moves'; break; } if (!G.canDealNow()) { end = 'full'; break; } since = 0; q = []; act({}); used = 0; m0 = G.S.merges; continue; }
     if (since < 80) { const ms = miss && rnd() < miss ? moves() : []; if (ms.length) { a = ms[Math.floor(rnd() * ms.length)]; q = []; } else { if (!q.length) q = plan() || []; a = q.shift(); } }
     if (!a && fill() > .6) a = bestOf(items().filter(a => a.k !== 'resort'), val() + 40); // the re-sort waits until the board is full
     if (!a && !G.canDealNow()) { a = since < 160 ? bestOf(moves().concat(items()), -Infinity) : null; if (!a) { end = 'full'; break; } }
-    if (a?.m || a?.k) { mv++; since++; } else { a = {}; since = 0; q = []; }
+    if (a?.m || a?.k) { mv++; since++; used++; } else { a = {}; since = 0; q = []; }
     if (!a.m && !a.k) for (const i of G.open()) if (G.shutWhy(i)) shut[i] = (shut[i] || 0) + 1;
-    act(a); if (opened == null && G.S.lk) opened = G.S.dealsLv;
+    act(a); if (!a.m && !a.k) { used = 0; m0 = G.S.merges; } if (opened == null && G.S.lk) opened = G.S.dealsLv;
   }
   return { c: j.c, bot: j.bot, s: j.s, end, d: G.S.dealsLv, mv, opened, shut, td: [G.S.tdn || 0, G.S.tdd || 0, G.S.tdc || 0] };
 }

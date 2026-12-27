@@ -853,7 +853,7 @@ const CHAPS=[
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:3,spring:4,magnet:5}; // spring = the Snake. Echo left (Dec 26 2026): old saves and the level builder still have it
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
-  lucky:1,wild:2,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
+  lucky:1,wild:2,bomb:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
 const chIdx=l=>Math.floor((l-1)/CHL), lvIn=l=>(l-1)%CHL;
 const cstop=l=>{const n=lvIn(l);return n===3?'boss':n===2&&chIdx(l)?'haz':''}; // the shop isn't a stop any more: it opens between chapters (endChap)
@@ -1578,7 +1578,7 @@ const SHOP={
   lucky:['Coin','Lucky coin','A merge using this coin pays $3. Dealt once a level.',4],
   twin:['Coin','Twin coin','A merge using this coin makes 3 coins, not 2. Dealt once a level.',6],
   key:['Coin','Key coin','A merge using this coin opens a locked tray of your choice ($5 if none). Dealt once a level.',10],
-  bomb:['Coin','Bomb coin','A merge with it knocks the top coin off nearby trays. Dealt once a level.',6],
+  bomb:['Coin','Bomb coin','A merge with it knocks the top coin off each tray next door. Dealt once a level.',6],
   seed:['Coin','Seed coin','Goes up by one at each deal while on top. Dealt once a level.',5],
   lead:['Coin','Lead coin','Counts as 2 toward a merge, but never moves once it lands. Dealt once a level.',5],
   ghost:['Coin','Ghost coin','Vanishes after 3 deals. Dealt once a level.',3],
@@ -1982,8 +1982,8 @@ function doMerge(r=mergeable(),keep={}){trapped=[];
     if(has(4))bombs.push(i);
   });
   if(S.pz){const p=S.pz;p.run+=r.length;p.ch=Math.max(p.ch,p.run);for(const [,v] of merged)p.mk=Math.max(p.mk,v)}
-  let boom=0;
-  for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n}
+  let boom=0;const hit=[];
+  for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n;hit.push(j);if(!s.length&&hz(j)==='sticky')S.hz[j].n=0}
   if(bombs.length)msg.push('Boom',...pay(boom));
   S.xp+=gain;S.cash+=cash;S.score+=Math.round(gain*(100+VOWPT*vowPts())/100);
   let thawed=0;
@@ -2002,7 +2002,7 @@ function doMerge(r=mergeable(),keep={}){trapped=[];
   if(C.run){worn=[];for(const i of r)if(S.tt[i]<0)trayEnd(i);for(const k of worn)msg.push(`${hzNameOf(ENCH[k][0])} tray used up`)}
   refill();reveal();fixFire();
   msg.push(...track({merged,thawed}),...levelUps(r));unspike();
-  return {add,merged,pays,msg,fly};
+  return {add,merged,pays,msg,fly,hit}; // hit: trays a Bomb coin took a coin from
 }
 // game over: no room for a deal anywhere, nothing to merge, no item or shop offer that could help
 function isOver(){
@@ -3672,7 +3672,7 @@ function merge(chain=0,lead=0){ // lead: how much longer the coins on their way 
   hold(left=>{
     const st0=S.slots.map((_,i)=>stOf(i));
     if(clean()){const q=r.find(i=>planOf(i).v>=goalV());gFrom=q==null?null:boxOf(q)}
-    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly}=doMerge(r), tl=trapped, la=lvAdd, sw=swept, S0=S, hd=handed;lvAdd=swept=null;handed=[];
+    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly,hit}=doMerge(r), tl=trapped, la=lvAdd, sw=swept, S0=S, hd=handed;lvAdd=swept=null;handed=[];
     if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
     pays.forEach(([i,g,cs])=>{const b=boxOf(i);const t=C.camp||C.lvl?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
     if(msg.includes('Goal done'))goalPop=true;if(msg.some(x=>x.ic==='shop'))undo=null;
@@ -3684,6 +3684,7 @@ function merge(chain=0,lead=0){ // lead: how much longer the coins on their way 
       busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;render(la||{},'in');save();if(msg.length)tell(msg);next()},still?60:1300);return}
     const play=()=>{flyIn(hd.length?[]:fly,add);trapFx(tl);if(hd.length&&roomOn())ROOM.left(hd); // handed in: they rise from where they landed
       feedIn();
+      if(roomOn())for(const i of hit){ROOM.shake(i);ROOM.bits(i,['#ff9a2e','#e2401c','#5a4a50'])}
       for(const i of freed)if(!S.hz[i])coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // the merge that breaks it pops them out of the honey
       for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
     if(left>0&&!still&&!la&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out

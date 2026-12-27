@@ -102,10 +102,11 @@ const OBJ={
   lucky:()=>[gm(3,0,-.78,0,.86,.5),lat([[.52,-.1],[.56,-.05],[.56,.05],[.52,.1]],20,TC.yellow,{ax:'z',at:[0,.34,0]}),{at0:[0,.34,.12],fn:([X,Y],s)=>big('$',X,Y+s*.03,s*.8)}],
   wild:()=>[gm(8,0,-.86,0,.84,.46),ext(starP(5,.66,.3).map(([x,y])=>[x,y+.36]),0,.15,TC.yellow)],
   twin:()=>[gm(2,-.34,-.5,-.36,.6,.42),gm(2,.34,-.62,.3,.6,.42),ext([[-.12,-.36],[.12,-.36],[.12,-.12],[.36,-.12],[.36,.12],[.12,.12],[.12,.36],[-.12,.36],[-.12,.12],[-.36,.12],[-.36,-.12],[-.12,-.12]].map(([x,y])=>[x*.9,y*.9+.62]),0,.12,W3)],
+  bomb:()=>[ball(0,-.16,0,.78,['#8a7a9e','#4a3a5c','#241830']),lat([[.24,.56],[.24,.76]],16,'b'),spark(.42,1.02,.1,.2),{at0:[0,.76,.1],fn:([X,Y],s)=>{g.lineCap='round';for(const [w,c] of [[EW*3.4,INK],[EW*1.5,'#f3e3b8']])shape(()=>{g.moveTo(X,Y);g.quadraticCurveTo(X+s*.06,Y-s*.3,X+s*.4,Y-s*.27)},0,w,c)}}],
   seed:()=>[gm(4,0,-.9,0,.8,.46),lat([[.08,-.5],[.06,.2]],10,['#a5e07a','#5fb64c','#2f7a3c']),...[1,-1].map(s=>ext([[0,.1],[.2,.62],[.62,.86],[.84,.8],[.72,.4],[.4,.12]].map(([x,y])=>[x*s,y]),0,.07,['#a5e07a','#5fb64c','#2f7a3c']))],
   parx:()=>[gm(1,0,-1,0,.74,.36),gm(3,0,-.64,0,.74,.36),ext([[-.2,1],[-.2,.42],[-.54,.42],[0,-.12],[.54,.42],[.2,.42],[.2,1]],0,.17,W3)]};
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
-const POSE={axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],lucky:[.35,-.25,0],wild:[.35,-.35,0],twin:[.4,-.35,0],seed:[.35,-.4,0],parx:[.4,-.35,0]};
+const POSE={axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],lucky:[.35,-.25,0],wild:[.35,-.35,0],twin:[.4,-.35,0],bomb:[.3,-.35,0],seed:[.35,-.4,0],parx:[.4,-.35,0]};
 const pics={};
 function object(k,room){const id=k+room;if(pics[id])return pics[id];const n=240,c=document.createElement('canvas');c.width=c.height=n;
   R.aside(c.getContext('2d',{willReadFrequently:true}),{s:n*.36,w:n},()=>{sync();const old=[EK,EW,GL];EK=room;EW=n*.024;GL=.7;const [a,b,e]=POSE[k]||[.42,-.5,0];try{things(rz(ry(rx(flatF([0,0,0]),a),b),e),OBJ[k](),{ss:2})}finally{[EK,EW,GL]=old}});sync();

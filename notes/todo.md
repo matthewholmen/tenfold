@@ -52,8 +52,9 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Split off the flat game: its own project since Dec 26. The builder is in both.
 - [ ] Element and rarity coins, as a small sketch with one recipe.
 - [x] Forge and a Snake as opposites, Echo out. *Built Dec 26, dev.*
-- [ ] Traps in the campaign? Ten are built in the level builder on dev ([traps.md](traps.md)). Play the four trial levels first.
-- [ ] Bomb coin back in the shop, then Drill and Magnet coins.
+- [ ] **Traps and the Thorn go into campaign chapters** (Matt, Dec 27: yes). Ten traps are built in the level builder ([traps.md](traps.md)); used traps still have to be cleared at the start of a level. *Claude:* chapters 11 and 14 bring no obstacle of their own, so spikes and the Thorn in one, traps in the other.
+- [x] Bomb coin back in the shop, from chapter 3. *Built Dec 27, dev.*
+- [ ] Drill and Magnet coins.
 - [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
 
 ## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
@@ -62,6 +63,13 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). All 14 are built, *Dec 26, dev*. Play them and note: which one is too busy, too dull or hard to read? On a real phone: is it smooth?
 - [x] The flat look is gone: every mode is drawn in the room (dev, Dec 26). **Decided:** all the old modes stay in the menu, with the same rules (Matt). Then note: can you read the plates, scales and steps on a phone?
 - [ ] Keyboard directions: turned by one key on Dec 26 (Q = left corner). See if they make sense now.
+
+## Decided (Matt, Dec 27 2026)
+- **A run is one life.** *Claude:* and one act long; the length isn't settled.
+- **Extra deals have to fit that.** Today: in a boss fight a button sells one for $4, doubling; without it deals go on, with bigger piles and no reward. Matt's idea: going over the limit costs a lot of gold by itself. *Claude:* the Deal button shows the price once you're out ($5, 10, 20…), and if you can't pay, the run ends. Replaces the separate button and the bigger piles. Not built or simmed.
+- **Extra obstacles for cash are what Challenges are** (Matt): one system, not two. Challenges aren't in the campaign yet.
+- **Move limit:** worth testing. Simmed Dec 27 ([sim-results.md](sim-results.md)): 12 to 15 moves a deal is where it starts to matter. *Claude:* try 15 as one boss, not everywhere.
+- **Wired trays:** good, for later. **Glass look:** paused.
 
 ## Decided (Matt, Dec 22 2026)
 - **Harder.** Odds of about 50/50 or worse, with progress between runs improving them.

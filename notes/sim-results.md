@@ -376,3 +376,18 @@ Fights won, player that plans 2 ahead / 5 ahead. No deal limit for the first, th
 - The Thorn rewards planning about as much as the Conductor does.
 - As a campaign boss (`campaign.js --ways`, 24 games each) it's cleared 79% in chapter 4, 96% in 7, 46% in 9, 75% in 13. The target is about half, so it's on the easy side except in 9.
 - Trial level "Spikes A and B" (7 deals, two trays of each group on the edges, 60 games): 40% planning 2 ahead, 75% planning 5 ahead. With five spiked trays 10% / 45%, with six 3% / 10%: four is the most a 3 × 3 room takes.
+
+## A move limit (Dec 27 2026, `tools/sim/gap.js`, setups `m12`, `m12r`, `b80`…)
+At most so many moves between two deals. Plain 3 × 3 board, 5 numbers, make four 6s, no deal limit; a full board with no moves left is lost. 110 games a row.
+
+| Moves a deal | 2 ahead | 5 ahead | Planning pays |
+|---|---|---|---|
+| No limit (the bots use about 21) | 100% | 100% | 0 |
+| 15 | 82% | 89% | +12 ±11 (within 7 deals: 66% / 78%) |
+| 12 | 30% | 51% | +21 ±12 |
+
+- 8 or fewer: nobody wins (60 games). 18 and up: hardly noticed (27 games).
+- A merge that gives a move back didn't clearly change anything (27 games).
+- A budget for the whole level instead (43 games): 80 moves 35% / 51%, 100 moves 65% / 70%.
+- Clumsy play (one random move in four) didn't clearly cost more under any limit; those rows are small.
+- The bots don't try to save moves, so a person would probably do better than this.
