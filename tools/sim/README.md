@@ -25,6 +25,8 @@ node tools/sim/level1.js                         # exhaustive check of the fixed
 
 `node tools/sim/timed.js --runs 30 --tempo 1.8,2.6` plays the builder's timed levels with a set number of seconds a move.
 
+`node tools/sim/glass.js --runs 24` plays the level in `sketches/glass-level.html` (`--log`: the shortest win, `LV=…`: try a change).
+
 Raw results go to `tools/sim/out/` (not committed).
 
 ## Files

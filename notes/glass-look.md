@@ -5,6 +5,8 @@ A third way to draw the turning room: soft coloured glass. Not in the game, noth
 - **Play it:** [../sketches/glass.html](../sketches/glass.html), two rooms. Private page: https://claude.ai/artifact/Pabp6SG8ZJdmdWc3nZdoRi
 - **Where it came from:** [../sketches/three-looks.html](../sketches/three-looks.html), one room in three looks: Blocks (flat, Mondrian), Neon (technical drawing), Glass. Matt: "glass for sure". Private page: https://claude.ai/artifact/9ztAQaSvFBrEqA4xW2zyCH
 
+- **A whole level** (Dec 27): [../sketches/glass-level.html](../sketches/glass-level.html), to see how the look holds up on a busy board. Make four 7s: ice, fences, gate, sticky, a forge and a magnet, six numbers dealt, 50 to 55 coins after a deal. It reads the game's own rules out of `dev/index.html`; the level is `LEVEL` in the page. `#seed=7` gives the same coins every time. `node tools/sim/glass.js` plays it with the bots (careful wins 21 of 24, about 11 deals).
+
 ## What Matt said
 - First round: very cool, but the fences blended in, and the sticky and forge trays looked like coins.
 - Second round had denser coins, new colours and dark outlines on the numbers. He liked the original coins better, so they are back.
