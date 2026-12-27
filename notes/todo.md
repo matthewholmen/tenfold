@@ -50,7 +50,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 ## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
 - [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Can you still see a full tray in the back, now only its base lights up?
 - [ ] A turning mechanic. *Claude:* try the tipping room, sim first.
-- [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). The Frost is built, *Dec 26, dev*. Then note: is it frosty enough, can you read everything, is the change at the start too slow? 13 to go.
+- [ ] **The room is the boss** ([boss-rooms.md](boss-rooms.md)). All 14 are built, *Dec 26, dev*. Play them and note: which one is too busy, too dull or hard to read? On a real phone: is it smooth?
 - [ ] Take the old flat modes out of this project's menu and code.
 - [ ] Keyboard directions still don't make sense. Parked: mobile first.
 

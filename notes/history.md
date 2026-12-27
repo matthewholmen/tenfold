@@ -419,3 +419,5 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 - First try: a cartoon figure for each boss in the corner (commit 4602a28, undone). Matt: not a literal boss, the whole room is the boss; names aren't set in stone, legibility stays first.
 - The Frost: the room you're in freezes over from the far corner when the boss level starts and thaws when you win. What hung on the walls stays, under ice. Rules untouched. Costs as much to draw as the Ruins (3.4 against 3.9 ms a frame on the Mac).
 - The Magnet gets no snow: a square rim hid its horseshoe.
+- Matt on the Frost: good, but the background more abstract than a scene (the turning gears in the Machine are the measure; the aurora may stay). Mountains out, snowflakes in; then the other 13 rooms, all with a pattern behind them. 3.7 to 4.8 ms a frame on the Mac, like the Frost.
+- Only frost, moss and spider silk also get on the trays: honey or slime on every tray would look like Sticky. The curtain, station, mirrors and tent hang nothing else on their walls.
