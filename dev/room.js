@@ -6,7 +6,7 @@
 window.makeRoom=(cv,a)=>{
 let g=cv.getContext('2d');const still={matches:a.still};
 // what's on screen: a copy of the game's state from its last render, so a merge or a boss sweep can play out before the new board shows
-let VW={slots:[],ench:[],hz:[],ice:[],fire:[],rb:[],tt:[],open:[],down:[],held:-1,up:0,pick:null,peek:null,hall:0,set:1,paper:'#120a20',bare:false,nudge:-1,keys:[]};
+let VW={slots:[],ench:[],hz:[],ice:[],fire:[],rb:[],tt:[],open:[],down:[],held:-1,up:0,pick:null,hall:0,set:1,paper:'#120a20',bare:false,nudge:-1,keys:[]};
 const S=()=>VW, G={opp:a.opp,isOpen:i=>VW.open[i],tierOf:()=>[VW.hall]};
 let walls=true,low=false,hk=1; // hk: how tall piles are drawn (1, or much less while they're lowered)
 let fly=[],pop={},shake={},feed={},squash={},bits=[],burst=[],sink=Array(64).fill(0),lift=0,turnTo=null,raf=0,last=0,nap=0,temple=false,focus=-1;
@@ -522,11 +522,11 @@ function pile(i,now){
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());
   let slide=0;if(feed[i]){const t=(now-feed[i].t)/320;if(t<1)slide=feed[i].k*T*hk*(1-t)**2;else delete feed[i]}
-  const pk=s.peek&&s.peek.i===i?s.peek.j:-1, raw=j=>j===pk?s.peek.c:c[j];
-  const z=j=>z0+j*T*hk*sq-slide+(j>=c.length-up?lift*.32:0)+hop*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0)+(pk>=0&&j>=pk?.12:0);
-  const cut=j=>j===c.length-up-1||j===pk-1; // coins above this one are lifted off it
+  const raw=j=>c[j];
+  const z=j=>z0+j*T*hk*sq-slide+(j>=c.length-up?lift*.32:0)+hop*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
+  const cut=j=>j===c.length-up-1; // coins above this one are lifted off it
   for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)A.coin(face(raw(j)),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hop,j>0&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
-  if(sq===1&&!slide&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up)&&b!==pk&&p!==pk)b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
+  if(sq===1&&!slide&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up))b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
   if(sq===1&&hk>.85)for(let j=0;j<show;j++){mark(c[j],x,y,z(j));if(j===show-1||!same(raw(j+1),raw(j)))extras(c[j],x,y,z(j))}
   if((h?.t==='sticky'&&h.n||h?.trap&&h.g)&&n&&sq===1&&!fly.some(f=>f.b===i))slime(x,y,z0,z0+n*T*hk,i,runs[i]??1); // every coin lies on top of the honey, so a pile's height is its number of coins
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
@@ -612,7 +612,7 @@ let pt=null;
 cv.addEventListener('pointerdown',e=>{pt={x:e.clientX,y:e.clientY,a:turnTo??ang,on:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pt||VW.two)return;const dx=e.clientX-pt.x;if(!pt.on&&Math.abs(dx)>10)pt.on=true;if(pt.on){turnTo=null;ang=pt.a-dx/(S1*Math.min(4,(NX+NY)/2))*1.25;go()}});
 const up=e=>{if(!pt)return;const p=pt;pt=null;if(!p.on){if(e.type==='pointerup'&&VW.door!=null){const b=cv.getBoundingClientRect(),l=doorWalls().map((_,j)=>[doorAt(j),j]).filter(q=>q[0]).map(([q,j])=>[Math.hypot((e.clientX-b.left-q[0])/.8,e.clientY-b.top-q[1]),j]).sort((x,y)=>x[0]-y[0]);if(!l.length)faceDoor();else if(l[0][0]<S1*1.1)a.door(l[0][1])}
-    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect(),[i,j]=pick(e.clientX-b.left,e.clientY-b.top);a.tap(i,i>=0&&VW.open[i]&&VW.slots[i].length&&a.hidden(VW.slots[i][j])?j:null)}return}
+    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();a.tap(pick(e.clientX-b.left,e.clientY-b.top)[0])}return}
   const q=Math.PI/2,b=p.a/q-.5,m=ang/q-.5-b;turnTo=(Math.round(b)+(Math.abs(m)>.18?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0)+.5)*q;go()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 new ResizeObserver(size).observe(cv);
@@ -898,7 +898,7 @@ return {
     if(x1<=x0)return pics[id]=c.toDataURL();const o=document.createElement('canvas');o.width=x1-x0+5;o.height=y1-y0+5;o.getContext('2d').drawImage(c,2-x0,2-y0);
     return pics[id]=o.toDataURL()},
   // the title screen: a small room of its own that turns slowly, in the look of the room you're in
-  hero(c,alive,set,paper,base){const ctx=c.getContext('2d'),none=()=>Array(9).fill(null),V0={slots:[[3,3,3,3,1,1],[2,2,2],[],[4,4,4,4,4],[],[1,1,1,1,1,1,1],[2,2],[],[5,5,5,3]],ench:['','spring','','','','','forge','',''],hz:none(),ice:[],fire:none(),rb:[],tt:[],open:Array(9).fill(true),down:[],held:-1,up:0,pick:null,peek:null,hall:0,set,paper,base,bare:false,nudge:-1,keys:[]};
+  hero(c,alive,set,paper,base){const ctx=c.getContext('2d'),none=()=>Array(9).fill(null),V0={slots:[[3,3,3,3,1,1],[2,2,2],[],[4,4,4,4,4],[],[1,1,1,1,1,1,1],[2,2],[],[5,5,5,3]],ench:['','spring','','','','','forge','',''],hz:none(),ice:[],fire:none(),rb:[],tt:[],open:Array(9).fill(true),down:[],held:-1,up:0,pick:null,hall:0,set,paper,base,bare:false,nudge:-1,keys:[]};
     const step=now=>{if(!alive())return;const q=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(w&&h){if(c.width!==w*q){c.width=w*q;c.height=h*q}
       aside(ctx,()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;VW=V0;CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=Math.PI/4+(still.matches?0:now/9000);tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);A.back();A.room();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));A.front(now)})}
       if(!still.matches)setTimeout(()=>requestAnimationFrame(step),33)};requestAnimationFrame(step)}

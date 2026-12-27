@@ -13,7 +13,7 @@ const DOOR = '  tint,turn,size,go,', src = read('room.js');
 if (src.split(DOOR).length !== 2) throw new Error('room.js: the list of what makeRoom returns has changed');
 const room = src.replace(DOOR, DOOR + 'art:s=>eval(s),');
 
-const EMPTY = `hz:Array(9).fill(null),ice:[],fire:Array(9).fill(null),rb:[],tt:[],down:[],held:-1,up:0,pick:null,peek:null,hall:0,bare:false,nudge:-1,keys:[]`;
+const EMPTY = `hz:Array(9).fill(null),ice:[],fire:Array(9).fill(null),rb:[],tt:[],down:[],held:-1,up:0,pick:null,hall:0,bare:false,nudge:-1,keys:[]`;
 // colours: background, its glow, stone, stone in shade, light in the doorway, light at its edge
 const LIVE = ['#4a2340', '#8a3f4a', '#b8946a', '#8f6d4c', '#fff0b0', '#ff9a3c'], COLD = ['#0d1a2e', '#1d3a5c', '#7f8fa6', '#5c6b83', '#d8fbff', '#3fb8d8'];
 const PILE = [2, 2, 1, 1, 10];
