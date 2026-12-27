@@ -87,7 +87,7 @@ function tag(v,n,x,y,z){if(v.k==='key')return keyTag(n,x,y,z);const [X0,Y]=P(x,y
 const keyTag=(n,x,y,z)=>{const [X,Y]=P(x,y,z+n*T/2);keyIcon(X,Y+R*S1*KY*.96,R*S1*.34)};
 // ---- What a pile stands on. A coloured base = a special tray, a dark base = an obstacle; a tray with both stacks them.
 // EB, HB = their heights. Everything is drawn at (x,y) from height z up.
-const EB=0,HB=.14,ES=GAP/2; // a special tray is its floor tile (Dec 27 2026): flat, so EB is 0. ES = half a tile
+const EB=0,HB=.14,ES=GAP/2, ebOf=e=>e==='magnet'?.2:e?EB:0; // a special tray is its floor tile (Dec 27 2026): flat, so EB is 0. Only the Magnet lies on top of its tile (ebOf). ES = half a tile
 // something in all four corners of a special tray's top, where the pile leaves it free
 const corners=(x,y,z,q,f)=>floorPlane(x,y,z,p=>{for(const a of [-1,1])for(const b of [-1,1])f(p,a*q,b*q,a,b)});
 const bar3=(x,y,z,h,mid,end)=>near([[x-.35,y,()=>slab(x-.35,y,.11,.44,z,z+h,end)],[x,y,()=>slab(x,y,.24,.44,z,z+h,mid)],[x+.35,y,()=>slab(x+.35,y,.11,.44,z,z+h,end)]]);
@@ -103,12 +103,15 @@ function solid(x,y,pts,z0,z1,col,hol=()=>false,art){
   }
 // a horseshoe magnet lying down, square on its tile: the arch on one side, the two white ends on the other
 const SHOE={O:.53,I:.18,B:.53,E:.27};
-function shoe(x,y,z,h,mid,end){
-  const {O,I,B,E}=SHOE,arc=(q,n)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),-q*Math.sin(k/n*Math.PI)]),out=arc(O,14),inn=arc(I,10).reverse();
-  const pts=[[-O,B],[-O,E],...out,[O,E],[O,B],[I,B],[I,E],...inn,[-I,E],[-I,B]],n=pts.length,o=out.length+4,up=l=>l.map(p=>P(x+p[0],y+p[1],z+h)); // sides before o-1 are the outside
-  poly([...inn,[-I,B],[I,B]].map(p=>P(x+p[0],y+p[1],z)),INK,0);
-  solid(x,y,pts,z,z+h,k=>Math.min(pts[k][1],pts[(k+1)%n][1])>=E?end:mid,k=>k>=o&&k<n-1);
+function shoe(x,y,z,h,mid,end,a=0){
+  const {O,I,B,E}=SHOE,ca=Math.cos(a),sa=Math.sin(a),rot=([u,v])=>[u*ca-v*sa,u*sa+v*ca],arc=(q,n)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),-q*Math.sin(k/n*Math.PI)]),out=arc(O,14),inn=arc(I,10).reverse();
+  const pts=[[-O,B],[-O,E],...out,[O,E],[O,B],[I,B],[I,E],...inn,[-I,E],[-I,B]],n=pts.length,o=out.length+4,up=l=>l.map(rot).map(p=>P(x+p[0],y+p[1],z+h)); // sides before o-1 are the outside
+  solid(x,y,pts.map(rot),z,z+h,k=>Math.min(pts[k][1],pts[(k+1)%n][1])>=E?end:mid,k=>k>=o&&k<n-1);
   poly(up(pts),mid[0],0);for(const s of [-1,1])poly(up([[s*O,E],[s*O,B],[s*I,B],[s*I,E]]),end[0],1.1);poly(up(pts))}
+// the Magnet's poles point out of the room, on a side you can see; in the middle of the board to one of the two sides nearest you. When the
+// room turns they swing round. mg[i] = the angle now (0 = towards +y), mu = that of the tray being drawn, mb = it's full, so its tile gets the light
+const mg=[];let mu=0,mb=false;
+function poles(i){const w=turnTo??ang,c=Math.cos(w),s=Math.sin(w),[x,y]=pos(i),v=SIDES.map((n,k)=>[n,(n[0]*x+n[1]*y+ES>half(k)[0]-.01?4:0)+(n[0]*c+n[1]*s>.001?8:0)+(n[1]*c-n[0]*s)]).sort((a,b)=>b[1]-a[1])[0][0];return Math.atan2(-v[0],v[1])}
 const BASE={}; // the special trays, filled in below (flat tiles)
 const arr=(f,m,y,w,h,c='#fff')=>f.path(()=>{g.moveTo(m-w*.45,y);g.lineTo(m-w*.45,y+h*.45);g.lineTo(m-w,y+h*.45);g.lineTo(m,y+h);g.lineTo(m+w,y+h*.45);g.lineTo(m+w*.45,y+h*.45);g.lineTo(m+w*.45,y);g.closePath()},c,.9);
 const pips=n=>(f,w,h)=>{for(let q=0;q<n;q++)f.dot(w/2+(q-(n-1)/2)*.15,h/2,.034,'#f4efe3',0)};
@@ -142,7 +145,7 @@ function beat(x,y,z,m,u){
   g.beginPath();edge();ink();if(temple&&u>.02){const [X,Y]=P(x,y,z);glow(X,Y,S1*.95,'255,50,50',.3*u)}}
 // draws the base; returns how high the coins start
 function stand(e,h,x,y,z,n){
-  if(e){(BASE[e]||BASE.bank)(x,y,z);z+=EB}
+  if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
   if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}
   const m=h.t==='gate'&&!e?GM:.46;slab(x,y,m,m,z,z+HB,C.dark,h.b||h.next!==undefined?null:pips(h.lv));z+=HB;if(h.t==='gate')beat(x,y,z,m,gu??(h.n?1:0));const up=lift0(h,n);
   if(h.t==='narrow'||h.t==='shrink')drum(x,y,z,up);
@@ -262,10 +265,11 @@ const gemAt=(f,a,b,m,c)=>f.path(()=>{for(const [u,v] of [[-m,0],[0,m],[m,0],[0,-
 Object.assign(BASE,{
   gold(x,y,z){const c=colOf('yellow');slate(x,y,z,c[0],f=>{f.rect(-.49,-.49,.98,.98,c[1],1.2);f.rect(-.43,-.43,.86,.86,c[0],1);f.dot(0,0,.42,c[1],1.2)});corners(x,y,z,.4,(f,a,b)=>gemAt(f,a,b,.085,temple?'#e3263f':'#fff'));
     if(temple)for(let k=0;k<3;k++){const u=still.matches?.5:(tm*.5+k/3+x*.2)%1,[X,Y]=P(x+r[0]*(k-1)*.62+d[0]*.3,y+r[1]*(k-1)*.62+d[1]*.3,z);star(X,Y,S1*.11*Math.sin(u*Math.PI))}},
-  // the horseshoe, let into a dark tile and fixed to it: it turns with the room
-  magnet(x,y,z){const O=.5,I=.2,B=.5,E=.26,arc=(q,n)=>[...Array(n+1).keys()].map(k=>[-q*Math.cos(k/n*Math.PI),-q*Math.sin(k/n*Math.PI)]),R0=colOf('red'),way=l=>()=>{l.forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](a,b));g.closePath()};
-    slate(x,y,z,temple?'#6b1f3a':C.steel[1],f=>{f.path(way([[-O,B],...arc(O,18),[O,B],[I,B],...arc(I,12).reverse(),[-I,B]]),R0[0],1.8);for(const e of [-1,1])f.path(way([[e*O,E],[e*O,B],[e*I,B],[e*I,E]]),'#fff',1.4)});
-    if(temple&&(still.matches||Math.floor(tm*9)%7<4)){const j=Math.floor(tm*9),[a,b]=P(x-I,y+.43,z),[A1,B1]=P(x+I,y+.43,z);for(const [w,c] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=5;k++)g.lineTo(a+(A1-a)*k/5,b+(B1-b)*k/5+(k<5?(rnd(j+k)-.5)*S1*.14:0))},0,w,c)}},
+  // the horseshoe lies on a dark tile, sparks between its poles
+  magnet(x,y,z){slate(x,y,z,temple?'#6b1f3a':C.steel[1],f=>f.rect(-.5,-.5,1,1,temple?'#43102a':C.steel[2],1.2));if(mb)full(x,y,z+.01,ES-.02);
+    const u=(SHOE.O+SHOE.I)/2,v=SHOE.B+.02,c=Math.cos(mu),s=Math.sin(mu),at=q=>P(x+q*c-v*s,y+q*s+v*c,z+ebOf('magnet')*.6),[a,b]=at(-u),[A1,B1]=at(u),j=Math.floor(tm*9);
+    shoe(x,y,z,ebOf('magnet'),colOf('red'),colOf('white'),mu);
+    if(temple&&(-s*d[0]+c*d[1])>.05&&(still.matches||j%7<4))for(const [w,k1] of [[4,'rgba(80,200,255,.45)'],[1.6,'#e8fbff']])shape(()=>{g.moveTo(a,b);for(let k=1;k<=7;k++)g.lineTo(a+(A1-a)*k/7,b+(B1-b)*k/7+(k<7?(rnd(j+k)-.5)*S1*.2:0))},0,w,k1)},
   // molten metal in a frame of cracked rock
   forge(x,y,z){slate(x,y,z,temple?'#6a2f24':C.orange[2],f=>{f.rect(-.48,-.48,.96,.96,'#e2401c',1.6);f.rect(-.43,-.43,.86,.86,'#ff9a2e',0);f.dot(0,0,.46,'#ffd34a',0);f.dot(0,0,.43,'#ffeb9a',0);
       for(const [a,b] of [[1,1],[1,-1],[-1,-1],[-1,1]])f.path(()=>{g.moveTo(a*ES,b*.2);g.lineTo(a*.5,b*.12);g.moveTo(a*.2,b*ES);g.lineTo(a*.12,b*.5)},0,2,'#ff9a2e')});
@@ -286,8 +290,7 @@ Object.assign(BASE,{
 // f = that side, bottom left is 0,0 · w × h its size · k = which side of the room · c(light, dark) = a colour in this side's light
 const RIMS={
   gold(f,w,h,k,c){const y=colOf('yellow');f.rect(0,0,w,h,c(y[1],y[2]),0);f.rect(0,h*.78,w,h*.22,c(y[0],y[1]),1);for(let j=0;j<5;j++)gemAt(f,(j+.5)*w/5,h*.38,h*.24,j%2?c('#ffffff','#ead9b0'):temple?'#e3263f':'#fff')},
-  // the poles come through on their own side; round the others runs the red iron
-  magnet(f,w,h,k,c){const R0=colOf('red');f.rect(0,0,w,h,temple?c('#6b1f3a','#43102a'):c(C.steel[1],C.steel[2]),0);if(k===1)for(const m of [w/2-.35,w/2+.35])f.rect(m-.15,0,.3,h,c('#ffffff','#d9cfe0'),1.4);else f.rect(0,h*.26,w,h*.48,c(R0[0],R0[1]),1.4)},
+  magnet(f,w,h,k,c){const R0=colOf('red');f.rect(0,0,w,h,temple?c('#6b1f3a','#43102a'):c(C.steel[1],C.steel[2]),0);f.rect(0,h*.3,w,h*.4,c(R0[0],R0[1]),1.4)},
   // the melt runs out of the cracks and down the rock
   forge(f,w,h,k,c){f.rect(0,0,w,h,temple?c('#6a2f24','#431a1c'):c(C.orange[1],C.orange[2]),0);for(const [u,q,l] of [[w/2-.2,.07,.95],[w/2+.2,.07,.7],[.1,.045,.5],[w-.12,.045,.62]])for(const [m,e] of [['#e2401c',1],['#ffb83a',.55]])f.path(()=>{const a=q*e,b=h*(1-l*(e<1?.82:1));g.moveTo(u-a*1.5,h);g.quadraticCurveTo(u-a,h*.9,u-a,b+a);g.arc(u,b+a,a,Math.PI,Math.PI*2);g.quadraticCurveTo(u+a,h*.9,u+a*1.5,h);g.closePath()},m,e<1?0:1.2)},
   safe(f,w,h,k,c){const y=temple?AWAKE:C.steel;f.rect(0,0,w,h,c(y[1],y[2]),0);f.rect(.05,h*.18,w-.1,h*.64,c(y[0],y[1]),1.2);f.rect(.11,h*.42,w-.22,h*.16,'#59f0ff',.8);for(const u of [.08,w/2,w-.08])f.dot(u,h*.5,h*.2,c('#f4ecff','#cfc2e6'),1)},
@@ -345,7 +348,7 @@ const TEMPLE={
       if(i%4===2){const [X,Y]=P(x+.5,y+.5,0);for(const a of [-2.3,-1.6,-.9])leaf(X,Y,S1*.07,a,'#5a9c44')}}
     },
   stand(e,h,x,y,z,n){
-    if(e){(BASE[e]||BASE.bank)(x,y,z);z+=EB}
+    if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}
     const m=h.t==='gate'&&!e?GM:.46;slab(x,y,m,m,z,z+HB,TC.dark,h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB;if(h.t==='gate')beat(x,y,z,m,gu??(h.n?1:0));const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){prism(x,y,z,z+up,R,['#5a4a66','#43344f','#271b33','#7d6b8c']);const [X,Y]=P(x,y,z+up/2),q=Math.min(up*S1*.3,S1*.15),yy=Y+R*S1*KY;if(q>S1*.07)skull(X,yy,q)}
@@ -402,11 +405,11 @@ const EXTRA={m:'#fff3d6',e:'#c9a9ff',g:'#ffcf4b'};
 function extras(raw,x,y,z){const l=a.extra?.(raw);if(!l)return;const [X,Y]=P(x,y,z+T/2),q=S1*.09;l.forEach(([k,t],n)=>{const w=(38+n*27)*Math.PI/180,B=X-R*S1*Math.sin(w),D=Y+R*S1*KY*Math.cos(w);shape(()=>g.arc(B,D,q,0,7),EXTRA[k],1.2);
   if(k==='g')star(B,D,q*.9,'#2a1420');else if(k==='e'){g.strokeStyle='#2a1420';g.lineWidth=q*.24;for(const w of [.25,.62]){g.beginPath();g.arc(B-q*.25,D,q*w,-1,1);g.stroke()}}else{g.fillStyle='#2a1420';g.font=`800 ${q*1.45}px "DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,B,D+q*.08)}})}
 const zOf=(i,n)=>rise(i)+zIn(i,n);
-const zIn=(i,n=VW.slots[i].length)=>{const h=VW.hz[i];if(ooze[i]!=null)return (VW.ench[i]?EB:0)+poolTop(ooze[i]);return (VW.ench[i]?EB:0)+(h?HB+lift0(h,n):0)};
+const zIn=(i,n=VW.slots[i].length)=>{const h=VW.hz[i];if(ooze[i]!=null)return ebOf(VW.ench[i])+poolTop(ooze[i]);return ebOf(VW.ench[i])+(h?HB+lift0(h,n):0)};
 const topZ=i=>zOf(i)+VW.slots[i].length*T*hk;
 function fires(x,y,z0,z1){const n=3;for(let k=0;k<n;k++){const s=(k-1)*.3,[X,Y]=P(x+r[0]*s+d[0]*.3,y+r[1]*s+d[1]*.3,z0+(z1-z0)*.15);flame(X,Y,S1*(k===1?.13:.1),k*2+x)}const [X,Y]=P(x,y,z1);flame(X,Y,S1*.1,x+4)}
 // a spot you can open now: the tray you won, waiting
-function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Math.sin(now/260+i);g.globalAlpha=.55;if(e)skirt(e,i);const z=A.stand(e,null,x,y,0,0);g.globalAlpha=1;
+function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Math.sin(now/260+i);g.globalAlpha=.55;if(e)skirt(e,i);mu=e==='magnet'?poles(i):0;const z=A.stand(e,null,x,y,0,0);mu=0;g.globalAlpha=1;
   floorPlane(x,y,0,f=>{f.rect(-.52,-.52,1.04,1.04,0,5);f.rect(-.52,-.52,1.04,1.04,0,2.5+u*1.5,temple?'#ffe27a':'#fbc40f')});
   const [X,Y]=P(x,y,z),q=S1*(.17+.02*u);g.beginPath();g.arc(X,Y,q,0,7);g.fillStyle=temple?'#ffe27a':'#fbc40f';g.fill();ink();g.strokeStyle='#2a1420';g.lineWidth=3;g.beginPath();g.moveTo(X-q*.5,Y);g.lineTo(X+q*.5,Y);g.moveTo(X,Y-q*.5);g.lineTo(X,Y+q*.5);g.stroke()}
 // ---- the Beekeeper's room: amber honey, a hive in the far corner, and a bee over every honey tray. A deal sends each bee one tray on:
@@ -481,12 +484,12 @@ function pile(i,now){
   g.save();const st=stepOf(i);if(st)riser(i,X,Y,st);if(s.ench[i]&&!baseOf(i))skirt(s.ench[i],i,st);edge(i);
   if(down<0){const m=s.ench[i]?ES+.02:.48,co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(X+a*m,Y+b*m,0)),hull=co.slice().sort((a,b)=>a[0]-b[0]),L=hull[0],Rr=hull[3],mid=[hull[1],hull[2]].sort((a,b)=>b[1]-a[1])[0];
     g.beginPath();g.moveTo(L[0]-S1*.2,L[1]-S1*4);g.lineTo(L[0]-S1*.2,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Rr);g.lineTo(Rr[0]+S1*.2,Rr[1]);g.lineTo(Rr[0]+S1*.2,L[1]-S1*4);g.closePath();g.clip()}
-  const foot=(s.ench[i]?EB:0)+(h?HB:0);
+  const foot=ebOf(s.ench[i])+(h?HB:0);
   if(s.rb[i]>0)RAIN.forEach((c,k)=>floorPlane(x,y,0,f=>{const m=.565-k*.03;f.rect(-m,-m,m*2,m*2,0,S1*.036,c)}));
   if(h&&['even','odd','low'].includes(h.t))A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   const brim=s.caps?.[i]&&n>=s.caps[i]&&down>-.05;if(brim&&!s.ench[i])full(x,y);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
-  gu=h?.t==='gate'?gt[i]??null:null;const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;if(brim&&s.ench[i])full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
+  gu=h?.t==='gate'?gt[i]??null:null;if(s.ench[i]==='magnet'){mu=mg[i]??poles(i);mb=brim}const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;mu=0;mb=false;if(brim&&s.ench[i]&&s.ench[i]!=='magnet')full(x,y,down+EB+.01,ES-.02); // a special tray fills its tile: the light runs round its top
   if(worn()){if(h&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=h.t==='gate'&&!s.ench[i]?GM:.46;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=oz!=null?pool(x,y,zs,oz):zs,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());
@@ -560,6 +563,7 @@ function tick(now){
   const wk=low?.22:1;if(hk!==wk){hk=ease(hk,wk,70,.004);if(hk!==wk)more=true}
   for(const i of ALL){const w=VW.down[i]?1:0;if(sink[i]!==w){sink[i]=ease(sink[i],w,60,.02);if(sink[i]!==w)more=true}}
   for(const i of ALL){const h=VW.hz[i];if(h?.t!=='gate'){delete gt[i];continue}const w=h.n?1:0;if((gt[i]??=w)!==w){gt[i]=ease(gt[i],w,130,.01);if(gt[i]!==w)more=true}}
+  for(const i of ALL){if(VW.ench[i]!=='magnet'){delete mg[i];continue}let w=poles(i);const m=mg[i]??=w;while(w-m>Math.PI+.01)w-=2*Math.PI;while(m-w>Math.PI+.01)w+=2*Math.PI;if(m!==w){mg[i]=ease(m,w,110,.01);if(mg[i]!==w)more=true}}
   if(VW.base2)VW.base2.forEach((b,i)=>{if(!b)return;rz[i]=ease(rz[i]??b.h,b.h,90,.004);if(rz[i]!==b.h)more=true});else rz.length=0;
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   draw(now);
@@ -844,11 +848,11 @@ return {
   hit(cx,cy){const b=cv.getBoundingClientRect();return pick(cx-b.left,cy-b.top)[0]}, // the tray at a place on the page (the builder)
   // one coin, and a small picture of a whole room (the builder's list)
   coinPic(raw){const id='c'+raw;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=96;aside(c.getContext('2d'),()=>{S1=96;ox=48;oy=66;ang=Math.PI/4;aim();A.coin(face(raw),0,0,0);mark(raw,0,0,0)});return pics[id]=c.toDataURL()},
-  snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}];
+  snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}],mg0=mg.splice(0);
     aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=true;ang=Math.PI/4;tm=.4;const m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;aim();
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room,E=kept.sky;delete kept.room;delete kept.sky;
       try{A.back();A.room();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;kept.sky=E;if(!D)delete kept.room;if(!E)delete kept.sky}});
-    [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
+    mg.push(...mg0);[temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   get low(){return low},set low(v){low=v;go()},
@@ -858,7 +862,7 @@ return {
   picture(k,ench){const id=k+(ench?'!':'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=104*q;
     aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;ox=55;oy=ench?68:78;ang=Math.PI/4;aim();tm=.4;const e=ench?k:'',h=ench||k==='ice'?null:{t:k,b:1,lv:0,d:0,n:k==='shrink'?2:1,v:3,...(a.traps(k)?{trap:1}:{})};
       if(k==='mirror'){S1=40;oy=88}
-      const n=h?.trap?0:k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=h?HB:0,z=(e?EB:0)+foot+(h?lift0(h,n):0);
+      const n=h?.trap?0:k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=h?HB:0,z=ebOf(e)+foot+(h?lift0(h,n):0);
       if(h&&['even','odd','low'].includes(k))A.sign(h,0,0,foot,z+n*T);A.stand(e,h,0,0,0,n);const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());
       for(let j=0;j<n;j++)A.coin(2,0,0,z+j*T,1,j<n-1,j>0,j<n-1);p.filter(a=>a[3]||depth(a[0],a[1])>=-.01).forEach(a=>a[2]());if(k==='ice')A.iceBlock(0,0,0,.8,3)});
     // cut to what was drawn, so it fills the little picture it's shown in
