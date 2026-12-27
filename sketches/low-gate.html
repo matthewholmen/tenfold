@@ -11,11 +11,13 @@ canvas[hidden]{display:none}
 #b{position:fixed;bottom:0;left:0;right:0;display:flex;gap:8px;justify-content:center;padding:12px;background:#120a20e8}
 button{font:700 16px DM,system-ui;color:#2a1420;background:#f0b84c;border:0;border-radius:10px;padding:12px 18px}button:focus-visible{outline:3px solid #fff}
 </style>
-<main><h1>A low Gate</h1><p>After each deal, your first move must use the Gate. Red means it's waiting for you.</p><div id="g"></div></main>
+<main><h1>A low Gate</h1><p>After each deal, your first move must use the Gate. Red means “start here”. New ideas first.</p><div id="g"></div></main>
 <div id="b"><button id="use">Use the Gate</button><button id="turn">Turn</button></div><canvas id="room" hidden></canvas>
 <script src="../dev/bossrooms.js"></script><script src="../dev/items.js"></script>
 <script>
-const LIST=[['Today','Two tall posts with a bar on top.'],['A. Block','The block under the coins turns red. After your move it goes dark. The lowest.'],['B. Chain','Four short posts with a chain. After your move the chain drops.'],['C. Spikes','Short red spikes round the pile. After your move they sink in.']];
+// [name, what it does, which drawing: 0 = the game's own]
+const LIST=[['D. Arrows','Red arrows slide in and out at the corners: coins can go both ways. After your move they stop and go dark.',4],['E. Pulse','Red rings spread out from the pile, like a heartbeat. After your move it goes quiet.',5],['F. Lamps','Four small red lamps light up the tray. After your move they go out.',6],
+  ['C. Spikes','From last time. They sink in after your move.',3],['A. Block','From last time. The block turns red, then dark.',1],['B. Chain','From last time. The chain drops.',2],['Today','Two tall posts with a bar on top.',0]];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=1,open=1,ang=Math.PI/4,goal=ang;window.GV=0;
 // runs inside makeRoom, so it can use the room's own drawing functions
 const PATCH=`(()=>{const st=TEMPLE.stand,ar=TEMPLE.around,DK=TC.dark,RED=TC.red;
@@ -23,11 +25,21 @@ const blk=(x,y,z,red,face)=>slab(x,y,.46,.46,z,z+HB,red?RED:DK,face);
 const face=(x,y,z,n)=>{for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]){if(a*d[0]+b*d[1]<.1)continue;const [X,Y]=P(x+a*.47,y+b*.47,z);skull(X,Y,S1*.1,n?'#ffe14d':'')}};
 TEMPLE.stand=(e,h,x,y,z,n)=>{if(!GV||h?.t!=='gate')return st(e,h,x,y,z,n);const u=window.ON;
   if(GV===1){const hi=.24;slab(x,y,.48,.48,z,z+hi,u>.5?RED:DK);floorPlane(x,y,z+hi,f=>f.rect(-.42,-.42,.84,.84,0,1.6,u>.5?'#ffd34a':'#7a5670'));face(x,y,z+hi/2,u>.5);if(u>.5){const [X,Y]=P(x+d[0]*.4,y+d[1]*.4,z+.1);glow(X,Y,S1*.8,'255,50,50',.25+.1*Math.sin(tm*4))}return z+HB+.1}
+  if(GV>3){const hi=HB,m=.53,t=still.matches?.35:tm;slab(x,y,m,m,z,z+hi,DK);
+    if(GV===4&&u>.05){const [X,Y]=P(x,y,z+hi);glow(X,Y,S1*.95,'255,50,50',.28*u);floorPlane(x,y,z+hi,f=>f.rect(-m+.03,-m+.03,m*2-.06,m*2-.06,0,2.2,'rgba(255,90,70,'+u+')'))}
+    if(GV===4)corners(x,y,z+hi,1,(f,a,b)=>{const o=still.matches?0:Math.sin(t*3.2)*.035*u,c=.405+o,q=.7071;f.path(()=>{for(const [v,w] of [[-.16,0],[-.05,.125],[-.05,.048],[.05,.048],[.05,.125],[.16,0],[.05,-.125],[.05,-.048],[-.05,-.048],[-.05,-.125]])g.lineTo(a*(c+(v-w)*q),b*(c+(v+w)*q));g.closePath()},u>.5?'#ff4d43':'#7a5670',1.5)});
+    if(GV===5){floorPlane(x,y,z+hi,f=>{g.save();f.path(()=>g.rect(-m,-m,m*2,m*2),0,0);g.beginPath();[[-m,-m],[m,-m],[m,m],[-m,m]].forEach(([a,b])=>g.lineTo(...P(x+a,y+b,z+hi)));g.closePath();g.clip();if(u>.05)for(let k=0;k<3;k++){const v=still.matches?(k+.5)/3:(t*.55+k/3)%1;f.dot(0,0,.38+.4*v,0,1);f.path(()=>g.arc(0,0,.38+.4*v,0,7),0,S1*.075*(1-v*.5),'rgba(255,70,60,'+u*(1-v*.75)+')')}g.restore();f.path(()=>g.rect(-m,-m,m*2,m*2),0,1.5)});if(u<.95)floorPlane(x,y,z+hi,f=>f.path(()=>g.arc(0,0,.44,0,7),0,2.5,'rgba(122,86,112,'+(1-u)+')'))}
+    if(GV===6&&u>.05){const [X,Y]=P(x,y,z+hi);glow(X,Y,S1*1.05,'255,60,45',.6*u);floorPlane(x,y,z+hi,f=>f.rect(-m+.05,-m+.05,m*2-.1,m*2-.1,0,2,'rgba(255,90,70,'+u+')'))}
+    if(GV===5&&u>.05){const [X,Y]=P(x,y,z+hi);glow(X,Y,S1*.95,'255,50,50',.3*u)}
+    return z+hi}
   return st(e,h,x,y,z,n)};
+// a low lamp: a dark foot and a round glass, no higher than two coins
+const lamp=(X,Y,z,u)=>()=>{const [a,b]=P(X,Y,z),q=S1*.062;shape(()=>g.ellipse(a,b,q*1.25,q*.8,0,0,7),'#43354f',1.3);if(u>.05)glow(a,b-q*.9,S1*.34,'255,70,50',.75*u);shape(()=>g.arc(a,b-q*.9,q,0,7),u>.5?'#ff5a4a':'#5b4a66',1.4);shape(()=>g.arc(a-q*.25,b-q*1.2,q*.3,0,7),u>.5?'#ffd9b0':'#8f7f98',0)};
 const post=(X,Y,z,u)=>()=>{slab(X,Y,.05,.05,z,z+.34,u>.5?RED:['#8f7f98','#6b5b76','#43354f']);slab(X,Y,.07,.07,z+.34,z+.4,u>.5?TC.yellow:['#b3a5ba','#8f7f98','#5b4a66'])};
 const chain=(A,B,z,u)=>()=>{const n=7,p=[...Array(n+1).keys()].map(k=>{const t=k/n,s=4*t*(1-t);return P(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,z+.02+u*(.27-.11*s))});for(const [w,c] of [[S1*.085,INK],[S1*.05,u>.5?'#ff6a5c':'#8f7f98']])shape(()=>p.forEach((q,k)=>k?g.lineTo(...q):g.moveTo(...q)),0,w,c);p.slice(1,-1).forEach(([X,Y])=>shape(()=>g.arc(X,Y,S1*.022,0,7),u>.5?'#ffd34a':'#b3a5ba',1))};
 const spike=(X,Y,z,u)=>()=>{const [a,b]=P(X,Y,z),q=S1*.062,h=S1*(.02+.2*u);shape(()=>g.ellipse(a,b,q*1.25,q*.75,0,0,7),'#1a0c14',1);if(u<.08)return;shape(()=>{g.moveTo(a-q,b);g.lineTo(a,b-h);g.lineTo(a+q,b);g.quadraticCurveTo(a,b+q*.6,a-q,b);g.closePath()},'#d8303a',1.4);shape(()=>{g.moveTo(a-q*.15,b);g.lineTo(a,b-h);g.lineTo(a+q,b);g.closePath()},'#ff8a72',0)};
 TEMPLE.around=(i,h,x,y,z,t)=>{if(!GV||h?.t!=='gate')return ar(i,h,x,y,z,t);const u=window.ON,l=[],c=[[-1,-1],[1,-1],[1,1],[-1,1]],m=.41,Z=z;
+  if(GV===6)c.forEach(([a,b])=>l.push([x+a*.45,y+b*.45,lamp(x+a*.45,y+b*.45,Z,u)]));
   if(GV===2)c.forEach(([a,b],k)=>{const [e,f]=c[(k+1)%4];l.push([x+(a+e)/2*m,y+(b+f)/2*m,chain([x+a*m,y+b*m],[x+e*m,y+f*m],Z,u)]);l.push([x+a*m*1.02,y+b*m*1.02,post(x+a*m,y+b*m,Z,u)])});
   if(GV===3)c.forEach(([a,b],k)=>{const [e,f]=c[(k+1)%4];for(let j=0;j<4;j++){const X=x+m*(a+(e-a)*j/4),Y=y+m*(b+(f-b)*j/4);l.push([X,Y,spike(X,Y,Z,u)])}});
   return l.sort((p,q)=>depth(p[0],p[1])-depth(q[0],q[1]))}})()`;
@@ -41,7 +53,7 @@ fetch('../dev/room.js').then(r=>r.text()).then(async src=>{
   R.setLook(true,'#120a20');R.art(PATCH);window.ON=1;
   window.draw=R.art(`(c,n,A1,now)=>{const q=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*q)){c.width=w*q;c.height=h*q}window.GV=n;
     aside(c.getContext('2d'),()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;VW=view();CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=A1;tm=now/1000;aim();setRoom(VW.set,VW.paper);A.back();A.room();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));A.front(now)});window.GV=0}`);
-  const cs=LIST.map(([t,p])=>{const s=document.createElement('section');s.innerHTML=`<h2>${t}</h2><p>${p}</p><canvas role="img" aria-label="${t}"></canvas>`;g.append(s);return s.lastChild});
-  let dirty=1,last=0;const step=now=>{if(now-last>32&&(!calm||dirty)){last=now;dirty=0;window.ON+=calm?on-window.ON:(on-window.ON)*.2;ang+=calm?goal-ang:(goal-ang)*.16;cs.forEach((c,n)=>draw(c,n,ang,now))}requestAnimationFrame(step)};requestAnimationFrame(step);
-  use.onclick=()=>{on=1-on;dirty=1;use.textContent=on?'Use the Gate':'Deal again'};turn.onclick=()=>{goal+=Math.PI/2;dirty=1};onresize=()=>dirty=1});
+  const cs=LIST.map(([t,p,n])=>{const s=document.createElement('section');s.innerHTML=`<h2>${t}</h2><p>${p}</p><canvas role="img" aria-label="${t}"></canvas>`;document.getElementById('g').append(s);s.lastChild.n=n;return s.lastChild});
+  let dirty=1,last=0;const step=now=>{if(now-last>32&&(!calm||dirty)){last=now;dirty=0;window.ON+=calm?on-window.ON:(on-window.ON)*.2;ang+=calm?goal-ang:(goal-ang)*.16;cs.forEach(c=>{const b=c.getBoundingClientRect();if(b.bottom>-50&&b.top<innerHeight+50)draw(c,c.n,ang,now)})}requestAnimationFrame(step)};requestAnimationFrame(step);
+  use.onclick=()=>{on=1-on;dirty=1;use.textContent=on?'Use the Gate':'Deal again'};turn.onclick=()=>{goal+=Math.PI/2;dirty=1};onresize=onscroll=()=>dirty=1});
 </script></html>
