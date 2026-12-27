@@ -25,7 +25,7 @@ const BUILD=DEV&&!window.claude&&/[?&]build\b/.test(location.search);
 // light or dark: '' = like the phone, else what the menu says. Set here, before the first paint
 const DARKMQ=matchMedia('(prefers-color-scheme:dark)');let look='';try{look=localStorage.getItem(PFX+'look')||''}catch(e){}
 // the turning room (every mode since Dec 26 2026): rlook 'plain' = the plain room. skin = the temple's colours are on
-let rlook='',skin=true;try{rlook=localStorage.getItem(PFX+'room')||'';skin=rlook!=='plain'}catch(e){}
+let rlook='',skin=true;try{rlook=DEV&&localStorage.getItem(PFX+'room')||'';skin=rlook!=='plain'}catch(e){}
 // the campaign's rooms, going down (Dec 26 2026): 0 Ruins, 1 Temple, 2 Deep, 3 Machine, 4 Core, 5 Other Side (endless). Which chapter is where (the Random
 // run has its own list), and each room's background: the page, the phone's top strip and the room's edges all use it. The other colours are in the CSS, html[data-room]
 const ROOMAT=[0,0,0,1,1,1,1,2,2,2,3,3,4,4], RUNROOMAT=[0,0,1,1,2,2,3,4], PLAINROOM=6, PAPERS=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'];
@@ -457,7 +457,12 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 #way .card{height:calc(100dvh - 30px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}#way h2{margin:0}#waym{flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;border-radius:12px;border:2px solid var(--line);background:#020208}#waym svg{display:block;width:100%;height:auto}#waym text{font-family:Skranji,'DM Sans',sans-serif;font-weight:700}#waym [data-n]{cursor:pointer}
 
 /* the menu: picture tiles */
-.mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mts.two{grid-template-columns:1fr 1fr}
+/* Chapters: a tile per chapter, under its room's name. In front of the title screen, which can open it too */
+#chs{z-index:45}#chs .card{gap:8px}#chl{display:grid;gap:8px;overflow:auto;padding:1px 1px 4px}#chl .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px}#chl small{grid-column:1/-1}
+#chl .ch{display:grid;place-items:center;height:40px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card2);box-shadow:0 2px 0 var(--line);font-size:18px;font-weight:800}#chl .ch.on{background:var(--sun);color:var(--on)}
+#chd{margin:0;min-height:2.6em;font-size:14px;line-height:1.3}#chgo:disabled{opacity:.45}
+#tsub:empty{display:none}#tch{font-size:16px;font-weight:700;min-height:44px;padding:0 20px;text-decoration:underline;text-underline-offset:4px}
 .mt{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:12px 4px 8px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;line-height:1.15;text-align:center}
 .mt .ico{width:28px;height:28px}.mt small{display:block;letter-spacing:0;text-transform:none;font-size:11px;font-weight:500;margin-top:2px}
 @keyframes nudge{0%,22%,100%{transform:none}8%,16%{transform:translateY(-7px)}12%{transform:none}}
@@ -471,7 +476,7 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 </head>
 <body>
 <div id="topedge" aria-hidden="true"></div>
-<div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><button class="big deal" id="tgo2">Play</button><small id="tsub"></small></div>
+<div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><button class="big deal" id="tgo2">Play</button><small id="tsub"></small><button id="tch">Chapters</button></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
   <header>
@@ -504,6 +509,7 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 <script>if(!document.documentElement.classList.contains('notitle'))document.querySelector('main').inert=true</script>
 <div class="toast" id="toast"></div>
 <div class="modal" id="ask"><div class="card"><h2>New game</h2><p style="margin:0">Pick a mode. Your current board will be cleared.</p><button class="vtot" id="askv" style="margin:12px 0 0"></button><div class="modes" id="modes"></div><button class="big ghost" id="no" style="width:100%">Keep playing</button></div></div>
+<div class="modal sheet" id="chs" role="dialog" aria-modal="true" aria-labelledby="chh"><div class="card"><div class="th"><h2 id="chh">Chapters</h2><button id="chx" aria-label="Close">×</button></div><div id="chl"></div><p id="chd" aria-live="polite"></p><button class="big deal" id="chgo">Play</button></div></div>
 <div class="modal" id="menu2"><div class="card"><div class="th"><h2 id="menuh">Menu</h2><button data-m2="go" aria-label="Close">×</button></div><div id="menul"></div></div></div>
 <div class="modal" id="tune"><div class="card">
   <div class="th"><h2>Challenges</h2><button id="tunex" aria-label="Close">×</button></div>
@@ -3320,7 +3326,8 @@ function campItems(){
 // the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
 let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
 const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
-const jump=()=>{const q=campJump(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});if(C.run&&J.kit){S.tb=['gold','spring'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
+const jump=()=>jumpTo(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});
+const jumpTo=(k,n,cash,items)=>{const q=campJump(k,n,cash,items);if(C.run&&J.kit){S.tb=['gold','spring'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
   sel=-1;undo=null;busy=false;peek=null;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;handed=[];render(q.add);save();between()};
 const mrow=(a,ic,t,d='')=>`<button class="mt" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`; // a tile: d = a setting's value
 const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -3328,7 +3335,7 @@ function drawMenu(){
   const k=chIdx(S.level)+1, held=itemsHeld(), lost=`Chapter ${k}${held?`, ${held} item${held>1?'s':''}`:''}${S.cash?`, $${S.cash}`:''}`;
   const ask=(t,go)=>`<p>${t}</p><div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="${go}">${go==='chap2'?'Restart':C.run?'New run':'Start over'}</button></div>`;
   $('menuh').textContent=C.camp?`Chapter ${k}${C.run?` of ${RUNC.length}`:''}`:'Menu';
-  $('menul').className=mconf?'':'mts';
+  $('menul').className=mconf?'':DEV?'mts':'mts two';
   $('menul').innerHTML=mconf==='jump'?`<p>Starts a new game there, as if you beat every boss before it. Your current game is lost.</p>`
       +stepper('ch','Chapter',C.run?J.ch:J.ch>CHAPS.length?`${J.ch} (endless)`:`${J.ch} (act ${CHAPS[J.ch-1].a})`)+stepper('lv','Level',J.lv===4?'4 (boss)':J.lv)+stepper('cash','Cash','$'+J.cash)+stepper('kit',C.run?'Items and trays':'Five items',J.kit?'Yes':'No')
       +'<div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="jump2">Jump</button></div>'
@@ -3337,10 +3344,26 @@ function drawMenu(){
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and cash. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide')
       +(C.camp?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map'):'')
-      +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over'))
-      +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
+      +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+(C.camp&&!DEV?mrow('chaps',mi('<path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/>'),'Chapters'):'')+(!DEV?'':mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over')))
+      +(DEV&&roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
+      +(skin||!DEV?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +(DEV&&!window.claude?mrow('build',ico('groove'),'Level builder'):'')+(DEV?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'Modes')+mrow('tune',ico('vows'),'Settings'):'')}
+// Chapters (title screen and menu): a new game at any of them, as if you beat every boss before it, with about the cash and items a player has by then
+let chAt=0;
+const chapKit=k=>({cash:Math.min(60,10*k),items:k?{hammer:1,up:1,...(k>4?{sort:1,swap:1}:{})}:{}});
+function drawChaps(){
+  const by=[];CHAPS.forEach((c,k)=>{const r=roomAt(k);(by[r]||=[]).push(k)});
+  $('chl').innerHTML=by.map((l,r)=>`<div class="cg"><small>${ROOMN[r]}</small>${l.map(k=>`<button class="ch${chAt===k+1?' on':''}" data-ch="${k+1}" aria-label="Chapter ${k+1}" aria-pressed="${chAt===k+1}">${k+1}</button>`).join('')}</div>`).join('');
+  const going=S.level>1||S.tp;
+  $('chd').textContent=!chAt?'Pick where to start. You get the trays you’d have by then, and some cash.':going?`This starts a new game at Chapter ${chAt}. Your game in Chapter ${chIdx(S.level)+1} is lost.`:`Start at Chapter ${chAt}.`;
+  $('chgo').disabled=!chAt}
+function openChaps(){chAt=0;drawChaps();$('chs').classList.add('on')}
+const closeChaps=()=>$('chs').classList.remove('on');
+$('chx').onclick=closeChaps;$('tch').onclick=openChaps;
+$('chs').onclick=e=>{if(e.target.id==='chs')return closeChaps();const b=e.target.closest('[data-ch]');if(!b)return;chAt=+b.dataset.ch;drawChaps();$('chl').querySelector('.on')?.focus({preventScroll:true})};
+$('chgo').onclick=()=>{if(!chAt)return;closeChaps();
+  if(chAt===1)newGame();else{const {cash,items}=chapKit(chAt-1);jumpTo(chAt-1,0,cash,items)}
+  if(titleOn())enterGame()};
 function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
 const otherRoom=()=>{rlook=skin?'plain':'temple';try{localStorage.setItem(PFX+'room',rlook)}catch(e){}setLook();drawnS=null;render()}, otherWalls=()=>{ROOM.walls=!ROOM.walls;try{localStorage.setItem(PFX+'roomwalls',ROOM.walls?'on':'off')}catch(e){}};
 $('cmenu').onclick=()=>C.lvl?window.BUILDER?.edit():openMenu();
@@ -3359,6 +3382,7 @@ $('menu2').onclick=e=>{
   $('menu2').classList.remove('on');
   if(a==='guide'){if(C.camp)bookTab='basics';bookAt=-1;$('book').classList.add('on');drawBook()}
   else if(a==='way')openWay();
+  else if(a==='chaps')openChaps();
   else if(a==='modes'){drawModes();$('ask').classList.add('on')}
   else if(a==='tune')openTune();
   else if(a==='jump2'){if(DEV)jump()}
@@ -3819,6 +3843,7 @@ $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry
   if(S.won===1&&!S.over&&!C.run){S.won=2;save();newsT=0;render();between()}else newGame()};
 $('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
+  if($('chs').classList.contains('on')){if(e.key==='Escape')closeChaps();return}
   if(titleOn()||document.body.classList.contains('lbe'))return; // the title screen is in front: nothing behind it takes keys
   if(e.key==='Escape'&&!wayOn()){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn&&!S.shop?.bt)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
   if(wayOn()){if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();closeWay()}return}
@@ -3835,7 +3860,7 @@ addEventListener('keydown',e=>{
   if(k>=0&&!e.repeat){e.preventDefault();tap(k,null)}
 });
 
-if(ROOM)try{ROOM.walls=localStorage.getItem(PFX+'roomwalls')!=='off'}catch(e){}
+if(ROOM&&DEV)try{ROOM.walls=localStorage.getItem(PFX+'roomwalls')!=='off'}catch(e){}
 applyCfg();
 // games saved with ov:2 opened grooves row by row from the bottom (tried for a day, Dec 20 2026): move each groove, coins and
 // all, to its place in the column order. Saves with no ov are from before that and already use columns.

@@ -22,12 +22,14 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - `tools/sim/`: bots that play the real rules ([README](tools/sim/README.md)). `sketches/`: mock-ups, not part of the game. `room/`: made by `tools/room-app.js`, don't edit.
 - Live: https://matthewholmen.github.io/tenfold/ · dev: https://matthewholmen.github.io/tenfold/dev/ (GitHub Pages from `main`, repo `matthewholmen/tenfold`, public). Pushing to dev is always fine, Matt works alone. This folder is its own git repo; the home folder is one too, don't commit there.
 - The flat game lives on its own: `/Users/coolmatt/Claude Apps/Tenfold Flat`, https://github.com/matthewholmen/tenfold-flat. Don't build anything new for flat trays here.
+- After a change to how the room or the name looks: `node tools/icon.js --live` redraws both icon sets and the preview.
 - Artifact: slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`, private, published from `dev/` with `publish_files`; send `room.js`, `bossrooms.js`, `items.js` and `dm-sans.woff2` along.
 - Preview: `.claude/launch.json` → `coinsort`. Test on another address than Matt's own games (`127.0.0.1` keeps separate saves from `localhost`).
 - A new file the page needs also goes in `FILES` in `dev/sw.js` (offline copy) and in `tools/ship.sh`.
 
 ## The game now
-**The default is the descent**: the campaign, played in a 3 × 3 room you turn, going down through six rooms. Judge and build everything against it. On dev only so far; live is still the older campaign with flat trays. Before it ships: `node tools/icon.js --live`, then delete the root's `icon.svg`.
+**The default is the descent**: the campaign, played in a 3 × 3 room you turn, going down through six rooms. Judge and build everything against it. **Live since Dec 27 2026, campaign only**: no modes, undo, room or wall settings (`DEV` guards them in the page). Its menu is Guide, Map, Restart chapter and Chapters.
+- **Chapters** (title screen, live menu): start a new game at any of the 14; `chapKit()` = the cash and items you get there.
 - 14 chapters of 4 levels, then endless. A level: make a number of coins of one value. Level 3 brings the chapter's obstacle, level 4 is the boss with a deal limit. `CHAPS` is the table; **read a chapter through `chap()`, never `CHAPS[k]`**, because doors change the bosses.
 - **Goals**: only the number asked for counts. A finished level's coins are handed in and leave the board (`handIn()`), so nobody starts a level half done.
 - After a boss: place the new tray if you won one, pick a door, shop, play. Nothing else may stop the player there. **Inside a chapter no card ever opens**, not before a boss either: its rule is the hint line until the first deal, other news is a toast.
