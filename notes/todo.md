@@ -112,7 +112,6 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Trays that keep coins out: a puzzle, or a nuisance?
   - *Known gap:* out of deals with nothing left to merge, the level may not end by itself. Tap Restart.
 - **Bigger boards,** up to 15 trays. Simmed: they make restrictions fair instead of deadly; 12 looks best.
-- Part of the appeal is that it's a mindless time-waster. Don't lose that.
 
 - **Temple** (Matt, Dec 24): designed puzzle rooms with a key, linked trays and traps, some randomness on top. A new mode first. [temple.md](temple.md)
 
