@@ -441,8 +441,11 @@ const BL=(()=>{
       clip(k,whole,()=>{raise(k,s,.03,c(K[2],mix2(K[2])),c(K[0],K[1]),1.5);F(k,-.03,f=>{if(!bees())f.path(s,0,1.1,'#7f6a9c');for(const [a,b,y] of L)if(y<.85)f.path(()=>g.ellipse(a+(b-a)*.32,y+(b-a)*.62,.028,.07,0,0,7),HL(),0);f.dot(.3,1.18,.03,HL(),0);f.dot(.86,1.2,.022,HL(),0)})})},
     // two jaws that leave little room
     // each is one solid piece round the corner of the block; where another tray is next to it, it stops at the edge
-    narrow(k,M,h0,e){bare(k,M,e);F(k,0,f=>f.rect(0,0,w,h,0,1.9));const q=.09;for(const s of [-1,1]){const on=KS.includes((k+(s>0?1:3))%4),u=v=>m+s*(E+(on?v:0)),jaw=v=>pg([[u(v),.12],[m+s*.42,.12],[m+s*.15,.42],[m+s*.15,.92],[m+s*.42,h],[u(v),h]]);
-        raise(k,jaw,q,c('#241833','#140d1d'),c('#43335a','#271b36'),1.7);poly([pt(k,m+s*.42,h),pt(k,u(0),h),pt(k,u(q),h,-q),pt(k,m+s*.42,h,-q)],'#5d4a78',1.3)}if(dim(e))F(k,-q,f=>{for(const s of [-1,1])f.path(()=>{g.moveTo(m+s*.42,.12);g.lineTo(m+s*.15,.42);g.lineTo(m+s*.15,.92);g.lineTo(m+s*.42,h)},0,1.4,EDGE)})},
+    // a belt pulled tight round the block, a buckle on every side; above and below it the tray keeps its whole picture
+    narrow(k,M,h0,e){M.side(k);F(k,0,f=>f.rect(0,0,w,h,0,1.9));const q=.05,y=.46,H=.23,on=[-1,1].map(s=>KS.includes((k+(s>0?1:3))%4)?1:0),l=v=>-v*on[0],r1=v=>w+v*on[1],rr=(a,b,W1,H1,o)=>()=>g.roundRect(a,b,W1,H1,o);
+      raise(k,v=>pg([[l(v),y],[r1(v),y],[r1(v),y+H],[l(v),y+H]]),q,c('#241833','#140d1d'),c('#4a3866','#2c203c'),1.7);poly([pt(k,l(0),y+H),pt(k,r1(0),y+H),pt(k,r1(q),y+H,-q),pt(k,l(q),y+H,-q)],'#6a5488',1.3);
+      F(k,-q,f=>{for(const u of [.1,.24,w-.24,w-.1])f.dot(u,y+H/2,.028,'#120a1a',.9);if(dim(e))for(const v of [y,y+H])f.path(()=>{g.moveTo(l(q),v);g.lineTo(r1(q),v)},0,1.4,EDGE)});
+      raise(k,rr(m-.19,y-.055,.38,H+.11,.06),q+.04,c('#8a74ac','#5d4a78'),c('#efe6f6','#b9a8cc'),1.7);F(k,-q-.04,f=>{f.path(rr(m-.11,y+.02,.22,H-.04,.03),c('#4a3866','#2c203c'),1.3);f.rect(m-.03,y+H/2-.025,.19,.05,c('#efe6f6','#b9a8cc'),1.1)})},
     // a fence on two sides; the two open ones are the way coins can go. wall: along x, so its fences face 1 and 3
     wall(k,M,h0,e){k%2?pickets(k,M,e):M.side(k)}, lane(k,M,h0,e){k%2?M.side(k):pickets(k,M,e)},
     // a mirror let into the block: a black frame, and in the glass the same coin twice
@@ -484,7 +487,7 @@ const BL=(()=>{
     // a fence's rail: one black beam, flush with the block, and on it the only arrow a fence has: the way coins can go. Higher would cover the number of the bottom coin
     rail(X,Y,along,z){slab(X,Y,along?E:.088,along?.088:E,z,z+.13,['#43335a','#382a49','#1d1429']);plane([X,Y,z+.13],along?[0,1,0]:[1,0,0],along?[1,0,0]:[0,1,0],f=>f.path(dbl(0,0,.4,.028,.07,.15),TIP,0))},
     // the tops of the jaws, one with their ledge, and a dark hole the pile stands in
-    iron(x,y,z){floorPlane(x,y,z,f=>{f.dot(0,0,.47,'#1f1530',1.6);for(const a of [-1,1])for(const b of [-1,1]){const l=[[a*E,b*.42],[a*.47,b*.3],[a*.3,b*.47],[a*.42,b*E]];f.path(pg([...l,[a*E,b*E]]),'#5d4a78',0);f.path(()=>l.forEach((p,j)=>g[j?'lineTo':'moveTo'](...p)),0,1.5)}})}};
+    iron(x,y,z){floorPlane(x,y,z,f=>f.dot(0,0,.46,'#1f1530',1.6))}};
 })();
 const edgeSides=(x,y)=>[0,1,2,3].filter(k=>SIDES[k][0]*x+SIDES[k][1]*y+ES>half(k)[0]-.01);
 // all the plain blocks round the edge: part of the kept picture of the room
@@ -563,7 +566,7 @@ const TEMPLE={
     if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
     if(FLAT[h.t])lies(h,e,x,y,z);else{slab(x,y,.46,.46,z,z+HB,IRON,h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
-    if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);prism(x,y,z,z+up,R,['#5a4a66','#43344f','#271b33','#7d6b8c']);skulls(x,y,z,up,true)}
+    if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);blanks(x,y,z,up);skulls(x,y,z,up,true)}
     if(h.t==='lode'){shoe(x,y,z,.14,IRON,h.n?TC.red:TC.white);if(h.n){const [X,Y]=P(x,y,z+.1);glow(X,Y,S1*.8,'255,40,50',.32+.12*Math.sin(tm*4))}}
     if(h.t==='decay'){rotten(x,y,z);for(let k=0;k<5;k++){const a=k*1.3+.4,u=still.matches?.4:(tm*.7+k*.23)%1,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z+.1-u*.12);shape(()=>g.rect(X,Y,3,3),`rgba(232,215,190,${1-u})`,0)}}
     if(h.t==='disp')hopper(x,y,z);
@@ -586,7 +589,9 @@ const TEMPLE={
 };
 function skull(X,Y,q,eye='#2a1a35'){shape(()=>{g.moveTo(X-q*.5,Y+q*.95);g.lineTo(X-q*.55,Y+q*.45);g.bezierCurveTo(X-q*1.4,Y+q*.2,X-q*1.15,Y-q,X,Y-q);g.bezierCurveTo(X+q*1.15,Y-q,X+q*1.4,Y+q*.2,X+q*.55,Y+q*.45);g.lineTo(X+q*.5,Y+q*.95);g.closePath()},eye?'#f3e8d6':'#a79bab',1.5);
   for(const s of [-1,1])shape(()=>g.ellipse(X+s*q*.42,Y-q*.05,q*.27,q*.3,0,0,7),'#2a1a35',0);if(eye==='#ff3b2f')eyes(X,Y-q*.05,q*.42,q*.16,eye);shape(()=>{g.moveTo(X,Y+q*.22);g.lineTo(X-q*.1,Y+q*.42);g.lineTo(X+q*.1,Y+q*.42);g.closePath()},'#2a1a35',0);shape(()=>{for(const s of [-.2,0,.2]){g.moveTo(X+s*q,Y+q*.62);g.lineTo(X+s*q,Y+q*.92)}},0,1)}
-// Narrow's skulls: four, carved out of the four sides of its block that face you when the room stands still, one at a time. near = those on the side you see
+// Narrow: the places it takes away are black coins at the bottom of the pile, one for each, so you can count what's left (Matt, Dec 28 2026)
+function blanks(x,y,z,up){const n=Math.max(1,Math.round(up/T)),t=up/n;for(let j=0;j<n;j++)prism(x,y,z+j*t,z+(j+1)*t,R,j%2?['#5a4a66','#75618a','#4b3a5e','#7d6b8c']:['#5a4a66','#43344f','#271b33','#7d6b8c'])}
+// Narrow's skulls: four, carved out of the four sides of its black coins that face you when the room stands still, one at a time. near = those on the side you see
 function skulls(x,y,z,up,near){const q=Math.min(up*.32,.145),R1=R*Math.cos(Math.PI/8);if(q<.07)return;
   for(let k=0;k<4;k++){const t=Math.PI/4+k*Math.PI/2,v=seen1(t);if(v>.001!==near||v<-.4)continue;
     const at=(o,fn)=>plane([x+Math.cos(t)*(R1+o),y+Math.sin(t)*(R1+o),z+up*.5],[-Math.sin(t)*q,Math.cos(t)*q,0],[0,0,q*1.3],fn),lit=Math.max(0,Math.min(1,.75+.5*Math.sin(t-ang))),
