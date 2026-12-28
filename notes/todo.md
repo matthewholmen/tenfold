@@ -21,10 +21,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are three empty trays enough to get going again, or too much?
 - [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
 - [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
-- [ ] **Home screen with tabs**, dev (Dec 28): Play, Map, Guide; Bosses, Puzzles and Random run as picture tiles; the menu in a game is only Guide, Restart, Home. Then note:
-  - Are these the right three modes for Home, and may they go live?
-  - Do you miss the campaign's Map while you play?
-  - Is Guide the right name for that tab?
+- [ ] **Home as a feed**, dev (Dec 28): cards to scroll, a floating bar with Home, Map, Guide. Then note:
+  - Right cards, right order? Adventure, Bag and Sandbox are only under Dev tools.
+  - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
+  - May the other modes go live, or only the campaign?
+- [ ] **A shop on Home** (Matt, Dec 28, an idea): gold only exists inside a campaign or a run, so first decide what a shop outside a game would sell, and for what.
 - [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
 - [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Dev tools → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?

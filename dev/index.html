@@ -108,7 +108,7 @@ main.room #board{opacity:0;pointer-events:none}
 main.room #room{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 main.room .rbt{display:grid;place-items:center;position:absolute;bottom:4px;width:48px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--line)}
 .rbt svg{width:24px;height:24px}#rtl{left:10px}#rtr{right:10px}
-#thero{display:none;width:min(100% + 32px,520px);margin:auto -16px;flex:1;min-height:0;max-height:min(50vh,430px);cursor:pointer}.hero #thero{display:block}.hero #tart{display:none}
+#thero{display:none;height:min(44vh,360px)!important}.hero #thero{display:block}.hero #tart{display:none}
 img.rt{object-fit:contain}
 .lane{cursor:pointer;outline:none}
 .lane:focus-visible .hit{stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}
@@ -403,20 +403,28 @@ footer .deal{flex:1}
 .mode i{position:absolute;top:10px;right:10px}
 /* Title screen (Dec 21 2026): plain HTML + CSS so the name shows before the script has run; the script draws the tray and wires the button */
 main{transition:opacity .4s}html:not(.notitle) body:has(#title:not(.out)) main{opacity:0} /* the title has no background of its own: the game waits unseen */
-#title{--tabs:calc(60px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:40;text-align:center;transition:opacity .4s ease,visibility 0s}
-.hplay{position:absolute;inset:0 0 var(--tabs);max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px}
+#title{--tabs:calc(80px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:40;text-align:center;transition:opacity .4s ease,visibility 0s}
+.hplay{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(var(--tabs) + 28px)}.hplay::-webkit-scrollbar{display:none}
+.hplay>*{max-width:460px;margin-left:auto;margin-right:auto}
+/* the feed: one card under the other, each a picture of the room you'd play in */
+.fd{position:relative;margin-top:18px;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;color:#fff8f0;text-align:left;cursor:pointer}
+.fd>img,.fd>canvas{display:block;width:100%;height:220px;object-fit:cover;object-position:50% 44%}
+.fd .ft{position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;padding:12px 16px 18px;background:linear-gradient(transparent,#0000004d 24%)}
+.fd small{grid-column:1/-1;color:#fff8f0d9;font-size:11px}.fd h2{margin:0;font-size:26px;line-height:1.1}.fd p{margin:2px 0 0;font-size:14px;line-height:1.3;color:#fff8f0d1;grid-column:1}
+.fd .go{grid-column:2;grid-row:2/4;min-width:92px;height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--sun);color:var(--on);box-shadow:0 4px 0 var(--line);font:700 16px/1 Skranji,"DM Sans",sans-serif}.fd .go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.fd.lead{background:color-mix(in srgb,var(--card) 60%,var(--paper));color:var(--ink);text-align:center}.fd.lead .ft{display:flex;flex-direction:column;gap:10px;padding:0 16px 20px;background:none}.fd.lead small{color:var(--mute)}
+/* the last seven days */
+.days{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:14px}.days button{height:50px;padding:0;border-radius:10px;border:1.5px solid #ffffff2e;background:#0000003d;font-size:16px;font-weight:800;line-height:1.15}.days i{display:block;font-style:normal;font-size:11px;font-weight:600;opacity:.8}.days .ok{background:#5cb85a;color:#0b2410;border-color:transparent}.days .on{box-shadow:0 0 0 2.5px var(--sun)}
+/* a small card: one thing from the Guide */
+.fd.tip{display:flex;align-items:center;background:var(--card);color:var(--ink)}.fd.tip>img,.fd.tip>svg{flex:none;width:92px;height:84px;margin:12px 0 12px 14px;object-fit:contain}.fd.tip .ft{flex:1;display:block;background:none;padding:14px 16px}.fd.tip h2{font-size:21px;margin-top:3px}.fd.tip :is(p,small){color:var(--mute)}
+html.live .fd:not(.lead){display:none}
 #title:not([data-tab=play]) :is(.hplay,#hdev){visibility:hidden}
-/* the tabs: only here, never while you play */
-.tabs{position:absolute;left:0;right:0;bottom:0;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 72%,#000);border-top:1.5px solid var(--line)}
-.tabs button{flex:1;max-width:173px;display:grid;place-content:center;justify-items:center;gap:4px;padding:0;font-size:12px;font-weight:700;line-height:1;color:var(--mute)}.tabs svg{width:24px;height:24px}.tabs [aria-current]{color:var(--sun)}.tabs button:focus-visible{outline-offset:-4px}
-/* the other modes: a picture of the room you'd play in */
-.hms{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none;margin-top:8px}html.live .hms{display:none}
-.hm{display:flex;flex-direction:column;align-items:center;padding:4px 4px 10px;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);overflow:hidden;color:#fff8f0;transition:transform .08s,box-shadow .08s}.hm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.hm img{width:100%;height:clamp(76px,16vh,124px);object-fit:contain;display:block;transform:scale(1.22) translateY(3%)}.hm b{position:relative;font:700 16px/1.1 Skranji,"DM Sans",sans-serif}.hm small{letter-spacing:0;text-transform:none;font-size:12px;font-weight:500;color:#fff8f0c4;margin-top:4px;line-height:1.1}
-@media (max-width:350px){.hm b{font-size:14px;white-space:nowrap}.hm small{font-size:11px;white-space:nowrap}}
-#hdev{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:1;min-height:36px;padding:0 10px;font-size:12px;font-weight:700;color:var(--mute)}
+/* the tabs: a bar that floats over the feed. Only here, never while you play */
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);width:min(300px,calc(100% - 32px));height:66px;display:flex;gap:4px;padding:5px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line),0 12px 26px #0007}
+.tabs button{flex:1;display:grid;place-content:center;justify-items:center;gap:1px;padding:0;border-radius:16px;font-size:12px;font-weight:700;line-height:1.1}.tabs .ico{width:32px;height:32px;display:block}.tabs [aria-current]{background:var(--sun);color:var(--on)}.tabs button:focus-visible{outline-offset:-4px}
+#hdev{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 18px);min-height:36px;padding:0 10px;font-size:12px;font-weight:700;color:var(--mute)}
 /* Map and Guide as pages of Home: the same sheets, without the card. In front of Home, above its tabs */
-.modal.pg{z-index:41;inset:0 0 calc(60px + env(safe-area-inset-bottom));padding:calc(env(safe-area-inset-top) + 14px) 14px 0;background:none;grid-template-rows:minmax(0,1fr);place-items:stretch center}
+.modal.pg{z-index:41;inset:0 0 calc(92px + env(safe-area-inset-bottom));padding:calc(env(safe-area-inset-top) + 14px) 14px 0;background:none;grid-template-rows:minmax(0,1fr);place-items:stretch center}
 .pg .bt{gap:5px;padding:6px 2px}.pg .bt .tile{height:50px}.pg .bt .tile .ico{width:38px;height:38px}
 @media (min-height:681px){.pg #blist{gap:14px 6px;padding-top:6px}.pg .bt b{font-size:13px}.pg .bt .tile{width:76px;height:62px}.pg .bt .tile .ico{width:46px;height:46px}.pg .bt .tile .curse.rt{height:66px;width:auto}}
 .modal.pg .card,#way.pg .card,#book.pg .card{width:100%;max-width:492px;height:100%;max-height:none;padding:0 0 10px;background:none;border:0;box-shadow:none}.pg .th h2{font-size:28px!important}
@@ -434,7 +442,7 @@ body:has(#title:not(.out)) :is(#over,#news,#shop,#pzc,#vic,#says){visibility:hid
 html.notitle #title{display:none}
 #title.out{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
 #title h1{margin:0;font-size:clamp(38px,min(13vw,8vh),60px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.tline{margin:0;max-width:300px;font-size:16px;line-height:1.3;color:var(--mute)}.tline[hidden]{display:none}
+.tline{margin:8px auto 0;max-width:300px;font-size:16px;line-height:1.3;color:var(--mute)}.tline[hidden]{display:none}
 #tart{opacity:0;transition:opacity .5s;width:min(100%,360px);height:min(32vh,230px);flex:none;overflow:visible;margin:4px 0}
 #tart.rdy{opacity:1}
 #tgo2{width:100%;max-width:340px;flex:none}
@@ -444,7 +452,7 @@ html.notitle #title{display:none}
 .tb{animation:tb 5.6s calc(var(--k)*110ms) cubic-bezier(.3,1.4,.5,1) infinite both}
 @keyframes ta{0%{opacity:0;transform:translateY(-46px)}9%,50%{opacity:1;transform:none}58%,100%{opacity:0;transform:scale(.55)}}
 @keyframes tb{0%,56%{opacity:0;transform:scale(.4)}64%{opacity:1;transform:scale(1.1)}70%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
-@media (max-height:640px){.hplay{gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:12px}#title .big{height:48px}.hms{margin-top:4px}.hm{padding-bottom:7px}.tline{font-size:14px}#tart{height:min(28vh,170px)}}
+@media (max-height:640px){.hplay{padding-top:calc(env(safe-area-inset-top) + 12px)}#title .big{height:48px}#tart{height:min(28vh,170px)}}
 /* Campaign header (Dec 21 2026): row 1 = chapter, its four stops, cash, menu; row 2 = the goal */
 .camph{display:none;flex-direction:column;gap:10px}
 main.camp .camph{display:flex}
@@ -544,7 +552,6 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 #menu2 h2{margin:0}#menul{margin-top:8px}
 #menu2 p{margin:4px 0 14px;font-size:14px;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.ta{display:none}.tb{animation:none;opacity:1}.lane.nudge .c{animation:none}}
-#thero{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 </style>
 </head>
 <body>
@@ -564,7 +571,7 @@ body{transition:background-color 1.1s}
   f.src=location.pathname+location.search+location.hash}</script>
 <div id="topedge" aria-hidden="true"></div>
 <button id="deskb" title="Phone view" aria-label="Phone view" onclick="deskTo('phone')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
-<div id="title" data-tab="play"><div class="hplay"><h1 id="tname">Tenfold</h1><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><small id="tsub"></small><button class="big deal" id="tgo2">Play</button><div class="hms" id="hms"></div></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Play</button><button data-tb="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/></svg>Map</button><button data-tb="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Guide</button></nav></div>
+<div id="title" data-tab="play"><div class="hplay"><h1 id="tname">Tenfold</h1><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><article class="fd lead" id="lead"><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><div class="ft"><small id="tsub"></small><button class="big deal" id="tgo2">Play</button></div></article><div id="feed"></div></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><span></span>Home</button><button data-tb="map"><span></span>Map</button><button data-tb="guide"><span></span>Guide</button></nav></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tline').hidden=true;document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
   <header>
@@ -709,6 +716,7 @@ const MODES={
   bag:['Bag','Adventure, plus a bag of coin numbers you can change any time with your gold.',{bund:0,frz:0,ench:1,items:1,goals:0,shop:1,par:5,charms:1,haz:0,unlock:0,bag:1,vals:3,bagv:2}],
   boss:['Bosses','Pick any boss and fight it on its own, as hard as act 1, 2 or 3.',{start:9,bund:0,frz:0,ench:1,items:1,goals:0,shop:0,par:5,charms:0,haz:0,unlock:0,bk:'mason',bact:1}],
   puzzle:['Puzzle','Small puzzles that teach one tray at a time. Chapter 1: chain reactions.',{cols:3,rows:2,cap:10,start:6,bund:0,frz:0,ench:1,items:0,goals:0,shop:1,par:0,charms:0,haz:0,unlock:0,puz:1,pzv:2}],
+  daily:['Daily puzzle','A new one every day, the same for everyone.',{cols:3,rows:2,cap:10,start:6,bund:0,frz:0,ench:1,items:0,goals:0,shop:1,par:0,charms:0,haz:0,unlock:0,puz:1,pzv:2}],
   temple:['Temple','Five rooms: dig out the key and get it to the door. No deals, no move limit. Your campaign is kept.',{cols:3,rows:2,cap:6,start:6,bund:0,frz:0,ench:1,items:0,goals:0,shop:0,par:0,charms:0,haz:0,unlock:0,puz:1,tem:1}],
   sandbox:['Sandbox','Everything on at once. Tune it however you like.',{}]};
 // Custom levels (the level builder) aren't in this list: C.lvl holds the level, see the Custom levels block below
@@ -2528,19 +2536,31 @@ const WHY={spikes:'The spikes are up. They go down at the next deal',road:'No wa
 PZL.find(P=>P.id==='g3').rule='First step: 3s and up. Top step: 4s and up. Merging raises coins.'; // the room turns, so no rows
 const pzGoalLong=()=>PZL[S.pz.n].gd||pzGoalText(); // the card's full sentence
 const pzGoalText=()=>PZL[S.pz.n].gt||PZGOAL[S.pz.g.t](S.pz.g); // a puzzle's own goal words (gt) win
-// start puzzle n (a fresh board for a recipe), with its intro card
-function puzGo(n){const a=Object.fromEntries(newState(n).slots.map((s,i)=>[i,s.length]));sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;past=[];pzCard=true;if(!C.tem)PR.ch=PZL[n].ch;savePR();saveCfg();applyCfg();render(a);save()}
+// ---- Daily puzzle (Dec 28 2026): one a day, made from the puzzles' own recipes and boards. Day d (days since 1970, on your clock) decides which,
+// and the dice are loaded with it, so a day is always the same board. Its solved days are kept apart from the puzzles' (DP = {day: fewest moves})
+const DAILY=['c2','g1','c4','g2','c3','g3','c5'].map(id=>PZL.findIndex(P=>P.id===id));
+let DP={};try{DP=JSON.parse(localStorage.getItem(PFX+'daily'))||{}}catch(e){}
+const today=()=>{const t=new Date();return Math.floor((t-t.getTimezoneOffset()*6e4)/864e5)}, dayText=(d,o={month:'short',day:'numeric'})=>new Date(d*864e5).toLocaleDateString('en-US',{...o,timeZone:'UTC'});
+const dayPz=d=>PZL[DAILY[d%7]];
+function dealDay(d){ // like newState(), for the settings of the Daily mode
+  const n=DAILY[d%7], len=PZL[n].boards?.length||1, b=Math.floor(d/7)%len, was=rng;let a=Math.imul(d,2654435761)|0;
+  rng=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296};
+  try{S=b?{pz:{n,b:b-1}}:null;puzStart(n)}finally{rng=was}S.pz.day=d;return S}
+const isDay=()=>S.pz?.day!=null;
+// start puzzle n (a fresh board for a recipe), with its intro card; day = the daily puzzle of that day instead
+function puzGo(n,day){const a=Object.fromEntries((day!=null?dealDay(day):newState(n)).slots.map((s,i)=>[i,s.length]));sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;past=[];pzCard=true;if(!C.tem&&day==null)PR.ch=PZL[n].ch;savePR();saveCfg();applyCfg();render(a);save()}
 // after every pour and merge chain: solved, or out of moves?
 // (the result card waits 0.9 s so you see the last coins land; the board is locked meanwhile)
 function puzCheck(){const p=S.pz;if(!p||p.res)return;
   const r=puzDone()?'win':p.lim&&p.mv>=p.lim?'lose':'';if(!r)return;
   busy=true;setTimeout(()=>{busy=false;if(S.pz!==p)return;p.res=r;
-    if(r==='win'){const id=PZL[p.n].id;PR.best[id]=Math.min(PR.best[id]??99,p.mv);savePR()}
+    if(r==='win'&&p.day!=null){DP[p.day]=Math.min(DP[p.day]??99,p.mv);try{localStorage.setItem(PFX+'daily',JSON.stringify(DP))}catch(e){}}
+    else if(r==='win'){const id=PZL[p.n].id;PR.best[id]=Math.min(PR.best[id]??99,p.mv);savePR()}
     render();save()},900)}
 function drawCard(){
   const on=pzCard&&C.puz&&!!S.pz;$('pzc').classList.toggle('on',on);if(!on)return;
-  const P=PZL[S.pz.n];const [c0,cn]=chapOf(S.pz.n);$('pzch').textContent=`${C.tem?'Room':'Puzzle'} ${S.pz.n-c0+1} of ${cn}`;
-  $('pzt').style.display=C.tem?'none':'';$('pzt').innerHTML=[...new Set(PZL.filter((_,k)=>pzMine(k)).map(x=>x.ch))].map(c=>`<button data-c="${c}" class="${c===P.ch?'on':''}">${c}</button>`).join('');$('pzh').textContent=P.t;
+  const P=PZL[S.pz.n];const [c0,cn]=chapOf(S.pz.n);$('pzch').textContent=isDay()?`Daily puzzle, ${dayText(S.pz.day)}`:`${C.tem?'Room':'Puzzle'} ${S.pz.n-c0+1} of ${cn}`;
+  $('pzt').style.display=C.tem||isDay()?'none':'';$('pzt').innerHTML=[...new Set(PZL.filter((_,k)=>pzMine(k)).map(x=>x.ch))].map(c=>`<button data-c="${c}" class="${c===P.ch?'on':''}">${c}</button>`).join('');$('pzh').textContent=P.t;
   $('pzi').innerHTML=P.ic.map(ico).join('');$('pzr').textContent=P.rule+(P.tip?' '+P.tip:'');
   $('pzg').textContent=`Goal: ${pzGoalLong()}. `+(S.pz.lim?`You have ${S.pz.lim} move${S.pz.lim>1?'s':''}.`:'Take as many moves as you like.')}
 $('pzt').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(c&&c!==PZL[S.pz.n].ch)puzGo(pzNext(c))};
@@ -2813,6 +2833,7 @@ $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 function freshCfg(){if(C.cfgv===3||C.puz)return;C={...modeCfg(C.mode),vow:{...C.vow}};saveCfg();applyCfg()}
 function newGame(){
   freshCfg();news=null;
+  if(C.mode==='daily')return puzGo(0,S?.pz?.day??today());
   if(C.puz)return puzGo(pzNext());
   const a=newState(C.camp&&!C.run&&!C.lvl&&did1?1:0);
   sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;
@@ -2968,6 +2989,8 @@ const ICO={
   miser:'<path d="M8 7.5h8l-1.5-3h-5z" fill="#d9cbb6"/><path d="M8.5 7.5C4.5 10 3.5 13.5 3.5 16c0 3 2.5 5 8.5 5s8.5-2 8.5-5c0-2.5-1-6-5-8.5z" fill="#d9cbb6"/><path d="M8 7.5h8M12 11.5v6M10 13c0-1 4-1 4 .8s-4 .7-4 2.4 4 1 4 0"/>',
   trick:'<rect x="5" y="3" width="14" height="18" rx="2.5" fill="#cfc39d"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.1 1-1.1 1.8M12 16.5v.3"/>',
   run:'<rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="#c9b0ec"/><path d="M8.5 8.500v.01M15.500 8.500v.01M8.500 15.500v.01M15.500 15.500v.01M12 12v.01" stroke-width="2.600"/>',
+  home:'<path d="M5 11v9.500h14V11" fill="#f4a3a0"/><path d="M2.500 12 12 3.500 21.500 12z" fill="#e4472f"/><path d="M9.500 20.500V16a2.500 2.500 0 0 1 5 0v4.500z" fill="#f2cf6b"/>',
+  guide:'<path d="M12 6.500C10 4.800 6.500 4.300 3 4.800v13.700c3.500-.5 7 0 9 1.700z" fill="#8ec5ea"/><path d="M12 6.500c2-1.700 5.500-2.200 9-1.700v13.700c-3.500-.5-7 0-9 1.700z" fill="#fffaf2"/><path d="M15 9.500l3-.4M15 13l3-.4"/>',
   adventure:'<path d="M3.5 6.5 9 4l6 2.5L20.5 4v13.5L15 20l-6-2.5L3.5 20z" fill="#f6e38c"/><path d="M9 4v13.5M15 6.5V20"/>',
   classic:'<circle cx="12" cy="12" r="8.5" fill="#e4472f"/><circle cx="12" cy="12" r="5.5" fill="none" stroke="#fffaf2"/>',
   temple:'<path d="M4 21V10a8 8 0 0 1 16 0v11Z" fill="#d9cbb6"/><path d="M8 21V11a4 4 0 0 1 8 0v10" fill="#f2cf6b"/><path d="M2.500 21h19"/>',
@@ -3541,15 +3564,15 @@ function render(add={},kind='in'){
   for(const i of open())if(caps[i]>was[i].cap)soon(()=>shove(i));caps=was.map(w=>w?.cap);
   setTimeout(()=>board.querySelectorAll('.cut>.rise').forEach(e=>e.parentNode.removeAttribute('clip-path')),350); // risen: nothing to cut off any more
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
-  $('lvl').previousSibling.textContent=C.tem?'Room':'Level';$('best').parentNode.style.display=C.tem?'none':'';
-  $('lvl').textContent=pz?S.pz.n-c0+1:C.camp?lvIn(S.level)+1:S.level; // Campaign: the level within the chapter, like the map strip
+  $('lvl').previousSibling.textContent=C.tem?'Room':pz&&isDay()?dayText(S.pz.day,{month:'short'}):'Level';$('best').parentNode.style.display=C.tem?'none':'';
+  $('lvl').textContent=pz?isDay()?dayText(S.pz.day,{day:'numeric'}):S.pz.n-c0+1:C.camp?lvIn(S.level)+1:S.level; // Campaign: the level within the chapter, like the map strip
   const cu=!!C.lvl, cp=C.camp||cu, gn=cp?goalN():0;if(C.camp)noteChap(); // cu: a custom level, on the campaign's screen
   document.querySelector('main').classList.toggle('camp',!!cp);document.querySelector('main').classList.toggle('cust',cu);document.querySelector('main').classList.toggle('clean',clean());if(!clean())gSeen=null;nudge=C.camp&&S.level===1&&!S.tp&&!still&&sel<0&&!S.over;
   if(cu)drawLvl();else if(cp)drawCamp();
-  keysText();$('xp').style.width=(cp?Math.min(1,S.mk/gn):pz?solved/cn:Math.min(1,S.xp/need(S.level)))*100+'%';
+  keysText();$('xp').style.width=(cp?Math.min(1,S.mk/gn):pz?isDay()?0:solved/cn:Math.min(1,S.xp/need(S.level)))*100+'%';
   const gate=C.goals===2&&S.goal&&!S.goal.done&&S.xp>=need(S.level);
   const toShop=C.shop&&!C.puz&&(!adv()||stopOf(S.level+1)==='shop');
-  $('xpt').textContent=cu?'':cp?campGoal()+(gn>1?` · ${Math.min(S.mk,gn)}/${gn}`:''):pz?`${solved} of ${cn} solved`:gate?'Finish the goal to level up':`${S.xp} / ${need(S.level)}`+(toShop?' → shop':adv()&&stopOf(S.level+1)==='boss'?' → boss':'');
+  $('xpt').textContent=cu?'':cp?campGoal()+(gn>1?` · ${Math.min(S.mk,gn)}/${gn}`:''):pz?isDay()?PZL[S.pz.n].t:`${solved} of ${cn} solved`:gate?'Finish the goal to level up':`${S.xp} / ${need(S.level)}`+(toShop?' → shop':adv()&&stopOf(S.level+1)==='boss'?' → boss':'');
   $('xp').parentElement.classList.toggle('near',!cp&&!!toShop&&!S.shop&&S.xp/need(S.level)>=.75);
   drawMap();
   const G=S.goal, ge=$('goal');
@@ -3606,7 +3629,7 @@ function render(add={},kind='in'){
   $('overh').textContent=res?(res==='win'?C.tem?'You got through!':'Solved!':'Out of moves'):win?(cp?'You cleared it!':'Run won!'):'Out of room';
   $('again').textContent=res?(res==='win'?(pzLast(S.pz.n)?C.tem?'Back to room 1':'Back to puzzle 1':C.tem?'Next room':'Next puzzle'):'Try again'):win?'Keep going':'Play again';
   const rev=!!cp&&!cu&&S.over&&canRevive();$('revive').style.display=rev?'':'none';$('again').className='big '+(rev?'ghost':'deal');if(rev)$('revive').innerHTML=`Keep going ${au(revCost())}`;
-  const fx=pz&&PZL[S.pz.n].fixed;$('again2').style.display=res&&!(fx&&res==='lose')?'':'none';
+  const fx=pz&&(PZL[S.pz.n].fixed||isDay());if(res==='win'&&isDay())$('again').textContent='Back to Home';$('ohome').style.display=res==='win'&&isDay()?'none':'';$('again2').style.display=res&&!(fx&&res==='lose')?'':'none';
   if(res)$('again2').textContent=res==='win'?(fx?'Play it again':'New board'):'New board';
   if(C.run&&S.over){$('overh').textContent='The run is over';$('again').textContent='New run';
     $('overt').textContent=`Every tray is full and nothing can merge. You reached Chapter ${chIdx(S.level)+1} of ${RUNC.length}, level ${lvIn(S.level)+1}. Your furthest is Chapter ${RB.ch}.`}
@@ -3618,7 +3641,7 @@ function render(add={},kind='in'){
     $('again').textContent='Fight again';$('again2').textContent='Pick another boss';$('again2').style.display=''}
   if(win&&C.run){$('again').textContent='New run';$('overt').textContent=`You beat all ${RUNC.length} bosses. ${RB.wins===1?'That’s your first cleared run!':`That’s ${RB.wins} runs cleared.`}`}
   else if(win)$('overt').textContent=cp?`You cleared all ${CHAPS.length} chapters! The game keeps going: a new boss every chapter and bigger coins every time.`:`You beat all ${ACTS} bosses. Keep going for a higher coin: the bosses come round again.`;
-  if(res){const p=S.pz;$('overt').textContent=res==='win'?`In ${p.mv} move${p.mv>1?'s':''}. `+(p.mv<=p.par?'That’s the fewest possible.':`It can be done in ${p.par}.`)+(C.tem?p.n===c0+cn-1?' That was the last room.':'':p.n===c0+cn-1?' Chapter complete!':'')
+  if(res){const p=S.pz;$('overt').textContent=res==='win'?`In ${p.mv} move${p.mv>1?'s':''}. `+(p.mv<=p.par?'That’s the fewest possible.':`It can be done in ${p.par}.`)+(C.tem?p.n===c0+cn-1?' That was the last room.':'':p.n===c0+cn-1&&!isDay()?' Chapter complete!':'')
     :`Goal: ${pzGoalLong()}, in ${p.lim} move${p.lim>1?'s':''}. Try again, or get a new board.`}
   if(cu&&S.over){const m=S.mvs||0, by=`${m} move${m===1?'':'s'}${C.lvl.deal.on?` and ${S.dealsLv} deal${S.dealsLv===1?'':'s'}`:''}`;
     $('overh').textContent={win:'Level cleared!',moves:'Out of moves',time:'Out of time'}[S.res]||'Stuck';$('overt').textContent=S.res==='win'?`It took ${by}.`:S.res==='time'?`You made ${by}. Goal: ${lvlGoal()}.`:S.res==='moves'?`The limit is ${C.lvl.moves}. Goal: ${lvlGoal()}.`:`There’s nothing left to do after ${by}. Goal: ${lvlGoal()}.`;
@@ -3821,6 +3844,8 @@ $('menu2').onclick=e=>{
 function drawMap(){
   const m=$('map');
   if(C.puz&&S.pz){m.className='map';
+    if(isDay()){m.innerHTML='';return} // its name is in the bar
+
     const [c0,cn]=chapOf(S.pz.n);
     m.innerHTML=`<small>${C.tem?'Rooms':'Puzzles'}</small><span class="nodes">${PZL.map((P,k)=>k<c0||k>=c0+cn?'':`<i class="nd${k===S.pz.n?' now':PR.best[P.id]!=null?' ok':pzOk(k)?'':' lk'}" data-pz="${k}" title="${P.t}">${PR.best[P.id]!=null&&k!==S.pz.n?'✓':k-c0+1}</i>`).join('')}</span><em>${PZL[S.pz.n].t}</em>`;return}
   if(C.camp){const k=chIdx(S.level), c=chap(S.level), n=lvIn(S.level), b=bossOf(S.level);
@@ -3851,7 +3876,7 @@ function drawModes(){
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(!DEV&&m!=='campaign')return;
   if(m==='build'){(PHONE?window.top:window).location.href='?build';return}
   $('ask').classList.remove('on');
-  if(m==='boss')return openBosses();if(m==='puzzle'||m==='temple')return openPzs();
+  if(m==='boss')return openBosses();if(m==='puzzle'||m==='temple')return openPzs();if(m==='daily')return playDay(today());
   playMode(m,C.mode===m&&!titleOn()?newGame:null)};
 // what a tray does, for a tap on its side (dev/room.js). A hidden trap says nothing: it reads as a plain tray
 function traySays(i){
@@ -4395,11 +4420,12 @@ $('tune').addEventListener('click',e=>{
 $('over').addEventListener('click',()=>sumT?.skip());
 $('no').onclick=()=>$('ask').classList.remove('on');
 $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry();const r=C.puz&&S.pz?.res;
+  if(r==='win'&&isDay())return goHome();
   if(r==='win')return puzGo(pzLast(S.pz.n)?chapOf(S.pz.n)[0]:S.pz.n+1);
   if(r==='lose'){puzReset();undo=null;return render(),save()}
   if(S.won===1&&!S.over&&!C.run){S.won=2;save();newsT=0;render();between()}else newGame()};
 $('ohome').onclick=e=>{e.stopPropagation();goHome()};
-$('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
+$('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed||isDay()){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
   if($('chs').classList.contains('on')){if(e.key==='Escape')closeChaps();return}
   if(e.key==='Escape'&&titleOn())for(const k of ['menu2','ask','bosses','pzs','tune'])$(k).classList.remove('on');
@@ -4456,7 +4482,7 @@ let homeTab='play', heroN=0;
 const titleOn=()=>{const t=document.getElementById('title');return !!t&&!t.classList.contains('out')};
 const peek=m=>{try{return JSON.parse(localStorage.getItem(keyFor(cfgOf(m))))}catch(e){return null}}; // a mode's saved game, without going there
 function titleArt(){
-  if(roomOn()){const n=++heroN;$('title').classList.add('hero');ROOM.hero($('thero'),()=>n===heroN&&titleOn()&&homeTab==='play',MOOD[mood]?.set??room,paperNow(),room);return}
+  if(roomOn()){const n=++heroN;$('title').classList.add('hero');ROOM.hero($('thero'),()=>n===heroN&&titleOn()&&homeTab==='play'&&heroSeen,MOOD[mood]?.set??room,paperNow(),room);return}
   const o=[0,0], at0=(dx,g)=>`<g transform="translate(${dx} 0)">${g}</g>`, tray=trayBody(o,null,PALE);
   const coin=(v,j,n,cls)=>`<g class="${cls}" style="--k:${j}">${coinSVG(o,v,j,'',0,j===n-1,0,!j)}</g>`;
   let a='',b='',r='';
@@ -4465,7 +4491,7 @@ function titleArt(){
   for(let j=0;j<6;j++)r+=coin(3,j,6,'');
   $('tart').innerHTML=at0(120,tray+r)+at0(0,tray+a+b);
   requestAnimationFrame(()=>$('tart')?.classList.add('rdy'))}
-// a still picture of a room, for the tiles on Home and the boss sheet: 'puz', 'run', or a boss in its own room with its own obstacles: 'b_' + its key in the sheet, 't_' on the tile
+// a still picture of a room, for the tiles on Home and the boss sheet: 'puz', 'run', 'classic', 'day' + a day (its real board), or a boss in its own room with its own obstacles: 'b_' + its key in the sheet, 't_' in the feed
 const modePics={};
 function modePic(k){
   if(!ROOM)return '';if(modePics[k])return modePics[k];
@@ -4473,20 +4499,41 @@ function modePic(k){
   const v={cols:3,rows:3,cap:10,gone:[],slots:[pile([3,4],[1,3]),pile([2,3]),[],pile([4,5]),pile([1,2]),pile([1,7]),pile([2,2]),[],pile([5,3],[3,2])],ench:Array(9).fill(''),hz:n(9),ice:Array(9).fill(0),fire:n(9),rb:Array(9).fill(0),tt:[],open:R.map(()=>true),down:[],held:-1,up:0,pick:null,hall:0,bare:false,nudge:-1,keys:[],full:1,clear:1,set:5,base:5,paper:PAPERS[5]};
   if(k==='puz')Object.assign(v,{rows:2,cap:6,set:1,base:1,paper:PAPERS[1],slots:[pile([2,1],[1,2]).concat(KEYC),pile([3,3]),[],pile([1,3]),pile([2,4]),pile([1,3])],ench:Array(6).fill(''),
     exit:{i:2,open:true,c:TEMC[0]},base2:[null,null,null,null,null,{k:'plate',c:TEMC[0],h:.05}],marks:{2:{c:TEMC[0],door:1,t:''},5:{c:TEMC[0],t:'3/3',on:true}}});
+  else if(k==='classic')Object.assign(v,{set:0,base:0,paper:PAPERS[0],slots:[pile([2,4]),[],pile([4,3],[1,2]),pile([1,8]),pile([3,3]),[],pile([5,2]),pile([3,5]),pile([1,3],[2,3])]});
+  else if(k.startsWith('day')){const S0=S, C0=C; // deal that day's board, look at it, and put everything back
+    try{C=modeCfg('daily');shapeCfg();dealDay(+k.slice(3));const at=placeOf();Object.assign(v,{cols:COLS,rows:ROWS,cap:CAP,set:at,base:at,paper:PAPERS[at],slots:S.slots.map(x=>x.slice()),ench:S.ench.slice(),hz:n(N),open:Array(N).fill(true),...puzView()})}finally{C=C0;S=S0;shapeCfg()}}
   else if(k==='run')v.ench=['gold','','magnet','','forge','','','safe',''].map(e=>ENCH[e]?e:'');
   else{const b=k.slice(2), S0=S, m=MOOD[b];let h={};
     try{S=norm({slots:Array.from({length:N},()=>[]),open:N,level:1,xp:0,best:1,merges:0,over:false});h=BOSS[b][3]?.(0)||{}}catch(e){}finally{S=S0}
     v.set=m?.set??1;v.base=1;v.paper=m?.paper||PAPERS[1];v.hz=R.map(i=>h[i]?{t:h[i],n:1,b:1,lv:0,d:0,v:3}:null);v.boss=b;
     if(b==='frost')v.ice[1]=v.ice[3]=v.ice[8]=3;if(b==='trick')v.slots=v.slots.map((s,i)=>i%2?s:s.map((c,j)=>j<s.length-1?hide(c):c))}
-  try{return modePics[k]=ROOM.snap(v,k[0]==='b'?300:150,k[0]==='b'?190:150,true)}catch(e){console.error(e);return ''}}
+  try{return modePics[k]=ROOM.snap(v,k[0]==='b'?300:360,k[0]==='b'?190:k.startsWith('day')||k==='puz'?240:310,true)}catch(e){console.error(e);return ''}}
+// the feed, top to bottom: the campaign (always), then cards for the other modes. A few of them change every day
+let daySel=0, heroSeen=true;
+const savedDay=d=>{const p=peek('daily')?.pz;return !!p&&p.day===d&&!p.res&&p.mv>0};
+const playDay=d=>playMode('daily',savedDay(d)?null:()=>puzGo(0,d));
+const roomGlow=(a,b)=>`radial-gradient(circle at 50% 34%,${a},${b} 85%)`;
+const card=(k,pic,bg,small,t,p,go,more='')=>`<article class="fd" data-fd="${k}" style="background:${bg}"><img alt="" src="${modePic(pic)}"><div class="ft"><small>${small}</small><h2>${t}</h2><p>${p}</p><button class="go">${go}</button>${more}</div></article>`;
+function dayCard(){
+  const now=today(), d=daySel, P=dayPz(d), won=DP[d];
+  return card('day','day'+d,roomGlow(...{3:['#50708a','#141d26'],0:['#a0603f','#3c2745']}[P.ch==='Get out'?0:3]),d===now?`Daily puzzle · ${dayText(d)}`:`Daily puzzle · ${dayText(d,{weekday:'long'})}`,P.t,won!=null?`Solved in ${won} move${won===1?'':'s'}.`:(P.gd||P.gt||(P.ch==='Get out'?'Get the key to the exit':'Make one big coin'))+'.',savedDay(d)?'Continue':won!=null?'Again':'Play',
+    `<div class="days">${[6,5,4,3,2,1,0].map(q=>{const x=now-q;return `<button data-day="${x}" class="${DP[x]!=null?'ok':''}${x===d?' on':''}" aria-pressed="${x===d}" aria-label="${dayText(x,{weekday:'long',month:'long',day:'numeric'})}${DP[x]!=null?', solved':''}"><i>${dayText(x,{weekday:'narrow'})}</i>${DP[x]!=null?'✓':dayText(x,{day:'numeric'})}</button>`}).join('')}</div>`)}
+// one thing from the Guide a day, from what you've met so far
+function tipCard(){const b=bookData(), l=['grooves','hazards','items'].flatMap(k=>b[k][1].map((r,n)=>({k,n,...r}))).filter(r=>r.rule), r=l[today()%l.length];
+  return r?`<article class="fd tip" data-fd="tip" data-k="${r.k}" data-n="${r.n}">${r.tile}<div class="ft"><small>From the Guide</small><h2>${r.name}</h2><p>${r.rule}</p></div></article>`:''}
 function drawHome(){
   const go=S.level>1||S.tp;$('tgo2').textContent=go?'Continue':'Play';$('tline').hidden=!!go;
   $('tsub').textContent=go?`${ROOMN[room]} · Chapter ${chIdx(S.level)+1}, level ${lvIn(S.level)+1}`:'';
   titleArt();if(!DEV)return;
-  const beat=Object.keys(BOSS).filter(k=>BF[k]).length, sol=PZL.filter(P=>PR.best[P.id]!=null).length, r=peek('run'), nb=nextBoss();
-  $('hms').innerHTML=[['bosses','t_'+nb,'Bosses',`${beat} of ${Object.keys(BOSS).length} beaten`,glow(nb)],['puzzles','puz','Puzzles',`${sol} of ${PZL.length} solved`,'radial-gradient(circle at 50% 38%,#6547a8,#1c1236 78%)'],
-    ['run','run','Random run',r?.level&&!r.over&&r.won!==1&&(r.level>1||r.tp)?`On chapter ${chIdx(r.level)+1}`:RB.wins?`${RB.wins} cleared`:'One life','radial-gradient(circle at 50% 38%,#37519c,#0a0d26 78%)']]
-    .map(([k,p,t,d,c])=>`<button class="hm" data-hm="${k}" style="background:${c}"><img alt="" src="${modePic(p)}"><b>${t}</b><small>${d}</small></button>`).join('')}
+  const now=today();if(!daySel||daySel>now||daySel<now-6)daySel=now;
+  const ks=Object.keys(BOSS), beat=ks.filter(k=>BF[k]).length, sol=PZL.filter(P=>PR.best[P.id]!=null).length, r=peek('run'), f=savedBoss(), b=f?.k||ks[now%ks.length], c=peek('classic');
+  const on=r?.level&&!r.over&&r.won!==1&&(r.level>1||r.tp);
+  $('feed').innerHTML=dayCard()
+    +card('boss','t_'+b,glow(b),f?'Bosses · Your fight':'Boss of the day',BOSS[b][0],BOSS[b][1],f?'Continue':'Fight')
+    +card('run','run',roomGlow('#37519c','#0a0d26'),on?`Random run · Chapter ${chIdx(r.level)+1} of ${RUNC.length}`:RB.wins?`${RB.wins} run${RB.wins>1?'s':''} cleared`:`${RUNC.length} chapters, one life`,'Random run','Random bosses, and trays you buy yourself.',on?'Continue':'Play')
+    +card('classic','classic',roomGlow('#b0703f','#3c2745'),HI.classic?`Best score ${num(HI.classic)}`:'Take it easy','Classic','Just sort and merge. No bosses, no shop.',c?.merges&&!c.over?'Continue':'Play')
+    +card('puz','puz',roomGlow('#6547a8','#1c1236'),`${sol} of ${PZL.length} solved`,'Puzzles','Small boards with one way out.','Pick one')
+    +tipCard()}
 const closePages=()=>{for(const k of ['way','book'])$(k).classList.remove('on','pg');$('waym').innerHTML=''};
 function tabTo(t){
   homeTab=t;$('title').dataset.tab=t;closePages();
@@ -4513,10 +4560,18 @@ function enterGame(){if(!titleOn())return;closePages();homeTab='play';$('title')
 function setupTitle(){
   const t=$('title'), home=!C.camp||C.run||document.documentElement.classList.contains('notitle');
   if(home){t.remove();document.querySelector('main').inert=false;between();return}
-  if(DEV){t.insertAdjacentHTML('beforeend','<button id="hdev">Dev</button>');$('hdev').onclick=openDev}
-  $('tgo2').onclick=$('thero').onclick=enterGame;
+  if(DEV){t.querySelector('.hplay').insertAdjacentHTML('beforeend','<button id="hdev">Dev</button>');$('hdev').onclick=openDev}
+  $('lead').onclick=enterGame;
+  new IntersectionObserver(l=>{const v=l.at(-1).isIntersecting;if(v===heroSeen)return;heroSeen=v;if(v&&titleOn()&&homeTab==='play')titleArt()},{root:t.querySelector('.hplay')}).observe($('lead')); // the room stops turning when you scroll it away
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&titleOn()&&homeTab==='play'&&lastDay!==today()){daySel=0;drawHome();lastDay=today()}});let lastDay=today(); // a new day, a new feed
+  for(const [k,i] of [['play','home'],['map','adventure'],['guide','guide']])$('tabs').querySelector(`[data-tb=${k}] span`).innerHTML=ico(i);
   $('tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(b&&b.dataset.tb!==homeTab)tabTo(b.dataset.tb)};
-  $('hms').onclick=e=>{const k=e.target.closest('[data-hm]')?.dataset.hm;if(k==='bosses')openBosses();else if(k==='puzzles')openPzs();else if(k)playMode('run')};
+  $('feed').onclick=e=>{const d=e.target.closest('[data-day]'), a=e.target.closest('[data-fd]');if(!a)return;
+    if(d){daySel=+d.dataset.day;a.outerHTML=dayCard();$('feed').querySelector('.days .on').focus({preventScroll:true});return}
+    const k=a.dataset.fd;
+    if(k==='day')playDay(daySel);else if(k==='puz')openPzs();else if(k==='run'||k==='classic')playMode(k);
+    else if(k==='boss'){const f=savedBoss(), ks=Object.keys(BOSS);openBosses();if(!f){bossSel=ks[today()%ks.length];drawBosses()}}
+    else{const {k:t,n}=a.dataset;tabTo('guide');bookTab=t;bookAt=+n;drawBook()}};
   tabTo('play');$('tgo2').focus({preventScroll:true})}
 h?.snapshot?.(()=>({S}));
 h?.ready?h.ready(start):start(h?.data??{});
