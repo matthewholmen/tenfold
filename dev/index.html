@@ -158,6 +158,27 @@ svg .st{pointer-events:none}.st.up{animation:up .16s ease-out both}.st.new{anima
 .float{position:fixed;pointer-events:none;font-size:20px;font-weight:700;color:var(--ink);animation:float .9s ease-out forwards;z-index:9}
 @keyframes float{to{transform:translateY(-44px);opacity:0}}
 
+/* the end of a level: a word over the back of the room, the goal's gems hop; after a boss who won and the score, over its room */
+.vword{position:fixed;left:0;right:0;z-index:26;pointer-events:none;text-align:center;font-size:36px;line-height:1.1;font-weight:800;color:var(--sun);text-shadow:var(--edge);animation:vword 1s both}
+:root{--edge:2px 0 var(--line),-2px 0 var(--line),0 2px var(--line),0 -2px var(--line),1.5px 1.5px var(--line),-1.5px 1.5px var(--line),1.5px -1.5px var(--line),-1.5px -1.5px var(--line),0 4px var(--line)}
+.temple .vword,.temple .combo,.temple #vic,.temple #overs{font-family:Skranji,"DM Sans",sans-serif;font-weight:700}
+@keyframes vword{0%{opacity:0;transform:translateY(10px) scale(.7)}16%{opacity:1;transform:scale(1.08)}26%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+.cgoal.full .gems i{animation:ghop .5s both}.cgoal.full .gems i:nth-child(2){animation-delay:60ms}.cgoal.full .gems i:nth-child(3){animation-delay:120ms}.cgoal.full .gems i:nth-child(n+4){animation-delay:180ms}
+@keyframes ghop{40%{transform:translateY(-6px) scale(1.16);filter:brightness(1.35)}}
+.cgoal.next .gems i{animation:gnext .35s both}@keyframes gnext{from{opacity:0;transform:scale(.6)}}
+.combo{position:fixed;z-index:24;pointer-events:none;display:grid;justify-items:center;line-height:1;margin-left:-60px;width:120px;margin-top:-56px;color:var(--sun);text-shadow:var(--edge);animation:combo .95s both}
+.combo b{font-size:calc(30px*var(--z));font-weight:800}.combo i{font-style:normal;font-size:16px;color:var(--ink)}
+@keyframes combo{0%{opacity:0;transform:scale(.4)}18%{opacity:1;transform:scale(1.18)}32%,65%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-22px)}}
+@media (prefers-reduced-motion:reduce){.vword,.combo{animation:none!important}}
+#vic{position:fixed;inset:0;z-index:26;display:grid;align-content:center;justify-items:center;gap:14px;padding:16px;text-align:center;background:var(--veil);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+body:has(#vic.on) .hint{visibility:hidden}
+#vic.on{opacity:1;visibility:visible}#vic>b{font-size:36px;line-height:1.1;color:var(--sun);text-shadow:var(--edge)}#vic.on>b{animation:vwin .5s cubic-bezier(.3,1.6,.5,1) both}#vic.lost>b{color:var(--ink)}
+@keyframes vwin{from{transform:scale(.5)}}
+.tal{width:100%;max-width:250px;font-size:17px;font-variant-numeric:tabular-nums}.tal:empty{display:none}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:2px 0;opacity:0;transition:opacity .15s}.srow.in{opacity:1}
+.srow.sub{border-top:1.5px solid var(--ink);margin-top:5px;padding-top:6px}.srow.sum{font-size:26px;font-weight:700}.srow:not(.sub)+.sum{border-top:1.5px solid var(--ink);margin-top:5px;padding-top:5px}.srow.hib{justify-content:center;font-size:15px;color:var(--sun)}
+#overs{max-width:none;margin:-8px 0 16px}
+
 .hint{text-align:center;margin:-4px 0 0}
 /* iOS 26+ blurs the top of home-screen apps unless a solid fixed element sits at the very top (notes in CLAUDE.md, Live artifact). Everything starts 14px+ below the safe area, so it covers nothing */
 #topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:var(--paper);pointer-events:none}
@@ -542,6 +563,7 @@ body{transition:background-color 1.1s}
 <script>if(!document.documentElement.classList.contains('notitle'))document.querySelector('main').inert=true</script>
 <div class="toast" id="toast"></div>
 <div class="toast" id="says" role="status"></div>
+<div id="vic" role="status"><b></b><div class="tal"></div></div>
 <div class="modal" id="ask"><div class="card"><h2>New game</h2><p style="margin:0">Pick a mode. Your current board will be cleared.</p><button class="vtot" id="askv" style="margin:12px 0 0"></button><div class="modes" id="modes"></div><button class="big ghost" id="no" style="width:100%">Keep playing</button></div></div>
 <div class="modal sheet" id="chs" role="dialog" aria-modal="true" aria-labelledby="chh"><div class="card"><div class="th"><h2 id="chh">Chapters</h2><button id="chx" aria-label="Close">×</button></div><div id="chl"></div><p id="chd" aria-live="polite"></p><button class="big deal" id="chgo">Play</button></div></div>
 <div class="modal" id="menu2"><div class="card"><div class="th"><h2 id="menuh">Menu</h2><button data-m2="go" aria-label="Close">×</button></div><div id="menul"></div></div></div>
@@ -590,7 +612,7 @@ body{transition:background-color 1.1s}
   <div id="blist"></div>
   <div class="dtl" id="bookd" aria-live="polite"></div>
 </div></div>
-<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
+<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
 <div class="modal" id="pzc"><div class="card"><div class="pzt" id="pzt"></div><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
 
 <script src="items.js"></script><script src="bossrooms.js"></script><script src="room.js"></script>
@@ -1095,6 +1117,11 @@ function endChap(msg,beat){
   if(!C.run)S.ck=JSON.stringify(S);
   if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room The way on is the door (a retry starts at the two doors, or behind it if there's only one)
 }
+// The campaign's score, in four parts: merges, combos, deals saved, bosses. S.sc = {k: the chapter `now` is about, now, was: the chapters before it}.
+// S.score is their sum. Both are in the checkpoint, so a chapter tried again starts from the score you had there. own = S.score has it already
+function points(j,n,own){const c=S.sc, k=chIdx(S.level);if(c.k!==k){c.was=c.was.map((x,q)=>x+c.now[q]);c.now=[0,0,0,0];c.k=k}c.now[j]+=n;if(!own)S.score+=n}
+// a level is done: each deal saved is worth one merge of the goal's number, a boss beaten in time ten of them
+function levelPoints(l0,p0,beat){if(p0&&l0>1)points(2,10*goalV()*Math.max(0,p0-S.dealsLv));if(cstop(l0)==='boss'&&beat)points(3,100*goalV())}
 // a chapter's opening board: two deals' worth of coins
 function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];return d}
 // leaving the shop between chapters: the next chapter starts
@@ -1114,7 +1141,7 @@ function campUps(r){
   const msg=[];if(C.run&&S.won)return msg;
   while(S.mk>=goalN()){
     const l0=S.level, p0=par(S), beat=S.dealsLv<=p0;
-    payLevel(msg,l0,p0);
+    payLevel(msg,l0,p0);levelPoints(l0,p0,beat);
     if(C.run&&l0===RUNC.length*CHL){swept={won:0};S.won=1;msg.length=0;break} // the last boss: the run is cleared. swept: the UI shows the merge before the card
     if(cstop(l0)==='boss'){endChap(msg,beat);continue}
     handIn();S.level++;S.dealsLv=0;S.mk=0;
@@ -1512,7 +1539,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.nm||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.nm||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -2003,7 +2030,7 @@ function alarm(i,r){
 function doMerge(r=mergeable(),keep={}){trapped=[];
   const bells=r.filter(i=>hz(i)==='talarm');for(const i of open())if(S.hz[i]?.g)useUp(i); // any merge lets the Glue go
   const add={}, merged=[], pays=[], bombs=[], msg=[], fly=[]; // fly: [from, to, coins, how many of them sprung] for the UI
-  let gain=0, cash=0;
+  let gain=0, cash=0, combo=0; // combo: the 2nd merge since the last deal counts double, the 3rd three times…
   let hiB=0;for(const i of open())for(const x of S.slots[i])hiB=Math.max(hiB,V(x));
   r.forEach(i=>{
     const s=S.slots[i], b=keep[i]||0, run=s.slice(b), v=upTo(i,top(run)), has=kd=>run.filter(x=>K(x)===kd).length;
@@ -2023,7 +2050,7 @@ function doMerge(r=mergeable(),keep={}){trapped=[];
     if(tp==='tdown'||tp==='tshort'||tp==='tscat'&&pl.to.length)goOff(i);
     if(tp==='tpenny'){const p=S.slots[stay?i:pl.to[0][0]], [lo,hi]=range(S.level), l=[];for(let x=lo;x<=Math.max(hi,v);x++)if(x!==v)l.push(x);
       if(l.length){p[p.length-1]=pick(l);goOff(i);if((C.camp||C.lvl?.goal.t==='make')&&v===goalV())S.mk--}}
-    S.best=Math.max(S.best,v);S.merges++;if(S.nz)S.nm++;S.streak++;merged.push([i,v]);pays.push([i,g,cs]);
+    S.best=Math.max(S.best,v);S.merges++;if(S.nz)S.nm++;S.streak++;combo+=g*(S.streak-1);merged.push([i,v]);pays.push([i,g,cs]);
     if(has(3)){const kg=gainGroove();if(kg!==null)msg.push('Key',grooveRow(kg));else if(C.shop){cash+=5;msg.push('Key +$5')}}
     if(has(4))bombs.push(i);
   });
@@ -2031,7 +2058,7 @@ function doMerge(r=mergeable(),keep={}){trapped=[];
   let boom=0;const hit=[];
   for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n;hit.push(j);if(!s.length&&hz(j)==='sticky')S.hz[j].n=0}
   if(bombs.length)msg.push('Boom',...pay(boom));
-  S.xp+=gain;S.cash+=cash;S.score+=Math.round(gain*(100+VOWPT*vowPts())/100);
+  S.xp+=gain;S.cash+=cash;S.score+=Math.round(gain*(100+VOWPT*vowPts())/100);if(C.camp){points(0,gain,1);points(1,combo)}
   let thawed=0;
   const iced=open().some(frozen);
   // every merge cracks every frozen groove by one (two with Frostbite)
@@ -2338,7 +2365,7 @@ function noteRun(){const k=chIdx(S.level)+1, win=S.won===1&&!S.wc;if(k<=RB.ch&&!
 let did1=0;try{const x=localStorage.getItem(PFX+'did1');did1=x==null?+(CHI>1):+x;if(x==null)localStorage.setItem(PFX+'did1',did1)}catch(e){}
 const noteChap=()=>{if(C.run)return noteRun();if(!did1&&C.camp&&!C.lvl&&S.level>1&&S.level<=CHL){did1=1;try{localStorage.setItem(PFX+'did1',1)}catch(e){}}const k=chIdx(S.level)+1;if(k>CHI){CHI=k;try{localStorage.setItem(PFX+'chap',k)}catch(e){}}};
 const num=n=>n.toLocaleString('en-US');
-function hiScore(){if(C.puz||C.lvl||C.run||C.mode==='boss'||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem(PFX+'hi',JSON.stringify(HI))}catch(e){}return true}
+function hiScore(){if(C.puz||C.lvl||C.mode==='boss'||!S.score||S.score<=(HI[C.mode]||0))return false;HI[C.mode]=S.score;try{localStorage.setItem(PFX+'hi',JSON.stringify(HI))}catch(e){}return true}
 const scoreLine=()=>`Score ${num(S.score)}${vowPts()?` · +${vowPts()*VOWPT}% from challenges`:''}`;
 const pzOk=k=>!!PZL[k].free||k===chapOf(k)[0]||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
 const pzNext=(ch=C.tem?'Temple':PR.ch)=>{const in_=(P,k)=>pzMine(k)&&(!ch||P.ch===ch), k=PZL.findIndex((P,k)=>in_(P,k)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
@@ -2426,7 +2453,7 @@ function tell(m){
   if(rows.length){
     hiScore();
     if(C.camp&&S.shop?.bt){ // a chapter is over: a short message over the room, no card to close
-      if(S.won!==1)toast(overText(rows),2800);
+      const t=S.won!==1&&overText(rows);if(t)toast(t,2800);
       const S0=S;setTimeout(()=>{if(S===S0)between()},still?60:1400);return}
     if(clean()&&lvIn(S.level)){ // no card inside a chapter (Matt, Dec 26 2026): the header shows the goal and the cash, the hint a boss's rule, a short message the rest
       const l=bossOf(S.level)&&!S.dealsLv?[]:rows.filter(x=>!x.lv&&!x.lo);if(l.length)toast(l.length>1?l.map(x=>x.t).join(' · '):`${l[0].t}. ${l[0].d}`,3600);return}
@@ -2435,10 +2462,10 @@ function tell(m){
   }
   if(txt.length)toast(txt.join(' · '));
 }
-// how the boss went, in one line: who won, the prize, and all the cash you got (a new tray is said by the hint that asks where to put it)
+// what the boss's end brought, in one line: the prize and all the cash you got. Who won was said before (bossWin) (a new tray is said by the hint that asks where to put it)
 function overText(rows){
   const h=rows.find(x=>x.lo===3), cash=rows.reduce((n,x)=>n+ +(/\+\$(\d+)$/.exec(x.t)?.[1]||0),0), won=rows.filter(x=>!x.lo&&!x.g&&!x.nk&&x.ic!=='lucky').map(x=>x.t.replace(/ to use$/,''));
-  return [h?.t.replace(/: \+\$\d+$/,''),h?.red?'No reward':'',...won,rows.some(x=>x.nr)?'No room for the prize':'',cash?`+$${cash}`:''].filter(Boolean).join(' · ')}
+  return [h?.red?'No reward':'',...won,rows.some(x=>x.nr)?'No room for the prize':'',cash?`+$${cash}`:''].filter(Boolean).join(' · ')}
 // Campaign cards hold at most 3 rows. Only rows marked lo can go: cash and shop first (1), then the goal, which the header shows anyway (2),
 // then "You beat…" (3). A row that explains a new tray, boss, obstacle or groove choice is never dropped, even if that leaves 4.
 function campRows(rows){rows=rows.slice();for(let lo=1;lo<=3;lo++)while(rows.length>3){const k=rows.findIndex(x=>x.lo===lo);if(k<0)break;rows.splice(k,1)}return rows}
@@ -2645,7 +2672,7 @@ function newGame(){
 const twoBack=()=>!!S.ck?.includes('"drs":['); // the chapter began at two doors, so a retry does too
 // retry the chapter you lost: same trays, items and cash, a new opening board
 function retry(){
-  const q=campRetry();if(!q)return newGame();
+  const hb=S.hb, q=campRetry();if(!q)return newGame();S.hb=hb;
   news=q.msg.length?q.msg:null;newsT=Date.now();sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;
   render(S.level>1?q.add:Object.fromEntries(S.slots.map((s,i)=>[i,s.length])));save();between();
 }
@@ -3319,6 +3346,8 @@ function carry(i,old,s0,w,a){
     const run=o.__m||[], n=run.length&&w.querySelector(`.pl .c[data-j="${j}"]`);if(!n||lifted(n))continue;
     for(const x of run){const t=x.t, b=n.animate(x.k,{duration:t.duration,delay:t.delay,easing:t.easing,fill:'backwards'});b.currentTime=x.currentTime}}}
 function render(add={},kind='in'){
+  if(ending&&ending.S!==S)endDrop();if(ending&&!ending.on)return inLook(()=>render(add,kind)); // a level's end still plays: the page shows the level it was
+  if(clean())S.hb??=HI[C.mode]||0;
   // back to front: rows top to bottom, and right to left within a row, since the groove on the left is the nearer one
   const gs=gates();flips=gateWas.filter(i=>!gs.includes(i)&&hz(i)==='gate');gateWas=gs;
   fit();paintBoard(add,kind);
@@ -3404,6 +3433,7 @@ function render(add={},kind='in'){
   if(cu&&S.over){const m=S.mvs||0, by=`${m} move${m===1?'':'s'}${C.lvl.deal.on?` and ${S.dealsLv} deal${S.dealsLv===1?'':'s'}`:''}`;
     $('overh').textContent={win:'Level cleared!',moves:'Out of moves',time:'Out of time'}[S.res]||'Stuck';$('overt').textContent=S.res==='win'?`It took ${by}.`:S.res==='time'?`You made ${by}. Goal: ${lvlGoal()}.`:S.res==='moves'?`The limit is ${C.lvl.moves}. Goal: ${lvlGoal()}.`:`There’s nothing left to do after ${by}. Goal: ${lvlGoal()}.`;
     $('again').textContent='Play again';$('again2').textContent='Back to the builder';$('again2').style.display=''}
+  drawSum(clean()&&(S.over||win),win);
   drawCard();
 }
 // a custom level's header: its name, Edit and Restart, then the goal with its limits
@@ -3427,18 +3457,16 @@ function gemSVG(v,on){
   return on?`<svg class="on" viewBox="0 0 36 36" aria-hidden="true">${k(16)} fill="${skin?d:c}" stroke="var(--line)" stroke-width="2"/>${skin?`<path d="M18 18L3.200 11.900L11.900 3.200L24.100 3.200L32.800 11.900Z" fill="${c}"/>${k(11.5)} fill="${c}" stroke="#0004" stroke-width="1"/>`:''}${n(skin?'fill="#fff" stroke="#1c0d24" stroke-width="3.500" paint-order="stroke" stroke-linejoin="round"':`fill="${t}"`)}</svg>`
     :`<svg viewBox="0 0 36 36" aria-hidden="true">${k(15.5)} fill="${skin?'#0006':'var(--card)'}" stroke="${skin?c:d}" stroke-width="2" stroke-opacity=".75"/>${n(`fill="${skin?c:'var(--ink)'}"`)}</svg>`}
 const goalRow=(v,n,made,had=made)=>`<div class="gems" style="--n:${n>6?Math.ceil(n/2):n}">${Array.from({length:n},(_,q)=>`<i${q<made&&q>=had?' class="new"':''}>${gemSVG(v)}${q<made?gemSVG(v,1):''}</i>`).join('')}</div>`;
-// gSeen = the goal on screen; gFrom = the tray the last merge was on, for gems still to fly; gHold = a finished goal stays full for a moment before the next one shows
-let gSeen=null,gFrom=null,gHold=0,cashWas=null;
+// gSeen = the goal on screen; gFrom = the tray the last merge was on, for gems still to fly; gDown = when the last of them is in its place
+let gSeen=null,gFrom=null,gDown=0,cashWas=null;
 function drawGoal(){
-  if(gHold)return;
-  const g={S:S.rn||0,l:S.level,v:goalV(),n:goalN(),b:bossOf(S.level),skin}, made=Math.min(S.mk,g.n), up=gSeen&&S.level===gSeen.l+1&&gFrom&&!still;
-  if(up){const f=gSeen;putGoal(f,f.n,f.made);gSeen=null;gFrom=null;gHold=setTimeout(()=>{gHold=0;if(C.camp&&!C.lvl)drawGoal()},1250);return}
+  const g={S:S.rn||0,l:S.level,v:goalV(),n:goalN(),b:bossOf(S.level),skin}, made=Math.min(S.mk,g.n), next=gSeen&&g.l===gSeen.l+1;
   const same=gSeen&&gSeen.l===g.l&&gSeen.v===g.v&&gSeen.skin===skin;if(same&&gSeen.made===made)return;
-  putGoal(g,made,same&&gFrom?Math.min(gSeen.made,made):made);gSeen={...g,made};gFrom=null}
+  putGoal(g,made,same&&gFrom?Math.min(gSeen.made,made):made);if(next)$('cgoal').classList.add('next');gSeen={...g,made};gFrom=null}
 function putGoal(g,made,had){
   const e=$('cgoal');e.className='cgoal';e.innerHTML=goalRow(g.v,g.n,made,had);
   e.setAttribute('aria-label',`${g.n===1?`Make a ${g.v}`:`Make ${NW[g.n]||g.n} ${g.v}s`}, ${made} of ${g.n} made`);
-  if(gFrom&&!still)e.querySelectorAll('.new').forEach((t,k)=>{const b=t.getBoundingClientRect(), a=gFrom, d=document.createElement('div');d.className='gfly';d.innerHTML=gemSVG(g.v,1);
+  if(gFrom&&!still)e.querySelectorAll('.new').forEach((t,k)=>{gDown=performance.now()+640+k*110;const b=t.getBoundingClientRect(), a=gFrom, d=document.createElement('div');d.className='gfly';d.innerHTML=gemSVG(g.v,1);
     Object.assign(d.style,{left:b.left+'px',top:b.top+'px',width:b.width+'px',height:b.height+'px'});document.body.append(d);
     const x=a.left+a.width/2-b.left-b.width/2, y=a.top+a.height*.3-b.top-b.height/2;
     d.animate([{transform:`translate(${x}px,${y}px) scale(1.3)`,opacity:0},{transform:`translate(${x*.96}px,${y-26}px) scale(1.7)`,opacity:1,offset:.25,easing:'cubic-bezier(.5,0,.3,1)'},{transform:'none',opacity:1}],{duration:620,delay:k*110,fill:'both'}).onfinish=()=>d.remove();
@@ -3647,15 +3675,17 @@ const offName=o=>o.ice?'Ice':hzName(o.h.t);
 function useItem(k,i,j){
   const miss=(k==='off'||k==='axe')&&i!=null&&i!==TR&&suspect(i);
   const snap=JSON.stringify(S), n=k==='hammer'&&i!==TR?runLen(S.slots[i]):0, ice=S.ice[i], gone=k==='axe'&&!miss&&canBreak(i)&&(S.ice[i]?'Ice':S.off[i]?offName(S.off[i]):hzName(S.hz[i].t));
-  const hit=n&&[...el(i).querySelectorAll('.c')].slice(-n).map(e=>e.outerHTML).join(''), len=n&&S.slots[i].length, col=n&&pal(top(S.slots[i])), m=doItem(k,i,j);
+  const hit=n&&[...el(i).querySelectorAll('.c')].slice(-n).map(e=>e.outerHTML).join(''), len=n&&S.slots[i].length, col=n&&pal(top(S.slots[i])), pre=before(), m=doItem(k,i,j);
   if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));if(k==='forecast')return toast('The forecast is already showing');if(k==='all')toast('Already sorted');if(k==='off'||k==='axe')toast(k==='off'&&S.off[i]?'That one is already off':'That tray has no obstacle');if(armA>=0){armA=-1;render()}return nope(j??i)}
   undo=k==='hold'?null:snap;if(k==='hold')rw=snap;armed=null;armA=-1;sel=-1;
   if(miss)toast('No trap there');else if(k==='off')toast(`${offName(S.off[i])} off for ${OFFN} deals`);
   if(gone)toast(`${gone} gone for good`);
+  if(k==='fuse')endStart(pre,1,0,m); // a Fuse can finish a level too
   const ms=roomOn()?ROOM.act(k,i,j):0; // how long the room takes to play it
   render(k==='all'?Object.fromEntries(open().filter(q=>!frozen(q)&&hz(q)!=='disp').map(q=>[q,S.slots[q].length])):k==='up'||k==='down'?{[i]:runLen(S.slots[i])}:{},k==='all'?'in':'pop');save();
-  said(m,1);
+  said(ending?m.filter(x=>typeof x==='string'):m,1);
   if(!ms){if(k==='hammer')smash(i,hit,len-n,len,col);if(k==='torch')melt(i,ice);if(k==='axe')shatter(i,ice?['#bfe4f6','#8fcbe8','#e6f5fc']:[INK])}
+  if(ending)return hold(()=>finish(),ms||420);
   if(!autoMerge(ms||k==='hammer'?ms||1000:k==='torch'?1500:k==='all'?900:420))checkOver();
 }
 // Rewind: back to the state before the last deal, minus the Rewind used
@@ -3708,7 +3738,7 @@ function feedIn(){
 }
 function deal(self){ // self: the dealer's own deal (a custom level's pace), which leaves the coins you hold in your hand
   if(C.puz&&S.pz){if(busy)return;undo=null;past=[];sel=-1;armed=null;puzReset();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])));save();return}
-  if(held){const l=S.level;hurry();if(S.level!==l)return} // that merge finished the level: don't spend a deal of the next one
+  if(held){const l=S.level, e=ending;hurry();if(e||S.level!==l)return} // that merge finished the level: don't spend a deal of the next one
   if(atDoor())return goDoor();
   if(busy||S.over||shopOn||newsOn()||$('deal').disabled||shopWarn())return;if(C.lvl)S.tp=1; // disabled: no groove a deal can reach (a Safe groove may still have room)
   const kept=self===true?sel:-1, kt=kept>=0?top(leave(kept)):0;sel=-1;if(self!==true){armed=null;armA=-1}
@@ -3742,35 +3772,129 @@ function autoMerge(wait){
   hold(left=>merge(0,left),wait);return true;
 }
 function merge(chain=0,lead=0){ // lead: how much longer the coins on their way need, if you didn't wait for them
-  const r=mergeable();
+  const r=onBoard(mergeable);
   if(busy||!r.length)return;
   sel=-1;armed=null;r.forEach(endLag);
-  const ms=Math.max(...r.map(i=>ripple(i,lead)));
-  hold(left=>{
-    const st0=S.slots.map((_,i)=>stOf(i));
+  const ms=onBoard(()=>Math.max(...r.map(i=>ripple(i,lead))));
+  hold(left=>onBoard(()=>{
+    const st0=S.slots.map((_,i)=>stOf(i)), ghost=!!ending?.on; // ghost: the boss is beaten and its board plays on. For the eye and the score only
     if(clean()){const q=r.find(i=>planOf(i).v>=goalV());gFrom=q==null?null:boxOf(q)}
-    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), hz0=S.hz.slice(), ice0=S.ice.slice(), {add,pays,msg,fly,hit}=doMerge(r), tl=trapped, la=lvAdd, sw=swept, S0=S, hd=handed;lvAdd=swept=null;handed=[];
-    if(la)for(const i in la)add[i]=(add[i]||0)+la[i]; // coins a level-up dealt
-    pays.forEach(([i,g,cs])=>{const b=boxOf(i);const t=C.camp||C.lvl?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
+    const freed=r.filter(i=>hz(i)==='sticky'&&S.hz[i].n), pre=before(), hz0=pre.hz, ice0=pre.ice, {add,pays,msg,fly,hit}=doMerge(r), tl=trapped;
+    if(clean())pays.forEach(([i,g],q)=>comboPop(i,pre.streak+q+1,g,q));
+    if(ghost)S.mk=1e9;else endStart(pre,r.length,pays.reduce((n,x)=>n+x[2],0),msg);
+    const la=lvAdd;lvAdd=null; // coins a level-up dealt (outside the campaign, where the end of the level brings them)
+    if(la)for(const i in la)add[i]=(add[i]||0)+la[i];
+    if(!ghost)pays.forEach(([i,g,cs])=>{const b=boxOf(i);const t=C.camp||C.lvl?cs?`+$${cs}`:'':`+${g}`+(cs?`  $${cs}`:'');if(t)floatText(t,b.left+b.width/2,b.top)}); // the campaign shows cash only, XP means nothing there
     if(msg.includes('Goal done'))goalPop=true;if(msg.some(x=>x.ic==='shop'))undo=null;
-    // a coin an Echo or Spring dropped can finish another merge: it goes off at once (a chain), up to 6 in a row
-    const next=()=>{if(chain<6&&mergeable().length){chain++;hold(()=>merge(chain),fly.length?1000:420)}else checkOver()};
-    if(sw){ // the chapter is over: show the merge on the old board first, then sweep it and deal the new chapter in
-      const now={};for(const k in sw)now[k]=S[k];
-      Object.assign(S,sw);render(add,'mg');Object.assign(S,now);save();flyIn(fly,add);
-      busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;render(la||{},'in');save();if(msg.length)tell(msg);next()},still?60:1300);return}
-    const play=()=>{flyIn(hd.length?[]:fly,add);trapFx(tl);if(hd.length&&roomOn())ROOM.left(hd); // handed in: they rise from where they landed
+    const say=()=>{const m=ending?msg.filter(x=>typeof x==='string'):msg;if(m.length)tell(m)}; // a level's news waits for the end of the merges
+    // a coin an Echo or Spring dropped can finish another merge: it goes off at once (a chain), up to 6 in a row, when the coins are down
+    const next=()=>{if(chain<6&&onBoard(mergeable).length){chain++;hold(()=>merge(chain),fly.length?Math.max(420,allDown()+40||1000):420)}else if(ending)finish();else checkOver()};
+    const play=()=>{flyIn(fly,add);trapFx(tl);
       feedIn();
       if(roomOn())for(const i of hit){ROOM.shake(i);ROOM.bits(i,['#ff9a2e','#e2401c','#5a4a50'])}
       for(const i of freed)if(!S.hz[i])coinsOf(i).forEach(c=>{c.classList.remove('mg');mo(c,[[0,{y:SINK}],[210,{y:-16,e:OUT}],[430,{y:0,e:FALL}]])}); // the merge that breaks it pops them out of the honey
-      for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i])soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
-    if(left>0&&!still&&!la&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out
+      const kept=i=>ending?.hz&&i in ending.hz;
+      for(const i of open()){if(hz0[i]&&!hz0[i].b&&!S.hz[i]&&!kept(i))soon(()=>shatter(i,[INK]));if(ice0[i]>0&&!frozen(i)&&!kept(i))soon(()=>shatter(i,['#bfe4f6','#8fcbe8','#e6f5fc'],10))}};
+    if(left>0&&!still&&!la&&!ending&&!msg.some(m=>typeof m!=='string')){ // you've played on: count it now, let it play out
       const st={}, fd=fed;fed={};S.slots.forEach((_,i)=>{const x=stOf(i);if(x!==st0[i]||add[i])st[i]=x});
-      lag(st,left,()=>{Object.assign(fed,fd);render(add,'mg');play()});render();save();if(msg.length)tell(msg)}
-    else{render(add,'mg');save();if(msg.length)tell(msg);play()}
+      lag(st,left,()=>{Object.assign(fed,fd);render(add,'mg');play()});render();save();say()}
+    else{render(add,'mg');save();say();if(ending)inLook(play);else play()}
     next();
-  },still?60:ms);
+  }),still?60:ms);
 }
+const allDown=()=>roomOn()?Math.max(0,...S.slots.map((_,i)=>ROOM.landing(i))):0; // ms until every coin in the air is down
+
+// ---- The end of a level (Dec 27 2026, Matt: it has to be clear what happens). The rules are a step ahead: with the merge that meets the goal S is in the next
+// level at once, and after a boss its board is empty. ending = that moment on the page. Until it's over render() shows the level as it was (inLook):
+// the merges finish, chains too, then the goal is full (finish), and only then comes what's next (endDone). A tap skips the rest (hurry()).
+// {S, boss, look: the fields of the finished level, hz, ice: trays whose obstacle isn't there yet, or not gone yet, la: coins the next level dealt, msg: its news}
+// After a boss, look is the whole old state, and its last chains are played on it.
+let ending=null;
+const GHOST=-1e9; // S.mk on a board that's already won: nothing there can end a level
+const before=()=>({...S,hz:S.hz.slice(),ice:S.ice.slice(),ench:S.ench.slice(),pick:S.pick.slice(),off:S.off.slice(),items:{...S.items},tb:S.tb.slice()});
+function endStart(pre,n,cash,msg){ // after a merge (n merges, cash they paid): did it end a level?
+  const sw=swept, up=clean()&&S.level!==pre.level, hd=handed;if(!sw&&!up)return;
+  const la=lvAdd, old=ending?.msg||[], news=msg.filter(x=>typeof x==='object');lvAdd=swept=null;handed=[];
+  if(sw){const {ck,...st}=S, look=ending?ending.look:pre; // the chapter is over
+    ending={S,boss:bossOf(look.level),beat:look.dealsLv<=onOld(look,()=>par(S)),win:S.won===1&&look.won!==1,clear:!!sw.slots,la,msg:[...old,...news],hd:[],
+      look:JSON.parse(JSON.stringify({...st,...Object.fromEntries(FIELDS.map(k=>[k,look[k]])),...sw,won:look.won,streak:pre.streak+n,mk:GHOST,cash:pre.cash+cash}))};return}
+  const boss=!!bossOf(S.level);
+  if(ending){ending.msg.push(...news);if(la)ending.la={...ending.la,...la}}
+  else ending={S,look:pre,la,msg:news,hd,hz:{},ice:{}};
+  const told=t=>msg.includes(`${hzName(t)} broken`);
+  S.hz.forEach((h,i)=>{const o=pre.hz[i];if(h&&!o||h&&o&&h.t!==o.t||!h&&o&&boss&&!told(o.t))if(!(i in ending.hz))ending.hz[i]=o;
+    if(S.ice[i]>pre.ice[i]||boss&&pre.ice[i]&&!S.ice[i]&&!msg.includes('Thawed'))if(!(i in ending.ice))ending.ice[i]=pre.ice[i]});
+  ending.up=(ending.up||0)+S.cash-pre.cash-cash; // paid for the level, not for the merge: it comes with the next one
+}
+const FIELDS=['level','dealsLv','shop','xd','parx','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','eb'];
+function lookOf(e){
+  if(e.boss)return {...e.look,mk:e.count?GHOST:1e9};
+  const o={...S};for(const k of FIELDS)o[k]=e.look[k];
+  o.mk=1e9;o.cash=S.cash-(e.up||0);o.hz=S.hz.map((h,i)=>i in e.hz?e.hz[i]:h);o.ice=S.ice.map((x,i)=>i in e.ice?e.ice[i]:x);if(e.la)o.slots=S.slots.map((s,i)=>e.la[i]?s.slice(0,-e.la[i]):s);
+  for(const [i,k,x] of e.hd){if(o.slots[i]===S.slots[i])(o.slots=o.slots.slice())[i]=S.slots[i].slice();o.slots[i].splice(k,0,x)}
+  return o}
+// run f with S filled in with another state. S stays the same object: everything that waits compares it
+function onOld(st,f){const was={...S}, put=o=>{for(const k in S)delete S[k];Object.assign(S,o)};put(st);try{return f()}finally{put(was)}}
+function inLook(f){const e=ending;if(!e||e.on)return f();e.on=1;try{return onOld(lookOf(e),()=>{const x=f();if(e.boss)e.look={...S};return x})}finally{e.on=0}}
+// a merge plays on S, or on the board of a boss that's already beaten: then only its score counts
+function onBoard(f){const e=ending;if(!e?.boss||e.on)return f();
+  e.count=1;let q;try{const x=inLook(()=>{const x=f();q=[S.score,S.sc,S.merges];return x});if(q[0]!==S.score){[S.score,S.sc,S.merges]=[q[0],JSON.parse(JSON.stringify(q[1])),q[2]];if(S.ck){const c=JSON.parse(S.ck);c.score=S.score;c.sc=S.sc;S.ck=JSON.stringify(c)}save()}return x}finally{e.count=0}}
+function endDrop(){ending=null;$('vic').className='';vicT?.stop()}
+// the merges are done. The last coin lands in the goal, the goal shines and so do the coins that met it
+function finish(){
+  const e=ending;gFrom=null;
+  hold(()=>{if(e.boss)return bossWin(e);cheer();word('Level done');hold(()=>endDone(e),900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
+function cheer(){ // the goal's gems hop one after another, and the trays that hold the coins
+  $('cgoal').classList.add('full');
+  inLook(()=>{const v=goalV();open().forEach(i=>{if(S.slots[i].some(x=>V(x)===v)&&roomOn()){ROOM.squash(i,0,260);ROOM.bits(i,ROOM.tint(v).filter((_,k)=>k!==1).concat('#fff3d6'))}})})}
+function word(t){ // a word or two over the back of the room. It goes by itself
+  const d=document.createElement('div'), b=document.querySelector('.stage').getBoundingClientRect();d.className='vword';d.setAttribute('role','status');d.textContent=t;d.style.top=b.top+4+'px';document.body.append(d);setTimeout(()=>d.remove(),1000)}
+function endDone(e){
+  if(ending!==e)return;ending=null;gFrom=null;$('cgoal').classList.remove('full');
+  render(e.la||{},'in');save();
+  if(e.hd.length&&roomOn())ROOM.left(e.hd);
+  if(!e.boss&&!bossOf(S.level))for(const i in e.hz)if(!e.hz[i]&&S.hz[i])land(+i);
+  if(e.msg.length)tell(e.msg);
+  if(!autoMerge(e.la?650:420))checkOver()}
+// a boss is over: who won, and what the chapter was worth, over its room. It passes by itself, a tap is quicker. Then its board clears, then the door opens
+function bossWin(e){
+  const box=$('vic'), S0=S, k=inLook(()=>chIdx(S.level));let t=0;
+  cheer();if(e.beat)ROOM?.quake?.(1);busy=true;$('toast').classList.remove('on');
+  box.firstChild.textContent=e.beat?`You beat ${BOSS[e.boss][0]}`:`${BOSS[e.boss][0]} won`;box.className='on'+(e.beat?'':' lost');
+  const pass=()=>{if(!e.pass)return;if(vicT&&!vicT.done)return vicT.skip();
+    clearTimeout(t);e.pass=null;if(S!==S0||ending!==e)return;box.className='';busy=false;
+    if(!e.clear)return endDone(e);
+    const l=[];e.look.slots.forEach((s,i)=>s.forEach((c,j)=>l.push([i,j,c])));e.look.slots=e.look.slots.map(()=>[]);e.look.fr=e.look.fr.map(()=>0);
+    render();if(roomOn())ROOM.left(l);hold(()=>endDone(e),still||!roomOn()?60:ROOM.landing(-1)+60)};
+  e.pass=pass;
+  if(e.win){vicT=null;box.lastChild.innerHTML='';t=setTimeout(pass,1500);return} // the campaign is won: its card has the score
+  hiScore();vicT=tally(box.lastChild,scoreRows(k),()=>{t=setTimeout(pass,still?3000:1200)},still?0:450)}
+$('vic').onclick=()=>ending?.pass?.();
+// ---- The score, adding up. Rows: {t, n, c: 'sub' (a line above it) or 'sum' (big)}; a row with no n is only words
+const SCORED=['Merges','Combos','Deals saved','Boss beaten'];
+let vicT=null, sumT=null;
+function scoreRows(k){ // k: a chapter, or null = the whole campaign
+  const c=S.sc, l=k==null?c.now.map((x,q)=>x+c.was[q]):c.k===k?c.now:[0,0,0,0], sum=l.reduce((a,x)=>a+x,0), rest=S.score-sum, best=HI[C.mode]||0;
+  return [...l.map((n,q)=>({t:k==null&&q===3?'Bosses beaten':SCORED[q],n})).filter((x,q)=>x.n||!q),...(rest?k==null?[{t:'Earlier',n:rest}]:[{t:`Chapter ${k+1}`,n:sum,c:'sub'}]:[]),{t:'Score',n:S.score,c:'sum'},
+    ...(S.hb&&S.score>S.hb?[{t:'New best!',c:'hib'}]:best>S.score?[{t:`Best ${num(best)}`,c:'hib'}]:[])]}
+function tally(box,rows,done,wait=0){
+  const T={done:false};let k=-1, t0=performance.now()+wait;
+  box.innerHTML=rows.map(r=>`<div class="srow ${r.c||''}"><span>${r.t}</span>${r.n==null?'':'<b>0</b>'}</div>`).join('');
+  const all=[...box.children], put=(q,n)=>{const b=all[q].querySelector('b');if(b)b.textContent=num(Math.round(n))}, end=()=>{clearInterval(T.i);T.done=true;all.forEach((e,q)=>{e.classList.add('in');put(q,rows[q].n)});done?.()};
+  T.skip=()=>{if(!T.done)end()};T.stop=()=>{clearInterval(T.i);T.done=true};
+  if(still){end();return T}
+  T.i=setInterval(()=>{const now=performance.now();if(now<t0)return;if(k<0){k=0;all[0].classList.add('in')}
+    const u=Math.min(1,(now-t0)/(rows[k].c==='sum'?450:rows[k].n==null?160:230));put(k,(rows[k].n||0)*(1-(1-u)**2));if(u<1)return;
+    if(++k>=rows.length)return end();t0=now+60;all[k].classList.add('in')},30);
+  return T}
+function drawSum(on,all){ // on the card at the end of a lost chapter, or of the campaign
+  const e=$('overs'), k=on?[S.level,S.score,S.over].join():'';if(e._k===k)return;e._k=k;sumT?.stop();sumT=null;e.innerHTML='';
+  if(on){hiScore();sumT=tally(e,scoreRows(all?null:chIdx(S.level)),null,350)}}
+// merges in a row without dealing: ×2, ×3… over the pile, a little bigger each time, with the points it adds. q: which merge of this moment
+function comboPop(i,n,g,q){
+  if(n<2)return;const b=boxOf(i), d=document.createElement('div');d.className='combo';d.innerHTML=`<b>×${n}</b><i>+${num(g*(n-1))}</i>`;
+  Object.assign(d.style,{left:Math.max(44,Math.min(innerWidth-44,b.left+b.width/2))+'px',top:Math.max(document.querySelector('.stage').getBoundingClientRect().top+58,b.top-8)+'px',animationDelay:q*130+'ms'});d.style.setProperty('--z',Math.min(1.8,.9+n*.1));
+  document.body.append(d);setTimeout(()=>d.remove(),1000+q*130);if(n>2)ROOM?.quake?.(Math.min(1,n*.12))}
 // MOTION ─ one-off animations played over the board after a render (picked from sketches/animations.html, Dec 21 2026).
 // Each acts out what just happened; none changes S. A new render wipes them. mo(e, frames) plays [ms, {x,y,o,s,sx,sy,r,e}]
 // frames: values carry over from frame to frame, e = the easing used to arrive.
@@ -3918,7 +4042,7 @@ let st;function says(l){const e=$('says'), b=$('deal')?.getBoundingClientRect().
   e.style.bottom=innerHeight-b+8+'px';e.classList.add('on');clearTimeout(st);st=setTimeout(()=>e.classList.remove('on'),3200)}
 addEventListener('pointerdown',()=>$('says').classList.remove('on'),true); // anything you do next takes it away
 let tt;function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.toggle('hi',shopOn);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
-function save(){try{localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}
+function save(){if(ending?.on)return;try{localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(saveKey()));return valid(d)?d:null}catch(e){return null}}
 function valid(d){return d&&Array.isArray(d.slots)&&d.slots.length===N&&typeof d.level==='number'&&(d.cp||0)===(C.run?2:C.camp?1:0)} // a save from another mode (or an old shape) starts a new game
 
@@ -4015,6 +4139,7 @@ $('tune').addEventListener('click',e=>{
   if(k==='cols'||k==='rows'||k==='start')D.start=Math.min(D.start,D.cols*D.rows);
   drawTune();
 });
+$('over').addEventListener('click',()=>sumT?.skip());
 $('no').onclick=()=>$('ask').classList.remove('on');
 $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry();const r=C.puz&&S.pz?.res;
   if(r==='win')return puzGo(pzLast(S.pz.n)?chapOf(S.pz.n)[0]:S.pz.n+1);
@@ -4024,6 +4149,7 @@ $('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return o
 addEventListener('keydown',e=>{
   if($('chs').classList.contains('on')){if(e.key==='Escape')closeChaps();return}
   if(titleOn()||document.body.classList.contains('lbe'))return; // the title screen is in front: nothing behind it takes keys
+  if(ending?.pass){if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();ending.pass()}return}
   if(e.key==='Escape'&&!wayOn()){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn&&!S.shop?.bt)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
   if(wayOn()){if(['Escape',' ','Enter'].includes(e.key)){e.preventDefault();closeWay()}return}
   if(newsOn()){if(e.key===' '||e.key==='Enter'){if(e.target.closest?.('#news button'))return;e.preventDefault();closeNews()}return}
