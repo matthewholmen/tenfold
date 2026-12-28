@@ -928,7 +928,7 @@ function tick(now){
   draw(now);
   if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&Object.values(glyT).some(t=>now-t<600)||(VW.glyHot||VW.glyPick>=0||VW.glyN>=3&&VW.gly)&&!still.matches)go();
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
-const clear=()=>a.clear&&(g.canvas===cv||g.canvas.id==='thero');
+const clear=()=>a.clear&&(g.canvas===cv||g.canvas.id==='thero'||VW.clear);
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}

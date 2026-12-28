@@ -6,7 +6,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Play the new difficulty**, dev. Then note:
   - Which boss is still too hard or too easy? Is the first level after a boss a level again?
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
-  - Menu → Extra number: On is one more low number on every board. Better, or too much?
+  - Menu → Dev tools → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
@@ -21,8 +21,12 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are three empty trays enough to get going again, or too much?
 - [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
 - [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
-- [ ] **Bottom toolbar**, parked (Matt, Dec 28: interesting, not now). Three ideas in `sketches/toolbar.html`. *Claude:* tabs on the home screen only (Play, Map, Guide), none during a level; one bar with hammer, Deal and items would suit the casual game.
-- [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
+- [ ] **Home screen with tabs**, dev (Dec 28): Play, Map, Guide; Bosses, Puzzles and Random run as picture tiles; the menu in a game is only Guide, Restart, Home. Then note:
+  - Are these the right three modes for Home, and may they go live?
+  - Do you miss the campaign's Map while you play?
+  - Is Guide the right name for that tab?
+- [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
+- [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Dev tools → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?
   - Is it clear why a full pile waits?
@@ -38,13 +42,13 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are the plain blocks plain enough now?
   - Is black tar clear in the dark rooms (chapter 13)?
   - Tap a side: do you find it, and does it ever open when you meant the tray?
-- [ ] **Moves cost**, dev (Dec 27). Menu → Moves cost → On, then any boss. Then note:
+- [ ] **Moves cost**, dev (Dec 27). Menu → Dev tools → Moves cost → On, then any boss. Then note:
   - Is a climbing price tense, or just nagging?
   - Do you plan more, or stop tidying?
   - Do you save cash in the shop for the boss?
   - The Deal button drains now (Dec 28): do you miss the exact number of free moves?
 - [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
-- [ ] **Spikes and the Thorn**, dev (Dec 27). Menu → Modes → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
+- [ ] **Spikes and the Thorn**, dev (Dec 27). Home → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
   - Can you tell which corners are up, also at the back behind a full pile?
   - Do you plan for the next deal, or just wait for the spikes to go down?
   - Too easy? The bot clears it 79% of the time in chapter 4, 96% in 7, 46% in 9, 75% in 13.
@@ -54,13 +58,13 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is anything hard to tell apart in the back row?
   - Battery and heat on a phone: the temple look moves all the time.
 
-- [ ] **Staged obstacles and Sort all**, campaign on dev. Menu → Jump to a chapter → 11, level 3 has both. Then note:
+- [ ] **Staged obstacles and Sort all**, campaign on dev. Menu → Dev tools → Jump to a chapter → 11, level 3 has both. Then note:
   - Obstacles now come with the deals, at random (about 1 deal in 3, 1 in 5 in act 3). Too many, too few, unfair moments?
   - Does it feel grittier, or just longer? Four merges each.
   - Is the number on the tray enough to see which obstacle is next?
   - Sort all: a rescue, or does it play the level for you? The bot goes from 60% to 81% with one.
 
-- [ ] **Random run**, dev only: Menu → Modes → Random run. 8 chapters, one life, random bosses and obstacles, special trays bought and placed for 3 deals, Echo and Spring as one. Then note:
+- [ ] **Random run**, dev only: Home → Random run. 8 chapters, one life, random bosses and obstacles, special trays bought and placed for 3 deals, Echo and Spring as one. Then note:
   - Does one life feel fair? The bot finishes about 1 run in 7.
   - Are 3 deals long enough for a special tray?
   - The Weaver ends about half the bot's fights. Fun, or a wall?
@@ -72,7 +76,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Does each lock change what you do, or does it open by itself or feel like a chore?
   - *Next, not built:* a tray that flips on every merge, a small 2×2 underside, a boss where every line needs three different numbers on top.
 
-- [ ] **Temple**, dev only: Menu → Modes → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
+- [ ] **Temple**, dev only: Home → Puzzles → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
 
 ## New obstacle ideas
 - [x] **Spikes** (Matt, Dec 27): built on dev, with the boss the Thorn; see the top of this list. *Claude, not decided:* a chapter of its own in the campaign?

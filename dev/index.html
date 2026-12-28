@@ -43,7 +43,7 @@ const MOOD={frost:{set:7,paper:'#10263d',tint:'#4f9fd8',tools:2},miser:{set:8,pa
   twins:{set:15,paper:'#181338',tint:'#8474dc'},rot:{set:16,paper:'#1a1f0d',tint:'#8ca045'},turnstile:{set:17,paper:'#0f1d18',tint:'#5a9a74'},checker:{set:18,paper:'#1f1229',tint:'#9a72b4'},
   weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#210f1b',tint:'#a65a72'},thorn:{set:21,paper:'#2b0b17',tint:'#c4506e'}};let mood='';
 const roomAt=(k,run)=>run?RUNROOMAT[Math.min(k,RUNROOMAT.length-1)]:ROOMAT[k]??5;
-let room=0;try{const run=JSON.parse(localStorage.getItem(PFX+'cfg')||'null')?.mode==='run',d=JSON.parse(localStorage.getItem(PFX+(run?'runsave':'v3'))||'null');if(d?.cp===(run?2:1)&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0),run);else if(DEV&&JSON.parse(localStorage.getItem(PFX+'cfg')||'{}').mode)room=+localStorage.getItem(PFX+'place')||0}catch(e){} // before the first paint (the other modes: the room you were in last)
+let room=0;try{const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d?.cp===1&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0))}catch(e){} // before the first paint: Home shows the campaign's room
 const isDark=()=>skin||(look?look==='dark':DARKMQ.matches);
 const paperNow=()=>MOOD[mood]?.paper||PAPERS[room];
 const paintLook=()=>{const d=isDark(),e=document.documentElement;e.dataset.look=d?'dark':'light';e.classList.toggle('temple',skin);e.dataset.room=room;e.dataset.mood=mood;e.style.setProperty('--tint',MOOD[mood]?.tint||'');
@@ -51,7 +51,7 @@ const paintLook=()=>{const d=isDark(),e=document.documentElement;e.dataset.look=
   document.querySelector('meta[name=theme-color]').content=skin?p:d?'#433c50':'#fffbe8';
   if(skin&&!document.getElementById('skr')){const l=document.createElement('link');l.id='skr';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap';document.head.append(l)}};paintLook(); // the temple's letters; without a connection it's DM Sans
 // the title screen is plain HTML so the name shows at once; here we only decide what it says (a saved campaign game = Continue)
-let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(BUILD||DEV&&c&&c.mode!=='campaign')document.documentElement.classList.add('notitle');
+let TS=null;try{if(BUILD)document.documentElement.classList.add('notitle');
   const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d&&d.cp&&Array.isArray(d.slots)&&(d.level>1||d.tp))TS=d.level}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -108,7 +108,7 @@ main.room #board{opacity:0;pointer-events:none}
 main.room #room{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 main.room .rbt{display:grid;place-items:center;position:absolute;bottom:4px;width:48px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--line)}
 .rbt svg{width:24px;height:24px}#rtl{left:10px}#rtr{right:10px}
-#thero{display:none;width:min(100% + 48px,460px);margin:0 -24px;height:min(46vh,408px);flex:none}.hero #thero{display:block}.hero #tart{display:none}
+#thero{display:none;width:min(100% + 32px,520px);margin:auto -16px;flex:1;min-height:0;max-height:min(50vh,430px);cursor:pointer}.hero #thero{display:block}.hero #tart{display:none}
 img.rt{object-fit:contain}
 .lane{cursor:pointer;outline:none}
 .lane:focus-visible .hit{stroke:var(--ink);stroke-width:3;stroke-dasharray:5 4}
@@ -394,33 +394,57 @@ footer .deal{flex:1}
 .mode i{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;background:var(--sun);color:var(--on);border:1.3px solid var(--line);border-radius:5px;padding:2px 6px;flex:none}
 .mode:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
 #bosses{z-index:21}
-#bosses .modes{margin:12px 0 0}
 .bactt{display:flex;gap:8px;margin-top:12px}
 .bactt button{flex:1;height:38px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}
 .bactt button.on{background:var(--sun);color:var(--on)}
 .map strong{font-size:14px;white-space:nowrap}
-#bosses .card{text-align:left;padding:16px 18px 18px}
-#bosses h2{font-size:22px;margin:0}
-#ask .card,#bosses .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
+#ask .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
 .mode{position:relative}
 .mode i{position:absolute;top:10px;right:10px}
 /* Title screen (Dec 21 2026): plain HTML + CSS so the name shows before the script has run; the script draws the tray and wires the button */
 main{transition:opacity .4s}html:not(.notitle) body:has(#title:not(.out)) main{opacity:0} /* the title has no background of its own: the game waits unseen */
-#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 26px);transition:opacity .4s ease}
+#title{--tabs:calc(60px + env(safe-area-inset-bottom));position:fixed;inset:0;z-index:40;text-align:center;transition:opacity .4s ease,visibility 0s}
+.hplay{position:absolute;inset:0 0 var(--tabs);max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 16px 18px}
+#title:not([data-tab=play]) :is(.hplay,#hdev){visibility:hidden}
+/* the tabs: only here, never while you play */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:var(--tabs);padding-bottom:env(safe-area-inset-bottom);display:flex;justify-content:center;background:color-mix(in srgb,var(--paper) 72%,#000);border-top:1.5px solid var(--line)}
+.tabs button{flex:1;max-width:173px;display:grid;place-content:center;justify-items:center;gap:4px;padding:0;font-size:12px;font-weight:700;line-height:1;color:var(--mute)}.tabs svg{width:24px;height:24px}.tabs [aria-current]{color:var(--sun)}.tabs button:focus-visible{outline-offset:-4px}
+/* the other modes: a picture of the room you'd play in */
+.hms{width:100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:none;margin-top:8px}html.live .hms{display:none}
+.hm{display:flex;flex-direction:column;align-items:center;padding:4px 4px 10px;border:1.5px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);overflow:hidden;color:#fff8f0;transition:transform .08s,box-shadow .08s}.hm:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.hm img{width:100%;height:clamp(76px,16vh,124px);object-fit:contain;display:block;transform:scale(1.22) translateY(3%)}.hm b{position:relative;font:700 16px/1.1 Skranji,"DM Sans",sans-serif}.hm small{letter-spacing:0;text-transform:none;font-size:12px;font-weight:500;color:#fff8f0c4;margin-top:4px;line-height:1.1}
+@media (max-width:350px){.hm b{font-size:14px;white-space:nowrap}.hm small{font-size:11px;white-space:nowrap}}
+#hdev{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 10px);z-index:1;min-height:36px;padding:0 10px;font-size:12px;font-weight:700;color:var(--mute)}
+/* Map and Guide as pages of Home: the same sheets, without the card. In front of Home, above its tabs */
+.modal.pg{z-index:41;inset:0 0 calc(60px + env(safe-area-inset-bottom));padding:calc(env(safe-area-inset-top) + 14px) 14px 0;background:none;grid-template-rows:minmax(0,1fr);place-items:stretch center}
+.pg .bt{gap:5px;padding:6px 2px}.pg .bt .tile{height:50px}.pg .bt .tile .ico{width:38px;height:38px}
+@media (min-height:681px){.pg #blist{gap:14px 6px;padding-top:6px}.pg .bt b{font-size:13px}.pg .bt .tile{width:76px;height:62px}.pg .bt .tile .ico{width:46px;height:46px}.pg .bt .tile .curse.rt{height:66px;width:auto}}
+.modal.pg .card,#way.pg .card,#book.pg .card{width:100%;max-width:492px;height:100%;max-height:none;padding:0 0 10px;background:none;border:0;box-shadow:none}.pg .th h2{font-size:28px!important}
+.pg .th [aria-label=Close],:not(.pg)>.card #waych{display:none}#waych{width:auto;height:40px;padding:0 14px;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 2px 0 var(--line)}
+body:has(#title:not(.out)) :is(#menu2,#ask,#tune,#bosses,#pzs,#chs){z-index:46}
+body:has(#title:not(.out)) :is(#over,#news,#shop,#pzc,#vic,#says){visibility:hidden} /* the cards of the game behind Home wait there */
+/* picking a boss or a puzzle */
+.pick .card{gap:10px}.pick h2{margin:0;font-size:22px}.pick .bactt{margin:0}#bsv{width:100%;height:clamp(110px,24vh,190px);border-radius:12px;border:1.5px solid var(--line);object-fit:contain;display:block;flex:none}
+#blst{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}#blst button{position:relative;height:42px;padding:0;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--tile)}#blst .ico{width:28px;height:28px}#blst .on{background:var(--sun);box-shadow:0 0 0 2px var(--sun)}
+.pick .done::after{content:"✓";position:absolute;right:-4px;top:-5px;width:17px;height:17px;border-radius:50%;background:#5cb85a;color:#0b2410;font:800 11px/17px "DM Sans",sans-serif;text-align:center}
+.pick .say{margin:0;min-height:5.2em;font-size:14px;line-height:1.3;color:var(--mute)}.pick .say b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
+#pzl{display:grid;gap:10px;padding:2px 2px 4px}#pzl .cg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 8px}#pzl small{grid-column:1/-1}#pzl button{position:relative;height:44px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card2);box-shadow:0 2px 0 var(--line);font-size:18px;font-weight:800}#pzl .on{background:var(--sun);color:var(--on)}#pzl :disabled{opacity:.4;box-shadow:none;cursor:default}
+.mdev{width:100%;min-height:44px;margin-top:10px;font-size:14px;font-weight:700;color:var(--mute);border-top:1px solid var(--rule)}
+#ohome{width:100%;min-height:44px;margin:8px 0 -8px;font-size:15px;font-weight:700}#bookb,#tuneb{display:none}
 html.notitle #title{display:none}
-#title.out{opacity:0;pointer-events:none}
-#title h1{margin:0;font-size:clamp(46px,17vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1}
-.tline{margin:0;max-width:290px;font-size:17px;line-height:1.35;color:var(--mute)}
+#title.out{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
+#title h1{margin:0;font-size:clamp(38px,min(13vw,8vh),60px);font-weight:800;letter-spacing:-.03em;line-height:1}
+.tline{margin:0;max-width:300px;font-size:16px;line-height:1.3;color:var(--mute)}.tline[hidden]{display:none}
 #tart{opacity:0;transition:opacity .5s;width:min(100%,360px);height:min(32vh,230px);flex:none;overflow:visible;margin:4px 0}
 #tart.rdy{opacity:1}
-#tgo2{width:100%;max-width:300px;margin-top:6px}
+#tgo2{width:100%;max-width:340px;flex:none}
 #tsub{display:block;min-height:14px}
 .ta,.tb{transform-box:fill-box;transform-origin:50% 100%}
 .ta{animation:ta 5.6s calc(var(--k)*60ms) cubic-bezier(.3,1.3,.5,1) infinite both}
 .tb{animation:tb 5.6s calc(var(--k)*110ms) cubic-bezier(.3,1.4,.5,1) infinite both}
 @keyframes ta{0%{opacity:0;transform:translateY(-46px)}9%,50%{opacity:1;transform:none}58%,100%{opacity:0;transform:scale(.55)}}
 @keyframes tb{0%,56%{opacity:0;transform:scale(.4)}64%{opacity:1;transform:scale(1.1)}70%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
-@media (max-height:600px){#title{gap:8px}#tart{height:min(28vh,170px)}}
+@media (max-height:640px){.hplay{gap:8px;padding-top:calc(env(safe-area-inset-top) + 10px);padding-bottom:12px}#title .big{height:48px}.hms{margin-top:4px}.hm{padding-bottom:7px}.tline{font-size:14px}#tart{height:min(28vh,170px)}}
 /* Campaign header (Dec 21 2026): row 1 = chapter, its four stops, cash, menu; row 2 = the goal */
 .camph{display:none;flex-direction:column;gap:10px}
 main.camp .camph{display:flex}
@@ -508,10 +532,10 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 /* the menu: picture tiles */
 .mts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mts.two{grid-template-columns:1fr 1fr}
 /* Chapters: a tile per chapter, under its room's name. In front of the title screen, which can open it too */
-#chs{z-index:45}#chs .card{gap:8px}#chl{display:grid;gap:8px;overflow:auto;padding:1px 1px 4px}#chl .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px}#chl small{grid-column:1/-1}
+#chs .card{gap:8px}#chl{display:grid;gap:8px;overflow:auto;padding:1px 1px 4px}#chl .cg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 8px}#chl small{grid-column:1/-1}
 #chl .ch{display:grid;place-items:center;height:40px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card2);box-shadow:0 2px 0 var(--line);font-size:18px;font-weight:800}#chl .ch.on{background:var(--sun);color:var(--on)}
 #chd{margin:0;min-height:2.6em;font-size:14px;line-height:1.3}#chgo:disabled{opacity:.45}
-#tsub:empty{display:none}#tch{font-size:16px;font-weight:700;min-height:44px;padding:0 20px;text-decoration:underline;text-underline-offset:4px}
+#tsub:empty{display:none}
 .mt{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:84px;padding:12px 4px 8px;border-radius:12px;background:var(--card2);font-size:13px;font-weight:700;line-height:1.15;text-align:center}
 .mt .ico{width:28px;height:28px}.mt small{display:block;letter-spacing:0;text-transform:none;font-size:11px;font-weight:500;margin-top:2px}
 @keyframes nudge{0%,22%,100%{transform:none}8%,16%{transform:translateY(-7px)}12%{transform:none}}
@@ -540,8 +564,8 @@ body{transition:background-color 1.1s}
   f.src=location.pathname+location.search+location.hash}</script>
 <div id="topedge" aria-hidden="true"></div>
 <button id="deskb" title="Phone view" aria-label="Phone view" onclick="deskTo('phone')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
-<div id="title" role="dialog" aria-modal="true" aria-label="Tenfold"><h1 id="tname">Tenfold</h1><p class="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><button class="big deal" id="tgo2">Play</button><small id="tsub"></small><button id="tch">Chapters</button></div>
-<script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
+<div id="title" data-tab="play"><div class="hplay"><h1 id="tname">Tenfold</h1><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><small id="tsub"></small><button class="big deal" id="tgo2">Play</button><div class="hms" id="hms"></div></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>Play</button><button data-tb="map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/></svg>Map</button><button data-tb="guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Guide</button></nav></div>
+<script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tline').hidden=true;document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
   <header>
     <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
@@ -550,7 +574,7 @@ body{transition:background-color 1.1s}
     <div class="cashb" id="cashb"><small>Gold</small><b id="cash">0</b></div>
     <button class="menu" id="bookb" aria-label="Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
     <button class="menu" id="tuneb" aria-label="Challenges and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/></svg></button>
-    <button class="menu" id="menu" aria-label="New game"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/></svg></button>
+    <button class="menu" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
   </header>
   <div class="camph" id="camph"><div class="cr1"><b id="cht"></b><span class="nodes" id="cnd"></span><span class="grow"></span><span class="cash2" id="ccash"></span><div class="purse" id="purse" role="img"></div><button class="menu" id="cmenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><div class="cgoal" id="cgoal" aria-live="polite"></div></div>
   <div class="map" id="map" role="button" aria-label="Map"></div>
@@ -574,7 +598,7 @@ body{transition:background-color 1.1s}
 <div class="toast" id="toast"></div>
 <div class="toast" id="says" role="status"></div>
 <div id="vic" role="status"><b></b><div class="tal"></div></div>
-<div class="modal" id="ask"><div class="card"><h2>New game</h2><p style="margin:0">Pick a mode. Your current board will be cleared.</p><button class="vtot" id="askv" style="margin:12px 0 0"></button><div class="modes" id="modes"></div><button class="big ghost" id="no" style="width:100%">Keep playing</button></div></div>
+<div class="modal" id="ask"><div class="card"><h2>All modes</h2><p style="margin:0">Each mode keeps its own game. The one you’re in starts again.</p><button class="vtot" id="askv" style="margin:12px 0 0"></button><div class="modes" id="modes"></div><button class="big ghost" id="no" style="width:100%">Keep playing</button></div></div>
 <div class="modal sheet" id="chs" role="dialog" aria-modal="true" aria-labelledby="chh"><div class="card"><div class="th"><h2 id="chh">Chapters</h2><button id="chx" aria-label="Close">×</button></div><div id="chl"></div><p id="chd" aria-live="polite"></p><button class="big deal" id="chgo">Play</button></div></div>
 <div class="modal" id="menu2"><div class="card"><div class="th"><h2 id="menuh">Menu</h2><button data-m2="go" aria-label="Close">×</button></div><div id="menul"></div></div></div>
 <div class="modal" id="tune"><div class="card">
@@ -593,10 +617,19 @@ body{transition:background-color 1.1s}
   </details>
   <div class="row"><button class="big ghost" id="tdef">Reset</button><button class="big deal" id="tgo">New game</button></div>
 </div></div>
-<div class="modal" id="bosses"><div class="card">
-  <div class="th"><h2>Pick a boss</h2><button id="bossx" aria-label="Close">×</button></div>
-  <div class="bactt" id="bacts"></div>
-  <div class="modes" id="blst"></div>
+<div class="modal sheet pick" id="bosses" role="dialog" aria-modal="true" aria-labelledby="bossh"><div class="card">
+  <div class="th"><h2 id="bossh">Bosses</h2><button id="bossx" aria-label="Close">×</button></div>
+  <img id="bsv" alt="">
+  <div id="blst"></div>
+  <p class="say" id="bsay" aria-live="polite"></p>
+  <div class="bactt" id="bacts" role="group" aria-label="How hard"></div>
+  <button class="big deal" id="bgo">Fight</button>
+</div></div>
+<div class="modal sheet pick" id="pzs" role="dialog" aria-modal="true" aria-labelledby="pzsh"><div class="card">
+  <div class="th"><h2 id="pzsh">Puzzles</h2><button id="pzsx" aria-label="Close">×</button></div>
+  <div id="pzl"></div>
+  <p class="say" id="pzsay" aria-live="polite"></p>
+  <button class="big deal" id="pzsgo">Play</button>
 </div></div>
 <div class="modal" id="news"><div class="card"><h2 id="newsh"></h2><div id="newsl"></div><p id="newss"></p><div class="nbtn"><button class="big ghost" id="newsshop">Shop</button><button class="big deal" id="newsgo">Play on</button></div></div></div>
 <div class="modal sheet" id="shop"><div class="card">
@@ -612,7 +645,7 @@ body{transition:background-color 1.1s}
   <div id="decklist"></div>
 </div></div>
 <div class="modal sheet" id="way"><div class="card">
-  <div class="th"><h2 id="wayh">The way down</h2><button id="wayx" aria-label="Close">×</button></div>
+  <div class="th"><h2 id="wayh">Map</h2><button id="waych">Chapters</button><button id="wayx" aria-label="Close">×</button></div>
   <div id="waym" tabindex="0"></div>
   <div class="dtl" id="wayd" aria-live="polite"></div>
 </div></div>
@@ -622,7 +655,7 @@ body{transition:background-color 1.1s}
   <div id="blist"></div>
   <div class="dtl" id="bookd" aria-live="polite"></div>
 </div></div>
-<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><button class="big deal" id="revive" style="width:100%;margin-bottom:12px;display:none"></button><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
+<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><button class="big deal" id="revive" style="width:100%;margin-bottom:12px;display:none"></button><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button><button id="ohome">Home</button></div></div>
 <div class="modal" id="pzc"><div class="card"><div class="pzt" id="pzt"></div><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
 
 <script src="items.js"></script><script src="bossrooms.js"></script><script src="room.js"></script><script src="backdrop.js"></script>
@@ -2335,7 +2368,9 @@ function puzReset(){
 }
 // END RULES
 
-const saveCfg=()=>{try{localStorage.setItem(CFGKEY,JSON.stringify(C))}catch(e){}};
+// the settings of the game you're in, and one copy per mode, so a mode's saved game always finds the board it was played on
+const saveCfg=()=>{try{const c=JSON.stringify(C);localStorage.setItem(CFGKEY,c);if(DEV&&!BUILD)localStorage.setItem(PFX+'cfg.'+C.mode,c)}catch(e){}};
+const cfgOf=m=>{let c=null;if(DEV)try{c=JSON.parse(localStorage.getItem(PFX+'cfg.'+m))}catch(e){}return c?.mode===m&&c.cfgv===3?{...modeCfg(m),...c}:modeCfg(m)};
 try{const saved=DEV?JSON.parse(localStorage.getItem(CFGKEY))||{}:{}; // live ignores saved settings: it only plays its own mode
   if(!('crunch' in saved))delete saved.unlock;
   if(!('skew' in saved))['share','pmax'].forEach(k=>delete saved[k]);Object.assign(C,saved);
@@ -2402,7 +2437,7 @@ function lockMarks(){const m={};if(!C.lvl)return m;const T=C.lvl.trays;
   return m}
 function showRoom(add={},kind='in',edit=null){
   const on=roomOn(), R=S.slots.map((_,i)=>i);document.querySelector('main').classList.toggle('room',on);if(!on)return;
-  const at=placeOf(), m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook();if(!C.camp&&!C.lvl)try{localStorage.setItem(PFX+'place',at)}catch(e){}} // a new chapter can be a new room: the page changes with it
+  const at=placeOf(), m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook();} // a new chapter can be a new room: the page changes with it
   ROOM.show(roomView(edit),R.filter(i=>lags.some(l=>i in l.st)),add,kind)}
 const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),set:k,paper:PAPERS[k]}}; // for a small picture of a level
 // the puzzles' trays: the exit, plates and what they open, scales, steps (the lowest number a tray takes) and, for Echo and Snake, where their coins would go
@@ -2475,7 +2510,7 @@ let HI={};try{HI=JSON.parse(localStorage.getItem(PFX+'hi'))||{}}catch(e){}
 // the furthest Campaign chapter reached, kept apart from the game (it survives a new run)
 let CHI=1;try{CHI=+localStorage.getItem(PFX+'chap')||1}catch(e){}
 // Random run: its own save, and what's remembered between runs: {ch: furthest chapter, wins, runs: finished}
-const saveKey=()=>C.run?PFX+'runsave':C.tem?PFX+'templesave':KEY; // Temple keeps its own save too
+const keyFor=c=>BUILD||c.mode==='campaign'?KEY:c.run?PFX+'runsave':c.tem?PFX+'templesave':PFX+'save.'+c.mode, saveKey=()=>keyFor(C); // every mode has its own save (Dec 28 2026), so no mode can wipe the campaign
 let RB={ch:0,wins:0};try{RB={...RB,...JSON.parse(localStorage.getItem(PFX+'runbest'))}}catch(e){}
 function noteRun(){const k=chIdx(S.level)+1, win=S.won===1&&!S.wc;if(k<=RB.ch&&!win)return;RB.ch=Math.max(RB.ch,k);if(win){S.wc=1;RB.wins++;save()}try{localStorage.setItem(PFX+'runbest',JSON.stringify(RB))}catch(e){}}
 // level 1 teaches how to play, so you get it once: did1 = finished it by playing (jumping to a later chapter doesn't count)
@@ -2628,7 +2663,7 @@ function drawShop(){
 }
 function openShop(){if(!S.shop||S.over)return;if(atDoor())return goDoor();if(S.pick.length)return toast('Open your new tray first');shopOn=true;offer=-1;own='';shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
 // between two chapters: place a new tray, the doors, then the shop, which opens by itself
-function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn||wayOn())return;if(S.dr){if(atDoor())return;delete S.dr}openShop()}
+function between(){if(!S.shop?.bt||S.pick.length||news||S.over||S.won===1||shopOn||wayOn()||titleOn())return;if(S.dr){if(atDoor())return;delete S.dr}openShop()}
 // The map (Dec 26 2026, step 6 of notes/descent-plan.md): the tunnel you've dug, a row per chapter. It opens from the menu.
 // Everything on it comes from the save: the bosses you took (chap()), the doors they stood behind (S.fk;
 // a save from before that has none, then the other door is blank), and the rooms (roomAt). Below where you are it's all question marks.
@@ -2690,11 +2725,11 @@ function wayNote(){
     :dtl(ico(b),`Chapter ${k+1}`,ROOMN[roomAt(k,C.run)],`You’re here. ${BOSS[b][0]} waits at the end.`)}
 function drawWay(){$('waym').innerHTML=wayArt(wayRows());$('wayd').innerHTML=wayNote()}
 function openWay(){
-  wayAt=null;$('wayh').textContent=C.run?'This run':'The way down';$('way').classList.add('on');drawWay();
+  wayAt=null;$('wayh').textContent=C.run?'This run':'Map';$('way').classList.add('on');drawWay();
   const m=$('waym'), sc=m.firstElementChild.clientHeight/m.firstElementChild.viewBox.baseVal.height;m.scrollTop=(WY0+chIdx(S.level)*WRH+38)*sc-m.clientHeight*.5}
 function closeWay(){if(!wayOn())return;$('way').classList.remove('on');$('waym').innerHTML='';between()} // between(): the shop may have been waiting behind it
 $('wayx').onclick=closeWay;
-$('way').onclick=e=>{if(e.target.id==='way')return closeWay();const t=e.target.closest('[data-n]');if(!t)return;
+$('way').onclick=e=>{if(e.target.id==='way')return homeTab==='map'&&titleOn()?0:closeWay();const t=e.target.closest('[data-n]');if(!t)return;
   const n=t.dataset.n.split(',').map(Number);wayAt=wayAt&&wayAt[0]===n[0]&&wayAt[1]===n[1]?null:n;const y=$('waym').scrollTop;drawWay();$('waym').scrollTop=y};
 // Walking through the door (Dec 26 2026): after a boss you stand in its empty room with one door open. Tap it (or the button) and you walk into it,
 // into the next chapter's room, where the shop opens. S.dr is saved, so a reload on the way puts you back at the door. The flat board has no door
@@ -2772,7 +2807,7 @@ $('decklist').onclick=e=>{
 $('deckx').onclick=()=>$('deck').classList.remove('on');
 $('bookb').onclick=()=>{$('book').classList.add('on');drawBook()};
 $('bookx').onclick=()=>$('book').classList.remove('on');
-$('book').onclick=e=>{if(e.target.id==='book')$('book').classList.remove('on')};
+$('book').onclick=e=>{if(e.target.id==='book'&&!$('book').classList.contains('pg'))$('book').classList.remove('on')};
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
 // settings from before the 3×3 board: take the mode's new preset at the next new game
 function freshCfg(){if(C.cfgv===3||C.puz)return;C={...modeCfg(C.mode),vow:{...C.vow}};saveCfg();applyCfg()}
@@ -2805,17 +2840,39 @@ function revive(){
 $('revive').onclick=e=>{e.stopPropagation();revive()};
 // ---- Bosses mode: the picker. BF = fights won within the deal limit, {boss: {act: fewest deals}}, kept apart from the game
 let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem(PFX+'boss'))||{}}catch(e){}
+const HARD=['Easy','Medium','Hard'];
+const glow=k=>MOOD[k]?`radial-gradient(circle at 50% 42%,color-mix(in srgb,${MOOD[k].paper} 45%,${MOOD[k].tint}),${MOOD[k].paper} 80%)`:'radial-gradient(circle at 50% 42%,#a5482f,#2a0f14 80%)'; // the light behind a boss's room (the Fire has no room of its own)
+let bossSel=''; // the boss picked in the sheet
+const savedBoss=()=>{const g=peek('boss');return g?.bf&&!g.bf.res&&!g.over?g.bf:null}; // a fight you left in the middle
 function drawBosses(){
-  $('bacts').innerHTML=[1,2,3].map(a=>`<button data-act="${a}" class="${a===pickAct?'on':''}">Act ${a}</button>`).join('');
-  $('blst').innerHTML=Object.entries(BOSS).map(([k,[n,d,,lay]])=>{const w=BF[k]?.[pickAct];
-    return `<button class="mode" data-boss="${k}">${ico(k)}<div><strong>${n}</strong><span>${d}</span></div>${w!=null?`<i>✓ ${w} deal${w===1?'':'s'}</i>`:''}</button>`}).join('');
-}
-function openBosses(){pickAct=C.mode==='boss'?C.bact:pickAct;drawBosses();$('bosses').classList.add('on')}
+  const ks=Object.keys(BOSS), k=bossSel, f=savedBoss(), w=BF[k]?.[pickAct], go=f&&f.k===k&&f.act===pickAct;
+  $('bacts').innerHTML=HARD.map((t,a)=>`<button data-act="${a+1}" class="${a+1===pickAct?'on':''}" aria-pressed="${a+1===pickAct}">${t}</button>`).join('');
+  $('blst').innerHTML=ks.map(q=>`<button data-boss="${q}" class="${q===k?'on':''}${BF[q]?.[pickAct]!=null?' done':''}" aria-label="${BOSS[q][0]}" aria-pressed="${q===k}">${ico(q)}</button>`).join('');
+  $('bsv').src=modePic('b_'+k);$('bsv').style.background=glow(k);
+  $('bsay').innerHTML=`<b>${BOSS[k][0]}</b>${BOSS[k][1]}${w!=null?` You beat it in ${w} deal${w===1?'':'s'}.`:''}`;
+  $('bgo').textContent=go?'Continue':'Fight'}
+function openBosses(){const f=C.mode==='boss'?{k:C.bk,act:C.bact}:savedBoss();pickAct=f?.act||pickAct;bossSel=f?.k||bossSel||nextBoss();drawBosses();$('bosses').classList.add('on')}
+const nextBoss=()=>Object.keys(BOSS).find(k=>!BF[k])||'mason';
 $('bacts').onclick=e=>{const b=e.target.closest('[data-act]');if(b){pickAct=+b.dataset.act;drawBosses()}};
-$('blst').onclick=e=>{const b=e.target.closest('[data-boss]');if(!b)return;
-  C={...(C.mode==='boss'?C:modeCfg('boss')),vow:{...C.vow},bk:b.dataset.boss,bact:pickAct};saveCfg();applyCfg();
-  $('bosses').classList.remove('on');newGame()};
+$('blst').onclick=e=>{const b=e.target.closest('[data-boss]');if(b){bossSel=b.dataset.boss;drawBosses()}};
+$('bgo').onclick=()=>{const f=savedBoss();$('bosses').classList.remove('on');
+  playMode('boss',f&&f.k===bossSel&&f.act===pickAct?null:()=>{C.bk=bossSel;C.bact=pickAct;saveCfg();newGame()})};
 $('bossx').onclick=()=>$('bosses').classList.remove('on');
+$('bosses').onclick=e=>{if(e.target.id==='bosses')$('bosses').classList.remove('on')};
+// ---- Puzzles: all of them in one sheet, the Temple's rooms too
+let pzSel=0;
+const pzModeOf=k=>k>=TEM0?'temple':'puzzle', savedPz=k=>{const p=peek(pzModeOf(k))?.pz;return !!p&&p.n===k&&!p.res&&p.mv>0};
+function drawPzs(){
+  const by={};PZL.forEach((P,k)=>(by[P.ch]||=[]).push(k));
+  $('pzl').innerHTML=Object.entries(by).map(([c,l])=>`<div class="cg"><small>${c}</small>${l.map((k,n)=>`<button data-pq="${k}" class="${k===pzSel?'on':''}${PR.best[PZL[k].id]!=null?' done':''}" aria-label="${c} ${n+1}: ${PZL[k].t}" aria-pressed="${k===pzSel}"${pzOk(k)?'':' disabled'}>${n+1}</button>`).join('')}</div>`).join('');
+  const P=PZL[pzSel], b=PR.best[P.id];
+  $('pzsay').innerHTML=`<b>${P.t}</b>${P.rule}${b!=null?` You solved it in ${b} move${b===1?'':'s'}.`:''}`;
+  $('pzsgo').textContent=savedPz(pzSel)?'Continue':'Play'}
+function openPzs(){const k=PZL.findIndex((P,k)=>savedPz(k)), n=PZL.findIndex((P,k)=>PR.best[P.id]==null&&pzOk(k));pzSel=k>=0?k:Math.max(0,n);drawPzs();$('pzs').classList.add('on')}
+$('pzl').onclick=e=>{const b=e.target.closest('[data-pq]');if(b&&!b.disabled){pzSel=+b.dataset.pq;drawPzs()}};
+$('pzsgo').onclick=()=>{const k=pzSel, go=savedPz(k);$('pzs').classList.remove('on');playMode(pzModeOf(k),go?null:()=>puzGo(k))};
+$('pzsx').onclick=()=>$('pzs').classList.remove('on');
+$('pzs').onclick=e=>{if(e.target.id==='pzs')$('pzs').classList.remove('on')};
 $('shopgo').onclick=closeShop;
 
 // a strap across a bundled coin: filled band, outlined only along its length so it reads as one tie across 3 coins
@@ -3557,7 +3614,7 @@ function render(add={},kind='in'){
     $('overt').textContent=`${br?`You couldn’t pay ${dealCost()} gold for the next deal.`:'Every tray is full.'} ${rev?`Pay ${revCost()} gold and the ${REVN} most mixed trays are emptied.`:`Chapter ${k+1} starts over with what you had then${twoBack()?', and you can take the other door':''}.`}`}
   else if(S.over)$('overt').textContent=`You reached level ${S.level} with a best coin of ${S.best}.`+(adv()?` Act ${actOf(S.level)+1}.`:'')+` ${scoreLine()}. `+(newHi?'New best!':`Best: ${num(HI[C.mode]||0)}.`);
   if(S.over&&S.bf){const f=S.bf, l=par(S), n=BOSS[f.k][0];$('overh').textContent=f.res?`You beat ${n}`:`${n} wins`;
-    $('overt').textContent=f.res?(f.deals<=l?`In ${f.deals} of ${l} deals, act ${f.act}.`:`It took ${f.deals} deals, ${f.deals-l} over the limit of ${l}.`):`Out of room. You filled ${Math.floor(S.xp/need(S.level)*100)}% of the bar.`;
+    $('overt').textContent=f.res?(f.deals<=l?`In ${f.deals} of ${l} deals, on ${HARD[f.act-1].toLowerCase()}.`:`It took ${f.deals} deals, ${f.deals-l} over the limit of ${l}.`):`Out of room. You filled ${Math.floor(S.xp/need(S.level)*100)}% of the bar.`;
     $('again').textContent='Fight again';$('again2').textContent='Pick another boss';$('again2').style.display=''}
   if(win&&C.run){$('again').textContent='New run';$('overt').textContent=`You beat all ${RUNC.length} bosses. ${RB.wins===1?'That’s your first cleared run!':`That’s ${RB.wins} runs cleared.`}`}
   else if(win)$('overt').textContent=cp?`You cleared all ${CHAPS.length} chapters! The game keeps going: a new boss every chapter and bigger coins every time.`:`You beat all ${ACTS} bosses. Keep going for a higher coin: the bosses come round again.`;
@@ -3565,7 +3622,7 @@ function render(add={},kind='in'){
     :`Goal: ${pzGoalLong()}, in ${p.lim} move${p.lim>1?'s':''}. Try again, or get a new board.`}
   if(cu&&S.over){const m=S.mvs||0, by=`${m} move${m===1?'':'s'}${C.lvl.deal.on?` and ${S.dealsLv} deal${S.dealsLv===1?'':'s'}`:''}`;
     $('overh').textContent={win:'Level cleared!',moves:'Out of moves',time:'Out of time'}[S.res]||'Stuck';$('overt').textContent=S.res==='win'?`It took ${by}.`:S.res==='time'?`You made ${by}. Goal: ${lvlGoal()}.`:S.res==='moves'?`The limit is ${C.lvl.moves}. Goal: ${lvlGoal()}.`:`There’s nothing left to do after ${by}. Goal: ${lvlGoal()}.`;
-    $('again').textContent='Play again';$('again2').textContent='Back to the builder';$('again2').style.display=''}
+    $('ohome').style.display='none';$('again').textContent='Play again';$('again2').textContent='Back to the builder';$('again2').style.display=''}
   drawSum(clean()&&(S.over||win),win);
   drawCard();
 }
@@ -3680,7 +3737,8 @@ function campItems(){
   const seen={}, b=(a,pic,name,c='')=>`<button class="it${c}${armed===a&&!seen[a]++?' on':''}" data-it="${a}" aria-label="${name}">${pic}</button>`;
   return ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)).slice(0,itemMax()).map(k=>b(k,ico(k),ITEMS[k][0])).join('')
     +(C.camp?S.tb.map(k=>b('tr_'+k,enchTile(k),hzNameOf(ENCH[k][0])+' tray',' spt')).join(''):'')}
-// the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
+// the menu in a game: Guide, start this again, Home, and nothing else. Everything for trying things out is behind Dev tools (dev only), here and on Home.
+// mconf = what it shows: '' the menu, 'dev', 'jump', or a question: 'chap' (restart the chapter), 'over' (a new run or campaign), 'again' (another mode)
 let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
 const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
 const jump=()=>jumpTo(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});
@@ -3691,23 +3749,28 @@ const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentCol
 function drawMenu(){
   const k=chIdx(S.level)+1, held=itemsHeld(), lost=`Chapter ${k}${held?`, ${held} item${held>1?'s':''}`:''}${S.cash?`, ${S.cash} gold`:''}`;
   const ask=(t,go)=>`<p>${t}</p><div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="${go}">${go==='chap2'?'Restart':C.run?'New run':'Start over'}</button></div>`;
-  $('menuh').textContent=C.camp?`Chapter ${k}${C.run?` of ${RUNC.length}`:''}`:'Menu';
-  $('menul').className=mconf?'':DEV?'mts':'mts two';
+  const home=titleOn(), dev=mconf==='dev', P=C.puz&&S.pz?PZL[S.pz.n]:null;
+  $('menuh').textContent=dev||mconf==='jump'?'Dev tools':P?P.t:S.bf?BOSS[S.bf.k][0]:C.camp?`Chapter ${k}${C.run?` of ${RUNC.length}`:''}`:MODES[C.mode]?.[0]||'Menu';
+  $('menul').className=mconf&&!dev?'':'mts'+(!dev&&C.run?' two':'');
+  const again=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'), fresh=mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>');
   $('menul').innerHTML=mconf==='jump'?`<p>Starts a new game there, as if you beat every boss before it. Your current game is lost.</p>`
       +stepper('ch','Chapter',C.run?J.ch:J.ch>CHAPS.length?`${J.ch} (endless)`:`${J.ch} (act ${CHAPS[J.ch-1].a})`)+stepper('lv','Level',J.lv===4?'4 (boss)':J.lv)+stepper('cash','Gold',J.cash)+stepper('kit',C.run?'Items and trays':'Five items',J.kit?'Yes':'No')
       +'<div class="row"><button class="big ghost" data-m2="no">Cancel</button><button class="big deal" data-m2="jump2">Jump</button></div>'
     :mconf==='chap'?ask(`Go back to the start of Chapter ${k}? What you did in it is lost. Your trays, items and gold go back to how they were then${twoBack()?', and you choose a door again':''}.`,'chap2')
     :mconf==='over'&&C.run?ask(`Start a new run? This one ends here: ${lost}.`,'over2')
+    :mconf==='again'?ask('Start this one again? What you did in it is lost.','over2')
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and gold. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
-    :mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide')
-      +(C.camp?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map'):'')
-      +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+(C.camp&&!DEV?mrow('chaps',mi('<path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/>'),'Chapters'):'')+(!DEV?'':mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over')))
-      +(DEV&&roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(DEV&&C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off'):'')
-      +(DEV&&C.camp&&!C.run?mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
-      +(DEV&&C.camp&&!C.run?mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off'):'')
-      +(skin||!DEV?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
-      +(DEV&&!window.claude?mrow('build',ico('groove'),'Level builder'):'')+(DEV?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'Modes')+mrow('tune',ico('vows'),'Settings'):'')}
+    :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
+      +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
+      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')
+        +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
+      +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
+      +mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,C.run?'New run':'Start over'):'')
+    :mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.500 0 8.500 1.5 2-1.5 5-2 8.500-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide')
+      +(C.run?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map')+mrow('over',fresh,'New run')
+        :C.camp?mrow('chap',again,'Restart chapter'):mrow(C.puz||S.bf?'over2':'again',again,'Restart'))
+      +mrow('home',mi('<path d="M4 11l8-7 8 7"/><path d="M6 9.500V20h12V9.500"/><path d="M10 20v-6h4v6"/>'),'Home');
+  if(DEV&&!mconf&&!home)$('menul').insertAdjacentHTML('beforeend','<button class="mdev" style="grid-column:1/-1" data-m2="dev">Dev tools</button>')}
 // Chapters (title screen and menu): a new game at any of them, as if you beat every boss before it, with about the cash and items a player has by then
 let chAt=0;
 const chapKit=k=>({cash:Math.min(60,10*k),items:k?{hammer:1,up:1,...(k>4?{sort:1,swap:1}:{})}:{}});
@@ -3719,12 +3782,13 @@ function drawChaps(){
   $('chgo').disabled=!chAt}
 function openChaps(){chAt=0;drawChaps();$('chs').classList.add('on')}
 const closeChaps=()=>$('chs').classList.remove('on');
-$('chx').onclick=closeChaps;$('tch').onclick=openChaps;
+$('chx').onclick=closeChaps;$('waych').onclick=openChaps;
 $('chs').onclick=e=>{if(e.target.id==='chs')return closeChaps();const b=e.target.closest('[data-ch]');if(!b)return;chAt=+b.dataset.ch;drawChaps();$('chl').querySelector('.on')?.focus({preventScroll:true})};
 $('chgo').onclick=()=>{if(!chAt)return;closeChaps();
   if(chAt===1)newGame();else{const {cash,items}=chapKit(chAt-1);jumpTo(chAt-1,0,cash,items)}
-  if(titleOn())enterGame()};
+  enterGame()};
 function openMenu(){mconf='';drawMenu();$('menu2').classList.add('on')}
+const openDev=()=>{if(!DEV)return;mconf='dev';drawMenu();$('menu2').classList.add('on')};
 const otherRoom=()=>{rlook=skin?'plain':'temple';try{localStorage.setItem(PFX+'room',rlook)}catch(e){}setLook();drawnS=null;render()}, otherWalls=()=>{ROOM.walls=!ROOM.walls;try{localStorage.setItem(PFX+'roomwalls',ROOM.walls?'on':'off')}catch(e){}};
 $('cmenu').onclick=()=>C.lvl?window.BUILDER?.edit():openMenu();
 $('menu2').onclick=e=>{
@@ -3740,18 +3804,19 @@ $('menu2').onclick=e=>{
   if(a==='glyphs'){GLYPHS=(GLYPHS+1)%3;try{localStorage.setItem(PFX+'glyphs',GLYPHS)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
-  if(a==='chap'||a==='over'||a==='jump'){mconf=a;return drawMenu()}
-  if(a==='no'){mconf='';return drawMenu()}
+  if(a==='chap'||a==='over'||a==='again'||a==='jump'){mconf=a;return drawMenu()}
+  if(a==='no'){if(mconf==='jump'||mconf==='over'&&!C.run||titleOn())mconf='dev';else mconf='';return drawMenu()}
+  if(a==='dev')return openDev();
   if(a==='build'){(PHONE?window.top:window).location.href='?build';return}
   $('menu2').classList.remove('on');
   if(a==='guide'){if(C.camp)bookTab='basics';bookAt=-1;$('book').classList.add('on');drawBook()}
   else if(a==='way')openWay();
-  else if(a==='chaps')openChaps();
+  else if(a==='home')goHome();
   else if(a==='modes'){drawModes();$('ask').classList.add('on')}
   else if(a==='tune')openTune();
-  else if(a==='jump2'){if(DEV)jump()}
+  else if(a==='jump2'){if(DEV){jump();enterGame()}}
   else if(a==='chap2')retry();
-  else if(a==='over2')newGame()};
+  else if(a==='over2'){if(C.puz&&S.pz){puzReset();sel=-1;undo=null;past=[];render();save()}else{newGame();enterGame()}}};
 // the Adventure strip: this act's 6 stops, and what's ahead
 function drawMap(){
   const m=$('map');
@@ -3785,12 +3850,9 @@ function drawModes(){
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
 $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;if(!DEV&&m!=='campaign')return;
   if(m==='build'){(PHONE?window.top:window).location.href='?build';return}
-  if(m==='boss'){$('ask').classList.remove('on');return openBosses()}
-  const was0=C.mode, go=m!==was0;if(go){C={...modeCfg(m),vow:{...C.vow}};saveCfg();applyCfg()}
   $('ask').classList.remove('on');
-  const g=go&&(m==='run'||m==='temple'||(was0==='run'||was0==='temple')&&m==='campaign')&&load();if(!g)return newGame(); // to and from a Random run or the Temple you pick up where you left off
-  past=[];
-  S=norm(g);sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;news=null;render();save();between()};
+  if(m==='boss')return openBosses();if(m==='puzzle'||m==='temple')return openPzs();
+  playMode(m,C.mode===m&&!titleOn()?newGame:null)};
 // what a tray does, for a tap on its side (dev/room.js). A hidden trap says nothing: it reads as a plain tray
 function traySays(i){
   const h=S.hz[i], l=[], lk=C.lvl?lockSays(i):'';
@@ -4277,7 +4339,7 @@ $('items').onclick=e=>{
 $('charms').onclick=e=>{
   if(e.target.closest('[data-tray]')){if(busy||S.over||shopOn)return;if(S.pick.length)return toast('Open your new tray first');return tap(TR)}
   const b=e.target.closest('[data-ch]');if(b)toast(CHARMS[b.dataset.ch][1])};
-$('menu').onclick=()=>{drawModes();$('ask').classList.add('on')};
+$('menu').onclick=openMenu;
 // Advanced settings. The dealer's finer numbers (sw, crunch, win, skew, strand, mercy) are left out on purpose: they only made
 // sense to the sim (node tools/sim/run.js --set win=8,skew=60). Vows are the everyday way to change the difficulty.
 const SPEC=[['cols','Columns',3,5],['rows','Rows',2,4],['cap','Coins to merge',6,12],['start','Trays open at start',1,20],
@@ -4311,7 +4373,7 @@ $('tdef').onclick=()=>{D=modeCfg(C.mode);drawTune()};
 $('tgo').onclick=()=>{
   D.pmax=Math.max(D.pmax,D.pmin);D.start=Math.min(D.start,D.cols*D.rows);
   C={...D,cfgv:3};saveCfg();
-  $('tune').classList.remove('on');applyCfg();newGame();
+  $('tune').classList.remove('on');applyCfg();newGame();enterGame();
 };
 $('tune').addEventListener('click',e=>{
   const b=e.target.closest('[data-k]');if(!b)return;
@@ -4336,9 +4398,12 @@ $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry
   if(r==='win')return puzGo(pzLast(S.pz.n)?chapOf(S.pz.n)[0]:S.pz.n+1);
   if(r==='lose'){puzReset();undo=null;return render(),save()}
   if(S.won===1&&!S.over&&!C.run){S.won=2;save();newsT=0;render();between()}else newGame()};
+$('ohome').onclick=e=>{e.stopPropagation();goHome()};
 $('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
   if($('chs').classList.contains('on')){if(e.key==='Escape')closeChaps();return}
+  if(e.key==='Escape'&&titleOn())for(const k of ['menu2','ask','bosses','pzs','tune'])$(k).classList.remove('on');
+  if($('pzs').classList.contains('on')){if(e.key==='Escape')$('pzs').classList.remove('on');return}
   if(titleOn()||document.body.classList.contains('lbe'))return; // the title screen is in front: nothing behind it takes keys
   if(ending?.pass){if([' ','Enter','Escape'].includes(e.key)){e.preventDefault();ending.pass()}return}
   if(e.key==='Escape'&&!wayOn()){$('menu2').classList.remove('on');closeNews();if(pzCard){pzCard=false;render()}$('ask').classList.remove('on');$('bosses').classList.remove('on');$('deck').classList.remove('on');$('book').classList.remove('on');$('tune').classList.remove('on');if(shopOn&&!S.shop?.bt)closeShop();if(sel>=0||armed){sel=-1;armed=null;armA=-1;render()}return}
@@ -4376,16 +4441,22 @@ function start(d){
       V,K,isW,hide,unhide,opp,capOf,applyCfg,laneSVG,ico,mi,coinIcon,vchip,curseTile,enchTile,ringsSVG,miniGroove,trayBody,trayOf,P,pts,rim,origin,at,mid,shade,toast,newGame,setLook,nameCase,hzNameOf,
       ROOM,showRoom,viewOf,lvlShut,ROOMN,PLAINROOM,roomTile,get skin(){return skin},idle(){hurry();clearTimeout(held?.t);held=null;busy=false;sel=-1;armed=null;armA=-1;undo=null;rw=null;news=null;was=[];caps=[];gateWas=[];flips=[]}};
     const s=document.createElement('script');s.src='builder.js?'+Date.now();s.onerror=()=>toast('The builder didn’t load');document.body.append(s);return}
+  if(!BUILD&&C.mode!=='campaign'){ // the page opens on Home, with the campaign behind it. The game you were in waits in its own save
+    try{const k=saveKey(), old=localStorage.getItem(KEY);if(k!==KEY&&!localStorage.getItem(k)&&old&&!JSON.parse(old).cp)localStorage.setItem(k,old)}catch(e){} // before Dec 28 2026 most modes shared the campaign's place
+    saveCfg();C=cfgOf('campaign');saveCfg();applyCfg()}
   const g=valid(d?.S)?reorder(d.S):(x=>x&&reorder(x))(load());
   if(g){S=norm(g);if(!('goal' in S))S.goal=newGoal();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])))}else newGame();
   setupTitle();
 }
 const h=window.claude?.hot;
-// ---- Title screen (campaign, every fresh page load). The HTML and the name are static; this draws the tray, and the button fades it out.
-// One real tray: ten 1s drop in, merge into two 2s, loop. The tray beside it just stands there. Under reduced motion only the 2s show.
-const titleOn=()=>{const t=document.getElementById('title');return !!t&&t.isConnected&&!t.classList.contains('out')};
+// ---- Home (Dec 28 2026): the page opens here, and the menu in a game leads back. Three tabs: Play (the campaign and the other modes, each with a picture
+// of its room), Map and Guide (the game's own sheets, shown as pages: class pg). Behind Home it's always the campaign that is loaded, so its
+// Map, Guide and colours are right; every other mode waits in its own save. The HTML is static, so the name shows at once.
+let homeTab='play', heroN=0;
+const titleOn=()=>{const t=document.getElementById('title');return !!t&&!t.classList.contains('out')};
+const peek=m=>{try{return JSON.parse(localStorage.getItem(keyFor(cfgOf(m))))}catch(e){return null}}; // a mode's saved game, without going there
 function titleArt(){
-  if(roomOn()){const t=$('title');if(!t.classList.contains('hero')){t.classList.add('hero');ROOM.hero($('thero'),()=>t.isConnected,MOOD[mood]?.set??room,paperNow(),room)}return}
+  if(roomOn()){const n=++heroN;$('title').classList.add('hero');ROOM.hero($('thero'),()=>n===heroN&&titleOn()&&homeTab==='play',MOOD[mood]?.set??room,paperNow(),room);return}
   const o=[0,0], at0=(dx,g)=>`<g transform="translate(${dx} 0)">${g}</g>`, tray=trayBody(o,null,PALE);
   const coin=(v,j,n,cls)=>`<g class="${cls}" style="--k:${j}">${coinSVG(o,v,j,'',0,j===n-1,0,!j)}</g>`;
   let a='',b='',r='';
@@ -4394,13 +4465,59 @@ function titleArt(){
   for(let j=0;j<6;j++)r+=coin(3,j,6,'');
   $('tart').innerHTML=at0(120,tray+r)+at0(0,tray+a+b);
   requestAnimationFrame(()=>$('tart')?.classList.add('rdy'))}
-function enterGame(){const t=document.getElementById('title');if(!t)return;t.classList.add('out');document.querySelector('main').inert=false;setTimeout(()=>t.remove(),500);between();ROOM?.go()}
+// a still picture of a room, for the tiles on Home and the boss sheet: 'puz', 'run', or a boss in its own room with its own obstacles: 'b_' + its key in the sheet, 't_' on the tile
+const modePics={};
+function modePic(k){
+  if(!ROOM)return '';if(modePics[k])return modePics[k];
+  const R=Array.from({length:9},(_,i)=>i), n=x=>Array(x).fill(null), pile=(...q)=>q.flatMap(([v,c])=>Array(c).fill(v));
+  const v={cols:3,rows:3,cap:10,gone:[],slots:[pile([3,4],[1,3]),pile([2,3]),[],pile([4,5]),pile([1,2]),pile([1,7]),pile([2,2]),[],pile([5,3],[3,2])],ench:Array(9).fill(''),hz:n(9),ice:Array(9).fill(0),fire:n(9),rb:Array(9).fill(0),tt:[],open:R.map(()=>true),down:[],held:-1,up:0,pick:null,hall:0,bare:false,nudge:-1,keys:[],full:1,clear:1,set:5,base:5,paper:PAPERS[5]};
+  if(k==='puz')Object.assign(v,{rows:2,cap:6,set:1,base:1,paper:PAPERS[1],slots:[pile([2,1],[1,2]).concat(KEYC),pile([3,3]),[],pile([1,3]),pile([2,4]),pile([1,3])],ench:Array(6).fill(''),
+    exit:{i:2,open:true,c:TEMC[0]},base2:[null,null,null,null,null,{k:'plate',c:TEMC[0],h:.05}],marks:{2:{c:TEMC[0],door:1,t:''},5:{c:TEMC[0],t:'3/3',on:true}}});
+  else if(k==='run')v.ench=['gold','','magnet','','forge','','','safe',''].map(e=>ENCH[e]?e:'');
+  else{const b=k.slice(2), S0=S, m=MOOD[b];let h={};
+    try{S=norm({slots:Array.from({length:N},()=>[]),open:N,level:1,xp:0,best:1,merges:0,over:false});h=BOSS[b][3]?.(0)||{}}catch(e){}finally{S=S0}
+    v.set=m?.set??1;v.base=1;v.paper=m?.paper||PAPERS[1];v.hz=R.map(i=>h[i]?{t:h[i],n:1,b:1,lv:0,d:0,v:3}:null);v.boss=b;
+    if(b==='frost')v.ice[1]=v.ice[3]=v.ice[8]=3;if(b==='trick')v.slots=v.slots.map((s,i)=>i%2?s:s.map((c,j)=>j<s.length-1?hide(c):c))}
+  try{return modePics[k]=ROOM.snap(v,k[0]==='b'?300:150,k[0]==='b'?190:150,true)}catch(e){console.error(e);return ''}}
+function drawHome(){
+  const go=S.level>1||S.tp;$('tgo2').textContent=go?'Continue':'Play';$('tline').hidden=!!go;
+  $('tsub').textContent=go?`${ROOMN[room]} · Chapter ${chIdx(S.level)+1}, level ${lvIn(S.level)+1}`:'';
+  titleArt();if(!DEV)return;
+  const beat=Object.keys(BOSS).filter(k=>BF[k]).length, sol=PZL.filter(P=>PR.best[P.id]!=null).length, r=peek('run'), nb=nextBoss();
+  $('hms').innerHTML=[['bosses','t_'+nb,'Bosses',`${beat} of ${Object.keys(BOSS).length} beaten`,glow(nb)],['puzzles','puz','Puzzles',`${sol} of ${PZL.length} solved`,'radial-gradient(circle at 50% 38%,#6547a8,#1c1236 78%)'],
+    ['run','run','Random run',r?.level&&!r.over&&r.won!==1&&(r.level>1||r.tp)?`On chapter ${chIdx(r.level)+1}`:RB.wins?`${RB.wins} cleared`:'One life','radial-gradient(circle at 50% 38%,#37519c,#0a0d26 78%)']]
+    .map(([k,p,t,d,c])=>`<button class="hm" data-hm="${k}" style="background:${c}"><img alt="" src="${modePic(p)}"><b>${t}</b><small>${d}</small></button>`).join('')}
+const closePages=()=>{for(const k of ['way','book'])$(k).classList.remove('on','pg');$('waym').innerHTML=''};
+function tabTo(t){
+  homeTab=t;$('title').dataset.tab=t;closePages();
+  $('tabs').querySelectorAll('button').forEach(b=>b.dataset.tb===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  if(t==='map'){$('way').classList.add('pg');openWay()}
+  else if(t==='guide'){$('book').classList.add('on','pg');bookAt=-1;bookTab='basics';drawBook()}
+  else drawHome()}
+// everything that was going on in the game you leave is finished or dropped, and it's saved
+function leaveGame(){
+  hurry();for(const l of lags.slice())l.fin();hurry();if(ending)endDrop();save();
+  clearTimeout(held?.t);held=null;busy=false;sel=-1;undo=null;armed=null;armA=-1;rw=null;news=null;shopOn=false;offer=-1;pzCard=false;past=[];was=[];caps=[];gateWas=[];flips=[];
+  document.querySelectorAll('.modal.on,.toast.on').forEach(e=>e.classList.remove('on'))}
+// to another mode: the game you left there, or a new one (begin, if it isn't just the mode's usual new game)
+function playMode(m,begin){
+  leaveGame();if(C.mode!==m)C=cfgOf(m);saveCfg();applyCfg();
+  const g=begin?null:load();
+  if(g){S=norm(g);render();if(C.puz)puzCheck()}else(begin||newGame)();
+  if(titleOn())enterGame();else between()}
+function goHome(){
+  leaveGame();if(C.mode!=='campaign'){C=cfgOf('campaign');saveCfg();applyCfg()}
+  const g=load();if(g){S=norm(g);render()}else newGame();
+  $('title').classList.remove('out');document.querySelector('main').inert=true;tabTo('play');$('tgo2').focus({preventScroll:true})}
+function enterGame(){if(!titleOn())return;closePages();homeTab='play';$('title').classList.add('out');document.querySelector('main').inert=false;between();ROOM?.go()}
 function setupTitle(){
-  const t=document.getElementById('title');if(!t)return;
-  if(!C.camp||document.documentElement.classList.contains('notitle')){t.remove();document.querySelector('main').inert=false;between();return}
-  const go=S.level>1||S.tp;$('tgo2').textContent=go?'Continue':'Play';
-  $('tsub').textContent=go?`Chapter ${chIdx(S.level)+1} · Level ${lvIn(S.level)+1}`:'';
-  titleArt();$('tgo2').onclick=enterGame;$('tgo2').focus({preventScroll:true})}
+  const t=$('title'), home=!C.camp||C.run||document.documentElement.classList.contains('notitle');
+  if(home){t.remove();document.querySelector('main').inert=false;between();return}
+  if(DEV){t.insertAdjacentHTML('beforeend','<button id="hdev">Dev</button>');$('hdev').onclick=openDev}
+  $('tgo2').onclick=$('thero').onclick=enterGame;
+  $('tabs').onclick=e=>{const b=e.target.closest('[data-tb]');if(b&&b.dataset.tb!==homeTab)tabTo(b.dataset.tb)};
+  $('hms').onclick=e=>{const k=e.target.closest('[data-hm]')?.dataset.hm;if(k==='bosses')openBosses();else if(k==='puzzles')openPzs();else if(k)playMode('run')};
+  tabTo('play');$('tgo2').focus({preventScroll:true})}
 h?.snapshot?.(()=>({S}));
 h?.ready?h.ready(start):start(h?.data??{});
 }
