@@ -25,6 +25,15 @@ ok(G.bagAdd(o, 'hammer') && o.bag.length === 5 && !G.bagAdd(o, 'hammer') && G.ba
 g.n = 5; ok(!G.buyItem(o, g, 'up') && !G.buyFriend(o, g, 'peek') && g.n === 5, 'no credit');
 ok(G.kitOf(o).fr === 'nibble' && G.kitOf(o).uses === 3 && G.kitOf(o).bag.length === 4, 'the kit');
 
+// ---- Unlock all: everything is yours, and what you bought and packed comes back when it goes off
+{ const was = JSON.stringify(G.kitOf(o)), gems = g.n; o.ch = [1, 0, 0]; G.unlockAll(o, 1); G.unlockAll(o, 1);
+  ok(Object.keys(G.FRIENDS).every(k => o.fr[k]) && Object.keys({ ...G.BAGPRICE, ...G.BAGCHARM }).every(k => o.it[k]) && Object.keys(G.TRUP).every(k => o.tr[k] === G.TRUP[k].length) && o.lv === 3 && o.slots === 5, 'all of it');
+  ok(JSON.stringify(G.kitOf(o).bag) === JSON.stringify(JSON.parse(was).bag) && o.who === 'nibble' && g.n === gems, 'same friend, bag and gems');
+  o.who = 'peek'; G.bagOut(o, 'hammer'); ok(G.bagAdd(o, 'piggy'), 'packing something you never bought'); o.ch = [2, 0, 0]; const packed = o.bag.join();
+  G.unlockAll(o, 0); G.unlockAll(o, 0); ok(JSON.stringify(G.kitOf(o)) === was && !o.fr.peek && !o.it.piggy, 'off: only what you bought'); ok(o.ch[0] === 2, 'a step cleared meanwhile counts');
+  G.unlockAll(o, 1); ok(o.who === 'peek' && o.bag.join() === packed, 'on again: packed as you left it');
+  const n = G.newOwn(); G.unlockAll(n, 0); ok(JSON.stringify(n) === JSON.stringify(G.newOwn()), 'off from the start changes nothing'); }
+
 // ---- the friends
 G = board(kit('nibble'), [[1, 2], [3, 4]]); ok(G.useFriend(0), 'Nibble eats'); is(G, 0, [1], 'Nibble'); ok(!G.friendLeft() && !G.useFriend(1), 'once a level');
 G.S.mk = 999; G.levelUps([]); ok(G.friendLeft() === 1, 'back at the next level');

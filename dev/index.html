@@ -2238,6 +2238,14 @@ const LVPRICE=[0,60,120], SLOTPRICE=[0,50,100,150,200], BAGPRICE={hammer:10,up:1
 const BAGCHARM={piggy:40,chain:40,insure:40,frost:40,tray:40};
 // tr = tray upgrades you have (levels), ch = the highest Challenge step cleared in each act, end = the campaign has been cleared, deep = the most Endless chapters
 const newOwn=()=>({fr:{sly:1},who:'sly',lv:1,it:{},slots:1,bag:[],acts:1,tr:{},ch:[0,0,0],end:0,deep:0});
+// everything there is, for trying things out. unlockAll(o,1) puts what you bought aside in o.mine, (o,0) gives it back; what you pack meanwhile waits in o.all.
+// How far you've come (acts, steps, Endless) is in neither, so it goes on counting
+const allOwn=()=>{const all=l=>Object.fromEntries(Object.keys(l).map(k=>[k,1]));
+  return {fr:all(FRIENDS),lv:LVPRICE.length,it:all({...BAGPRICE,...BAGCHARM}),slots:SLOTPRICE.length,tr:Object.fromEntries(Object.keys(TRUP).map(k=>[k,TRUP[k].length]))}};
+function unlockAll(o,on){
+  if(on){if(!o.mine){const {fr,who,lv,it,slots,bag,tr}=o;o.mine={fr,who,lv,it,slots,bag,tr};Object.assign(o,o.all||{who,bag:bag.slice()});delete o.all}
+    Object.assign(o,allOwn())} // each time, so what's added to the game later is in it too
+  else if(o.mine){o.all={who:o.who,bag:o.bag};Object.assign(o,o.mine);delete o.mine}}
 const kitOf=o=>({fr:o.who,uses:o.lv,bag:o.bag.slice(),tr:{...o.tr}});
 function buyTray(o,g,k){const l=o.tr[k]||0;if(!TRUP[k]||l>=TRUP[k].length||!spend(g,TRUP[k][l][0]))return false;o.tr={...o.tr,[k]:l+1};return true}
 function spend(g,n){if(!(g.n>=n))return false;g.n-=n;return true}
@@ -2841,13 +2849,14 @@ if(DEV&&!BUILD){try{GM=JSON.parse(localStorage.getItem(PFX+'gems'))}catch(e){}
     GM=gemStart(p);keepGems()}}
 // ---- The Workshop (dev, Dec 28 2026): what you own, saved in its own key like the gems (o in the rules: newOwn()). WS = the Dev tools switch. It opens
 // once you're past a first boss (OWN.open); until then Sly comes along, once a level
-let OWN=null, WS=1, OPENALL=0; // OPENALL = Dev tools → Open all: every act, step, shelf and Endless, without touching what you've earned
+let OWN=null, WS=1, OPENALL=0; // OPENALL = Dev tools → Unlock all: everything in the Workshop, every act, step and Endless, without touching what you've earned (unlockAll() in the rules)
 const applyKit=()=>setKit(WS&&OWN?kitOf(OWN):null), keepOwn=()=>{try{localStorage.setItem(PFX+'own',JSON.stringify(OWN))}catch(e){}applyKit()};
 const wsOpen=()=>!!(WS&&(OWN?.open||OPENALL)&&GM);
 const actsNow=()=>OPENALL?ACTAT.length:OWN.acts, stepsTo=a=>OPENALL?CHSTEPS.length:Math.min(CHSTEPS.length,(OWN.ch[a]||0)+1), endOpen=()=>!!(OPENALL||OWN.end), traysOpen=()=>actsNow()>1;
 if(DEV&&!BUILD){let o=null, p=null;try{WS=localStorage.getItem(PFX+'workshop')==='off'?0:1;o=JSON.parse(localStorage.getItem(PFX+'own'));p=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   OWN={...newOwn(),...o};const l=p?.cp===1&&p.level||0;
   try{OPENALL=+(localStorage.getItem(PFX+'openall')==='1')}catch(e){}
+  unlockAll(OWN,OPENALL);
   if(l>CHAPS.length*CHL||p?.cp===1&&p.won)OWN.end=1;
   if(l>CHL||Object.keys(ST.beat).length||Object.keys(GM.first).length)OWN.open=1;
   OWN.acts=Math.max(OWN.acts,actsOpen(l));keepOwn()}
@@ -4157,7 +4166,7 @@ function drawMenu(){
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and gold. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('chaps',ico('map'),'Chapters')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('all'),'Open all',OPENALL?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')
+      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('all'),'Unlock all',OPENALL?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')
         +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +mrow('sheet',ico('lucky'),'Illustrations')+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,oneLife()?'New run':'Start over'):'')
@@ -4199,7 +4208,7 @@ $('menu2').onclick=e=>{
   if(a==='gsleep'){GLYSLEEP=GLYSLEEP?0:1;try{localStorage.setItem(PFX+'gsleep',GLYSLEEP)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='glyphs'){GLYPHS=(GLYPHS+1)%3;try{localStorage.setItem(PFX+'glyphs',GLYPHS)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='ws'){WS=WS?0:1;try{localStorage.setItem(PFX+'workshop',WS?'on':'off')}catch(e){}applyKit();if(armed==='fr'){armed=null;armA=-1}render();if(titleOn())drawHome();return drawMenu()}
-  if(a==='openall'){OPENALL=OPENALL?0:1;try{localStorage.setItem(PFX+'openall',OPENALL)}catch(e){}render();if(titleOn())drawHome();return drawMenu()}
+  if(a==='openall'){OPENALL=OPENALL?0:1;try{localStorage.setItem(PFX+'openall',OPENALL)}catch(e){}unlockAll(OWN,OPENALL);keepOwn();if(armed==='fr'){armed=null;armA=-1}render();if(titleOn())drawHome();return drawMenu()}
   if(a==='newp'){setNew(!NEWP);try{localStorage.setItem(PFX+'newp',NEWP?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
@@ -5028,7 +5037,7 @@ function wsCard(){
   const l=[...Object.entries(FRIENDS).filter(([k])=>!OWN.fr[k]).map(([,f])=>[f[3],f[0],1]),...Object.keys(BAGPRICE).filter(k=>!OWN.it[k]).map(k=>[BAGPRICE[k],ITEMS[k][0]]),
     ...Object.keys(BAGCHARM).filter(k=>!OWN.it[k]).map(k=>[BAGCHARM[k],CHARMS[k][0]]),...(traysOpen()?Object.entries(TRUP).filter(([k,t])=>(OWN.tr[k]||0)<t.length).map(([k,t])=>[t[OWN.tr[k]||0][0],'a tray upgrade']):[]),
     ...(OWN.slots<5?[[SLOTPRICE[OWN.slots],'a bigger bag']]:[]),...(OWN.lv<3?[[LVPRICE[OWN.lv],'friends that work more often']]:[])].filter(x=>x[0]<=GM.n).sort((a,b)=>(a[2]||0)-(b[2]||0)||b[0]-a[0]);
-  return `<article class="fd wsc" data-fd="ws"><div class="shelf">${Object.keys(FRIENDS).map(k=>`<span class="${OWN.fr[k]?'':'off'}">${ico(k)}</span>`).join('')}</div><div class="ft"><h2>Workshop</h2><p>${l.length?`You have enough gems for ${l.at(-1)[1]}.`:'Friends, and a bag of items.'}</p><button class="go">Open</button></div></article>`}
+  return `<article class="fd wsc" data-fd="ws"><div class="shelf">${Object.keys(FRIENDS).map(k=>`<span class="${OWN.fr[k]?'':'off'}">${ico(k)}</span>`).join('')}</div><div class="ft"><h2>Workshop</h2><p>${OPENALL?'Everything is unlocked.':l.length?`You have enough gems for ${l.at(-1)[1]}.`:'Friends, and a bag of items.'}</p><button class="go">Open</button></div></article>`}
 function chalCard(){
   if(!wsOpen())return '';
   const p=going('chal'), n=OWN.ch.reduce((a,b)=>a+b,0);
