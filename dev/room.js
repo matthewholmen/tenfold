@@ -169,14 +169,16 @@ let su=0; // how far up the spikes of the tray being drawn are
 function spikeTile(h,e,x,y,z){const u=su,c=IRON,m=e?.47:ES,b=e?.05:.075;
   if(u>.02){g.save();g.globalAlpha*=u;floorPlane(x,y,z,f=>{f.rect(-m,-m,m*2,m*2,'#e0323c',1.8);f.rect(-m+b,-m+b,(m-b)*2,(m-b)*2,c[1],1.4)});g.restore()}
   if(!h.b&&h.next===undefined)for(const n of SIDES)if(n[0]*d[0]+n[1]*d[1]>.001)floorPlane(x,y,z,f=>{for(let k=0;k<h.lv;k++){const a=(k-(h.lv-1)/2)*.13;f.dot(n[0]*.535+n[1]*a,n[1]*.535+n[0]*a,.028,temple?'#ffb02e':'#f4efe3',.8)}})} // merges left to break it
-// A tray you can't use now sinks (pit()), but one whose spikes are up shoots them taller instead and stays where it is (Matt, Dec 28 2026: each obstacle
-// should say no in its own way; this is the first). It runs round the pile and overshoots a little. grows(i) = how much it does so, 0–1; the ones in front of
-// the pile stay short, or they'd cover its numbers. Its shade is light, so the spikes stay red
+// A tray you can't use now sinks (pit()), but one whose spikes are up shoots them taller instead and stays where it is, while its coins sink into a hole inside the ring (Matt, Dec 28 2026: each obstacle
+// should say no in its own way; this is the first). It runs round the pile and overshoots a little. grows(i) = how much it does so, 0–1; in front of the pile
+// only the middle one stays short: the numbers show through that gap. At the back all are tall; the middle one is lower if a pile stands right behind it. Its shade is light, so the spikes stay red
 const BRISTLEMS=300,grows=i=>{const h=VW.hz[i];return spk(h)&&!(VW.ice[i]>0)?gt[i]??(h.n?1:0):0},over=v=>v<=0?0:v>=1?1:1+2.7*(v-1)**3+1.7*(v-1)**2;
-const taller=(i,k,dx,front,n)=>{if(i<0||!sink[i])return 0;const w=Math.abs(dx)/S1,free=front&&n?Math.max(0,Math.min(1,(w-.34)/.1)):1;return over(sink[i]*1.6-.6*k/15)*grows(i)*free*(.5+.5*Math.min(1,w/.643))};
+// hides(i) = 0–1: a pile stands straight behind tray i as you look now
+const hides=i=>{const [x,y]=pos(i);return Math.max(0,...ALL.map(j=>{if(!VW.open[j]||!VW.slots[j]?.length)return 0;const [a,b]=pos(j),u=a-x,v=b-y,f=u*d[0]+v*d[1];return f<-.8&&f>-2?Math.max(0,Math.min(1,(.4-Math.abs(u*r[0]+v*r[1]))/.25)):0}))};
+const taller=(i,k,dx,front,n)=>{if(i<0||!sink[i])return 0;const w=Math.abs(dx)/S1,gap=Math.max(0,Math.min(1,(w-.05)/.08)),free=front?n?gap:1:1-(1-gap)*hides(i),lo=front?.7:1;return over(sink[i]*1.6-.6*k/15)*grows(i)*free*(lo+(1-lo)*Math.min(1,w/.643))};
 function spikes(i,h,x,y,z){
   const u=gt[i]??(h.n?1:0),c=[[-1,-1],[1,-1],[1,1],[-1,1]],e0=i<0?'':VW.ench[i],m=e0?.4:.455,[mx,my]=P(x,y,z),l=[];if(e0==='magnet')z-=ebOf(e0);
-  c.forEach(([a,b],k)=>{const [e,f]=c[(k+1)%4];for(let j=0;j<4;j++){const X=x+m*(a+(e-a)*j/4),Y=y+m*(b+(f-b)*j/4);l.push([X,Y,()=>{const [A,B]=P(X,Y,z),up=taller(i,k*4+j,A-mx,B>my,i>=0&&sits(i)),q=S1*(.062+.018*up),H=S1*(.02+.2*u*(B>my?1-.55*Math.max(0,1-Math.abs(A-mx)/(S1*.2)):1)+.42*up);
+  c.forEach(([a,b],k)=>{const [e,f]=c[(k+1)%4];for(let j=0;j<4;j++){const X=x+m*(a+(e-a)*j/4),Y=y+m*(b+(f-b)*j/4);l.push([X,Y,()=>{const [A,B]=P(X,Y,z),up=taller(i,k*4+j,A-mx,B>my,i>=0&&sits(i)),q=S1*(.062+.018*up),H=S1*(.02+.2*u*(B>my?1-.55*Math.max(0,1-Math.abs(A-mx)/(S1*.2))*(1+(i<0?0:press(i))):1)+.75*up);
     shape(()=>g.ellipse(A,B,q*1.25,q*.75,0,0,7),'#1a0c14',1);if(u<.08)return;
     shape(()=>{g.moveTo(A-q,B);g.lineTo(A,B-H);g.lineTo(A+q,B);g.quadraticCurveTo(A,B+q*.6,A-q,B);g.closePath()},mix('#d8303a','#f0303c',Math.min(1,up)),1.4);
     shape(()=>{g.moveTo(A-q*.15,B);g.lineTo(A,B-H);g.lineTo(A+q,B);g.closePath()},'#ff8a72',0)}])}});
@@ -746,13 +748,20 @@ function behind(x,y,z0,z1,u,q){const l=turnsOf(ang-Math.PI/2,ang+Math.PI/2),b=tu
 const edge=i=>{const c=VW.marks?.[i]?.c;if(c)floorPlane(...pos(i),0,f=>f.rect(-.52,-.52,1.04,1.04,0,3.5,c))};
 // A tray you can't use now sinks into the floor and goes into the shade (Matt, Dec 27 2026: empty ones used to turn black at once, the others only dipped).
 // sink[i] = 0–1, DIP = how deep; sag() = how far its coins are from where zOf() says: sunk, or still rising or falling because what's under them changed (ft)
-const DIP=.27,SHADE=.36,SINKMS=210,ease3=u=>u*u*(3-2*u),footOf=i=>ebOf(VW.ench[i])+(VW.hz[i]?hbOf(VW.hz[i])+lift0(VW.hz[i],VW.slots[i].length):0),step=i=>ft[i]==null||ooze[i]!=null?0:ft[i]-footOf(i),dip=i=>ease3(sink[i])*(1-grows(i)),sag=i=>step(i)-dip(i)*DIP; // dip = how far down it is, 0–1
+const DIP=.27,SHADE=.36,SINKMS=210,ease3=u=>u*u*(3-2*u),footOf=i=>ebOf(VW.ench[i])+(VW.hz[i]?hbOf(VW.hz[i])+lift0(VW.hz[i],VW.slots[i].length):0),step=i=>ft[i]==null||ooze[i]!=null?0:ft[i]-footOf(i),dip=i=>ease3(sink[i])*(1-grows(i)),press=i=>.66*ease3(sink[i])*grows(i),sag=i=>step(i)-(dip(i)+press(i))*DIP; // 0–1: dip = how far down the tray is, press = only its coins, between the spikes (any deeper and the hole's edge cuts the bottom number)
 const sits=i=>VW.slots[i].length>fly.filter(f=>f.b===i).length; // coins lie on it, not just on their way
 // the hole it sinks into: its own piece of floor at the bottom, the two walls you can see, m = half its width
 function pit(i,x,y,m,h){const u=Math.min(1,h/DIP),F=floorOf(),at=(a,b,z)=>P(x+a*m,y+b*m,z),rim=()=>{g.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](...at(a,b,0)));g.closePath()};
   g.save();rim();g.clip();floorPlane(x,y,-h,f=>A.tile(i,f,false));rim();g.fillStyle=`rgba(14,6,24,${.42*u})`;g.fill();
   for(const n of SIDES){if(n[0]*d[0]+n[1]*d[1]>=-.001)continue;const t=[-n[1],n[0]],c=(s,z)=>at(n[0]+t[0]*s,n[1]+t[1]*s,z),lit=Math.max(0,Math.min(1,((-n[0]*r[0]-n[1]*r[1])/.7071+1)/2));poly([c(-1,0),c(1,0),c(1,-h),c(-1,-h)],mix(three(F[2])[2],'#140a1e',.62-.3*lit),1.3)}
   g.restore();rim();ink(1.3)}
+// the hole only the coins sink into, z = the level of the tray round it; wellCut = what's drawn next is cut off at its front edge
+function well(x,y,z,h){const m=.4,u=Math.min(1,h/DIP),at=(a,b,q)=>P(x+a*m,y+b*m,q),co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>at(a,b,z)),rim=()=>{g.beginPath();co.forEach((p,k)=>g[k?'lineTo':'moveTo'](...p));g.closePath()};
+  g.save();rim();g.clip();rim();g.fillStyle=`rgba(10,4,16,${u})`;g.fill();
+  for(const n of SIDES){if(n[0]*d[0]+n[1]*d[1]>=-.001)continue;const t=[-n[1],n[0]],c=(s,q)=>at(n[0]+t[0]*s,n[1]+t[1]*s,q);poly([c(-1,z),c(1,z),c(1,z-h),c(-1,z-h)],IRON[1],1.3)}
+  g.restore();rim();ink(1.3)}
+function wellCut(x,y,z){const co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(x+a*.4,y+b*.4,z)),l=co.sort((a,b)=>a[0]-b[0]),L=l[0],Q=l[3],mid=l[1][1]>l[2][1]?l[1]:l[2],w=S1*.2;
+  g.beginPath();g.moveTo(L[0]-w,L[1]-S1*4);g.lineTo(L[0]-w,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Q);g.lineTo(Q[0]+w,Q[1]);g.lineTo(Q[0]+w,L[1]-S1*4);g.closePath();g.clip()}
 // a sunk tray is drawn apart first, so the shade falls on it, its coins and its obstacle alike and on nothing round it
 let shadeC=null;
 function pile(i,now){ac=working(i,now);try{pile0(i,now)}finally{ac=null}}
@@ -778,10 +787,10 @@ function pile1(i,now){
   if(h?.t==='low')A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   if(brim&&!tiled)full(x,y,down+.01,.505,brim);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
-  gu=h?.t==='gate'?gt[i]??null:null;hush=hs[i]??(loud(h)?0:1);const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;hush=0;if(tar?.[i]?.p&&h?.t!=='sticky'&&oz==null)BL.top(x,y,down,Math.min(1,tar[i].a));if(brim&&tiled)full(x,y,down+EB+.01,ES-.02,brim); // a special tray fills its tile: the light runs round its top
-  if(worn()){if(h&&!spk(h)&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=hbOf(h)?.46:ES-.02;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=(oz!=null?pool(x,y,zs,oz):zs)+Math.max(0,dz),parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
+  gu=h?.t==='gate'?gt[i]??null:null;hush=hs[i]??(loud(h)?0:1);const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;hush=0;const inn=press(i)*DIP;if(tar?.[i]?.p&&h?.t!=='sticky'&&oz==null)BL.top(x,y,down,Math.min(1,tar[i].a));if(brim&&tiled)full(x,y,down+EB+.01,ES-.02,brim); // a special tray fills its tile: the light runs round its top
+  if(worn()){if(h&&!spk(h)&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=hbOf(h)?.46:ES-.02;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=(oz!=null?pool(x,y,zs,oz):zs)+Math.max(0,dz)-inn,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
-  parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());
+  if(inn>.004)well(x,y,zs,inn);g.save();parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());if(inn>.004)wellCut(x,y,zs);
   let slide=0;if(feed[i]){const t=Math.max(0,(now-feed[i].t)/(feed[i].ms||320));if(t<1)slide=feed[i].k*T*hk*(1-t)**2;else delete feed[i]}
   const raw=j=>c[j];
   const z=j=>z0+j*T*hk*sq-slide+(j>=c.length-up?lifts[i]*.32:0)+hop*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
@@ -794,7 +803,7 @@ function pile1(i,now){
   if(sq===1&&hk>.85)for(let j=0;j<show;j++)if(j===show-1||!same(raw(j+1),raw(j)))extras(c[j],x,y,z(j));
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
   if(h?.t==='decay'&&h.d&&n){const H=n*T*hk;for(let k=0;k<4;k++){const t=k*Math.PI/2;if(k%2>=h.d||seen1(t)<.15)continue;g.beginPath();for(const [u,v] of [[0,1],[.13,.7],[-.1,.45],[.08,.15]])g.lineTo(...rimAt(x,y,t+u,1,z0+H*v));ink(2.6)}}
-  parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
+  g.restore();parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
   if(h?.next)bolts(i,h,x,y,down+ebOf(s.ench[i]),now);
   if(s.ice[i]>0)A.iceBlock(x,y,down,Math.max(.8,zIn(i,n)+n*T*hk+.1)+down,s.ice[i]);
   g.restore();

@@ -18,6 +18,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are three empty trays enough to get going again, or too much?
 - [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
 - [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
+- [ ] **Bottom toolbar**, parked (Matt, Dec 28: interesting, not now). Three ideas in `sketches/toolbar.html`. *Claude:* tabs on the home screen only (Play, Map, Guide), none during a level; one bar with hammer, Deal and items would suit the casual game.
 - [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?

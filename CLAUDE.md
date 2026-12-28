@@ -84,7 +84,7 @@ Plain words for someone who has never played a game like this: short sentences, 
 ## What Matt has settled
 - **Clean**: few words, focus on the board, sheets that fit the screen (320 × 568) without scrolling. New sheets follow the shop: pictures in a grid, one panel of words.
 - **Trays are their own sign**: shape shows the rule. No badges, no printed names, no extra marks. Black = obstacle, colour = help, red = needs you now, yellow = this one.
-- A tray you can't use sinks into a pit and goes into the shade, coins and all, with no other mark on it. **Spikes that are up are the exception** (Matt, Dec 28, a first try): the tray stays level and the spikes shoot up taller (`grows()`, `taller()`), short in front of the pile's numbers. If he likes it, every obstacle gets its own.
+- A tray you can't use sinks into a pit and goes into the shade, coins and all, with no other mark on it. **Spikes that are up are the exception** (Matt, Dec 28, a first try): the tray stays level, only its coins sink into a hole (`press()`, `well()`) and the spikes shoot up tall round them (`grows()`, `taller()`), in front too, except the middle one: the numbers show through that gap. If he likes it, every obstacle gets its own.
 - Selecting lifts only the picked coins. No outlines.
 - **Nothing jumps**: what appears, goes or changes height does so over a few frames. An item's act leaves the ordinary piles in place as its coins land (`v.slots` in `ACTS`), so the end of the act can't be seen.
 - Animations act out the rule and never block play (`hold()`, `hurry()`). Honour reduced motion.
