@@ -308,7 +308,7 @@ function cap(x,y,z1,q,K){const pt=(a,m,z)=>P(x+Math.cos(a)*q*m,y+Math.sin(a)*q*m
     poly([pt(a,.97,z1),pt(b,.97,z1),pt(b,.72,z1),pt(a,.72,z1)],l>0?mix(K[0],K[3],Math.min(1,l*1.1)):mix(K[0],K[1],Math.min(1,-l*1.5)),0)}
   shape(()=>{OCT.forEach((a,i)=>{const p=pt(a,.72,z1);i?g.lineTo(...p):g.moveTo(...p)});g.closePath()},K[0],.7)}
 const big=(t,X,Y,s,sy=1)=>{g.save();g.translate(X,Y);g.scale(1,sy);g.font=`700 ${s}px Skranji,"DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=Math.max(2.4,s*.2);g.strokeText(t,0,0);g.fillStyle='#fff';g.fillText(t,0,0);g.restore()};
-const gemOf=v=>typeof v==='object'?v.k==='key'?KEYK:(v.k==='hid'?['#8f86a3','#675d7d','#3f3654','#c9c0dc']:v.k==='mimic'?MIMK:GEMS[7]):GEMS[(v-1)%GEMS.length];
+const gemOf=v=>typeof v==='object'?v.k==='key'?KEYK:(v.k==='hid'?boss()&&ST.hid||['#8f86a3','#675d7d','#3f3654','#c9c0dc']:v.k==='mimic'?MIMK:GEMS[7]):GEMS[(v-1)%GEMS.length];
 const eyes=(X,Y,w,q,c)=>{for(const s of [-1,1]){glow(X+s*w,Y,q*4,c==='#ffd34a'?'255,200,60':c==='#ff3b2f'?'255,60,40':'70,240,255',.5);shape(()=>g.ellipse(X+s*w,Y,q,q*.75,s*.25,0,7),c,1)}};
 
 const KEYK=['#54473d','#36302b','#1a1613','#a08a5c'];
@@ -386,7 +386,8 @@ const BL=(()=>{
   const plain=k=>{const G=floorOf(),s=temple?SG:-1;F(k,0,f=>{
     if(s===5){const a=pt(k,0,h),b=pt(k,0,0),G2=g.createLinearGradient(0,a[1],0,b[1]);G2.addColorStop(0,c(G[1],G[2]));G2.addColorStop(1,'rgba(20,14,50,0)');f.path(whole,G2,0);f.line(0,h,w,h,1.4);return} // the Other Side: it fades into nothing
     f.rect(0,0,w,h,c(G[1],G[2]),0);
-    if(s===0)thin(f,[[0,.44,w,.44],[0,.88,w,.88],[.7,0,.7,.44],[.34,.44,.34,.88],[.78,.88,.78,h]]);
+    if(s>6&&ST.side)ST.side(f,w,h,k,c,X0*3+Y0*7);
+    else if(s===0)thin(f,[[0,.44,w,.44],[0,.88,w,.88],[.7,0,.7,.44],[.34,.44,.34,.88],[.78,.88,.78,h]]);
     else if(s===1)thin(f,[[0,.2,w,.2],[0,h-.2,w,h-.2]]);
     else if(s===2)thin(f,[[0,.5,.4,.7],[.4,.7,.75,.42],[.75,.42,w,.6],[.4,.7,.5,h]]);
     else if(s===3)thin(f,[[.08,.08,w-.08,.08],[.08,h-.08,w-.08,h-.08],[.08,.08,.08,h-.08],[w-.08,.08,w-.08,h-.08]]);
@@ -434,7 +435,8 @@ const BL=(()=>{
   const FENCE=.5,TOPS=[-.285,-.095,.095,.285];
   // white, the one color no coin (5 is purple) and no room has. [lit, shaded] for two planks by turns, then the top edge and the back
   const PLANK=[['#f1e2cf','#b9a9c0'],['#fff6e6','#cdbfd0']], PLANKTOP='#ffffff', PLANKBACK='#8d7b98';
-  const pickets=(k,M,e)=>{e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>f.rect(0,0,w,h,'rgba(20,10,32,.55)',0));for(const y of [.3,.84])raise(k,bx(.02,y,w-.04,.13),.03,c('#2c203c','#1d1429'),c('#5d4a78','#43335a'),1.5);
+  const pickets=(k,M,e)=>{if(boss()&&ST.wallSide){e?(M.dark||M.plate||M.side).call(M,k):M.side(k);ST.wallSide({k,w,h,c,raise,F,bx});return}
+    e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>f.rect(0,0,w,h,'rgba(20,10,32,.55)',0));for(const y of [.3,.84])raise(k,bx(.02,y,w-.04,.13),.03,c('#2c203c','#1d1429'),c('#5d4a78','#43335a'),1.5);
     for(let j=0;j<3;j++){const x=.2+j*.37;raise(k,pg([[x-.135,.08],[x+.135,.08],[x+.135,1.02],[x,1.2],[x-.135,1.02]]),.09,c('#4a3866','#33254a'),c(...PLANK[j%2]),1.9);F(k,-.09,f=>{for(const y of [.365,.905])f.dot(x,y,.022,'#241833',0)})}};
   const oct=(x,y,q)=>()=>{for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;g[j?'lineTo':'moveTo'](x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()};
   const bare=(k,M,e)=>e?(M.plate||M.side).call(M,k):M.side(k); // what an obstacle with a picture of its own goes over
@@ -451,7 +453,7 @@ const BL=(()=>{
       clip(k,A,()=>F(k,.05,f=>{for(const y of [.52,.88])f.rect(m-.6,y,1.2,.05,'#2a1d38',1);for(const x of [-.2,0,.2]){f.rect(m+x-.028,.32,.056,1.1,'#3a2a4c',1);f.path(pg([[m+x-.06,.34],[m+x,.18],[m+x+.06,.34]]),TIP,1)}}));
       F(k,0,f=>{f.path(A,0,3.6);f.path(A,0,2,on?'#ff3b3b':'#8a6f9c')})},
     sticky(k,M,h0,e){bare(k,M,e);const L=DRIPS[k%2],K=HON(),s=()=>{g.moveTo(0,h);L.forEach(([a,b,y],j)=>{const q=(b-a)/2;g.lineTo(a,y+q);if(j%2===k%2^1||j===L.length-1&&y<.9)g.arc(a+q,y+q,q,Math.PI,Math.PI*2);else g.quadraticCurveTo(a+q,y+q*2.4,b,y+q)});g.lineTo(w,h);g.closePath()};
-      clip(k,whole,()=>{raise(k,s,.03,c(K[2],mix2(K[2])),c(K[0],K[1]),1.5);F(k,-.03,f=>{if(!bees())f.path(s,0,1.1,'#7f6a9c');for(const [a,b,y] of L)if(y<.85)f.path(()=>g.ellipse(a+(b-a)*.32,y+(b-a)*.62,.028,.07,0,0,7),HL(),0);f.dot(.3,1.18,.03,HL(),0);f.dot(.86,1.2,.022,HL(),0)})})},
+      clip(k,whole,()=>{raise(k,s,.03,c(K[2],mix2(K[2])),c(K[0],K[1]),1.5);F(k,-.03,f=>{if(!bees())f.path(s,0,1.1,GLINT());for(const [a,b,y] of L)if(y<.85)f.path(()=>g.ellipse(a+(b-a)*.32,y+(b-a)*.62,.028,.07,0,0,7),HL(),0);f.dot(.3,1.18,.03,HL(),0);f.dot(.86,1.2,.022,HL(),0)})})},
     // two jaws that leave little room
     // each is one solid piece round the corner of the block; where another tray is next to it, it stops at the edge
     // a belt pulled tight round the block, a buckle on every side; above and below it the tray keeps its whole picture
@@ -490,7 +492,7 @@ const BL=(()=>{
     side(x,y,e,ob,ks=[0,1,2,3]){X0=x;Y0=y;KS=ks;lines(()=>{for(const k of ks){if(!seen(k))continue;const n=SIDES[k];LT=Math.max(0,Math.min(1,((n[0]*r[0]+n[1]*r[1])/.7071+1)/2));const M=matOf(e);
       if(ob&&!spk(ob)&&!ob.trap&&ob.t!=='plinth')(OB[ob.t]||OB.other)(k,M,ob,e);else M.side(k);if((e||ob||SG!==5)&&OB[ob?.t]!==OB.narrow)F(k,0,f=>f.rect(0,0,w,h,0,1.9))}})},
     // the slime on top: o = how far it has spread (the Beekeeper's honey comes and goes)
-    top(x,y,z,o=1){if(o<=0)return;const K=HON(),q=.35+.65*Math.sqrt(o);floorPlane(x,y,z,f=>{f.path(()=>{const n=16;for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,b=a-Math.PI/n,R1=v=>Math.min(E/Math.max(Math.abs(Math.cos(v)),Math.abs(Math.sin(v))),.68)*q,p=R1(a),s=R1(b);if(!j)g.moveTo(p*Math.cos(a),p*Math.sin(a));else g.quadraticCurveTo(s*Math.cos(b),s*Math.sin(b),p*Math.cos(a),p*Math.sin(a))}g.closePath()},K[0],1.6,bees()?undefined:'#7f6a9c');f.dot(0,0,.47*q,K[1],1);if(o===1)for(const [a,b,s] of [[.47,-.4,.045],[-.42,.45,.05],[.48,.3,.03],[-.47,-.1,.03]])f.dot(a,b,s,HL(),1)})},
+    top(x,y,z,o=1){if(o<=0)return;const K=HON(),q=.35+.65*Math.sqrt(o);floorPlane(x,y,z,f=>{f.path(()=>{const n=16;for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,b=a-Math.PI/n,R1=v=>Math.min(E/Math.max(Math.abs(Math.cos(v)),Math.abs(Math.sin(v))),.68)*q,p=R1(a),s=R1(b);if(!j)g.moveTo(p*Math.cos(a),p*Math.sin(a));else g.quadraticCurveTo(s*Math.cos(b),s*Math.sin(b),p*Math.cos(a),p*Math.sin(a))}g.closePath()},K[0],1.6,bees()?undefined:GLINT());f.dot(0,0,.47*q,K[1],1);if(o===1)for(const [a,b,s] of [[.47,-.4,.045],[-.42,.45,.05],[.48,.3,.03],[-.47,-.1,.03]])f.dot(a,b,s,HL(),1)})},
     // a tray that has sunk: its side goes into the shade with it
     shade(x,y,u,ks){X0=x;Y0=y;for(const k of ks)if(seen(k))poly([pt(k,0,0),pt(k,w,0),pt(k,w,h),pt(k,0,h)],`rgba(14,6,24,${SHADE*u})`,0)},
     // is the point X, Y on the side of the block at x, y? The top sliver still belongs to the tray
@@ -499,7 +501,8 @@ const BL=(()=>{
     mark(x,y,u,z=0){X0=x;Y0=y;g.save();g.globalAlpha=u;g.translate(0,-z*S1*KZ);for(const k of edgeSides(x,y))if(seen(k))F(k,0,f=>f.rect(.02,.02,w-.04,h-.04,0,3.4,'#ffc93c'));g.restore()},
     // one of a tray's two fences, standing well inside the tray, so you see whose fence it is on the middle tray too (Matt, Dec 28 2026).
     // x, y = the middle of the tray, s = which of the two, along = it runs along x. l = other planks: [place, how far up 0–1]; ends = the rail runs on past the first and the last (fenceRun)
-    fence(x,y,s,along,z,l=TOPS.map(q=>[q,1]),ends=[0,0]){const o=s*.47,hw=.077,to=Math.sign(along?d[1]:d[0])*.03,at=(q,b,v)=>along?P(x+q,y+o+b,v):P(x+o+b,y+q,v),up=l.map(([q,u])=>[q,u,q-hw,q+hw]).filter(p=>p[1]>.04);
+    fence(x,y,s,along,z,l=TOPS.map(q=>[q,1]),ends=[0,0]){if(boss()&&ST.wallTop){ST.wallTop(x,y,s,along,z,l,ends);return}
+      const o=s*.47,hw=.077,to=Math.sign(along?d[1]:d[0])*.03,at=(q,b,v)=>along?P(x+q,y+o+b,v):P(x+o+b,y+q,v),up=l.map(([q,u])=>[q,u,q-hw,q+hw]).filter(p=>p[1]>.04);
       const bar=(p,q,u)=>{const z0=z+.2*u,z1=z+.3*u,b=-to;poly([at(p,b,z1),at(q,b,z1),at(q,b-to*.6,z1),at(p,b-to*.6,z1)],PLANKTOP,1);poly([at(p,b,z0),at(q,b,z0),at(q,b,z1),at(p,b,z1)],PLANK[0][1],1.1)};
       up.forEach(([q,u],k)=>{const n=up[k+1];if(n&&n[0]-q<.2)bar(q,n[0],Math.min(u,n[1]))});if(up.length){const f=up[0],e=up[up.length-1];if(ends[0])bar(f[0]-.095,f[0],f[1]);if(ends[1])bar(e[0],e[0]+.095,e[1])}
       for(const [q,u] of up.sort((p,q)=>(p[0]-q[0])*(along?d[0]:d[1]))){const H=FENCE*u,c=Math.min(.09,H*.4),face=b=>[at(q-hw,b,z),at(q+hw,b,z),at(q+hw,b,z+H-c),at(q,b,z+H),at(q-hw,b,z+H-c)],A1=face(to),B1=face(-to);
@@ -689,8 +692,8 @@ function choose(i,now){const [x,y]=pos(i),e=VW.pick,u=still.matches?.5:.5+.5*Mat
 // ---- the Beekeeper's room: amber honey, a hive in the far corner, and a bee over every honey tray. A deal sends each bee one tray on:
 // it sucks the honey up (DRAIN), flies over with it (FLY) and lets it run into the next tray (FILL)
 const DRAIN=420,FLY=640,FILL=460,RUN=380; // RUN: then it runs down the pile
-const GOO=['#3f3058','#231833','#140c1f'],AMBER=['#ffd45c','#f7a81f','#b8690c','#e08f16'];
-const bees=()=>VW.boss==='bees'&&VW.door==null, HL=()=>bees()?'#fff3bf':'#d9c8f0';
+const GOO0=['#3f3058','#231833','#140c1f'],GOO=()=>bees()?AMBER:temple&&ST?.goo||GOO0,GLINT=()=>temple&&SG>6&&ST.goo?.[4]||'#7f6a9c',AMBER=['#ffd45c','#f7a81f','#b8690c','#e08f16'];
+const bees=()=>VW.boss==='bees'&&VW.door==null, HL=()=>bees()?'#fff3bf':temple&&SG>6&&ST.goo?.[3]||'#d9c8f0';
 let runs={}, ooze={}; // how full of honey a tray is, 0 to 1, only while it runs in or out
 let hum=[]; // each bee: the tray it's on, the one it came from, and when it left
 function swarm(now){ // match the bees to the honey trays: whoever is nearest goes
@@ -748,7 +751,7 @@ function slime(x,y,z0,z1,i,run=1,c=1,al=1,q=1){const K=temple?TC.honey:C.honey,h
     l.forEach(({x:X1,w,l:len},k)=>{const y1=edge(X1)+lip,b=y1+Math.max(0,len),R1=Math.min(E[0],X1+w*1.5,k?(l[k-1].x+X1)/2:1e9),L1=Math.max(L[0],X1-w*1.5,k<l.length-1?(l[k+1].x+X1)/2:-1e9);g.lineTo(R1,edge(R1)+lip);
       g.bezierCurveTo(X1+w*.7,y1+lip*.3,X1+w*.6,y1+len*.3,X1+w*.62,b-w*.4);g.bezierCurveTo(X1+w*1.15,b+w*.9,X1-w*1.15,b+w*.9,X1-w*.62,b-w*.4);g.bezierCurveTo(X1-w*.6,y1+len*.3,X1-w*.7,y1+lip*.3,L1,edge(L1)+lip)});
     g.lineTo(L[0],L[1]+lip);g.closePath()},K[1],1.4);
-  for(const {x:X1,w,l:len} of l)if(len>S1*.12){const y1=edge(X1)+lip;shape(()=>{g.moveTo(X1-w*.2,y1+len*.35);g.lineTo(X1-w*.25,y1+len*.9)},0,Math.max(1.4,w*.3),temple&&!bees()?'#7f6a9c':K[0])}
+  for(const {x:X1,w,l:len} of l)if(len>S1*.12){const y1=edge(X1)+lip;shape(()=>{g.moveTo(X1-w*.2,y1+len*.35);g.lineTo(X1-w*.25,y1+len*.9)},0,Math.max(1.4,w*.3),temple&&!bees()?GLINT():K[0])}
   if(c>.02){const n=ring(1.07-.33*c).reverse();shape(()=>{o.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();n.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath()},K[0],1.3); // a rim as wide as the coin's own bevel
     if(c>.9){g.globalAlpha=al;for(const [t,q1] of [[-2.4,.036],[-2.1,.02],[-.7,.026]]){const [X0,Y0]=P(x+Math.cos(t)*R*.86,y+Math.sin(t)*R*.86,z1);shape(()=>g.arc(X0,Y0,S1*q1,0,7),temple?HL():'#fff6cf',0)}}}
   g.restore()}
@@ -916,7 +919,7 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();dressedSides(now);askMark(now);exitDoor();glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();A.room();dressedSides(now);askMark(now);exitDoor();glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   fenceRun(items);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
@@ -1120,7 +1123,7 @@ function room2(){
     g.save();g.beginPath();Q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
     ofWall(k,f=>{SKIN[SG](f,n,k)});poly(Q,`rgba(10,6,20,${(1-lit)*.26})`,0);g.restore();
     poly(Q);if(!ST.bare)ofWall(k,f=>hang(k,f,n));if(SG>6){g.save();g.beginPath();Q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();ofWall(k,f=>ST.over(f,n,k));g.restore()}if(ST.veil)poly(Q,ST.veil,0);if(SG>6)ofWall(k,f=>ST.eaves(f,n,k,HH));
-    if(SG===0||SG>6){const u=k%2?n-.36:.36;const z=HH[Math.floor(u/sg)];if(SG===0)vine([at(u,z),at(u-.1,z-.3),at(u+.08,z-.55),at(u-.04,z-.8),at(u+.04,z-1.1)]);if(k%2===0)lights.push(()=>{const v=n-.42,[X,Y]=P(s[0]*(h-.12)+t[0]*(v-w),s[1]*(h-.12)+t[1]*(v-w),1.3),[A1,B1]=at(v,1.06);shape(()=>{g.moveTo(A1,B1);g.lineTo(X,Y)},0,6);shape(()=>{g.moveTo(X-S1*.1,Y-S1*.05);g.lineTo(X+S1*.1,Y-S1*.05);g.lineTo(X+S1*.045,Y+S1*.07);g.lineTo(X-S1*.045,Y+S1*.07);g.closePath()},'#a5752f');flame(X,Y-S1*.04,S1*.09,k*3)})}
+    if(SG===0||SG>6){const u=k%2?n-.36:.36;const z=HH[Math.floor(u/sg)];if(SG===0)vine([at(u,z),at(u-.1,z-.3),at(u+.08,z-.55),at(u-.04,z-.8),at(u+.04,z-1.1)]);if(k%2===0&&!ST.dim)lights.push(()=>{const v=n-.42,[X,Y]=P(s[0]*(h-.12)+t[0]*(v-w),s[1]*(h-.12)+t[1]*(v-w),1.3),[A1,B1]=at(v,1.06);shape(()=>{g.moveTo(A1,B1);g.lineTo(X,Y)},0,6);shape(()=>{g.moveTo(X-S1*.1,Y-S1*.05);g.lineTo(X+S1*.1,Y-S1*.05);g.lineTo(X+S1*.045,Y+S1*.07);g.lineTo(X-S1*.045,Y+S1*.07);g.closePath()},'#a5752f');flame(X,Y-S1*.04,S1*.09,k*3)})}
     if(SG===2){ofWall(k,f=>{for(const [x,q,e1] of [[.2,.55,.05],[.4,.32,.1],[n-.2,.62,-.06],[n-.42,.36,-.1]]){shard(f,x,0,.09,q,e1,CY[(k+(x<1?0:1))%2]);wg(x,q*.5,.4,(k+(x<1?0:1))%2?'170,110,255':'60,230,230',.35)}for(const [x,y] of [[.34,1.12],[n-.4,1.3]]){f.path(()=>{g.moveTo(x-.12,y);g.quadraticCurveTo(x,y+.16,x+.12,y);g.closePath()},'#ff86c8',1.2);wg(x,y,.3,'255,120,200',.45)}})}
     if(SG===3)ofWall(k,f=>{for(const x of [.62,n-.62]){f.rect(x-.05,.5,.1,.9,'#ffe0a0',1.6);wg(x,.95,.55,'255,175,60',.4+.12*pulse(3,x+k));for(const y of [.46,1.36])f.rect(x-.08,y,.16,.08,'#8a5a24',1.2)}});
     if(SG===4)ofWall(k,f=>{for(const x of [.06,n-.06]){f.rect(x-.03,.05,.06,1.85,'#dff8ff',0);wg(x,1,.7,'90,190,255',.3)}ln(f,pathOf([[0,1.96],[n,1.96]]),2.4,'#5fe6ff')})});
@@ -1224,7 +1227,7 @@ return {
   snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}];
     aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;if(v.only||v.full)BD=FULL;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room;delete kept.room;
-      TC.honey.splice(0,4,...(bees()?AMBER:GOO));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
+      TC.honey.splice(0,4,...GOO().slice(0,4));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},

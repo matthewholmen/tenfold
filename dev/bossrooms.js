@@ -5,6 +5,8 @@
 //   F: stone of floor and walls, [top, right, left] each · veil, H (wall height), top (a level wall) · tick: marks of an empty spot
 //   tc, fire, jade: what obstacles, stone trays, flames and the snake are made of · lock: a closed spot · line: the edge of the change as it creeps in
 //   wear: the trim also goes on trays, obstacles and padlocks · bare: nothing hangs on the walls
+//   side(f,w,h,k,c,v): the side of a plain block, only the room's material, never a picture · goo: its slime · hid: its face-down coins · dim: no torch
+//   wallSide, wallTop: its fences, on the side and on top
 //   skin(f,n,k): the wall itself · over: on top of what hangs there · eaves(f,n,k,HH): along the top · tile(i,f,e,v,F): one square of floor
 //   drift(i,f): under a pile · trim: the near edges of trays and floor · under: the block below · air: what floats by
 // What's behind it all is the page's own (backdrop.js)
@@ -49,6 +51,14 @@ const GEM=['#7a2940','#2b5c66','#4f3364','#46303b','#5d2136','#24464f'];
 const stem=(f,at,m,w,seed)=>{const go=()=>{for(let j=0;j<=30;j++)g[j?'lineTo':'moveTo'](...at(j/30))};for(let j=0;j<m;j++){const u=(j+.5)/m,[x,y]=at(u),[X,Y]=at(u+.01),o=Math.atan2(Y-y,X-x)+(j%2?1:-1)*(pi/2-.35),q=.06,l=.15+.07*rnd(j+seed*9),c=Math.cos(o),e=Math.sin(o);f.path(()=>{g.moveTo(x-e*q,y+c*q);g.lineTo(x+c*l,y+e*l);g.lineTo(x+e*q,y-c*q);g.closePath()},j%3?'#d9657f':'#f08a9c',1)}
   ln(f,go,s*w*2+3,'#1c0d24');ln(f,go,s*w*2,'#3f1c2c');ln(f,go,s*w*.6,'#7a3a50')};
 
+// bricks on a side or a square w × h: m courses, every joint lines up with the block next to it. pick(row, brick) = its colour
+const courses=(f,x0,y0,w,h,m,pick,mortar,lw=1.6)=>{const q=h/m;f.rect(x0,y0,w,h,mortar,0);for(let r1=0;r1<m;r1++){const l=r1%2?[0,.25,.75,1]:[0,.5,1];for(let j=0;j<l.length-1;j++){const o=w*.018;f.rect(x0+l[j]*w+(l[j]?o:0),y0+r1*q+o,(l[j+1]-l[j])*w-(l[j]?o:0)-(l[j+1]<1?o:0),q-o*2,pick(r1,j),lw*.5)}}};
+// a crater: a dark bowl with a light far edge
+const crater=(f,x,y,q,sq,dk,lt)=>{f.path(()=>g.ellipse(x,y,q,q*sq,0,0,7),lt,0);f.path(()=>g.ellipse(x+q*.07,y+q*sq*.1,q*.86,q*sq*.84,0,0,7),dk,0)};
+// a big moon in the night, u = how far through its phases (0 = new, .5 = full)
+const fullMoon=(f,x,y,q,u)=>{u=((u%1)+1)%1;wg(x,y,q*2.6,'250,236,190',.1+.4*(1-Math.abs(u-.5)*2));f.dot(x,y,q*1.06,'#11122e',1.2);const c=cos(u*2*pi),e=u<.5?1:-1;if(u>.03&&u<.97){g.save();f.path(()=>{g.ellipse(x,y,q,q,0,-pi/2*e,pi/2*e,e<0);g.ellipse(x,y,Math.abs(c)*q,q,0,pi/2*e,-pi/2*e,(c>0)===(e>0));g.closePath()},'#fbf0cd',0);g.clip();
+  for(const [a1,b,r1] of [[-.35,.3,.24],[.3,.42,.16],[.12,-.3,.3],[-.5,-.35,.14],[.62,-.02,.15]])f.dot(x+a1*q,y+b*q,r1*q,'rgba(196,172,140,.55)',0);g.restore()}};
+
 const ROOMS={
 // ==== 7 the Frost
 7:{wear:1,F:[['#b4d6ea','#76a5c4','#3a6488'],['#92cbec','#558fb8','#27557f']],veil:'rgba(10,40,80,.12)',H:.98,tick:'#ffffff',line:'255,255,255',lock:['#5f86a6','#3d6080','#23405c','#d4efff'],
@@ -79,13 +89,21 @@ const ROOMS={
   tile(i,f,e){for(const [x,y] of [[-.38,-.38],[.38,-.38],[-.38,.38],[.38,.38]])hexAt(f,x,y,.15,(i+(x>0))%2?'rgba(255,205,90,.5)':'rgba(90,50,10,.28)',.7)},
   trim:{top:'#f2b640',draw:drips('#ffbe38')},col:['#4a2c0c','#9a6a22'],under:hangers(8,(p,q,v,j)=>{const l=.2+.55*v,A=p(-.09),B=p(.09),C=q(0,l),w=s*.055;shape(()=>{g.moveTo(...A);g.lineTo(...B);g.bezierCurveTo(B[0]-w,B[1]+w,C[0]+w,C[1]-w*3,C[0]+w,C[1]);g.arc(C[0],C[1],w,0,pi);g.bezierCurveTo(C[0]-w,C[1]-w*3,A[0]+w,A[1]+w,...A);g.closePath()},j%2?'#ffbe38':'#e8961f',1)}),
   air:drift({n:14,c:['#ffe08a','#ffc24d'],q:1.6,up:1,v:.03})},
-// ==== 10 the Mason: a wall that isn't finished
-10:{F:[['#b9aba0','#8d7e76','#574a47'],['#c9775a','#9a4f3b','#612d25']],veil:'rgba(40,12,14,.2)',H:.98,tick:'#ffe0b0',line:'240,150,110',lock:['#6b4038','#4d2b26','#301916','#e8a183'],tc:{dark:['#5a3631','#40231f','#271311'],rock:['#c4b6aa','#978880','#625450']},
-  skin(f,n,k){tint(f,n,'#d6c7b6');for(let r1=0;r1<8;r1++)for(let j=-1;j<n/.5;j++){const o=(r1%2)*.25,x=Math.max(0,j*.5+o+.02),x1=Math.min(n,(j+1)*.5+o-.02),v=rnd(r1*11+j*5+k*3);if(x1<=x+.03)continue;f.rect(x,r1*.27+.02,x1-x,.23,v<.08?'#4a211b':['#c26a4c','#b55c42','#cf7a59','#a9523b'][v*4|0],.8)}},
-  over(f,n){for(const x of [.24,n-.24])f.rect(x-.03,0,.06,2.1,'#d9a550',1.2);for(const z of [.62,1.34]){f.rect(.02,z,n-.04,.07,'#b98138',1.2);for(const x of [.24,n-.24])f.path(shut([[x-.07,z-.05],[x+.07,z+.12]]),0,2.4)}ln(f,pathOf([[.24,.62],[.95,1.34]]),2.4,'rgba(217,165,80,.75)')},
-  eaves:(f,n,k,HH)=>along(n,HH,(x0,x1,z,j)=>{const w=(x1-x0)/2;for(let i=0;i<2;i++)if(rnd(j*4+i+k*7)>.35){f.rect(x0+i*w+.02,z+.02,w-.04,.15,i?'#c9704f':'#b55c42',1);f.rect(x0+i*w,z,w,.035,'#e2d5c6',0)}}),
-  tile(i,f,e,v){for(let j=-1;j<2;j++)crack(f,[[-e,j*.38],[e,j*.38]],1.3,'rgba(70,45,42,.35)');for(let j=-1;j<3;j++)for(const x of [-.28,.28])crack(f,[[x+(j%2?.28:0),j*.38-.38],[x+(j%2?.28:0),j*.38]],1.3,'rgba(70,45,42,.35)')},
-  trim:{top:'#d8cbbd',draw:drips('#e2d5c6',6)},col:['#4b2620','#9c5a46'],under(k,q,w,n,z){for(let r1=0;r1<4;r1++)for(let j=0;j<7;j++){const u0=j/7*n-w+(r1%2)*n/14,u1=u0+n/7,h=.14;if(u1>w+.01||rnd(j*5+r1*3+k)<r1*.24)continue;poly([q(u0,z-r1*h),q(u1,z-r1*h),q(u1,z-(r1+1)*h),q(u0,z-(r1+1)*h)],['#b55c42','#a04b37','#c26a4c'][(j+r1)%3],1)}},
+// ==== 10 the Mason: brick, all of it. Its fences are little walls of darker brick with a pale cap
+10:{bare:1,F:[['#e2a67f','#bd7152','#743a2b'],['#e08a62','#b5583c','#6a2c22']],veil:'rgba(50,14,16,.08)',H:.98,tick:'#fff0d6',line:'240,150,110',lock:['#7d3a34','#592625','#361517','#ffc9a0'],tc:{dark:['#5a3631','#40231f','#271311'],rock:['#c4b6aa','#978880','#625450']},
+  skin(f,n,k){const L=.57,h=.29;f.rect(0,0,n,2.4,'#e9c7a4',0);for(let r1=0;r1<8;r1++)for(let j=-1;j<n/L;j++){const u=j+(r1%2)*.5,x=Math.max(0,u*L+.018),x1=Math.min(n,(u+1)*L-.018),v=rnd(r1*11+j*5+k*3),q=Math.round(u*2+k*3);if(x1<=x+.03)continue;
+      f.rect(x,r1*h+.018,x1-x,h-.036,((q+r1)%6+6)%6===0||((q-r1)%6+6)%6===0?['#6b2528','#742b2b'][v*2|0]:['#d4714d','#c4603f','#e08560','#cb6a49'][v*4|0],.8)}},
+  over(f,n){f.path(shut([[0,0],[n,0],[n,.12],[0,.12]]),'#f3dcc0',1.3)},
+  // bricks still to be laid: the top is stepped, with a few loose ones on it
+  eaves:(f,n,k,HH)=>along(n,HH,(x0,x1,z,j)=>{const w=(x1-x0)/2;f.rect(x0,z-.05,x1-x0,.09,'#f3dcc0',1.2);for(let i=0;i<2;i++)if(rnd(j*4+i+k*7)>.45)f.rect(x0+i*w+.03,z+.04,w-.05,.17,i?'#e08560':'#c4603f',1.3)}),
+  tile(i,f,e){courses(f,-e,-e,e*2,e*2,4,(r1,j)=>['#e2a67f','#dc9c74','#e9b38d','#d6946c'][rnd(i*7+r1*3+j)*4|0],'#f6dfc4',0);f.path(()=>g.rect(-e,-e,e*2,e*2),0,1)},
+  side(f,w,h,k,c,v){courses(f,0,0,w,h,5,(r1,j)=>{const q=rnd(v+k*9+r1*5+j*2)*4|0;return c(['#cf7a57','#c26a48','#da8a66','#b95f40'][q],['#8e4432','#803a2a','#994d39','#773425'][q])},c('#f3d6b6','#a87a66'),1.6)},
+  wallSide({k,w,h,c,raise,F,bx}){raise(k,bx(.03,.03,w-.06,h-.2),.05,c('#5e1f24','#3d1218'),c('#8f3234','#5f1f26'),1.5);F(k,-.05,f=>{courses(f,.03,.03,w-.06,h-.2,4,(r1,j)=>{const q=rnd(r1*5+j*3+k)*2|0;return c(['#93353a','#a5413f'][q],['#602029','#6e2a2e'][q])},c('#f3d6b6','#a87a66'),1.6)});raise(k,bx(.01,h-.25,w-.02,.22),.09,c('#d9b594','#8d6a60'),c('#fff3df','#cdb0a4'),1.8)},
+  wallTop(x,y,s1,along1,z,l,ends){const o=s1*.47,to=Math.sign(along1?d[1]:d[0])*.035,at=(q,b,v)=>along1?P(x+q,y+o+b,v):P(x+o+b,y+q,v),up=l.filter(q=>q[1]>.04).sort((p,q)=>(p[0]-q[0])*(along1?d[0]:d[1])),near1=Math.sign(along1?d[0]:d[1])||1;
+    for(const [q0,u] of up){const end1=l.length<5&&Math.abs(q0)>.2,q=end1?q0*.9:q0,hw=end1?.058:.086, // the end ones are short, or they hide a pile's lowest number
+        H=.19*u,C=.105*u,z1=z+H,z2=z1+C,p=q+hw*near1,box=(b,h1,v0,v1,col,top,end)=>{poly([at(q-h1,b,v0),at(q+h1,b,v0),at(q+h1,b,v1),at(q-h1,b,v1)],col,1.3);const e=q+h1*near1;poly([at(e,b,v0),at(e,-b,v0),at(e,-b,v1),at(e,b,v1)],end,1.3);if(top)poly([at(q-h1,b,v1),at(q+h1,b,v1),at(q+h1,-b,v1),at(q-h1,-b,v1)],top,1.3)};
+      box(to,hw,z,z1,'#a5413f','','#74272c');const m=z+H*.5;line(()=>{g.moveTo(...at(q-hw,to,m));g.lineTo(...at(q+hw,to,m));g.moveTo(...at(q,to,z));g.lineTo(...at(q,to,m))},1.4,'#f3d6b6');box(to*1.5,hw+.004,z1,z2,'#f1d9bf','#fffaf0','#cdb0a4')}},
+  trim:{draw:blocks('#f6dfc4','#c4603f',0,8)},col:['#4b2620','#9c5a46'],
   air:drift({n:10,c:['#e8cdb4'],q:1.2,al:.5})},
 // ==== 11 the Vise: an iron press
 11:{F:[['#8d98a8','#626d7e','#3a4351'],['#77849a','#4c586c','#2b3442']],veil:'rgba(10,12,24,.2)',top:1.9,tick:'#ffc94a',line:'255,190,70',lock:['#3d4756','#2a323f','#191f29','#ffb83d'],tc:{dark:['#3f4754','#292f3a','#161a22'],rock:['#a9b4c2','#7c8898','#4f5968']},
@@ -95,15 +113,15 @@ const ROOMS={
   tile(i,f,e){for(let x=-3;x<4;x++)for(let y=-3;y<4;y++)if((x+y)%2===0){const X=x*.17,Y=y*.17,u=(x+30)%4<2?1:-1;crack(f,[[X-.04,Y-.04*u],[X+.04,Y+.04*u]],1.8,'rgba(220,230,245,.30)')}},
   trim:{draw:blocks('#ffbd3a','#20242e',1,7)},col:['#252c38','#5c687a'],under(k,q,w,n,z){for(let i=0;i<6;i++){const m=.5-i*.055,z0=z-.02-i*.13;poly([q(-w*m*1.1,z0),q(w*m*1.1,z0+.05),q(w*m*1.1,z0-.05),q(-w*m*1.1,z0-.1)],i%2?'#76849a':'#a5b1c3',1.1)}},
   air:drift({n:9,c:['#ffd27a','#ff9a4a'],q:1.1,v:.08})},
-// ==== 12 the Trickster: what's hidden and what isn't. Moon phases in dark stone, smoke below
-12:{bare:1,F:[['#8a8398','#5f596e','#353042'],['#5a5468','#3f3a4d','#252130']],veil:'rgba(12,6,20,.12)',H:.98,tick:'#e9e2f4',line:'225,215,245',lock:['#3c3649','#292434','#17131f','#d8cfe8'],fire:['#6a55a8','#b9a5ee','#f7f2ff','190,170,240'],tc:{dark:['#3b3448','#272131','#14101b'],rock:['#b0abb9','#827c8e','#504b5c']},
-  skin:(f,n,k)=>bricks(f,n,k,'#625c72','#322d3e'),
-  over(f,n,k){f.rect(0,.62,n,.78,'rgba(18,12,28,.5)',0);for(const z of [.62,1.4])ln(f,pathOf([[0,z],[n,z]]),1.6,'rgba(225,215,245,.45)');row(n,5,(x,j)=>moon(f,x,1.01,.25,(j+(k%2?5:0))/8))},
-  eaves(f,n,k,HH){along(n,HH,(x0,x1,z)=>ln(f,pathOf([[x0,z],[x1,z]]),2.6,'#cfc6e0'))},
-  tile(i,f,e,v){f.path(()=>{g.arc(0,0,e*.93,i,i+pi);g.arc(e*.3*cos(i+pi/2)*-1,e*.3*sin(i+pi/2)*-1,e*.98,i+pi-.3,i+.3,true);g.closePath()},'rgba(24,16,38,.28)',0)},
-  trim:{draw(f,w,l){ln(f,pathOf([[0,-.05-l*.3],[w,-.05-l*.3]]),1.8,'#cfc6e0')}},col:['#1d1828','#4a4359'],
-  under(k,q,w,n,z){for(let j=0;j<9;j++){const u=(j+.5)/9*n-w,l=.35+.5*rnd(j*3+k*8),o=.05*sin(t*.5+j),A=q(u-n/14,z),B=q(u+n/14,z),C=q(u+o,z-l),G2=g.createLinearGradient(0,A[1],0,C[1]);G2.addColorStop(0,'rgba(120,108,150,.75)');G2.addColorStop(1,'rgba(120,108,150,0)');fill(()=>{g.moveTo(...A);g.quadraticCurveTo(A[0],(A[1]+C[1])/2,...C);g.quadraticCurveTo(B[0],(B[1]+C[1])/2,...B);g.closePath()},G2)}},
-  // an eclipse in every corner: a dark disc that slides over a pale one
+// ==== 12 the Trickster: what's hidden and what isn't. The board is moon rock, the walls are the night, with a moon that slowly waxes and wanes
+12:{bare:1,dim:1,F:[['#e4dcf2','#aa9ed2','#5d5390'],['#34356e','#272858','#17183a']],veil:'',H:.98,tick:'#6a5fa0',line:'225,215,245',lock:['#3b3c78','#292a5a','#17183a','#fbf0cd'],fire:['#6a55a8','#b9a5ee','#f7f2ff','190,170,240'],hid:['#5a5cae','#42438c','#282a60','#a3a8ee'],tc:{dark:['#3b3448','#272131','#14101b'],rock:['#b0abb9','#827c8e','#504b5c']},
+  skin(f,n,k){f.rect(0,0,n,2.4,'#262758',0);f.rect(0,0,n,.75,'#30326c',0);for(let j=0;j<34;j++){const x=rnd(j+k*41)*n,z=.1+rnd(j*3+k*17)*1.9,q=.008+.014*rnd(j*7);f.dot(x,z,q*(.75+.35*sin(t*1.4+j*2)),j%5?'#cfd0ff':'#fbf0cd',0)}},
+  over(f,n,k){row(n,4,(x,j)=>fullMoon(f,x,1.32,.29,(j+k*4)/8+t*.006))},
+  eaves(f,n,k,HH){along(n,HH,(x0,x1,z,j)=>{f.rect(x0,z-.06,x1-x0,.12,j%2?'#d3c9ea':'#c3b8e0',1.4);crater(f,(x0+x1)/2+(rnd(j+k*3)-.5)*.2,z,.05,.6,'#8d81b8','#efe9fb')})},
+  tile(i,f,e,v){const D='#a99dcc',L='#f6f2ff';for(let j=0;j<4;j++){const a1=j%2?1:-1,b=j<2?-1:1,q=.05+.085*rnd(i*5+j*3);crater(f,a1*(e-.13-.05*rnd(i+j)),b*(e-.13-.05*rnd(i*3+j)),q,1,D,L)}for(let j=0;j<5;j++){const w=rnd(i*9+j)*6.3;f.dot(.52*cos(w),.52*sin(w),.018,D,0)}},
+  side(f,w,h,k,c,v){f.path(()=>{g.moveTo(0,0);g.lineTo(0,h*.42);g.quadraticCurveTo(w*.25,h*.54,w*.5,h*.42);g.quadraticCurveTo(w*.75,h*.3,w,h*.42);g.lineTo(w,0);g.closePath()},c('#8d80ba','#4a417a'),0);f.path(()=>{g.moveTo(0,0);g.lineTo(0,h*.16);g.quadraticCurveTo(w*.25,h*.08,w*.5,h*.16);g.quadraticCurveTo(w*.75,h*.24,w,h*.16);g.lineTo(w,0);g.closePath()},c('#6d619e','#383063'),0);
+    for(const [x,y,q] of [[.26,.98,.13],[.84,.8,.17],[.5,.56,.09],[.22,.38,.12],[.9,.3,.08],[.62,1.13,.06]]){const X=(v+k)%2?w-x:x;crater(f,X,y,q*(.8+.4*rnd(v+x*9)),.8,c('#7b6eab','#3d356c'),c('#cfc4ec','#7f74b4'))}},
+  trim:{draw(f,w,l){f.rect(0,-.05,w,.05,'#f6f2ff',1)}},col:['#1d1828','#4a4359'],
   air:drift({n:9,c:['#e6def5'],q:1.1,up:1,v:.03,al:.5})},
 // ==== 13 the Conductor: copper pipes, all running one way, with green copper between them
 13:{bare:1,F:[['#86a79c','#5c7d74','#334b47'],['#4e7068','#37534e','#1f3331']],veil:'rgba(6,20,20,.12)',top:1.86,tick:'#ffc79a',line:'240,165,110',lock:['#3b5650','#283d39','#162523','#e8a06a'],tc:{dark:['#36504b','#233733','#111e1c'],rock:['#a9bbb2','#7a8f86','#48605a']},
@@ -142,14 +160,19 @@ const ROOMS={
   drift(i,f){f.dot(0,0,.49,'rgba(74,62,34,.75)',0);f.dot(0,0,.44,'#2f321f',0)},
   trim:{top:'#8dab45',draw:drips('#8dab45',10)},col:['#2a2a18','#5f6340'],under:hangers(10,(p,q,v,j)=>{const l=.3+.6*v,A=p(0),B=q(.1*(j%2?1:-1),l*.5),C=q(.04,l);for(const [w,c] of [[s*.055+2,'#1c0d24'],[s*.055,'#7a5a3c']])line(()=>{g.moveTo(...A);g.quadraticCurveTo(...B,...C)},w,c)}),
   air:drift({n:18,c:['#d6ee7a','#b9d95a'],q:1.7,up:1,v:.03})},
-// ==== 17 the Turnstile: a belt that rolls on, with slime on it
-17:{F:[['#7f8c86','#58645f','#323b38'],['#5e6d68','#3f4b47','#242c2a']],veil:'rgba(6,20,16,.2)',top:1.9,tick:'#c9f76a',line:'160,240,80',lock:['#35433e','#25302c','#151c1a','#a8e84a'],tc:{dark:['#35423d','#222c28','#111715'],rock:['#a3b0aa','#76837d','#4a5551']},
-  skin(f,n,k){const w=n/7;for(let i=0;i<7;i++){f.rect(i*w,0,w,2,(i+k)%2?'#55645f':'#4c5a55',1.2);f.rect(i*w+w*.3,.3,w*.4,1.25,'#36423e',1);for(let z=.4;z<1.5;z+=.16)crack(f,[[i*w+w*.34,z],[i*w+w*.66,z]],1.6,'rgba(140,160,150,.45)')}},
-  over(f,n,k){const u=(t*.22)%1;f.rect(0,.04,n,.22,'#26302d',1.3);for(let j=-1;j<9;j++){const x=(j+u)*n/8;f.path(()=>{for(const [a1,b] of [[0,.07],[.09,.15],[0,.23],[.08,.23],[.17,.15],[.08,.07]])g.lineTo(Math.max(0,Math.min(n,x+a1)),b);g.closePath()},'#a8e84a',0)}},
-  eaves:(f,n,k,HH)=>wallDrips(f,n,k,HH,'#9ee23f',.45,3),
-  // the arrows point the way the sticky line goes
-  tile(i,f,e){const u=(t*.35)%1;f.path(()=>g.rect(-e+.04,-e+.04,e*2-.08,e*2-.08),0,.8);g.save();f.path(()=>g.rect(-e,-e,e*2,e*2),0,0);g.clip();for(let j=-1;j<3;j++){const y=-e+(j+u)*e;for(const x of [-.46,.46])ln(f,pathOf([[x-.07,y],[x,y+.08],[x+.07,y]]),2.6,'rgba(190,250,100,.7)')}g.restore()},
-  trim:{draw:drips('#9ee23f',6),top:'#86c738'},col:['#1c2623','#4e5d58'],under(k,q,w,n,z){for(let j=0;j<7;j++){const u=(j+.5)/7*n-w,[X,Y]=q(u,z-.17),R1=s*.15;shape(()=>g.arc(X,Y,R1,0,7),'#7d8c86',1.3);const o=t*1.2;shape(()=>{g.moveTo(X+R1*.8*cos(o),Y+R1*.8*sin(o));g.lineTo(X-R1*.8*cos(o),Y-R1*.8*sin(o));g.moveTo(X-R1*.8*sin(o),Y+R1*.8*cos(o));g.lineTo(X+R1*.8*sin(o),Y-R1*.8*cos(o))},0,1.6);shape(()=>g.arc(X,Y,R1*.25,0,7),'#9ee23f',1)}},
+// ==== 17 the Turnstile: a machine that makes slime. The board is its belt, clean on purpose: bright slime is only on the walls and on the trays that stick
+17:{bare:1,F:[['#7ab0ab','#4c8583','#234c50'],['#4a8a8a','#33696b','#1a3f44']],veil:'',top:1.9,tick:'#dff7f0',line:'160,240,80',lock:['#2f5558','#203e42','#11262a','#a8e84a'],fire:['#2f7d1a','#9ee23f','#f2ffc4','150,230,70'],goo:['#cdf460','#9bdf2f','#4c8615','#f6ffd2','#3f7212'],tc:{dark:['#35423d','#222c28','#111715'],rock:['#a3b0aa','#76837d','#4a5551']},
+  skin(f,n,k){const w=n/6;for(let i=0;i<6;i++)for(let j=0;j<2;j++){f.rect(i*w,j,w,1,(i+j+k)%2?'#3d7678':'#35696c',1.3);for(const x of [.07,w-.07])for(const y of [.08,.92])f.dot(i*w+x,j+y,.026,'#9cc9c4',.7)}},
+  // three pipes on every wall, and what comes out of them
+  over(f,n,k){row(n,3,(x,j)=>{const z=1.28+.12*((j+k)%2),q=.2,u=w=>.02*sin(t*1.5+w+j*2);f.path(()=>{g.moveTo(x-q*.8,z);for(const y of [.9,.5,.2])g.lineTo(x-q*.62+u(y*9),y);g.quadraticCurveTo(x-q*.7,.1,x-q*2,0);g.lineTo(x+q*2,0);g.quadraticCurveTo(x+q*.7,.1,x+q*.62+u(2),.2);for(const y of [.5,.9])g.lineTo(x+q*.62+u(y*7),y);g.lineTo(x+q*.8,z);g.closePath()},'#93d62c',1.6);
+      for(let i=0;i<3;i++){const y=z-((t*.22+i/3+j*.2)%1)*z;f.path(()=>g.ellipse(x-q*.22,y,.035,.12,0,0,7),'rgba(240,255,190,.75)',0)}
+      f.dot(x,z,q*1.45,'#1c3f44',1.5);f.dot(x,z,q*1.35,'#8fbdb9',1.2);f.dot(x,z,q,'#17343a',1.4);f.path(()=>{g.arc(x,z,q*.96,pi*1.0,pi*2);g.closePath()},'#b4ec48',0);for(let i=0;i<6;i++)f.dot(x+q*1.18*cos(i*pi/3+.5),z+q*1.18*sin(i*pi/3+.5),.02,'#e4f6f2',.6)})},
+  eaves:(f,n,k,HH)=>wallDrips(f,n,k,HH,'#9bdf2f',.34,3),
+  // the arrows roll the way the sticky line goes
+  tile(i,f,e){const u=(t*.35)%1;f.path(()=>g.rect(-e,-e,e*2,e*2),'#6fa5a1',0);g.save();f.path(()=>g.rect(-e,-e,e*2,e*2),0,0);g.clip();for(let j=-2;j<5;j++)f.rect(-e,-e+(j+u)*e/2,e*2,.035,'rgba(28,72,76,.38)',0);for(let j=-1;j<3;j++){const y=-e+(j+u)*e;for(const x of [-.45,.45])f.path(shut([[x-.09,y],[x,y+.1],[x+.09,y],[x+.09,y+.07],[x,y+.17],[x-.09,y+.07]]),'#e6fff4',.7)}g.restore();f.path(()=>g.rect(-e,-e,e*2,e*2),0,1.2)},
+  side(f,w,h,k,c,v){f.rect(0,h-.3,w,.3,c('#234449','#142c32'),1.4);const m=6;for(let j=0;j<m;j++)f.rect((j+.2)*w/m,h-.23,w/m*.6,.13,c('#6fa5a1','#3f6e6f'),.9);
+    f.rect(0,0,w,h-.3,c('#5b9693','#2f5f62'),0);for(const y of [.2,.54]){f.path(()=>g.roundRect(.14,y,w-.28,.22,.11),c('#3f7577','#1f474c'),1.3);f.path(()=>g.roundRect(.18,y+.11,w-.36,.07,.035),c('#8fc4be','#4c8583'),0)}for(const x of [.07,w-.07])for(const y of [.09,h-.4])f.dot(x,y,.032,c('#c6e8e2','#6fa5a1'),.9)},
+  trim:{draw:blocks('#1d3b40','#6fa5a1',0,9)},col:['#1c2623','#4e5d58'],
   air:drift({n:9,c:['#c9f76a'],q:1.6,up:1,v:.04,al:.6})},
 // ==== 18 the Checkerboard. Dark squares have the odd signs, light ones the even
 18:{F:[['#a99cae','#7b6d84','#473c52'],['#8f7f9a','#5f5070','#352a45']],veil:'rgba(20,8,34,.16)',top:1.86,tick:'#ffdf8a',line:'255,240,214',lock:['#5b3340','#40212c','#261118','#f3d9b8'],tc:{dark:['#43304a','#2c1c33','#170d1c'],rock:['#c3b7bd','#94868f','#5e5060']},
@@ -191,5 +214,5 @@ const ROOMS={
   air:drift({n:9,c:['#ff9cb0','#ffd0d8'],q:1.4,v:.03,al:.6})}
 };
 // every function starts with the room as it's drawn now (its size, its angle, the time)
-for(const R of Object.values(ROOMS))for(const k of ['skin','over','eaves','tile','drift','under','air'])if(R[k]){const f=R[k];R[k]=(...l)=>{sync();return f(...l)}}
+for(const R of Object.values(ROOMS))for(const k of ['skin','over','eaves','tile','drift','under','air','side','wallSide','wallTop'])if(R[k]){const f=R[k];R[k]=(...l)=>{sync();return f(...l)}}
 return {ROOMS,trim(k,x,y,hx,hy,z,l,seed=0){sync();trimOf(ROOMS[k].trim,x,y,hx,hy,z,l,seed)}}};

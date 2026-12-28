@@ -1,6 +1,8 @@
 # The room is the boss (Dec 26 2026)
 Matt: no literal boss; floor, walls, trays and obstacles all turn into it. Legibility first. Names aren't set in stone. **The "Behind it" column is history**: since Dec 28 2026 the background is grain in the boss's colours (`dev/backdrop.js`). The rooms are one set: **one material and one shape each**, no places (stage, station, circus) and no props: those felt goofy. All built in `dev/bossrooms.js`; looks only, no rule changed.
 
+How each one looks now, scored, and what to do about it: [boss-audit.md](boss-audit.md) (Dec 28).
+
 What every boss room keeps: the coins' colours and numbers, the shape of each tray, black = obstacle.
 
 | Boss now | The room | Behind it |
