@@ -1444,7 +1444,7 @@ const GLYPAY=2, GBAT=3, GLY={gold:['Gold glyph',`every merge pays ${GLYPAY} gold
   heavy:['Heavy deal','deals bring two extra coins while you see it.'],fog:['Fog','dealt coins land face-down while you see it.']};
 const GLIMIT={even:1,odd:1,heavy:1,fog:1,low:1}; // the others are bonuses
 // round the room, a chapter each: bonus, limit, bonus, limit. Turned a wall further every chapter.
-const GLYCH=['gold even more odd','spot heavy match even','bat odd gold heavy','more even crack odd','spot fog match low','gold odd bat heavy','match fog more low','crack heavy spot fog','bat odd more low','crack fog match heavy','gold odd bat fog','spot low crack even','more fog match odd','bat even gold low'].map(x=>x.split(' '));
+const GLYCH=['gold even more odd','spot heavy match even','bat odd gold heavy','more even match heavy','spot fog match low','gold odd bat heavy','match fog more low','crack heavy spot fog','bat odd more low','crack fog match heavy','gold odd bat fog','spot low crack even','more fog match odd','bat even gold low'].map(x=>x.split(' '));
 // what's on walls 0–3 in this chapter ('' = nothing), or null. Not on the small first level
 function glyphs(){if(!GLYPHS||!C.camp||C.run||C.lvl||S.level===1)return null;
   const k=chIdx(S.level), w=GLYCH[k%GLYCH.length].map(g=>GLYPHS<2&&GLIMIT[g]?'':g);return w.map((_,i)=>w[(i+k)%4])}

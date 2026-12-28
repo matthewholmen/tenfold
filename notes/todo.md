@@ -11,11 +11,13 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
-- [ ] **Wall glyphs**, first version on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
+- [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?
   - Is it clear why a full pile waits?
-  - *Claude, not built:* glyphs you charge up with merges, a boss made of them, timed ones.
+  - Eleven kinds now: which ones do you turn for, which do you ignore?
+  - Low tide is a limit now (small coins only make the goal harder to reach): does it feel that way?
+  - *Claude, not built, Matt liked them:* Free hands, Heavy hands, Vault, Seal, Lucky number, the Watcher (a boss made of glyphs). Timed ones: not for now.
 - [ ] *Claude:* the bot ends act 3 with over 300 gold. Late in the game there's nothing worth buying.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
