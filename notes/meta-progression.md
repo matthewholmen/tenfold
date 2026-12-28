@@ -239,6 +239,7 @@ Three searches: big roguelites, puzzle games, and character powers with difficul
 
 ## Building it, in steps that can each be played
 1. **One friend: Sly**, in the campaign on dev, beside the Deal button, three times a level. The biggest question of all: is a small power fun, or a chore you forget? Everything else hangs on it, and nothing needs saving yet.
+   *Built on dev, Dec 28: waiting for Matt's verdict.* Claude's choice: a swap isn't a move, so the Gate, fences and Moves cost don't notice it.
 2. **Gems and the end of a run.** Count them, show them on the losing and winning card and on Home.
 3. **The Workshop with Friends and Bag**, and the screen before a run. This is the smallest version that's worth playing for a week.
 4. **Challenges**: one act, one life, five steps.

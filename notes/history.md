@@ -504,3 +504,5 @@ Matt kept the Gate's red light on every tray, and called the plain look deprecat
 - Dec 28 2026: Matt agrees with the plan for progress between runs. His changes: a bag of up to five with duplicates, signs that all stay awake, a stroke round the friends, and a light mode. It replaces "a run is one life": the campaign keeps its free tries.
 
 - Dec 28 2026: the Magnet's text said deals *only* drop matching coins. Not true: with a top coin above the dealt numbers (goal coins), or one space left, it gets ordinary coins. Matt keeps the rule and wants the text honest; having deals skip it then would make it a Safe that merges by itself, with nothing for you to do.
+
+Dec 28 2026: Sly built on dev (step 1 of the meta plan) to find out if a small power is fun or forgotten. Also: the shop button in the bar drew its picture far too big; sized.

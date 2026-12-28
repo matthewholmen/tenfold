@@ -137,12 +137,31 @@ const OBJ={
   parx:()=>[gm(1,0,-1,0,.74,.36),gm(3,0,-.64,0,.74,.36),ext([[-.2,1],[-.2,.42],[-.54,.42],[0,-.12],[.54,.42],[.2,.42],[.2,1]],0,.17,W3)]};
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
 const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,-.12,-.06],dice:[.55,-.6,.1],axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.3,0],heavy:[.25,-.3,0],merge:[.5,-.3,0],goal:[.2,-.45,0],boss:[.28,-.45,0],turn:[.62,-.6,0],look:[.2,-.35,0],full:[.75,-.785,0],crowbar:[.2,-.4,-.5],miser:[.3,-.5,0],trick:[.2,-.35,.25],conductor:[.35,-.5,0],weaver:[.3,-.3,0],turnstile:[.15,-.45,0],twins:[.2,-.45,0],toll:[.35,-.35,0],jester:[.3,-.5,0],thorn:[.45,-.6,0],checker:[.45,-.6,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0]};
+// ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
+const FRIEND=/^sly_?$/;
+{const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], RED=['#ff8a6a','#f4452e','#96180f'];
+  const oval=(x,y,a,b=a,n=30)=>[...Array(n).keys()].map(k=>{const t=k/n*Math.PI*2;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
+  const arc=(x,y,a,b,t0,t1,n=16)=>[...Array(n+1).keys()].map(k=>{const t=t0+(t1-t0)*k/n;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
+  const sof=(a,b,q)=>[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].flatMap(([u,v,k])=>arc(u*(a-q),v*(b-q),q,q,k*Math.PI/2,(k+1)*Math.PI/2,5));
+  const rt=(l,w,x,y)=>l.map(([X,Y])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w)]);
+  const on=(q,z,h,c)=>ext(q,F+z,h,c), P1=Math.PI, band=(x,y,a,b,w,t0,t1)=>[...arc(x,y,a,b,t0,t1),...arc(x,y,a-w,b-w,t1,t0)];
+  // an eye: white, iris, pupil and a small light. l = where it looks, lid = how far the lid hangs (0–1), tilt = the lid's slope
+  const eye=(x,y,R,c,{l,q,b,lid,tilt})=>{const a=Math.asin(1-2*lid);return [on(oval(x,y,R,R*b),.03,.05,WH),on(oval(x+l[0],y+l[1],R*q),.1,.03,c),on(oval(x+l[0],y+l[1],R*q*.54),.14,.02,DK),on(oval(x+l[0]-R*q*.34,y+l[1]+R*q*.4,R*q*.27,R*q*.27,14),.17,.02,WH),
+    on(rt(arc(x,y,R*1.07,R*b*1.07,a,P1-a,20),tilt,x,y),.2,.04,LID)]};
+  const shut=(x,y,R)=>[on(oval(x,y,R,R),.03,.05,LID),on(band(x,y+R*.12,R*.74,R*.62,R*.17,P1*1.06,P1*1.94),.1,.03,DK)];
+  const sly=s=>[ext(sof(.86,.82,.2),0,F,BODY),...[-1,1].flatMap(k=>s?shut(k*.36,.3,.32):eye(k*.36,.3,.32,RED,{l:[.08,-.06],b:1.1,q:.6,lid:.32,tilt:k*.42})),
+    ...(s?[on([[-.24,-.32],[.24,-.32],...arc(0,-.32,.24,.24,2*P1,P1,18).slice(1,-1)],.03,.03,MO)]:[on([...arc(0,-.08,.72,.66,P1*1.07,P1*1.93,18),...arc(0,0,.72,.34,P1*1.86,P1*1.14,18)],.03,.05,WH),
+      ...[-.36,-.12,.12,.36].map(x=>{const a=-.08-.66*Math.sqrt(1-x*x/.72/.72),b=-.34*Math.sqrt(1-x*x/.72/.72);return on([[x-.018,a],[x+.018,a],[x+.018,b],[x-.018,b]],.085,.01,DK)})])];
+  OBJ.sly=()=>sly(0);OBJ.sly_=()=>sly(1);POSE.sly=POSE.sly_=[.24,-.34,-.13]}
+// friends are black, so they get a pale stroke round the whole figure or they'd vanish into a dark page
+function rim(o){const n=o.width,w=n*.03,copy=c=>{const q=document.createElement('canvas');q.width=q.height=n;const t=q.getContext('2d');t.drawImage(o,w*1.4,w*1.4,n-w*2.8,n-w*2.8);if(c){t.globalCompositeOperation='source-in';t.fillStyle=c;t.fillRect(0,0,n,n)}return q},a=copy(),b=copy('#ffe9c9'),t=o.getContext('2d');
+  t.clearRect(0,0,n,n);for(let q=0;q<32;q++)t.drawImage(b,w*Math.cos(q*Math.PI/16),w*Math.sin(q*Math.PI/16));t.drawImage(a,0,0)}
 const pics={};
-function object(k){const id=k;if(pics[id])return pics[id];const n=240,c=document.createElement('canvas');c.width=c.height=n;
-  R.aside(c.getContext('2d',{willReadFrequently:true}),{s:n*.36,w:n},()=>{sync();const old=[EW,GL];EW=n*.024;GL=.7;const [a,b,e]=POSE[k]||[.42,-.5,0];try{things(rz(ry(rx(flatF([0,0,0]),a),b),e),OBJ[k](),{ss:2})}finally{[EW,GL]=old}});sync();
+function object(k){const id=k;if(pics[id])return pics[id];const fine=FRIEND.test(k),n=fine?320:240,c=document.createElement('canvas');c.width=c.height=n;
+  R.aside(c.getContext('2d',{willReadFrequently:true}),{s:n*.36,w:n},()=>{sync();const old=[EW,GL];EW=n*(fine?.018:.024);GL=.7;const [a,b,e]=POSE[k]||[.42,-.5,0];try{things(rz(ry(rx(flatF([0,0,0]),a),b),e),OBJ[k](),{ss:2})}finally{[EW,GL]=old}});sync();
   // cut to the object, so it fills the small square it's shown in
   const q=c.getContext('2d').getImageData(0,0,n,n).data;let x0=n,y0=n,x1=0,y1=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q[(y*n+x)*4+3]>150){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  const w=Math.max(x1-x0,y1-y0)+6,o=document.createElement('canvas');o.width=o.height=144;const t=o.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(c,(x0+x1-w)/2,(y0+y1-w)/2,w,w,0,0,144,144);return pics[id]=o.toDataURL()}
+  const w=Math.max(x1-x0,y1-y0)+6,o=document.createElement('canvas');o.width=o.height=fine?216:144;const t=o.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(c,(x0+x1-w)/2,(y0+y1-w)/2,w,w,0,0,o.width,o.width);if(fine)rim(o);return pics[id]=o.toDataURL()}
 
 // ---- What the items do in the room. The page calls act() just before it redraws the board, so an act knows both boards: b = before,
 // v = after (its own copy, which it may change while it plays). push(depth, draw) puts something among the piles. When it's over, or as
@@ -183,6 +202,13 @@ const ACTS={
       l0.forEach((s,w)=>{if(!s.length)return;const c=w0+w*Math.PI+u*Math.PI,X=mx+R0*Math.cos(c),Y=my+R0*Math.sin(c),z=lift+z1[w]*(1-u)+z1[1-w]*u;if(lift>.05)push(-6,()=>{const [A1,B]=P(X,Y,0);g.globalAlpha=.3;shape(()=>g.ellipse(A1,B,S1*.36,S1*.27,0,0,7),'#000',0);g.globalAlpha=1});push(depth(X,Y)+(lift>.3?.9:0)+.02,()=>stack(s,X,Y,z));
         if(u>.02&&u<.98)push(depth(X,Y)-.2,()=>{for(let k=1;k<9;k++){const c2=c-k*.1,[A1,B]=P(mx+R0*Math.cos(c2),my+R0*Math.sin(c2),z+.2);g.globalAlpha=.5*(1-k/9);shape(()=>g.arc(A1,B,S1*.1*(1-k/11),0,7),shine(s.at(-1))[0],0);g.globalAlpha=1}})});
       once(o,'a',t>920,()=>thud(3))}}},
+  // Sly: the two top coins spring up and cross, one high, one low, so they never meet. b.held = the tray whose coin is already up
+  sly(b,v,i,j){const l=[[i,j],[j,i]].map(([f,t],k)=>({f,t,k,c:b.slots[f].at(-1),to:v.slots[t].at(-1),z:zOf(f)+(b.slots[f].length-1)*TH()+(b.held===f?.32:0),z2:zOf(t)+(v.slots[t].length-1)*TH()})),end=[v.slots[i],v.slots[j]],o={};
+    v.slots[i]=end[0].slice(0,-1);v.slots[j]=end[1].slice(0,-1);return {ms:620,draw(t,push){const u=io(seg(t,50,500));
+      if(t>=500){v.slots[i]=end[0];v.slots[j]=end[1]}else for(const q of l){const a=pos(q.f),c=pos(q.t),X=a[0]+(c[0]-a[0])*u,Y=a[1]+(c[1]-a[1])*u,h=q.k?.75:1.6,z=q.z*(1-u)+q.z2*u+Math.sin(u*Math.PI)*h;
+        push(depth(X,Y)+.02+.9*Math.min(1,6*u*(1-u)),()=>coin(u>.5?q.to:q.c,X,Y,z,1+.14*Math.sin(u*Math.PI),0,0,0))}
+      if(t>500)for(const q of l){const k=seg(t,500,620),[x,y]=pos(q.t);push(9,()=>wave(x,y,q.z2,.4+.4*k,.7*(1-k),'255,233,201'))}
+      once(o,'a',t>=500,()=>thud(3))}}},
   // the pile opens into a turning ring, then drops back one number at a time
   sort(b,v,i){const s=b.slots[i],rest=s.map((c,j)=>({v:c,j})),l=v.slots[i].map((c,k)=>{let q=rest.findIndex(r2=>r2.v===c);if(q<0)q=rest.findIndex(r2=>!r2.k&&same(r2.v,c));const [m]=rest.splice(Math.max(0,q),1);return m&&{...m,k,to:c}}).filter(Boolean),[x,y]=pos(i),z0=zOf(i),n=l.length,end=v.slots[i];v.slots[i]=[];return {ms:760+n*55,draw(t,push){const D=depth(x,y);
       v.slots[i]=end.slice(0,l.filter(q=>t>=740+q.k*55).length); // what has landed is an ordinary pile again
@@ -242,7 +268,7 @@ const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970,sly:620}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},
