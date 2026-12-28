@@ -26,8 +26,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Right cards, right order? Adventure, Bag and Sandbox are only under Dev tools.
   - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
   - May the other modes go live, or only the campaign?
-- [ ] **New pictures and boss names**, dev (Dec 28): look at `/dev/?sheet`. Which ones miss? Which names?
-  - The Furnace has no room of its own yet, it's played in the ordinary one.
+- [ ] **A room for the Furnace**: it's the only boss without one, it's played in the ordinary room.
 - [ ] **More upgrades?** Extra deal is the only one the campaign sells (Matt was surprised, Dec 28).
 - [ ] **A shop on Home** (Matt, Dec 28, an idea): gold only exists inside a campaign or a run, so first decide what a shop outside a game would sell, and for what.
 - [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
