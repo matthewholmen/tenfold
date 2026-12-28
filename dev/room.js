@@ -651,7 +651,7 @@ let tar={},tarNew=true;
 const LETGO=430, stuck=h=>h?.t==='sticky'&&h.n||h?.trap&&h.g, tarry=h=>h?.t==='sticky'||h?.trap&&h.g;
 const landed=i=>VW.slots[i].length-fly.filter(f=>f.b===i).length;
 function tars(dt,ease){let more=false;for(const i of ALL){const h=VW.hz[i],on=VW.open[i]&&ooze[i]==null&&tarry(h);let t=tar[i];if(!VW.slots[i]||!on&&!t)continue;const n=landed(i);
-    if(on){const w=stuck(h)?n:0;if(!t)t=tar[i]={l:tarNew?w:0,c:tarNew?1:0};t.a=1.3;t.p=h.t==='sticky';if(runs[i]!=null||still.matches){t.l=w;t.c=1}else{t.l=Math.min(t.l,w);if(t.l<w){t.l=ease(t.l,w,140,.04);t.c=0;more=true}else if(t.c<1&&w){t.c=ease(t.c,1,80,.02);more=true}}}
+    if(on){const w=stuck(h)?n:0;if(!t)t=tar[i]={l:tarNew?w:0,c:tarNew?1:0};t.a=1.3;t.p=h.t==='sticky';if(runs[i]!=null||still.matches){t.l=w;t.c=1}else{t.l=Math.min(t.l,w);if(t.l<w){t.l=ease(t.l,w,110,.15);t.c=0;more=true}else if(t.c<1&&w){t.c=ease(t.c,1,80,.02);more=true}}}
     else{t.a=Math.min(t.a,ooze[i]!=null?1:9)-dt/LETGO;t.p=t.p&&ooze[i]==null;t.l=Math.min(t.l,n);if(t.a<=0||still.matches||tarNew||!VW.open[i])delete tar[i];more=true}}
   tarNew=false;return more}
 const dripsOf={};
@@ -1046,7 +1046,7 @@ const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,fl
   vars:()=>({g,S1,ox,oy,d,r,ang,VW,tm,hk,temple,INK,burst,pop}),aside:(ctx,o,fn)=>aside(ctx,()=>{W=H=o.w;S1=o.s;ox=oy=o.w/2;ang=Math.PI/4;tm=.4;aim();fn()})});
 // a picture of one coin, cut to the coin; COINPIC = which coin stands for its kind in the shop and the Guide
 const COINPIC={lucky:1002,twin:2005,bomb:4003,seed:5001,lead:6002,mimic:7000,copper:8006,wild:9000,ghost:13002};
-function coinPic(raw){const id='c'+raw;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=144;aside(c.getContext('2d'),()=>{S1=150;ox=72;oy=84;ang=Math.PI/4;aim();coinOf(raw,0,0,0)});return pics[id]=c.toDataURL()}
+function coinPic(raw){const id='c'+raw;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=144;aside(c.getContext('2d'),()=>{S1=164;ox=72;oy=86;ang=Math.PI/4;aim();coinOf(raw,0,0,0)});return pics[id]=c.toDataURL()}
 const tint=v=>temple?[gemOf(v)[0],'#1c0d24',gemOf(v)[2]]:[PAL[(v-1)%PAL.length][0],'#4a0f16',PAL[(v-1)%PAL.length][2]];
 return {
   object:k=>COINPIC[k]?coinPic(COINPIC[k]):IT?.has(k)?IT.object(k):'',act:(k,i,j)=>IT?.act(k,i,j)||0,itemAt:t=>{IT?.at(t);go()},
