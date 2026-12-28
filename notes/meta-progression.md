@@ -1,6 +1,6 @@
 # Progress between runs (Dec 28 2026)
 
-**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Nothing of it is in the game yet. **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
+**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Steps 1 and 2 are on dev (see Building it). **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
 
 - Screens to click through: [../sketches/meta.html](../sketches/meta.html) (`?small` = a small phone, `?light` = light mode)
 - What other games do, with sources: [meta-research/](meta-research/)
@@ -241,6 +241,7 @@ Three searches: big roguelites, puzzle games, and character powers with difficul
 1. **One friend: Sly**, in the campaign on dev, beside the Deal button, three times a level. The biggest question of all: is a small power fun, or a chore you forget? Everything else hangs on it, and nothing needs saving yet.
    *Built on dev, Dec 28: waiting for Matt's verdict.* Claude's choice: a swap isn't a move, so the Gate, fences and Moves cost don't notice it.
 2. **Gems and the end of a run.** Count them, show them on the losing and winning card and on Home.
+   *Built on dev, Dec 28.* Claude's choices: a campaign already under way gets 1 a level behind it, no bosses (it can't tell which were beaten in time); a boss that beats you pays nothing, but the act's bonus still comes if you get through it; the daily puzzle and boss of the day don't pay yet.
 3. **The Workshop with Friends and Bag**, and the screen before a run. This is the smallest version that's worth playing for a week.
 4. **Challenges**: one act, one life, five steps.
 5. **Endless** with its new rules.

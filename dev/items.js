@@ -153,6 +153,12 @@ const FRIEND=/^sly_?$/;
     ...(s?[on([[-.24,-.32],[.24,-.32],...arc(0,-.32,.24,.24,2*P1,P1,18).slice(1,-1)],.03,.03,MO)]:[on([...arc(0,-.08,.72,.66,P1*1.07,P1*1.93,18),...arc(0,0,.72,.34,P1*1.86,P1*1.14,18)],.03,.05,WH),
       ...[-.36,-.12,.12,.36].map(x=>{const a=-.08-.66*Math.sqrt(1-x*x/.72/.72),b=-.34*Math.sqrt(1-x*x/.72/.72);return on([[x-.018,a],[x+.018,a],[x+.018,b],[x-.018,b]],.085,.01,DK)})])];
   OBJ.sly=()=>sly(0);OBJ.sly_=()=>sly(1);POSE.sly=POSE.sly_=[.24,-.34,-.13]}
+// gems (what you keep between runs): a cut stone, always pink and always pointed below, so it's never a coin. 'gems' = a little heap of them
+{ const PINK=['#ffd3ec','#ff62b4','#b01f78'];
+  const cut=(x,y,z,k)=>{const l=lat([[.001,-1],[.84,.2],[.84,.32],[.5,.7]],8,PINK,{ph:Math.PI/8});return {...l,v:l.v.map(p=>[p[0]*k+x,p[1]*k+y,p[2]*k+z])}};
+  const lean=(p,w,x,y)=>({...p,v:p.v.map(([X,Y,Z])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w),Z])});
+  OBJ.gem=()=>[cut(0,0,0,1)];POSE.gem=[.42,-.2,0];
+  OBJ.gems=()=>[lean(cut(-.62,-.32,.1,.62),.7,-.62,-.32),lean(cut(.62,-.34,.05,.6),-.75,.62,-.34),cut(0,.12,-.15,.82),lean(cut(.02,-.52,.62,.46),1.5,.02,-.52)];POSE.gems=[.42,-.2,0]}
 // friends are black, so they get a pale stroke round the whole figure or they'd vanish into a dark page
 function rim(o){const n=o.width,w=n*.03,copy=c=>{const q=document.createElement('canvas');q.width=q.height=n;const t=q.getContext('2d');t.drawImage(o,w*1.4,w*1.4,n-w*2.8,n-w*2.8);if(c){t.globalCompositeOperation='source-in';t.fillStyle=c;t.fillRect(0,0,n,n)}return q},a=copy(),b=copy('#ffe9c9'),t=o.getContext('2d');
   t.clearRect(0,0,n,n);for(let q=0;q<32;q++)t.drawImage(b,w*Math.cos(q*Math.PI/16),w*Math.sin(q*Math.PI/16));t.drawImage(a,0,0)}
