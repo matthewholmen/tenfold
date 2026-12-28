@@ -27,6 +27,7 @@ function runJob(j) {
   const G = loadRules({ seed: j.s, cfg, patches: j.patches || [] });
   if (j.row) { const [r, mk, lim] = j.row.split('/'); Object.assign(G.CHAPS[j.from - 1], { r: r.split('-').map(Number), mk: mk.split('').map(Number), lim: +lim }); }
   G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
+  G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;

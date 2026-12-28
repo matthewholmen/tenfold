@@ -10,7 +10,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
-- [ ] **Wall glyphs**, the big one for the next pass: signs in the walls that only work while you see that wall.
+- [ ] **Wall glyphs**, first version on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
+  - Does turning feel like a choice, or like a chore before every merge?
+  - Bonuses only, or limits too?
+  - Is it clear why a full pile waits?
+  - *Claude, not built:* glyphs you charge up with merges, a boss made of them, timed ones.
 - [ ] *Claude:* the bot ends act 3 with over 300 gold. Late in the game there's nothing worth buying.
 
 ## Built, waiting for Matt to play (Dec 26 2026)

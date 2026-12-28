@@ -791,6 +791,33 @@ function exitDoor(){const e=VW.exit;if(!e)return;const [x,y]=pos(e.i),c=e.i%STR,
   ofWall(k,f=>{f.path(arc(.5,1.14),K[1],1.8);const [X,Y]=WP(m,z0+.8);
     if(e.open){const G2=g.createRadialGradient(X,Y,0,X,Y,S1);G2.addColorStop(0,'#fffbe8');G2.addColorStop(.45,'#ffd977');G2.addColorStop(1,'#d98a2e');f.path(arc(.39,1.14),G2,1.4);if(temple)wg(m,z0+.8,1.2,'255,214,120',.4)}
     else{f.path(arc(.39,1.14),mix(K[2],'#1c0d24',.35),1.4);for(const q of [-.13,.13])f.line(m+q,z0,m+q,z0+1.46-Math.abs(q)*.3,1);f.dot(m,z0+1.02,.075,'#ffcf4b',1.2);f.path(()=>{g.moveTo(m-.035,z0+1.02);g.lineTo(m-.06,z0+.84);g.lineTo(m+.06,z0+.84);g.lineTo(m+.035,z0+1.02);g.closePath()},'#ffcf4b',1);f.dot(m,z0+1.02,.035,INK,0)}})}
+// VW.gly = the glyph on each wall (index.html, Wall glyphs), VW.glyHot = the limits holding a full pile back right now. A tablet high on the wall, over the
+// piles; with the walls hidden it stands there on two posts. You only ever see the ones that work, so there's no "off" look
+let glyT=0; // when a merge last used the bonus you see
+const glyZ=[1.3,2.16], glyW=.6, glyFace=k=>Math.max(0,Math.min(1,(-(SIDES[k][0]*d[0]+SIDES[k][1]*d[1])-.05)/.4)), glyOn=k=>VW.gly?.[k]&&VW.door==null&&VW.pick===null;
+const GLYART={
+  gold(f,m,y){for(const [a,b] of [[-.17,-.1],[.17,-.1],[0,.13]]){f.dot(m+a,y+b,.17,'#f39a16',1.5);f.dot(m+a,y+b,.11,'#ffe27a',0)}},
+  more(f,m,y){f.path(()=>{const a=.09,b=.29;for(const [u,v] of [[-a,-b],[a,-b],[a,-a],[b,-a],[b,a],[a,a],[a,b],[-a,b],[-a,a],[-b,a],[-b,-a],[-a,-a]])g.lineTo(m+u,y+v);g.closePath()},'#6be08a',1.8)},
+  crack(f,m,y){f.rect(m-.3,y-.25,.6,.5,'#6fb6ff',1.8);f.path(()=>{for(const [u,v] of [[.02,.27],[-.1,.08],[.08,.02],[-.06,-.27],[.02,-.27],[.2,.07],[.02,.12],[.12,.27]])g.lineTo(m+u,y+v);g.closePath()},'#120a1c',0)}};
+function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const e=VW.gly[k],al=glyphFade(k);if(!al)continue;
+  const lim=e==='even'||e==='odd',hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),z0=glyZ[0],z1=glyZ[1],h=z1-z0,n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=!lim&&now-glyT<600?1-(now-glyT)/600:0;
+  const col=lim?['#3a2c4a','#1b1226','#120a1c']:['#8d7fa8','#5a4c74','#3a2f52'],b={x:n[0]*(far-.05),y:n[1]*(far-.05),hx:k%2?glyW:.07,hy:k%2?.07:glyW};
+  g.save();g.globalAlpha=al;
+  if(!walls)for(const s of [-1,1])slab(b.x+t[0]*s*glyW*.7,b.y+t[1]*s*glyW*.7,.05,.05,0,z0,col);
+  const [X,Y]=P(b.x,b.y,(z0+z1)/2);if(hot)glow(X,Y,S1*1.25,'255,60,50',.35+.45*u);else if(used)glow(X,Y,S1*1.6,'255,225,140',.9*used);
+  slab(b.x,b.y,b.hx,b.hy,z0,z1,col);
+  plane([n[0]*(far-.125)-t[0]*m,n[1]*(far-.125)-t[1]*m,0],[t[0],t[1],0],[0,0,1],f=>{const y=(z0+z1)/2,w=glyW*2;
+    f.rect(m-glyW+.05,z0+.05,w-.1,h-.1,lim?'#241833':'#241a38',1.2);f.rect(m-glyW+.05,z0+.05,w-.1,h-.1,0,hot?3.5:2.4,hot?'#ff4a3d':lim?'#8b7a9c':'#ffcf6b');
+    if(!lim)GLYART[e]?.(f,m,y)});
+  if(lim)glyphNos(k,e,b,t,(z0+z1)/2,hot);
+  g.restore()}}
+// the numbers a limit stops, struck out. Written the way you read them: u runs left to right on screen, on either wall
+function glyphNos(k,e,b,t,y,hot){const n=SIDES[k],q=t[0]*r[0]+t[1]*r[1]>0?1:-1,o=[b.x-n[0]*.075,b.y-n[1]*.075,y],c=hot?'#fff':'#f0e8fa';
+  plane(o,[t[0]*q,t[1]*q,0],[0,0,1],f=>{const i0=INK;INK=c;(e==='even'?['2','4','6']:['1','3','5']).forEach((s,j)=>f.text(s,(j-1)*.36,-.01,.5));INK=i0;
+    for(const [w,l] of [[6,'#120a1c'],[3,hot?'#ff4a3d':'#b59ad0']])ln(f,()=>{g.moveTo(-.5,-.24);g.lineTo(.5,.24)},w,l)})}
+const glyphFade=k=>glyOn(k)?glyFace(k):0;
+const glyphAt=(px,py)=>{aim();return [0,1,2,3].find(k=>{if(glyphFade(k)<.5)return false;const n=SIDES[k],[far]=half(k),t=[-n[1],n[0]],l=[-1,1].flatMap(s=>glyZ.map(z=>P(n[0]*far+t[0]*s*glyW,n[1]*far+t[1]*s*glyW,z))),xs=l.map(p=>p[0]),ys=l.map(p=>p[1]);
+  return px>=Math.min(...xs)&&px<=Math.max(...xs)&&py>=Math.min(...ys)&&py<=Math.max(...ys)})??-1};
 // VW.aims = {f, t, n, c, up}: coins would go from f to t (n = how many); up: over the pile between them. VW.nos = trays whose coins have nowhere to go
 function arrows(){for(const {f,t,n,c,up} of VW.aims||[]){const p=pos(f),q=pos(t),j=(f+t)/2,z=up?topZ(j)+.3:.1,[X,Y]=P((p[0]+q[0])/2,(p[1]+q[1])/2,z),A0=P(...p,0),B0=P(...q,0),w=Math.atan2(B0[1]-A0[1],B0[0]-A0[0]),k=S1*.17;
     shape(()=>g.arc(X,Y,k,0,7),c,1.6);g.save();g.translate(X,Y);g.rotate(w);g.strokeStyle=INK;g.lineWidth=k*.24;g.beginPath();g.moveTo(-k*.52,0);g.lineTo(k*.5,0);g.moveTo(k*.05,-k*.42);g.lineTo(k*.5,0);g.lineTo(k*.05,k*.42);g.stroke();g.restore();
@@ -803,7 +830,7 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();dressedSides(now);askMark(now);exitDoor();beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...(bees()?AMBER:GOO));A.back();A.room();dressedSides(now);askMark(now);exitDoor();glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{hum=[];ooze={};runs={}}const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
@@ -825,13 +852,14 @@ function tick(now){
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   for(const i in works)if(now>works[i].t+works[i].ms)delete works[i];
   draw(now);
-  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length)go();
+  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&now-glyT<600||VW.glyHot&&!still.matches)go();
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
   const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+.72*KZ),130);BD=Math.min(1.25,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
-function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;go()}
+function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
+const tellView=()=>a.seen?.(((Math.round((turnTo??ang)/(Math.PI/2)-.5)%4)+4)%4); // which way you look, 0–3: you see walls v+2 and v+3
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom
 function pick(px,py){
   aim();const order=cells().slice().sort((a,b)=>depth(...pos(b))-depth(...pos(a)));let nearest=-1,best=S1*.55;
@@ -852,8 +880,8 @@ let pt=null;
 cv.addEventListener('pointerdown',e=>{pt={x:e.clientX,y:e.clientY,a:turnTo??ang,on:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!pt||VW.two)return;const dx=e.clientX-pt.x;if(!pt.on&&Math.abs(dx)>10)pt.on=true;if(pt.on){turnTo=null;ang=pt.a-dx/(S1*Math.min(4,(NX+NY)/2))*1.25;go()}});
 const up=e=>{if(!pt)return;const p=pt;pt=null;if(!p.on){if(e.type==='pointerup'&&VW.door!=null){const b=cv.getBoundingClientRect(),l=doorWalls().map((_,j)=>[doorAt(j),j]).filter(q=>q[0]).map(([q,j])=>[Math.hypot((e.clientX-b.left-q[0])/.8,e.clientY-b.top-q[1]),j]).sort((x,y)=>x[0]-y[0]);if(!l.length)faceDoor();else if(l[0][0]<S1*1.1)a.door(l[0][1])}
-    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();const X=e.clientX-b.left,Y=e.clientY-b.top,i=sideAt(X,Y);if(i>=0&&a.ask(i)){asked={i,t:performance.now()};go()}else a.tap(pick(X,Y)[0])}return}
-  const q=Math.PI/2,b=p.a/q-.5,m=ang/q-.5-b;turnTo=(Math.round(b)+(Math.abs(m)>.18?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0)+.5)*q;go()};
+    else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();const X=e.clientX-b.left,Y=e.clientY-b.top,i=sideAt(X,Y),w=glyphAt(X,Y);if(w>=0&&a.glyph(w))return;if(i>=0&&a.ask(i)){asked={i,t:performance.now()};go()}else a.tap(pick(X,Y)[0])}return}
+  const q=Math.PI/2,b=p.a/q-.5,m=ang/q-.5-b;turnTo=(Math.round(b)+(Math.abs(m)>.18?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0)+.5)*q;tellView();go()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 new ResizeObserver(size).observe(cv);
 document.fonts?.load('700 20px Skranji').then(go).catch(()=>{});
@@ -1058,7 +1086,7 @@ function oneDoor(k,sign,on,off){
   const [X,Y]=P(s[0]*h,s[1]*h,1.82),q=S1*.33;shape(()=>g.arc(X,Y,q,0,7),on?'#ffcf4b':'#241833',2);if(!on)shape(()=>g.arc(X,Y,q*.88,0,7),0,1.2,'#fff3d6');put(sign.b,X,Y,q*1.36);
   if(sign.w){const [X1,Y1]=at(0,.62);g.beginPath();g.ellipse(X1,Y1,S1*.26,S1*.26*KY,0,0,7);g.fillStyle='rgba(20,8,34,.35)';g.fill();put(sign.w,X1,Y1-S1*.2,S1*.62)}}
 const doorAt=(j=0)=>{aim();const k=doorWalls()[j];return VW.door!=null&&k!=null&&doorBack(k)?P(...SIDES[k].map(v=>v*half(k)[0]),.7):null};
-function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const k of [0,1,-1,2])if(doorWalls().every(w=>doorBack(w,(b+k+.5)*q))){turnTo=(b+k+.5)*q;go();return}}
+function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const k of [0,1,-1,2])if(doorWalls().every(w=>doorBack(w,(b+k+.5)*q))){turnTo=(b+k+.5)*q;tellView();go();return}}
 // ==== END OF THE WAY DOWN
 const pics={};
 // the items as solid objects and what they do in the room: items.js. It draws with what's handed over here
@@ -1080,7 +1108,7 @@ return {
     if(temple&&!still.matches&&old.slots.length&&old.set!==v.set&&(old.set>6||v.set>6)&&cv.width&&a.wake()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);creep={c,t:now,out:v.set<7,line:SETS[v.set]?.line}}
     if(v.hz.some(h=>h?.t==='plinth')&&(jump||!old.hz.some(h=>h?.trap||h?.t==='plinth')))tback=backs();
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&kind==='mg')for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
-    if(kind==='mg'&&!jump)shock(old,v,add,keep);
+    if(kind==='mg'&&!jump){shock(old,v,add,keep);glyT=now}
     VW=v;if(v.door!=null&&old.door==null)faceDoor();if(jump){fly=[];ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
     if(bees())swarm(now);
     if(!jump)for(const i of ALL){const e=v.ench[i],n=add[i];if(!n||keep.includes(i))continue; // Mint and Forge at a merge, the Magnet when a deal matches its top coin

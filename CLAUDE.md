@@ -40,6 +40,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - A lost chapter can be tried again from its doors (`S.ck`).
 - **Obstacles** break one at a time, 6 merges each (`STAGE`), and random ones stay off the middle tray, whose side you can't tap. With 8 trays or more a chapter opens with one; a chapter's own stays for its whole level; a boss's never break. Most deals can also bring one the player already knows (`rollObs()`).
 - **Spikes** (key `spikes`, dev): up for one deal, down for the next. Up = no moves in or out; deals still land and a full pile still merges. If only spikes hold up a stuck board they go down (`unspike()`). The builder has two groups, A (up first) and B (down first). Up = black tile, red edge, short red spikes, also down the board's side; down = the plain floor (or the special tray) with holes, so free looks free (`spikeTile()`). Always flat, no slab. No chapter brings them yet: only the level builder, the old modes and the Thorn.
+- **Wall glyphs** (dev, off by default; Menu → Wall glyphs: Off, Bonuses, All; `GLYPHS`, `glyphs()`, `sees()`): a sign on each wall that only works while you see that wall. Bonuses on two facing walls, "no evens" and "no odds" on the other two, so every view has one of each. `VIEW` = the way you look; the room tells the page (`turned()`), and it isn't in the save. A full pile a limit holds back (`heldBack()`) merges once you turn, so it never counts as stuck. With the walls hidden the signs stand on posts. Fixed per chapter (`GLYCH`), not on level 1.
 - **The Thorn** (boss, dev): spikes on the four corners, opposite pairs by turns (`thornAt()`). Like the Fire it has no chapter: sometimes behind a door, in endless, Random run and Bosses. Not in the live game until Matt says so (`DEVBOSS`).
 - **Items**: five at most. `SHOP` = texts and prices, `SHOPCH` = first chapter a thing is sold in, `RARE` = the rare ones and their chance per shop (Sort all, Pickaxe; at most one a shop).
   - Off switch: one tray's obstacle or ice off for 3 deals. It waits in `S.off[i]`, out of `S.hz` and `S.ice`, so code that places, moves or counts obstacles must look there too.
@@ -97,6 +98,7 @@ Plain words for someone who has never played a game like this: short sentences, 
 - `node tools/sim/custom.js --runs 200`: random levels, catches crashes.
 - `node tools/sim/campaign.js --runs 24 --only 5,6`: balance of a few chapters. Add `--head` to see levels that start nearly done. All 14 take about two minutes; run chapters in parts, at the same time. Differences of a few points are luck at 24 runs.
 - `node tools/sim/spikes.js`: the rule of the spikes and the Thorn.
+- `node tools/sim/glyphs.js`: the rules of the wall glyphs. `GLYPHS=2` before `campaign.js` plays with them.
 - `node tools/sim/save.js 5:4 8:3 --deals 2`: campaign saves to look at; put one in `coinsort.v3`.
 - Look at a change in the browser at 320 × 568 and on desktop, in at least the Ruins and one dark room.
 - Not checked yet on a real phone: speed, battery, the blurred top edge (`#topedge`).
