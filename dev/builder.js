@@ -108,7 +108,7 @@ const PANEL={
     +num('mv.n','Most coins in one move',0,L.cap,{say:v=>v||'No limit'})
     +head('Gold')+num('cash','Gold at the start',0,999,{by:5})
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
-    +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
+    +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k==='frost'?'crowbar':k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
     +(L.deal.on?head('Special coins the dealer has')+'<p class="note">One comes with each deal until they run out.</p>'+Object.keys(DECK).map(k=>num('bag.'+k,`${ico(k)}${SHOP[k][1]}`,0,20)).join(''):'')},
   look:()=>`<div class="rms">${[...G.ROOMN,'Plain'].map((n,k)=>`<button data-room="${k}" class="${k===L.look.room?'on':''}" aria-pressed="${k===L.look.room}">${roomPic(k)}<span>${n}</span></button>`).join('')}</div><p class="note">Swipe the room to turn it.</p>`};
 const roomPic=k=>thumb({...G.newLevel(3,3),look:{room:k}});

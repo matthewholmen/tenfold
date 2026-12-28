@@ -1216,8 +1216,9 @@ return {
   // where tray i's pile is on the page
   rect(i){aim();const b=cv.getBoundingClientRect(),[X,Y]=P(...pos(i),topZ(i));return {left:b.left+X-S1*R,top:b.top+Y-S1*R*KY,width:S1*R*2}},
   // one special tray or obstacle, for the Guide, the shop and the item slots
-  picture(k,ench){const id=k+(ench?'!':'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=150*q;
-    aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;ox=55;oy=ench?68:78;ang=Math.PI/4;aim();tm=.4;if(temple)setRoom(0,VW.paper);const e=ench?k:'',h=ench||k==='ice'?null:{t:k==='spikesB'?'spikes':k,b:1,lv:0,d:0,n:k==='shrink'?2:k==='spikesB'?0:1,v:3,...(a.traps(k)?{trap:1}:{})};
+  picture(k,ench){const id=k+(ench?'!':'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=210*q;
+    aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;BD=FULL;ox=55;oy=ench?72:82; // the whole block, a cube, like in the room
+      ang=Math.PI/4;aim();tm=.4;if(temple)setRoom(0,VW.paper);const e=ench?k:'',h=ench||k==='ice'?null:{t:k==='spikesB'?'spikes':k,b:1,lv:0,d:0,n:k==='shrink'?2:k==='spikesB'?0:1,v:3,...(a.traps(k)?{trap:1}:{})};
       if(k==='mirror'){S1=40;oy=88}su=h?.n?1:0;if(!h?.trap)BL.side(0,0,e,h,[0,1]);if(k==='spikesB'){const F=floorOf();slate(0,0,0,F[0],f=>f.dot(0,0,.47,F[1],0))}
       const n=h?.trap?0:k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=hbOf(h),z=ebOf(e)+foot+(h?lift0(h,n):0);
       if(h?.t==='low')A.sign(h,0,0,foot,z+n*T);hush=loud(h)?0:1;A.stand(e,h,0,0,0,n);hush=0;const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());

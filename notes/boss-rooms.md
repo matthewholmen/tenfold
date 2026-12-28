@@ -20,3 +20,17 @@ What every boss room keeps: the coins' colours and numbers, the shape of each tr
 | **Weaver** | Webs on walls and floor, hanging threads | Two huge webs |
 | **Jester** | Diamonds in dark stone, thrown about; every floor diamond turned its own way | Large diamonds, turning |
 | **Thorn** (Dec 27) | Rose stone with thorny stems, thorns below | A few huge thorns |
+
+## Names since Dec 28 2026
+A place, not a person (Matt). Old name = the key in the code.
+
+| Was | Now | Was | Now |
+|---|---|---|---|
+| Miser | The Vault | Twins | The Mirror Hall |
+| Frost | The Ice Cave | Vise | The Press |
+| Trickster | The Moon Room | Rot | The Mushroom Cellar |
+| Mason | The Brickyard | Beekeeper | The Hive |
+| Conductor | The Pipeworks | Checkerboard | The Chess Room |
+| Weaver | The Web | Fire | The Furnace |
+| Turnstile | The Slime Works | Jester | The Funhouse |
+| Tollkeeper | The Checkpoint | Thorn | The Briar |
