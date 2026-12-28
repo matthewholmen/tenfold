@@ -40,7 +40,7 @@ const poly=(pts,fill,w=1.5)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):
 function plane(o,u,v,draw){
   const a=P(...o),b=P(o[0]+u[0],o[1]+u[1],o[2]+u[2]),c=P(o[0]+v[0],o[1]+v[1],o[2]+v[2]);
   const put=(path,fill,w=1.3,col)=>{g.save();g.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);g.beginPath();path();g.restore();if(fill){g.fillStyle=fill;g.fill()}if(w){ink(w);if(col){g.strokeStyle=col;g.lineWidth=w;g.stroke()}}};
-  draw({text:(s,x,y,h)=>{g.save();g.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);g.translate(x,y);g.scale(h/20,-h/20);g.fillStyle=INK;g.font=(temple?'700 20px Skranji,':'800 20px ')+'"DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(s,0,1);g.restore()},rect:(x,y,w,h,f,l,q)=>put(()=>g.rect(x,y,w,h),f,l,q),dot:(x,y,q,f,l)=>put(()=>g.arc(x,y,q,0,7),f,l),
+  draw({text:(s,x,y,h,col=INK,edge=0)=>{g.save();g.transform(b[0]-a[0],b[1]-a[1],c[0]-a[0],c[1]-a[1],a[0],a[1]);g.translate(x,y);g.scale(h/20,-h/20);g.fillStyle=col;g.font=(temple?'700 20px Skranji,':'800 20px ')+'"DM Sans",system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';if(edge){g.strokeStyle=INK;g.lineWidth=edge;g.strokeText(s,0,1)}g.fillText(s,0,1);g.restore()},rect:(x,y,w,h,f,l,q)=>put(()=>g.rect(x,y,w,h),f,l,q),dot:(x,y,q,f,l)=>put(()=>g.arc(x,y,q,0,7),f,l),
     line:(x,y,X,Y,l)=>put(()=>{g.moveTo(x,y);g.lineTo(X,Y)},0,l),path:put})}
 const floorPlane=(x,y,z,f)=>plane([x,y,z],[1,0,0],[0,1,0],f);
 // Pictures on the floor lie still and turn with the room (Matt, Dec 27 2026); only numbers and number signs keep facing you.
@@ -170,8 +170,14 @@ function spikes(i,h,x,y,z){
     shape(()=>{g.moveTo(A-q,B);g.lineTo(A,B-H);g.lineTo(A+q,B);g.quadraticCurveTo(A,B+q*.6,A-q,B);g.closePath()},'#d8303a',1.4);
     shape(()=>{g.moveTo(A-q*.15,B);g.lineTo(A,B-H);g.lineTo(A+q,B);g.closePath()},'#ff8a72',0)}])}});
   return l.sort((p,q)=>depth(p[0],p[1])-depth(q[0],q[1]))}
+// Even and Odd are lamps (Matt, Dec 28 2026), lit in the colours of the coins they take: the first even or odd numbers of this chapter, so a colour is never wrong.
+// On the side a traffic light with three; on top one in every corner, the middle one twice. The figures keep facing you
+const lampNo=(h,k)=>{const lo=Math.max(1,VW?.lo||1),o=h.t==='odd'?1:0;return lo+((lo&1)===o?0:1)+k*2};
+const lampText=(f,v,x,y,s)=>f.text(String(v),x,y,v>9?s*.8:s,'#fff',4.5);
+function lamps(h,e,x,y,z){floorPlane(x,y,z,f=>f.rect(-.5,-.5,1,1,IRON[1],1.6,!e&&temple&&SG>3?'#8a78a8':0));
+  [[1,-1],[1,1],[-1,1],[-1,-1]].forEach(([a,b],k)=>{const v=lampNo(h,k===3?1:k),K=gemOf(v),X=x+a*.385,Y=y+b*.385;floorPlane(X,Y,z,f=>{f.dot(0,0,.135,IRON[2],1.4);f.dot(0,0,.112,K[1],1.1)});plane([X,Y,z],[r[0],r[1],0],[-d[0],-d[1],0],f=>lampText(f,v,0,0,.2))})}
 // the obstacles that lie flat on the block (FLAT)
-function lies(h,e,x,y,z){if(h.t==='gate')beat(x,y,z,ES-.09,gu??(h.n?1:0));if(h.t==='narrow'||h.t==='shrink')BL.iron(x,y,z);
+function lies(h,e,x,y,z){if(h.t==='even'||h.t==='odd')lamps(h,e,x,y,z);if(h.t==='gate')beat(x,y,z,ES-.09,gu??(h.n?1:0));if(h.t==='narrow'||h.t==='shrink')BL.iron(x,y,z);
   if(h.t==='sticky'){BL.top(x,y,z);if(e==='spring')snakeHead(x,y,z);if(temple)for(let k=0;k<3;k++){const u=still.matches?.6:(tm*.45+k*.37)%1,a=k*2.1+.6,[X,Y]=P(x+.5*Math.cos(a),y+.5*Math.sin(a),z);shape(()=>g.arc(X,Y-u*S1*.03,S1*.045*u,0,7),HL(),1)}}}
 // what Decay and the Dispenser put under the pile
 const rotten=(x,y,z)=>slab(x,y,.42,.42,z,z+.16,IRON,(f,w,q)=>{for(const [a,b] of [[.2,.06],[.6,-.07]])f.path(()=>{g.moveTo(a,q);g.lineTo(a+b,q*.6);g.lineTo(a-b*.4,q*.35);g.lineTo(a+b*.6,0)},0,2.4)});
@@ -335,7 +341,7 @@ function skirt(e,i,z=0){if(!z&&e!=='spikes')return BL.side(...pos(i),e,null,edge
 // The drawings are GAP wide and HH high; BD is how deep the blocks really are, less on a short screen (size()).
 const FULL=1.25; // a full block, about a cube: what a phone with room for it shows, and the title screen and the sketches
 let BD=.8;
-const FLAT={gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1}; // these lie flat on the tray; the others stand on a black slab
+const FLAT={even:1,odd:1,gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1}; // these lie flat on the tray; the others stand on a black slab
 const BL=(()=>{
   const JADE0=['#7fe07a','#45b058','#1f6b45'],E=GAP/2,HH=1.32,w=GAP,h=HH,m=w/2;let X0=0,Y0=0,LT=1;
   const c=(a,b)=>mix(b,a,LT), nt=k=>{const n=SIDES[k];return [n,[-n[1],n[0]]]}, seen=k=>SIDES[k][0]*d[0]+SIDES[k][1]*d[1]>.001;
@@ -405,6 +411,9 @@ const BL=(()=>{
   const sheet=(k,M,e,fn)=>{bare(k,M,e);raise(k,bx(.13,.16,w-.26,h-.32),.05,c('#241833','#140d1d'),c('#382a49','#211730'),1.7);F(k,-.05,f=>{fn(f)})};
   // black on the plain blocks of the two darkest rooms needs a pale edge
   const EDGE='#8a78a8', dim=e=>!e&&temple&&(SG===4||SG===5);
+  const traffic=(k,M,h0,e)=>{bare(k,M,e);const box=()=>g.roundRect(m-.27,.05,.54,h-.1,.17);raise(k,box,.09,c('#241833','#140d1d'),c('#43335a','#271b36'),1.8);
+      F(k,-.09,f=>{if(dim(e))f.path(box,0,1.6,EDGE);for(let j=0;j<3;j++){const y=1.06-j*.4,v=lampNo(h0,j),K=gemOf(v);f.dot(m,y,.195,'#120a1a',1.3);f.dot(m,y,.165,c(K[0],K[1]),1.3);f.path(()=>g.ellipse(m-.06,y+.085,.06,.03,.5,0,7),'rgba(255,255,255,.55)',0);lampText(f,v,m,y-.01,.27);
+        f.path(()=>{g.arc(m,y,.215,.1,Math.PI-.1);g.arc(m,y-.02,.18,Math.PI-.35,.35,true);g.closePath()},c('#a996bd','#75648a'),1.2)}})};
   const OB={
     // an opening cut into the block itself, with black bars and red light behind them until it's used
     gate(k,M,h0,e){const A=arch(.4,.13,.76),on=h0.n;bare(k,M,e);
@@ -432,9 +441,9 @@ const BL=(()=>{
       recess(k,A,.13,c('#241833','#160e20'),c('#7b688f','#4a3b5c'),[m-.31,m+.31,.16],()=>{F(k,.13,f=>f.rect(-.2,-.2,w+.4,h+.4,c('#33254a','#20162f'),0));
         F(k,.06,f=>{for(let j=0;j<3;j++)f.path(()=>g.roundRect(m-.21,.17+j*.16,.42,.15,.03),['#d8434a','#e79a2a','#3f7fe0'][j],1.3);f.path(pg([[m-.05,.72],[m-.05,.88],[m-.15,.88],[m,1.07],[m+.15,.88],[m+.05,.88],[m+.05,.72]]),TIP,1.3)})});
       F(k,0,f=>{f.path(A,0,4.2);f.path(A,0,2.2,'#8a6f9c')})},
-    // which numbers may go in, on a black plate: coins in twos, coins in twos with one left over, or only the low steps lit
-    even(k,M,h0,e){sheet(k,M,e,f=>{for(const x of [-.17,.17])for(const y of [-.17,.17])f.path(oct(m+x,h/2+y,.125),TIP,1.3)})},
-    odd(k,M,h0,e){sheet(k,M,e,f=>{for(const x of [-.17,.17])f.path(oct(m+x,h/2-.17,.125),TIP,1.3);f.path(oct(m,h/2+.17,.125),TIP,1.3)})},
+    // a traffic light with the numbers that may go in, each in its coin's colour
+    even(k,M,h0,e){traffic(k,M,h0,e)}, odd(k,M,h0,e){traffic(k,M,h0,e)},
+    // Low is parked: the old plate and post, only the low steps lit
     low(k,M,h0,e){sheet(k,M,e,f=>{for(let j=0;j<4;j++)f.rect(m-.35+j*.18,h/2-.31,.15,.16+j*.15,j<2?TIP:'#5a4970',1.2);})},
     // anything new that has no drawing yet: an iron frame
     other(k,M){M.side(k);F(k,0,f=>{for(const x of [0,w-.1])f.rect(x,0,.1,h,c(...IR),1.4);f.rect(0,h-.14,w,.14,c(...IR),1.4);for(const x of [.05,w-.05])for(const y of [.2,.62])f.dot(x,y,.022,'#a996bd',.8);for(let j=1;j<4;j++)f.dot(j*w/4,h-.07,.022,'#a996bd',.8)})}};
@@ -463,7 +472,7 @@ function plainSides(){for(const i of cells().slice().sort((a,b)=>depth(...pos(a)
 // the blocks that have something: a picture of their own, drawn again when the room turns or one of them changes; then the new one fades in over the old
 const dressed=()=>cells().filter(i=>VW.open[i]&&!stepOf(i)&&!baseOf(i)&&!VW.gone?.[i]&&(VW.ench[i]||VW.hz[i]&&!spk(VW.hz[i])&&!VW.hz[i].trap&&VW.hz[i].t!=='plinth'));
 let was=null;
-function dressedSides(now){if(VW.door!=null)return;const l=dressed(),what=l.map(i=>[i,VW.ench[i],VW.hz[i]?.t||'',VW.hz[i]?.n?1:0]).join(),geo=[SG,W,H,ox,oy,S1,BD,NX,NY,ang,temple,bees()].join(),k=kept.sides,m0=g.getTransform().a;
+function dressedSides(now){if(VW.door!=null)return;const l=dressed(),what=l.map(i=>[i,VW.ench[i],VW.hz[i]?.t||'',VW.hz[i]?.n?1:0]).join()+(VW.lo||''),geo=[SG,W,H,ox,oy,S1,BD,NX,NY,ang,temple,bees()].join(),k=kept.sides,m0=g.getTransform().a;
   if(k?.what!==undefined&&k.what!==what&&k.geo===geo&&!still.matches){const o=was?.c||document.createElement('canvas');o.width=k.c.width;o.height=k.c.height;o.getContext('2d').drawImage(k.c,0,0);was={c:o,t:now,geo}}
   const u=was&&was.geo===geo?Math.min(1,(now-was.t)/220):1,put=()=>keep('sides',1e9,geo+what,()=>{g.clearRect(0,0,W,H);for(const i of l.sort((a,b)=>depth(...pos(a))-depth(...pos(b))))BL.side(...pos(i),VW.ench[i],VW.hz[i],edgeSides(...pos(i)))});
   if(u<1){g.globalAlpha=1-u;g.drawImage(was.c,0,0,W,H);g.globalAlpha=u;put();g.globalAlpha=1;go()}else{was=null;put()}
@@ -731,7 +740,7 @@ function pile1(i,now){
     g.beginPath();g.moveTo(L[0]-S1*.2,L[1]-S1*4);g.lineTo(L[0]-S1*.2,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Rr);g.lineTo(Rr[0]+S1*.2,Rr[1]);g.lineTo(Rr[0]+S1*.2,L[1]-S1*4);g.closePath();g.clip()}
   const foot=ebOf(s.ench[i])+hbOf(h),tiled=s.ench[i]||spk(h);
   if(s.rb[i]>0)RAIN.forEach((c,k)=>floorPlane(x,y,down,f=>{const m=.565-k*.03;f.rect(-m,-m,m*2,m*2,0,S1*.036,c)}));
-  if(h&&['even','odd','low'].includes(h.t))A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
+  if(h?.t==='low')A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   if(brim&&!tiled)full(x,y,down+.01,.505,brim);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
   gu=h?.t==='gate'?gt[i]??null:null;hush=hs[i]??(loud(h)?0:1);const zs=A.stand(s.ench[i],h,x,y,down,n);gu=null;hush=0;if(tar?.[i]?.p&&h?.t!=='sticky'&&oz==null)BL.top(x,y,down,Math.min(1,tar[i].a));if(brim&&tiled)full(x,y,down+EB+.01,ES-.02,brim); // a special tray fills its tile: the light runs round its top
@@ -1169,11 +1178,11 @@ return {
   // where tray i's pile is on the page
   rect(i){aim();const b=cv.getBoundingClientRect(),[X,Y]=P(...pos(i),topZ(i));return {left:b.left+X-S1*R,top:b.top+Y-S1*R*KY,width:S1*R*2}},
   // one special tray or obstacle, for the Guide, the shop and the item slots
-  picture(k,ench){const id=k+(ench?'!':'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=150*q;
+  picture(k,ench){const id=k+(ench?'!':'')+(k==='even'||k==='odd'?VW?.lo:'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=150*q;
     aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;ox=55;oy=ench?68:78;ang=Math.PI/4;aim();tm=.4;if(temple)setRoom(0,VW.paper);const e=ench?k:'',h=ench||k==='ice'?null:{t:k==='spikesB'?'spikes':k,b:1,lv:0,d:0,n:k==='shrink'?2:k==='spikesB'?0:1,v:3,...(a.traps(k)?{trap:1}:{})};
       if(k==='mirror'){S1=40;oy=88}su=h?.n?1:0;if(!h?.trap)BL.side(0,0,e,h,[0,1]);if(k==='spikesB'){const F=floorOf();slate(0,0,0,F[0],f=>f.dot(0,0,.47,F[1],0))}
       const n=h?.trap?0:k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=hbOf(h),z=ebOf(e)+foot+(h?lift0(h,n):0);
-      if(h&&['even','odd','low'].includes(k))A.sign(h,0,0,foot,z+n*T);hush=loud(h)?0:1;A.stand(e,h,0,0,0,n);hush=0;const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());
+      if(h?.t==='low')A.sign(h,0,0,foot,z+n*T);hush=loud(h)?0:1;A.stand(e,h,0,0,0,n);hush=0;const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());
       for(let j=0;j<n;j++)A.coin(2,0,0,z+j*T,1,j<n-1,j>0,j<n-1);p.filter(a=>a[3]||depth(a[0],a[1])>=-.01).forEach(a=>a[2]());if(k==='ice')A.iceBlock(0,0,0,.8,3)});
     setRoom(VW.set,VW.paper,VW.base);
     // cut to what was drawn, so it fills the little picture it's shown in

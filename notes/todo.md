@@ -10,7 +10,9 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
-- [ ] **Fences and Even, Odd, Low get another look.** Matt, Dec 28: the flat signs (`sketches/restrict-*.png`) aren't playful or graphic like the others; **the Gate is perfect**: a real little thing that is the rule. Second round, as objects, nothing in the game yet: `sketches/objects-fences.png`, `objects-numbers.png` (made by `objects.py` and `objects.html`). *Claude:* Train tunnel and Slot machine.
+- [ ] **Fences get another look.** Matt, Dec 28: it must work as a one-off (mostly one a row), so no track or pipe across the board; the old fence is okay on top but weak on the big side; a tunnel could work with the right thing in it. Third round: `sketches/fence.png` (made by `fence.py` and `fence.html`). *Claude:* Doors.
+- [ ] **Use the eyes for something** (Matt loves them, Dec 28): one-eyed, two-eyed and sleepy faces on a black block, row 1 in `sketches/objects-numbers.png`, code in `sketches/objects.py` (`peek`). Not for Even and Odd.
+- [ ] **Low is parked** (Matt, Dec 28): it depends on the chapter's numbers and works on few levels. Old saves and the builder still have it, with its old post.
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
 - [ ] **Revive**, dev (Dec 28): stuck with gold left, pay 10 to empty the 3 most mixed trays; 20, then 40, in the same chapter. Then note:
   - Is 10 gold the right price? Do you save gold for it, or still spend it in the shop?
@@ -37,6 +39,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is a climbing price tense, or just nagging?
   - Do you plan more, or stop tidying?
   - Do you save cash in the shop for the boss?
+  - The Deal button drains now (Dec 28): do you miss the exact number of free moves?
 - [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
 - [ ] **Spikes and the Thorn**, dev (Dec 27). Menu → Modes → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
   - Can you tell which corners are up, also at the back behind a full pile?
