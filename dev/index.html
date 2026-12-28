@@ -962,6 +962,9 @@ const RUNLIM=8; // every boss's deal limit
 const RUNLATER={frost:3,toll:3,bees:3,mason:3,vise:3,conductor:5,weaver:5}; // the first chapter a hard boss can turn up in
 const RUNOBS=['sticky','ice','wall','narrow','fd','lane','gate','mirror','decay','odd','even','disp'];
 const RUNTRAY={gold:5,safe:5,forge:8,spring:6,magnet:5}; // the kinds on sale, and their price
+// The campaign sells them too (Dec 28 2026, Matt): two kinds a shop, held in S.tb until you place them on a plain tray. There they stay for the rest of the
+// chapter, boss fight included; newTrays() then clears them with all the others. An obstacle under one stays on. S.tt and S.th are only for the Random run
+const CAMPTRAY={gold:12,safe:8,forge:12,under:8,magnet:8}, trayFor=()=>C.run?`for ${RUNP.dur} deals`:'until the boss is beaten';
 function runDraw(){
   const mix=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}, bs=mix(Object.keys(BOSS)), os=mix(RUNOBS);
   return RUNC.map((_,n)=>({b:bs.splice(bs.findIndex(b=>(RUNLATER[b]||1)<=n+1),1)[0],o:n?os[n]:''}))}
@@ -1016,7 +1019,8 @@ const canPlace=i=>i!==TR&&isOpen(i)&&!frozen(i)&&!S.ench[i]&&!isUsed(S.hz[i]);
 let worn=[]; // kinds whose time ran out in the last action, for the UI
 function doPlace(k,i){
   const n=S.tb.indexOf(k);if(n<0||!canPlace(i))return false;
-  S.tb=S.tb.filter((_,q)=>q!==n);S.ench[i]=k;S.tt[i]=RUNP.dur;S.th[i]=S.hz[i];S.hz[i]=null;S.over=false;return true}
+  S.tb=S.tb.filter((_,q)=>q!==n);S.ench[i]=k;S.over=false;if(!C.run)return true;
+  S.tt[i]=RUNP.dur;S.th[i]=S.hz[i];S.hz[i]=null;return true}
 function trayEnd(i){worn.push(S.ench[i]);S.ench[i]='';S.tt[i]=0;S.hz[i]=S.th[i];S.th[i]=null}
 // after each deal. A pile that deal has just completed still merges on its special tray first (tt = -1: it goes with that merge)
 function trayTick(){for(const i of open())if(S.tt[i]>0&&!--S.tt[i]){if(!frozen(i)&&primed(i))S.tt[i]=-1;else trayEnd(i)}}
@@ -1759,7 +1763,7 @@ const RARE={all:.15,axe:.15}; // rare offers: each one's chance to be in a campa
 const itemsFull=()=>C.camp&&itemsHeld()>=itemMax();
 const trayKey=k=>k.startsWith('tr_')?k.slice(3):''; // a special tray on sale or in hand: 'tr_gold'
 function offerOf(k){
-  const tk=trayKey(k);if(tk)return ['Tray',hzNameOf(ENCH[tk][0]),ENCH[tk][2],RUNTRAY[tk]];
+  const tk=trayKey(k);if(tk)return ['Tray',hzNameOf(ENCH[tk][0]),ENCH[tk][2],(C.run?RUNTRAY:CAMPTRAY)[tk]];
   if(!k.includes(':'))return SHOP[k];
   const [t,x]=k.split(':'), v=+x, m=mz(v);
   return t==='less'?['Bag',`Fewer ${v}s`,`${v}s come out half as often.`,3]
@@ -1781,18 +1785,19 @@ const shopOk=k=>{const t=SHOP[k][0];
   return k==='parx'?C.par>0:k==='ench'?canEnch():k==='groove'?canGain():
     t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
 const SHOPN=6;
-const KINDW={Coin:'Special coin'}; // what the shop card says for each kind of offer (the kind itself is a code key)
+const KINDW={Coin:'Special coin',Tray:'Special tray'}; // what the shop card says for each kind of offer (the kind itself is a code key)
 // a fresh shop: 6 random offers, at least one of them a charm (the test shop offers everything)
 function newShop(){
   const ks=Object.keys(SHOP).filter(shopOk);
   if(C.shopall)return {offers:ks,sold:[],rr:1};
   ks.sort(()=>rng()-.5);
-  if(C.camp){ // four offers: two that last (charm, special coin, upgrade), two items
+  if(C.camp){ // two that last (charm, special coin, upgrade), two items, two special trays
     const it=ks.filter(k=>SHOP[k][0]==='Item'&&!RARE[k]), last=ks.filter(k=>SHOP[k][0]!=='Item');
     if(S.charms.length>=3)last.sort((a,b)=>(SHOP[a][0]==='Charm')-(SHOP[b][0]==='Charm')); // no free slot: charms last
     if(C.run)return {offers:[...last.slice(0,2),'tr_'+pick(Object.keys(RUNTRAY)),...it.slice(0,1)],sold:[],rr:2}; // two that last, a special tray, an item
     const rare=ks.find(k=>RARE[k]&&!S.items[k]&&rng()<RARE[k]);if(rare)it.splice(1,0,rare);
-    return {offers:[...last.slice(0,2),...it.slice(0,2)],sold:[],rr:2}}
+    const tr=Object.keys(CAMPTRAY).filter(k=>CENCH[k]<=chIdx(S.level)+1).sort(()=>rng()-.5).slice(0,2).map(k=>'tr_'+k);
+    return {offers:[...last.slice(0,2),...it.slice(0,2),...tr],sold:[],rr:2}}
   const o=ks.slice(0,SHOPN), ch=ks.find(k=>SHOP[k][0]==='Charm');
   if(ch&&!o.some(k=>SHOP[k][0]==='Charm')){if(o.length<SHOPN)o.push(ch);else o[SHOPN-1]=ch}
   return {offers:o,sold:[],rr:1};
@@ -2610,13 +2615,13 @@ function drawShop(){
   $('offers').style.setProperty('--c',sh.offers.length>4?3:2);
   $('offers').innerHTML=sh.offers.map((k,n)=>{const [kind,name]=offerOf(k), sold=sh.sold.includes(n), poor=S.cash<cost(k);
     return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${!sold&&(poor||fullOf(k))?' no':''}${RARE[k]?' rare':''}" data-o="${n}"${sold?' disabled':''} aria-label="${name}, ${KINDW[kind]||kind}, ${sold?'sold':cost(k)+' gold'}">${pic(k)}<strong>${name}</strong><i>${sold?'Sold':au(cost(k))}</i></button>`}).join('');
-  // what you own: item slots, then charm slots (round); a Random run adds its tray slots
+  // what you own: item slots, then charm slots (round) with your special coins behind them, and between them the campaign's tray slots
   const slot=(a,k,c='',n='')=>k?`<button class="sl${c}${own===a+k+n?' on':''}" data-own="${a+k+n}" aria-label="${offerOf(k)[1]}">${pic(k)}</button>`:`<i class="sl${c} empty"></i>`, row=(t,h)=>`<div class="or"><small>${t}</small>${h}</div>`;
   const its=ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)), bag=Object.keys(S.bag).filter(k=>S.bag[k]);
-  $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n],'','#'+n)).join('')):'')+(C.run?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n],'','#'+n)).join('')):'')
-    +(C.charms?row('Charms',[0,1,2].map(n=>slot('c:',S.charms[n],' rd')).join('')+(C.run?bag.map(k=>slot('b:',k)).join(''):'')):'')+(bag.length&&!C.run?row('Coins',bag.map(k=>slot('b:',k)).join('')):'');
+  $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n],'','#'+n)).join('')):'')+(C.camp?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n],'','#'+n)).join('')):'')
+    +(C.charms?row('Charms',[0,1,2].map(n=>slot('c:',S.charms[n],' rd')).join('')+(C.camp?bag.map(k=>slot('b:',k)).join(''):'')):'')+(bag.length&&!C.camp?row('Coins',bag.map(k=>slot('b:',k)).join('')):'');
   const k=offer>=0?sh.offers[offer]:own.slice(2).split('#')[0], nb=C.camp?chap(S.level).b:adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
-  $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need '+cost(k):'Buy'}</button>`)
+  $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':trayKey(k)&&!C.run?'One chapter':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need '+cost(k):'Buy'}</button>`)
     :own?dtl('',offerOf(k)[1],own[0]==='b'?'×'+S.bag[k]:'',own[0]==='c'?CHARMS[k][1]:offerOf(k)[2],own[0]==='b'?'':own[0]==='c'?`<button class="act" data-sell="${k}">Sell ${au(sellPrice(k))}</button>`:`<button class="act" data-drop="${k}">Drop</button>`)
     :nb?dtl(ico(nb),BOSS[nb][0],'Next boss',BOSS[nb][1]):'<span>Tap something to see what it does.</span>';
   const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?`<span>${au(rc)}</span>`:'Free');$('reroll').setAttribute('aria-label',rc?`New offers for ${rc} gold`:'New offers, free');$('reroll').disabled=S.cash<rc;
@@ -2740,7 +2745,7 @@ function buy(n){
   if(S.cash<cost(k))return toast(`You need ${cost(k)} gold`);
   if(k==='groove'&&!canGain())return toast('Every tray is already open');
   if(k==='ench'&&!canEnch())return toast('No tray left to upgrade');
-  if(doBuy(n)){undo=null;offer=-1;if(k==='groove'){shopOn=false;render();save();return tell([grooveRow(S.pick.length?S.pick.at(-1):S.ench[S.order[S.open-1]])])}render();save();toast(`Bought ${offerOf(k)[1]}`)}
+  if(doBuy(n)){undo=null;offer=-1;if(k==='groove'){shopOn=false;render();save();return tell([grooveRow(S.pick.length?S.pick.at(-1):S.ench[S.order[S.open-1]])])}render();save();toast(trayKey(k)?`Bought ${offerOf(k)[1]}. Tap it under the board to place it`:`Bought ${offerOf(k)[1]}`)}
 }
 $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset.o)};
 $('own').onclick=e=>{const b=e.target.closest('[data-own]');if(!b)return;own=own===b.dataset.own?'':b.dataset.own;offer=-1;render()};
@@ -3077,8 +3082,8 @@ function campBook(){
         row(ico('look'),'What a tray does','Tap the side of the board, under a tray, to read what that tray does.')]:[]),
       row(ico('shop'),'Gold and the shop','Mint trays, saved deals and some coins pay gold. The shop opens after every boss. '+(MOVESCOST?'In a boss fight your moves make the next deal cost more, and merges make it cheaper. If you can’t pay, you lose.':'In a boss fight you can also buy extra deals.')),
       row(ico('full'),'Running out of room','If every tray is full and nothing can merge, you can pay gold to empty a few trays and keep going. Or you start the chapter again with the trays, items and gold you had then.')]],
-    grooves:['Special trays help you. Each has its own colour and rule. They change after every boss.',
-      some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2])]))],
+    grooves:['Special trays help you. Each has its own colour and rule. They change after every boss. The shop sells more: tap one you bought, then a plain tray.',
+      some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2],CAMPTRAY[k]?au(CAMPTRAY[k]):'')]))],
     hazards:[`Obstacles make trays harder to use. Merges anywhere break them, one at a time: ${roomOn()?'the yellow bolts show':'the row of dots shows'} which is next. A boss’s obstacles stay until the chapter ends.`,some(obs)],
     items:['One-use tools from the shop. You can hold five.',
       shopL(ITEMKEYS,k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
@@ -3529,7 +3534,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
   {const u=$('undo'), at=clean()?document.querySelector('.cr1'):document.querySelector('.stage');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
   const sh=sel>=0&&sel!==TR&&!dull(S.hz[sel])&&S.hz[sel];
-  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} ${trayFor()}`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(C.tem?isKey(S.slots[sel].at(-1))?S.pz.r.gates&&shutWhy(S.pz.r.exit)?'The door is shut. The key can wait in an empty tray':'Take the key to the door':'Tap an empty tray or a matching coin':isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
@@ -3670,11 +3675,11 @@ function campHint(){
     if((told.cost||0)<9){if(loud)return `Each move adds ${per} gold to the next deal. A merge takes ${off} off`;if(S.dealsLv)return `${free} free moves a deal. After that, each adds ${per} gold to the next deal`}}
   if(sel<0&&canXd()&&S.dealsLv>=par(S)&&S.cash>=xdCost()&&canDealNow())return `Out of deals. You can buy one more for ${xdCost()} gold`;
   return ''}
-// the items you hold, one small button each (two Smashes are two buttons), then a Random run's special trays. No words: arming one says what it does
+// the items you hold, one small button each (two Smashes are two buttons), then the special trays you hold. No words: arming one says what it does
 function campItems(){
   const seen={}, b=(a,pic,name,c='')=>`<button class="it${c}${armed===a&&!seen[a]++?' on':''}" data-it="${a}" aria-label="${name}">${pic}</button>`;
   return ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)).slice(0,itemMax()).map(k=>b(k,ico(k),ITEMS[k][0])).join('')
-    +(C.run?S.tb.map(k=>b('tr_'+k,enchTile(k),hzNameOf(ENCH[k][0])+' tray',' spt')).join(''):'')}
+    +(C.camp?S.tb.map(k=>b('tr_'+k,enchTile(k),hzNameOf(ENCH[k][0])+' tray',' spt')).join(''):'')}
 // the menu: Resume, Guide, Restart chapter, Start over (each of the last two asks once and says what it costs); dev adds Modes and Settings
 let mconf='', J={ch:1,lv:1,cash:20,kit:1}; // J = dev's Jump screen
 const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
@@ -3841,11 +3846,13 @@ function tap(i){
   if(s.length&&!noSource(i)){sel=i;render()}else if(sel>=0){sel=-1;render()}
   nope(i);
 }
-// Random run: put a special tray you hold on tray i
+// put a special tray you hold on tray i. A Safe or a Magnet that would end the game (the last tray a deal can reach) isn't placed
 function placeTray(k,i){
   if(!canPlace(i)){nope(i);return toast(i===TR?'It can’t go on the spare tray':frozen(i)?'That tray is frozen':isUsed(S.hz[i])?'A used trap stays a plain tray':'That one is already special')}
-  const snap=JSON.stringify(S);doPlace(k,i);undo=snap;armed=null;sel=-1;render();save();
-  mo(el(i),[[0,{y:-12}],[190,{y:3,e:FALL}],[330,{y:0,e:OUT}]]);toast(`${hzNameOf(ENCH[k][0])} for ${RUNP.dur} deals`);if(!autoMerge(420))checkOver()}
+  const snap=JSON.stringify(S);doPlace(k,i);
+  if(!C.run&&isOver()){S=norm(JSON.parse(snap));nope(i);return toast('Then no tray could take a deal')}
+  undo=snap;armed=null;sel=-1;render();save();
+  mo(el(i),[[0,{y:-12}],[190,{y:3,e:FALL}],[330,{y:0,e:OUT}]]);toast(`${hzNameOf(ENCH[k][0])} ${trayFor()}`);if(!autoMerge(420))checkOver()}
 const offName=o=>o.ice?'Ice':hzName(o.h.t);
 function useItem(k,i,j){
   const it=k;if(k==='zap')k='hammer';

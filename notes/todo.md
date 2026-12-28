@@ -13,6 +13,9 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Use the eyes for something** (Matt loves them, Dec 28): one-eyed, two-eyed and sleepy faces on a black block, row 1 in `sketches/objects-numbers.png`, code in `sketches/objects.py` (`peek`). Not for Even and Odd.
 - [ ] **Low is parked** (Matt, Dec 28): it depends on the chapter's numbers and works on few levels. Old saves and the builder still have it, with its old post.
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
+- [ ] **Special trays in the shop**, dev (Dec 28): two in every shop, 8 or 12 gold, yours until the boss is beaten. Then note:
+  - Do you buy them, or do items and saving for the boss always win?
+  - Is choosing where it goes fun, or one more thing to do?
 - [ ] **Revive**, dev (Dec 28): stuck with gold left, pay 10 to empty the 3 most mixed trays; 20, then 40, in the same chapter. Then note:
   - Is 10 gold the right price? Do you save gold for it, or still spend it in the shop?
   - Are three empty trays enough to get going again, or too much?

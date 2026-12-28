@@ -29,7 +29,7 @@ function seeded(seed) {
 const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'shapeCfg', 'need', 'tierOf', 'range', 'K', 'V', 'top', 'fits', 'runLen', 'lift', 'ready', 'open', 'isOpen', 'frozen', 'wild',
   'dealValue', 'addCoins', 'par', 'overtime', 'fillPile', 'norm', 'newGoal', 'track', 'levelUps', 'cost', 'shopOk', 'newShop',
-  'doBuy', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
+  'doBuy', 'doPlace', 'canPlace', 'trayKey', 'CAMPTRAY', 'doReroll', 'newState', 'pourCount', 'goalEv', 'doMove', 'doDeal', 'doItem', 'mergeable', 'doMerge', 'isOver',
   'CHARMS', 'HAZ', 'TRAPS', 'isTrap', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'shutWhy', 'dealTick', 'sortGroove', 'sortBoard', 'waits', 'hzTurn', 'staged', 'doSell', 'hasC',
   'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'keepOut', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset',
   'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'canRevive', 'doRevive', 'revCost', 'revTrays', 'campForce', 'campJump', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'canOff', 'canBreak', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'RUNHARD', 'RUNWIN', 'takeDoor', 'fork', 'wayOf', 'hardOf', 'campDoors', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'dealCost', 'priced', 'canPay', 'fireAt', 'ignite',

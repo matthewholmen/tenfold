@@ -16,6 +16,7 @@ const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ?
 const MAXRETRY = process.argv.includes('--once') || process.env.ONCE ? 0 : 6; // --once: one try a chapter, for quick tuning
 const COST = !process.argv.includes('--nocost') && !process.env.NOCOST; // moves raise the price of deals in boss fights (the default on dev); --nocost: the old rule
 const REV = process.argv.includes('--revive') || !!process.env.REV; // --revive: pay gold to go on from a stuck board, as in the game (off here: the balance target counts chapters without it)
+const TRAYS = arg('trays-bought', process.env.TRAYS || ''); // --trays-bought any | gold,forge: the bot also buys special trays (after its usual list) and places them at once
 const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.slots[i].length; return c / (o.length * G.CAP); };
 // how many of the goal's coins the board could make right now, if every pile were sorted: a level's head start
 const pot = G => { const c = {}, V = G.goalV(); for (const i of G.open()) for (const x of G.S.slots[i]) if (G.V(x)) c[G.V(x)] = (c[G.V(x)] || 0) + 1; let m = 0; for (let v = 1; v < V; v++) { m = 2 * Math.floor((c[v] || 0) / G.CAP); if (v + 1 < V) c[v + 1] = (c[v + 1] || 0) + m; } return m; };
@@ -54,7 +55,7 @@ function runJob(j) {
   for (;;) {
     settle(G);
     const S = G.S;
-    if (S.shop) { door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
+    if (S.shop) { door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); if (TRAYS) S.shop.offers.forEach((k, n) => { if (G.trayKey(k) && (TRAYS === 'any' || TRAYS.split(',').includes(G.trayKey(k)))) if (G.doBuy(n)) cur.bt = (cur.bt || 0) + 1; }); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); for (const k of S.tb.slice()) { const o = G.open().filter(G.canPlace); if (!o.length) break; const t = JSON.stringify(G.S), i = o.reduce((a, b) => S.slots[b].length < S.slots[a].length ? b : a); G.doPlace(k, i); if (G.isOver()) G.S = JSON.parse(t); } continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     if (!canDeal(G)) { useBattery(G); settle(G); if (!canDeal(G) && G.isOver(1)) { feedAny(G); settle(G); } if (G.S.shop) continue; }
     let lost = G.isOver(), a = null;
@@ -115,7 +116,7 @@ if (process.env.CAMPW) {
   jobs.forEach(j => j.deadline = deadline);
   let live = 6, errs = 0, total = jobs.length;
   for (let w = 0; w < 6; w++) {
-    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1', REV: REV ? '1' : '' } });
+    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1', REV: REV ? '1' : '', TRAYS } });
     c.on('message', m => {
       if (m !== 'r') { if (m.err) { if (!errs++) console.error(m.err); } else all.push(...m.recs); }
       c.send(Date.now() > deadline ? null : jobs.shift() || null);
@@ -156,6 +157,7 @@ if (process.env.CAMPW) {
       console.log('boss@act: chapter lost (on level 3 / on the boss), tries: ' + Object.entries(t).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, e]) => `${k} ${pc(e[1], e[0]).trim()} (${e[2]}/${e[3]}) ${e[0]}`).join(', ')); }
     console.log(`tries for the chapters played: ${(all.reduce((a, r) => a + r.att, 0) / all.length).toFixed(2)} a chapter, ${pc(all.filter(r => r.att === 1 && !r.forced).length, all.length).trim()} first try, ${pc(all.filter(r => r.forced).length, all.length).trim()} forced`);
     if (REV) console.log(`revived: ${all.filter(r => r.rev).length} of ${all.length} chapters, ${all.reduce((a, r) => a + (r.rev || 0), 0)} times`);
+    if (TRAYS) console.log(`special trays bought: ${all.reduce((a, r) => a + (r.bt || 0), 0)} in ${all.length} chapters`);
     console.log('first-try clear by act: ' + [1, 2, 3].map(a => `act ${a} ${pc(act[a][0], act[a][1]).trim()}`).join(', '));
   }
 }
