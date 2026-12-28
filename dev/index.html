@@ -65,7 +65,7 @@ let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(B
 :root[data-look=dark]{color-scheme:dark;--paper:#433c50;--ink:#f3ecda;--sun:#f0cb35;--mute:#f3ecdaad;--line:#0f0d14;--card:#544c63;--card2:#5e566e;--tile:#ddd3b9;--glow:#6b5b2b;--done:#6b5b2b;--dim:#655d75;--rose:#653a48;--red:#ff9da0;--rule:#ffffff1c;--faint:#f3ecda3d;--veil:#433c50e0;--shade:#1a1623}
 [data-look=dark] .ico.tl{background:var(--tile);border-radius:22%;box-shadow:0 0 0 2px var(--tile)}
 [data-look=dark] .nd .ico.tl{background:none;box-shadow:none}
-:where(html.temple) body,:where(html.temple) #topedge{transition:background-color 1.1s}
+:where(html.temple),:where(html.temple) #topedge{transition:background-color 1.1s}
 :root.temple[data-mood]:not([data-mood=""]){--ink:#fff8f0;--sun:#ffd15c;--mute:#fff8f0c4;--line:color-mix(in srgb,var(--paper) 45%,#000);--card:color-mix(in srgb,var(--paper) 70%,var(--tint));--card2:color-mix(in srgb,var(--paper) 58%,var(--tint));--tile:#efe6e6;--glow:color-mix(in srgb,var(--card) 70%,#e0b040);--done:var(--glow);--dim:color-mix(in srgb,var(--paper) 40%,var(--tint));--rose:#6a2f4a;--red:#ffb0b0;--faint:#fff8f04d;--boss:var(--tint)}
 /* The page around the turning room, one set of colours for each room; --paper and --veil come from PAPERS in the script above.
    Yellow stays yellow everywhere: it means "this one" (Deal, what's picked, what's made). The first set is the Temple's */
@@ -78,7 +78,8 @@ let TS=null;try{const c=JSON.parse(localStorage.getItem(PFX+'cfg')||'null');if(B
 .temple h1,.temple h2,.temple h3,.temple .big,.temple .cr1 b,.temple .gt b{font-family:Skranji,"DM Sans",sans-serif;letter-spacing:0}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html{background:var(--paper)}#backdrop{position:fixed;top:0;left:0;z-index:-1;image-rendering:pixelated;pointer-events:none}
+body{margin:0;color:var(--ink);font:500 16px/1.2 "DM Sans",ui-sans-serif,system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 18px)}
@@ -404,7 +405,8 @@ footer .deal{flex:1}
 .mode{position:relative}
 .mode i{position:absolute;top:10px;right:10px}
 /* Title screen (Dec 21 2026): plain HTML + CSS so the name shows before the script has run; the script draws the tray and wires the button */
-#title{position:fixed;inset:0;z-index:40;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 26px);transition:opacity .4s ease}
+main{transition:opacity .4s}html:not(.notitle) body:has(#title:not(.out)) main{opacity:0} /* the title has no background of its own: the game waits unseen */
+#title{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:calc(env(safe-area-inset-top) + 20px) 24px calc(env(safe-area-inset-bottom) + 26px);transition:opacity .4s ease}
 html.notitle #title{display:none}
 #title.out{opacity:0;pointer-events:none}
 #title h1{margin:0;font-size:clamp(46px,17vw,76px);font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -466,7 +468,7 @@ main.door footer .undo{display:none!important}main.door #deal{font-size:17px}mai
 #dsay{grid-column:1/3;min-height:72px;font-size:13px;line-height:1.3;color:var(--mute);display:flex;flex-direction:column;justify-content:center;gap:3px}#dsay p{margin:0}#dsay b{color:var(--ink)}
 @media (max-width:360px){.drc{grid-template-columns:28px 1fr;column-gap:6px}.drc>.ico{width:28px;height:28px}.drc strong{font-size:13px}}
 .walk .doors{opacity:0;transition:opacity .2s}
-.walk body,.walk #topedge{transition:background-color .5s}.walk #room{pointer-events:none}.walk .camph,.walk .tools,.walk footer{opacity:0;transition:opacity .2s}
+.walk,.walk #topedge{transition:background-color .5s}.walk #room{pointer-events:none}.walk .camph,.walk .tools,.walk footer{opacity:0;transition:opacity .2s}
 /* the hint floats over the foot of the board and takes no room */
 main.clean .hint{height:0;margin:-8px 0 0;position:relative;z-index:2;display:flex;justify-content:center;align-items:flex-end;pointer-events:none}
 main.clean #hint{height:auto;max-width:min(92%,340px);padding:7px 14px;border-radius:14px;background:var(--veil);margin-bottom:4px}main.clean #hint:empty,main.clean .hint .keys{display:none}
@@ -623,7 +625,7 @@ body{transition:background-color 1.1s}
 <div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><button class="big deal" id="revive" style="width:100%;margin-bottom:12px;display:none"></button><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button></div></div>
 <div class="modal" id="pzc"><div class="card"><div class="pzt" id="pzt"></div><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
 
-<script src="items.js"></script><script src="bossrooms.js"></script><script src="room.js"></script>
+<script src="items.js"></script><script src="bossrooms.js"></script><script src="room.js"></script><script src="backdrop.js"></script>
 <script>
 {
 const KEY=PFX+(BUILD?'bplay':'v3'), CFGKEY=PFX+(BUILD?'bcfg':'cfg');
@@ -2354,7 +2356,8 @@ const $=id=>document.getElementById(id);
 const board=$('board');
 const au=n=>`<au-coin role="img" aria-label="gold"></au-coin>\u2060${n}`; // an amount of gold: the small coin and the number. In sentences it's "3 gold"
 // ---- The turning room (Dec 26 2026, dev/room.js): the campaign's board, drawn on a canvas. Everything below still runs on the flat SVG board, unseen, and tells ROOM what to show
-const ROOM=window.makeRoom?.($('room'),{V,K,key:isKey,hidden,extra:x=>{if(!C.bag||hidden(x)||!V(x))return null;const q=vb(V(x));return q.m||q.e||q.g?[...(q.m?[['m',q.m]]:[]),...(q.e?[['e']]:[]),...(q.g?[['g']]:[])]:null},opp:i=>opp(i),traps:k=>TRAPART[k],run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches, HAZE=window.makeBackdrop?.($('room'),CALM); // the picture behind the page
+const ROOM=window.makeRoom?.($('room'),{clear:!!HAZE,merged:()=>HAZE?.hit(),V,K,key:isKey,hidden,extra:x=>{if(!C.bag||hidden(x)||!V(x))return null;const q=vb(V(x));return q.m||q.e||q.g?[...(q.m?[['m',q.m]]:[]),...(q.e?[['e']]:[]),...(q.g?[['g']]:[])]:null},opp:i=>opp(i),traps:k=>TRAPART[k],run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
   door:j=>S.drs?pickDoor(j):goDoor(),ask(i){if(window.GAME?.tapRoom||S.pick.length||armed)return false;if(!(busy||S.over||shopOn||newsOn()||atDoor()))says(traySays(i));return true},seen:v=>turned(v),glyph(k){const g=glyphs()?.[k];if(!g||busy||S.over||shopOn||newsOn()||atDoor())return false;
     if(PRICES[keys()?.[k]?.t]&&!keys()[k].on)return askPrice(k);
     if(g==='bat'&&batFull()&&!S.pick.length){armed=armed==='zap'?null:'zap';armA=-1;sel=-1;render();return true}

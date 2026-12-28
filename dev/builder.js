@@ -382,7 +382,7 @@ function fromHash(){
 
 // ---- the page
 document.head.insertAdjacentHTML('beforeend',`<style>
-#lb{position:fixed;inset:0;z-index:10;display:none;grid-template:auto minmax(0,1fr) auto min(43dvh,370px)/minmax(0,1fr);background:var(--paper);padding:calc(env(safe-area-inset-top) + 12px) 0 0}
+#lb{position:fixed;inset:0;z-index:10;display:none;grid-template:auto minmax(0,1fr) auto min(43dvh,370px)/minmax(0,1fr);padding:calc(env(safe-area-inset-top) + 12px) 0 0}
 body.lbe #lb{display:grid}body.lbe main{visibility:hidden}
 .lbh{display:flex;gap:6px;align-items:center;padding:0 10px 6px}
 .lbh input{flex:1;height:40px;border:1.5px solid transparent;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:16px;font-weight:700;padding:0 4px;text-overflow:ellipsis;user-select:text;-webkit-user-select:text}

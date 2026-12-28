@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 D=dev
 # not the icons: dev has its own (cold blue); `node tools/icon.js --live` writes the live ones (warm) to the root
-FILES="index.html room.js bossrooms.js items.js sw.js dm-sans.woff2 preview.png"
+FILES="index.html room.js bossrooms.js items.js backdrop.js sw.js dm-sans.woff2 preview.png"
 for f in $FILES manifest.webmanifest; do [ -f $D/$f ] || { echo "Missing $D/$f"; exit 1; }; done
 
 echo "1/3 the page's script parses"

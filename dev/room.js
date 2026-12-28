@@ -558,9 +558,8 @@ const TEMPLE={
     shape(()=>{const a=w/2,k=S1*.035;g.moveTo(X-a,Y-q+k);g.lineTo(X-a*.6,Y-q);g.lineTo(X+a*.7,Y-q+k*.4);g.lineTo(X+a,Y-q+k);g.lineTo(X+a*.95,Y-k);g.lineTo(X+a*.4,Y);g.lineTo(X-a*.8,Y-k*.3);g.lineTo(X-a,Y-k*1.4);g.closePath()},dk?IRON[1]:PALE,1.7);
     g.fillStyle=dk?PALE:IRON[2];g.font=`700 ${S1*.22}px Skranji,"DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(s,X,Y-q/2)},
   iceBlock(x,y,z,H,left){icy()?coldBlock(x,y,z,H,left):iceBlock(x,y,z,H,left);const [X,Y]=P(x,y,z+H*.5);glow(X,Y,S1*.85,'70,170,255',.3);for(let k=0;k<3;k++){const [A,B]=P(x+r[0]*(k-1)*.36,y+r[1]*(k-1)*.36,z+H*(.4+.25*(k%2))),u=still.matches?.6:.5+.5*Math.sin(tm*2+k*2);star(A,B+S1*.15,S1*.09*u,'#fff')}},
-  back(){g.fillStyle=BG;g.fillRect(0,0,W,H);const G2=g.createRadialGradient(ox,oy-S1*.7,S1*.4,ox,oy-S1*.4,Math.max(W,H)*.56);G2.addColorStop(0,'#4b2a80');G2.addColorStop(1,BG+'00');g.fillStyle=G2;g.fillRect(0,0,W,H);
-    const mx=ox+S1*1.25,my=oy-S1*2.55;glow(mx,my,S1*1.5,'255,235,190',.3);shape(()=>g.arc(mx,my,S1*.42,0,7),'#fdeec4',0);shape(()=>g.arc(mx-S1*.12,my-S1*.05,S1*.08,0,7),'#ead5a0',0);shape(()=>g.arc(mx+S1*.14,my-S1*.18,S1*.05,0,7),'#ead5a0',0);
-    for(let k=0;k<60;k++){const X=rnd(k)*W,Y=rnd(k+99)*H;g.globalAlpha=.35+.35*Math.sin(tm*1.3+k);shape(()=>g.arc(X,Y,rnd(k+7)*1.3+.4,0,7),'#fff',0)}g.globalAlpha=1},
+  // the background is the page's own (backdrop.js), so the room's canvas is see-through; small pictures get the plain page colour
+  back(){if(clear())return g.clearRect(0,0,W,H);g.fillStyle=BG;g.fillRect(0,0,W,H)},
   front(){
     if(!still.matches)for(let k=0;k<7;k++){const u=(tm*(.07+.05*rnd(k))+rnd(k+20))%1,x=(rnd(k+40)-.5)*NX*1.03+.12*Math.sin(tm+k),y=(rnd(k+60)-.5)*NY*1.03,[X,Y]=P(x,y,.1+u*2.5);g.globalAlpha=Math.sin(u*Math.PI);shape(()=>g.arc(X,Y,1.7,0,7),k%3?'#ffd98a':'#9df7ff',0)}g.globalAlpha=1;}
 };
@@ -885,6 +884,7 @@ function tick(now){
   draw(now);
   if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&Object.values(glyT).some(t=>now-t<600)||(VW.glyHot||VW.glyPick>=0||VW.glyN>=3&&VW.gly)&&!still.matches)go();
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
+const clear=()=>a.clear&&(g.canvas===cv||g.canvas.id==='thero');
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
@@ -902,7 +902,7 @@ function pick(px,py){
 // when it makes the highest number on the board, or when several piles merge at once
 function quake(s=.5){if(still.matches||!(s>0)||!cv.animate)return;s=Math.min(1,s);const m=1.5+4.5*s,n=5,at=k=>`translate(${(Math.sin(k*2.4+1)*m*.7*(1-k/n)).toFixed(1)}px,${((k%2?-1:1)*m*(1-k/n)).toFixed(1)}px)`;
   cv.animate([{transform:'none'},...[...Array(n).keys()].map(k=>({transform:at(k)})),{transform:'none'}],{duration:180+160*s})}
-function shock(old,v,add,keep){const l=ALL.filter(i=>squash[i]&&add[i]&&!keep.includes(i));if(!l.length)return;const num=c=>a.key(c)||a.hidden(c)?0:a.V(c),most=(s,f)=>Math.max(0,...s.flatMap((c,i)=>f(i)?c.map(num):[]));
+function shock(old,v,add,keep){const l=ALL.filter(i=>squash[i]&&add[i]&&!keep.includes(i));if(!l.length)return;a.merged?.();const num=c=>a.key(c)||a.hidden(c)?0:a.V(c),most=(s,f)=>Math.max(0,...s.flatMap((c,i)=>f(i)?c.map(num):[]));
   const made=Math.max(...l.map(i=>num(v.slots[i].at(-1)))),high=most(old.slots,i=>old.open[i]);quake((l.length-1)*.35+(made>high?.5:made===high&&made>2?.25:0))}
 // a tap on the side of the board asks what that tray does
 let asked=null;
@@ -925,9 +925,10 @@ let creep=null;
 const CREEP=1300;
 function creeping(now){if(!creep)return;const u=(now-creep.t)/CREEP;if(u>=1||creep.c.width!==cv.width||creep.c.height!==cv.height){creep=null;return}
   const [X,Y]=[ox,oy-S1*2.2],R1=Math.max(0,u*u*(3-2*u)*Math.hypot(W,H)),edge=()=>{for(let k=0;k<=48;k++){const w=k*Math.PI/24,m=R1*(1+(k%2?.05:0)+.05*rnd(k%48));g.lineTo(X+m*Math.cos(w),Y+m*Math.sin(w))}g.closePath()};
-  g.save();g.beginPath();g.rect(0,0,W,H);edge();g.clip('evenodd');g.drawImage(creep.c,0,0,W,H);g.restore();if(!creep.out)for(const [w,c] of [[14,`rgba(${creep.line},.28)`],[4,`rgba(${creep.line},.85)`]])shape(edge,0,w,c)}
-function edges(){for(const [y0,y1] of [[0,26],[H,H-26]]){const G2=g.createLinearGradient(0,y0,0,y1);G2.addColorStop(0,BG);G2.addColorStop(1,BG+'00');g.fillStyle=G2;g.fillRect(0,Math.min(y0,y1),W,26)}
-  if(W<innerWidth-20)for(const [x0,x1] of [[0,40],[W,W-40]]){const G2=g.createLinearGradient(x0,0,x1,0);G2.addColorStop(0,BG);G2.addColorStop(1,BG+'00');g.fillStyle=G2;g.fillRect(Math.min(x0,x1),0,40,H)}}
+  g.save();g.beginPath();g.rect(0,0,W,H);edge();g.clip('evenodd');g.clearRect(0,0,W,H);g.drawImage(creep.c,0,0,W,H);g.restore();if(!creep.out)for(const [w,c] of [[14,`rgba(${creep.line},.28)`],[4,`rgba(${creep.line},.85)`]])shape(edge,0,w,c)}
+// at its own edges the picture fades away, so a glow isn't cut off: see-through where the page's background is behind it, else to the page's colour
+function edges(){const see=clear(),c=see?'#000000':BG,m=see?16:26,q=see?14:40,side=(x0,y0,x1,y1,x,y,w,h)=>{const G2=g.createLinearGradient(x0,y0,x1,y1);G2.addColorStop(0,c);G2.addColorStop(1,c+'00');g.fillStyle=G2;g.fillRect(x,y,w,h)};
+  g.save();if(see)g.globalCompositeOperation='destination-out';side(0,0,0,m,0,0,W,m);side(0,H,0,H-m,0,H-m,W,m);if(W<innerWidth-20){side(0,0,q,0,0,0,q,H);side(W,0,W-q,0,W-q,0,q,H)}g.restore()}
 function bursts(now){burst=burst.filter(b=>now-b.t<700);for(const b of burst){const u=(now-b.t)/700;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);glow(X,Y,S1*1.5,'255,225,140',.95*(1-u));g.globalAlpha=1-u;shape(()=>g.ellipse(X,Y,S1*(.35+.75*u),S1*(.35+.75*u)*.57,0,0,7),0,4,'#ffe98a');for(let k=0;k<10;k++){const a=k*.628+b.i,m=S1*(.25+1.05*Math.sqrt(u));star(X+Math.cos(a)*m,Y+Math.sin(a)*m*.7-S1*.4*u*(1-u)*2,S1*.13*(1-u*.6),k%2?gemOf(b.v)[0]:'#fff6c9')}g.globalAlpha=1}}
 // ==== THE WAY DOWN (Dec 26 2026): in the temple look the campaign goes through six rooms, drawn over the same floor, piles and trays.
 // SG = the room being drawn (VW.set, from the page's ROOMAT): 0 Ruins, 1 Temple (the original, drawn by TEMPLE itself), 2 Deep, 3 Machine, 4 Core, 5 Other Side.
@@ -1011,12 +1012,12 @@ function coldBlock(x,y,z,H,left){const m=.485,K=['#f4feff','#8fd6f2','#3f97c9'];
     f=>{f.rect(-m+.05,-m+.05,m*2-.1,m*2-.1,0,1.6,'#ffffff')});g.globalAlpha=1;BR.trim(7,x,y,m,m,H,.09,x*3+y)}
 // ---- the six rooms: stone, sky, what's under the floor, what floats about
 const SETS=[ // 6 is the page's number for the plain room
- {F:[['#c9b08c','#9c8061','#635043'],['#b59a78','#957a5d','#5f4a42']],sky:'#f08a5c',veil:'rgba(50,24,50,.24)',H:.98,dust:['#ffd9a0','#a9c96a'],fall:1},
+ {F:[['#c9b08c','#9c8061','#635043'],['#b59a78','#957a5d','#5f4a42']],veil:'rgba(50,24,50,.24)',H:.98,dust:['#ffd9a0','#a9c96a'],fall:1},
  null,
- {F:[['#4c7d86','#2f5763','#1a3743'],['#3a6a75','#285059','#16323d']],sky:'#12586a',veil:'rgba(4,20,34,.30)',H:.98,dust:['#8dfff0','#cfa6ff'],glow:'60,230,230'},
- {F:[['#8291a0','#53616f','#303b48'],['#5a6775','#414d5a','#29323e']],sky:'#4d3b26',veil:'rgba(8,12,20,.30)',H:1,dust:['#ffc45e','#ff8a3a'],glow:'255,170,60'},
- {F:[['#2a3558','#18203c','#0d1226'],['#1c2544','#141b34','#0b1022']],sky:'#1b2a66',veil:'rgba(4,6,14,.18)',H:1.08,dust:['#8feaff','#b79bff'],glow:'110,170,255'},
- {F:[['#3b3a6e','#25244c','#141330'],['#25244c','#1a1938','#100f26']],sky:'#2c1550',veil:'',H:0,dust:['#ffffff','#9ecbff'],glow:'200,190,255'},null];
+ {F:[['#4c7d86','#2f5763','#1a3743'],['#3a6a75','#285059','#16323d']],veil:'rgba(4,20,34,.30)',H:.98,dust:['#8dfff0','#cfa6ff'],glow:'60,230,230'},
+ {F:[['#8291a0','#53616f','#303b48'],['#5a6775','#414d5a','#29323e']],veil:'rgba(8,12,20,.30)',H:1,dust:['#ffc45e','#ff8a3a'],glow:'255,170,60'},
+ {F:[['#2a3558','#18203c','#0d1226'],['#1c2544','#141b34','#0b1022']],veil:'rgba(4,6,14,.18)',H:1.08,dust:['#8feaff','#b79bff'],glow:'110,170,255'},
+ {F:[['#3b3a6e','#25244c','#141330'],['#25244c','#1a1938','#100f26']],veil:'',H:0,dust:['#ffffff','#9ecbff'],glow:'200,190,255'},null];
 // wall skins: what covers the wall before the piece hangs on it
 const SKIN={
  0:(f,n,k)=>bricks(f,n,k,'#cdb28c','#6f584a'),
@@ -1067,31 +1068,21 @@ function room2(){
   const mir=new Set;S().hz.forEach((q,i)=>{if(q?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
   for(const i of cells()){const [x,y]=pos(i);floorPlane(x,y,0,f=>tile(i,f,mir.has(i)))}
 }
-function back2(){const s=S1,bg=BG;g.fillStyle=bg;g.fillRect(0,0,W,H);
-  if(SG===0){const G2=g.createLinearGradient(0,0,0,H*.75);G2.addColorStop(0,bg);G2.addColorStop(.3,'#8a4660');G2.addColorStop(.52,'#f08a5c');G2.addColorStop(1,bg);g.fillStyle=G2;g.fillRect(0,0,W,H*.75);glow(ox+s*1.5,oy-s*1.9,s*1.6,'255,200,120',.6);shape(()=>g.arc(ox+s*1.5,oy-s*1.9,s*.4,0,7),'#ffe2a0',0);
-    for(const [u,q] of [[.06,1.5],[.17,1.0],[.86,1.2],[.97,1.8]]){const X=W*u,Y=oy+s*.2,w=s*.14;shape(()=>{g.rect(X-w,Y-s*q,w*2,s*q+s);g.rect(X-w*1.5,Y-s*q-s*.1,w*3,s*.14)},'#5a3450',0)}const G3=g.createLinearGradient(0,oy-s*.6,0,oy+s*1.2);G3.addColorStop(0,BG+'00');G3.addColorStop(1,bg);g.fillStyle=G3;g.fillRect(0,oy-s*.6,W,H)}
-  if(SG>6)return ST.back();
-  if(SG>1){const G2=g.createRadialGradient(ox,oy-s*.7,s*.4,ox,oy-s*.4,Math.max(W,H)*.56);G2.addColorStop(0,ST.sky);G2.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G2;g.fillRect(0,0,W,H)}
-  if(SG===2){for(let k=0;k<12;k++){const X=(k+.5)/12*W,q=s*(.14+.16*rnd(k)),l=s*(.5+1.3*rnd(k+20))*(Math.abs(k-5.5)>3?1.25:.6);shape(()=>{g.moveTo(X-q,-2);g.lineTo(X+(rnd(k)-.5)*q,l);g.lineTo(X+q,-2)},'#0d2f3b',0)}for(let k=0;k<9;k++){const X=(rnd(k+3)<.5?rnd(k)*.16:1-rnd(k)*.16)*W,Y=oy-s*2.2+k*s*.45,c=k%2;glow(X,Y,s*.5,c?'170,110,255':'60,230,230',.4+.15*pulse(1.2,k));const q=s*.09;shape(()=>{g.moveTo(X,Y-q*1.8);g.lineTo(X+q,Y);g.lineTo(X,Y+q*1.4);g.lineTo(X-q,Y);g.closePath()},CY[c][0],0)}}
-  if(SG===3){for(const [x,y,q,n,v] of [[.08,-1.6,1.5,16,.08],[.95,-2.2,1.2,14,-.1],[.93,1.2,1.6,18,.06],[.04,1.6,1.1,13,-.1]]){const X=W*x,Y=oy+y*s,o=T0()*v;shape(()=>{for(let i=0;i<n*4;i++){const w=o+i/(n*4)*Math.PI*2,m=(i%4<2?q:q*.86)*s;g.lineTo(X+m*Math.cos(w),Y+m*Math.sin(w))}g.closePath();g.moveTo(X+q*s*.5,Y);g.arc(X,Y,q*s*.5,0,7,true)},'#1d2731',0)}}
-  if(SG===4){g.save();g.globalCompositeOperation='lighter';for(let k=0;k<5;k++){const q=s*(1.8+k*.42),w=T0()*.1*(k%2?1:-1)+k;for(let j=0;j<3;j++){g.beginPath();g.ellipse(ox,oy-s*.7,q,q,0,w+j*2.1,w+j*2.1+1.3);g.strokeStyle=k%2?'rgba(120,90,255,.28)':'rgba(70,170,255,.25)';g.lineWidth=1.6;g.stroke()}}g.restore()}
-  if(SG>=4)for(let k=0;k<(SG===5?130:50);k++){g.globalAlpha=.3+.4*pulse(1.3,k);shape(()=>g.arc(rnd(k)*W,rnd(k+99)*H,rnd(k+7)*1.4+.3,0,7),k%5?'#fff':'#b8d4ff',0)}g.globalAlpha=1;
-  if(SG===5){glow(ox-s*1.4,oy-s*2.2,s*2.4,'150,70,220',.35);glow(ox+s*1.6,oy+s*1.1,s*2.2,'40,110,230',.32);const X=ox-s*1.85,Y=oy-s*2.5,q=s*.46;shape(()=>g.arc(X,Y,q,0,7),'#e08a5a',0);g.save();g.beginPath();g.arc(X,Y,q,0,7);g.clip();for(const [y,c] of [[-.5,'#f4b98a'],[-.05,'#c96a48'],[.35,'#f0a878']])shape(()=>g.ellipse(X,Y+q*y,q*1.2,q*.16,-.2,0,7),c,0);shape(()=>g.arc(X-q*.6,Y+q*.2,q*1.25,0,7,false),'rgba(10,4,30,.35)',0);g.restore();shape(()=>g.ellipse(X,Y,q*1.75,q*.42,-.25,-.35,Math.PI+.35),0,3,'#ffe0b8')}}
 function front2(){
   if(still.matches)return;if(SG>6)return ST.air();for(let k=0;k<(SG===5?10:7);k++){const u=(tm*(.05+.05*rnd(k))+rnd(k+20))%1,x=(rnd(k+40)-.5)*NX*1.1+.14*Math.sin(tm+k),y=(rnd(k+60)-.5)*NY*1.1,[X,Y]=P(x,y,.1+(ST.fall?1-u:u)*2.4);g.globalAlpha=Math.sin(u*Math.PI);if(SG===4)shape(()=>g.rect(X-1,Y-4,2,8),ST.dust[k%2],0);else shape(()=>g.arc(X,Y,SG===0&&k%3===0?2.4:1.7,0,7),ST.dust[k%2],0)}g.globalAlpha=1}
 // the temple draws itself; every other room stands in for its floor, walls and sky (one picture, scene()) and air
-const T1={room:TEMPLE.room,tile:TEMPLE.tile,back:TEMPLE.back,front:TEMPLE.front};
+const T1={room:TEMPLE.room,tile:TEMPLE.tile,front:TEMPLE.front};
 // drawing a whole room every frame is slow, and little in it moves. So it's kept as pictures: the sky is drawn again about six times
 // a second, walls and floor twelve times, and at once when the room turns or a tray changes (that's what the keys are for)
 const kept={};
 function keep(id,every,key,draw){const m=g.getTransform().a,k=kept[id]||={c:document.createElement('canvas')},w=Math.round(W*m),h=Math.round(H*m);key=[SG,W,H,ox,oy,S1,m,key].join();
-  if(key!==k.key||tm<k.t||tm-k.t>every){if(k.c.width!==w||k.c.height!==h){k.c.width=w;k.c.height=h}const to=g;g=k.c.getContext('2d');g.setTransform(m,0,0,m,0,0);g.lineJoin=g.lineCap='round';try{draw()}finally{g=to}k.key=key;k.t=tm}
+  if(key!==k.key||tm<k.t||tm-k.t>every){if(k.c.width!==w||k.c.height!==h){k.c.width=w;k.c.height=h}const to=g;g=k.c.getContext('2d');g.setTransform(m,0,0,m,0,0);g.lineJoin=g.lineCap='round';g.clearRect(0,0,W,H);try{draw()}finally{g=to}k.key=key;k.t=tm}
   g.drawImage(k.c,0,0,W,H)}
-const scene=()=>keep('room',.08,[ang,walls,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,BD].join(';'),()=>{keep('sky',.16,'',back2);room2()});
+const scene=()=>keep('room',.08,[ang,walls,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,BD].join(';'),room2);
 // base: the room a boss's room was before (its walls keep what hung on them)
 const setRoom=(k,paper,base)=>{BG=paper;SG=SETS[k]===undefined?1:k;ST=SETS[SG];HUNG=SG>6?base||0:SG;tone(SG>6?ST:undefined)};
 const tone=m=>{if(m===toned)return;toned=m;for(const k in TC0)TC[k].splice(0,9,...(m?.tc?.[k]||TC0[k]));JADE.splice(0,9,...(m?.jade||JADE0));FIRE=m?.fire||FIRE0};
-Object.assign(TEMPLE,{room:()=>{SG===1?T1.room.call(T1):scene()},tile:(...q)=>SG===1?T1.tile(...q):tile(...q),lock:(i,now)=>padlock(...pos(i),jolt(i,now)),back(){if(SG===1)T1.back()},
+Object.assign(TEMPLE,{room:()=>{SG===1?T1.room.call(T1):scene()},tile:(...q)=>SG===1?T1.tile(...q):tile(...q),lock:(i,now)=>padlock(...pos(i),jolt(i,now)),
   front(now){edges();SG===1?T1.front():front2();bursts(now)}});
 // ---- the way out after a boss (VW.door = the room behind it, 0–5): the door on wall 1 stands open and light from the next room falls in.
 // VW.two: two doors, the second on wall 2, each {b, w} = pictures of its boss and its prize; VW.on = the one picked. The room can't turn then, so
@@ -1172,8 +1163,8 @@ return {
   coinPic,
   snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}];
     aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;if(v.only||v.full)BD=FULL;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
-      temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room,E=kept.sky;delete kept.room;delete kept.sky;
-      TC.honey.splice(0,4,...(bees()?AMBER:GOO));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;kept.sky=E;if(!D)delete kept.room;if(!E)delete kept.sky}});
+      temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room;delete kept.room;
+      TC.honey.splice(0,4,...(bees()?AMBER:GOO));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
