@@ -1007,7 +1007,8 @@ function chapIntro(){
 // Extra deals (Dec 22 2026): in a boss fight cash buys one more deal, each twice as dear as the last (S.xd = bought this fight).
 // This is what money is always good for.
 const XDEAL=4, canXd=()=>C.lvl?!!(C.lvl.xd&&C.par):!!(C.camp&&C.shop&&bossOf(S.level)), xdCost=()=>XDEAL*2**S.xd;
-function doXd(){const c=xdCost();if(!canXd()||S.cash<c)return false;S.cash-=c;S.xd++;return true}
+function doXd(){const c=xdCost();if(!canXd()||S.cash<c||!canDealNow())return false; // never sold when no tray has room for it
+  S.cash-=c;S.xd++;return true}
 // Level n+1 of the chapter has been reached: what the stop brings.
 function arrive(msg,r){
   const st=cstop(S.level);
@@ -3307,7 +3308,7 @@ function render(add={},kind='in'){
   const dr=atDoor();document.querySelector('main').classList.toggle('door',dr);if(dr){undo=null;$('deal').disabled=false;$('deal').style.display='';const no=S.drs&&dsel<0;$('deal').disabled=!!no;$('deal').textContent=no?'Pick a door':'Go through the door';$('deal').removeAttribute('aria-label')}drawDoorCards(dr);
   $('deal').classList.toggle('pc',!!(cu&&C.lvl.pace));
   if(cu)drawClock();
-  const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc?' no':'');
+  const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc||!room?' no':'');
   if(xd){$('xdic').innerHTML=ico('parx');$('xdp').textContent='$'+xc;$('xdb').setAttribute('aria-label',`Buy one more deal for $${xc}`)}
   $('charms').innerHTML=C.charms?S.charms.map(k=>cp&&k==='tray'?`<button class="ch${sel===TR?' on':''}" data-tray aria-label="Spare tray, ${S.tray.length} of ${TRAYCAP} coins">${ico('tray')}${cu?'Spare tray':''}${S.tray.map(chip).join('')}</button>`:`<button class="ch" data-ch="${k}" aria-label="${CHARMS[k][0]}">${ico(k)}${clean()?'':CHARMS[k][0]}</button>`).join(''):'';
   $('fc').innerHTML=S.fq.length?'<small>Next deals</small>'+S.fq.map(q=>`<span>${q.slice().sort((a,b)=>a-b).map(chip).join('')}</span>`).join(''):'';
@@ -3412,7 +3413,7 @@ function campHint(){
   if(armed||S.pick.length||gates().length)return '';
   if(S.level===1)return sel>=0?'Now tap where it goes':S.merges>1?'':S.merges?'Ten matching coins become two of the next number':'Tap a pile to pick it up';
   if(S.level===2&&sel<0&&!S.dealsLv)return 'Deal brings new coins';
-  if(sel<0&&canXd()&&S.dealsLv>=par(S)&&S.cash>=xdCost())return `Out of deals. You can buy one more for $${xdCost()}`;
+  if(sel<0&&canXd()&&S.dealsLv>=par(S)&&S.cash>=xdCost()&&canDealNow())return `Out of deals. You can buy one more for $${xdCost()}`;
   return ''}
 // the items you hold, one small button each (two Smashes are two buttons), then a Random run's special trays. No words: arming one says what it does
 function campItems(){
@@ -3830,10 +3831,11 @@ function melt(i,num){
 let xdAsk=0;
 $('xdb').onclick=()=>{hurry();
   if(busy||S.over||shopOn||newsOn()||!canXd())return;
+  if(!canDealNow())return toast('No tray is free for a deal');
   const c=xdCost();if(S.cash<c)return toast(`One more deal costs $${c}`);
   clearTimeout(xdAsk);
   if(!xdAsk){xdAsk=setTimeout(()=>{xdAsk=0;render()},3000);render();return toast(`Tap again: one more deal for $${c}`)}
-  xdAsk=0;undo=null;doXd();rw=null;render();save();toast('One more deal')};
+  xdAsk=0;if(!doXd())return render();undo=null;rw=null;render();save();toast('One more deal')};
 function floatText(t,x,y){const d=document.createElement('div');d.className='float';d.textContent=t;d.style.left=x-18+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),950)}
 let tt;function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.toggle('hi',shopOn);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
 function save(){try{localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}

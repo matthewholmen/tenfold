@@ -467,4 +467,4 @@ Design notes (Dec 18 2026 brain-dump, ranked, with a test order): `notes/README.
 
 **Three helpers at once** (Dec 27 2026): looks, interface and scoring were built side by side. Combos pay score and not gold, or they'd upset the balance.
 
-**A bought deal that couldn't land** (Dec 27 2026, Matt, at the Beekeeper): the "one more deal" button (live, and dev with Moves cost off) took gold while no tray could take a deal: full trays, or honey trays, which deals skip. It's no longer sold then. Also gone: the button that lowered the piles (Matt); Undo took over a top corner, so gold and Deal have the whole bottom bar.
+**A bought deal that couldn't land** (Dec 27 2026, Matt, at the Beekeeper): the "one more deal" button (live, and dev with Moves cost off) took gold while no tray could take a deal: full trays, or honey trays, which deals skip. It's no longer sold then; only this fix was also put in the live page by hand, without shipping the rest of dev. Also gone: the button that lowered the piles (Matt); Undo took over a top corner, so gold and Deal have the whole bottom bar.
