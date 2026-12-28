@@ -27,6 +27,7 @@ function runJob(j) {
   if (process.env.PATCH) j.patches = JSON.parse(process.env.PATCH);
   const G0 = loadRules(), cfg = { ...G0.modeCfg('campaign'), vow: {} };
   const G = loadRules({ seed: j.s, cfg, patches: j.patches || [] });
+  if (!process.env.OLDPIECES) G.setNew(1); // the pieces of notes/pieces.md, on by default on dev; OLDPIECES=1: without them
   if (j.row) { const [r, mk, lim] = j.row.split('/'); Object.assign(G.CHAPS[j.from - 1], { r: r.split('-').map(Number), mk: mk.split('').map(Number), lim: +lim }); }
   G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
   G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
@@ -132,7 +133,7 @@ if (process.env.CAMPW) {
     if (arg('ways')) { const t = {}; for (const r of all) { const e = t[`${r.ch + 1}:${r.tr[0][0]}`] ||= [0, 0, [0, 0, 0, 0], 0]; e[0]++; if (r.forced) e[2][r.tr[0][1] - 1]++; else { e[1]++; e[3] += r.beat; } }
       console.log(`${all.length} attempts, ${jobs.length} not started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `, ${errs} CRASHED` : ''}`);
       for (const [k, e] of Object.entries(t).sort((a, b) => a[0].split(':')[0] - b[0].split(':')[0] || b[1][1] / b[1][0] - a[1][1] / a[1][0])) console.log(`${k.padEnd(14)} cleared ${String(Math.round(100 * e[1] / e[0])).padStart(3)}% of ${e[0]}, in time ${e[3]}, lost on level ${e[2].join('/')}`); return; }
-    const G = loadRules(), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : '-'; };
+    const G = loadRules(); if (!process.env.OLDPIECES) G.setNew(1); const med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : '-'; };
     const pc = (n, d) => d ? String(Math.round(100 * n / d)).padStart(3) + '%' : '  - ';
     console.log(`bot ${bot}; ${total - jobs.length} of ${total} runs started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `; ${errs} runs crashed` : ''}`);
     console.log('ch boss       range   runs  1st-try  tries  forced  boss<=lim  deals/level (par 5, boss lim)   fill  cash  items  broke  lost on L1/L2/L3/L4');

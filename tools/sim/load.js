@@ -33,7 +33,7 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'CHARMS', 'HAZ', 'TRAPS', 'isTrap', 'COINK', 'TR', 'isW', 'sz', 'capOf', 'roomOf', 'slot', 'blocked', 'shutWhy', 'dealTick', 'sortGroove', 'sortBoard', 'waits', 'hzTurn', 'staged', 'doSell', 'hasC',
   'dealable', 'BOSS', 'planOf', 'noteAims', 'VOWS', 'vowPts', 'opp', 'ADVHAZ', 'noMerge', 'keepOut', 'openGroove', 'locked', 'PZL', 'puzStart', 'puzSolve', 'puzDone', 'puzReset',
   'CHAPS', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'gemPay', 'gemStart', 'GEMBOSS', 'GEMACT', 'GEMFIRST', 'canRevive', 'useSly', 'slyNo', 'slyWhy', 'slyLeft', 'SLYN', 'levelUps', 'unspike', 'doRevive', 'revCost', 'revTrays', 'campForce', 'campJump', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'canOff', 'canBreak', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'RUNHARD', 'RUNWIN', 'takeDoor', 'fork', 'wayOf', 'hardOf', 'campDoors', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'dealCost', 'priced', 'canPay', 'fireAt', 'ignite',
-  'LVFX', 'LVGOAL', 'LVCHARMS', 'fixLevel', 'newLevel', 'lvlCfg', 'lvlStart', 'lvlEnd', 'lvlDone', 'gone', 'nbrs', 'rowOf', 'lvlRoad', 'lvlTime', 'grab', 'lvlNext'];
+  'mz', 'rerollCost', 'taught', 'rollObs', 'arrive', 'lowCap', 'NEWCH', 'openDeal', 'LVFX', 'LVGOAL', 'LVCHARMS', 'fixLevel', 'newLevel', 'lvlCfg', 'lvlStart', 'lvlEnd', 'lvlDone', 'gone', 'nbrs', 'rowOf', 'lvlRoad', 'lvlTime', 'grab', 'lvlNext'];
 
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
 // Each find must appear exactly once.
@@ -54,6 +54,7 @@ return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join
   get C(){return C}, set C(v){C=v},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},
   takeGems:()=>typeof gemDue==='undefined'?[]:gemDue.splice(0), // the levels finished since the last call
+  setNew(v){if(typeof setNew!=='undefined')setNew(v)},
   setSly(v){if(typeof SLY!=='undefined')SLY=v},
   setMovesCost(v){if(typeof MOVESCOST!=='undefined')MOVESCOST=v},
   setRng(f){rng=f},setGlyphs(v){if(typeof GLYPHS!=='undefined')GLYPHS=v},setView(v){VIEW=v},glyphOn:()=>typeof glyphs==='function'&&!!glyphs(),setSleep(v){if(typeof GLYSLEEP!=='undefined')GLYSLEEP=v},keys:()=>typeof keys==='function'?keys():null,awake:k=>awake(k),payGlyph:(k,i)=>payGlyph(k,i),viseOK:i=>viseOK(i),glyList:()=>glyphs(),glyNow:t=>HOLDS[t].now(),sees:g=>sees(g),batFull:()=>typeof batFull==='function'&&batFull()};`;

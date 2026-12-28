@@ -133,10 +133,17 @@ const OBJ={
   fire:()=>[bx(0,-.3,0,.8,.7,.6,IRONC),bx(0,.46,0,.9,.09,.7,'a'),lat([[.22,.5],[.22,1.05]],12,IRONC,{at:[.4,0,-.2]}),ext([[-.5,-.72],[.5,-.72],[.5,-.1],[.3,.2],[-.3,.2],[-.5,-.1]],.6,.04,['#7a1f12','#4c120c','#260806']),{at0:[0,-.6,.68],fn:([X,Y],s)=>{glow(X,Y-s*.25,s*.8*GL,'255,150,60',.6);flame(X,Y,.42*s,3,FL,GL**3)}}],
   jester:()=>[[0,.42,-.1,0],[-.52,-.34,.1,1],[.52,-.34,.1,4]].map(([x,y,z,c])=>lat([[.01,-.62],[.44,0],[.01,.62]],4,Gc(c),{at:[x,y,z]})),
   thorn:()=>[bx(0,-.86,0,.92,.16,.92,['#f0a8b4','#b9596c','#6a2537']),...[[-.48,-.48,1.15],[.48,-.48,1.3],[-.48,.48,.95],[.48,.48,1.1],[0,0,1.7]].map(([x,z,h])=>lat([[.27,-.7],[.2,-.7+h*.4],[.01,-.7+h]],6,Gc(0),{at:[x,0,z]}))],
+  // back in the shop (Dec 28 2026): -1, Forecast, Rewind, Lean deals, Gambler and Short number
+  down:()=>[gm(4,0,.6,0,.74,.38),ext([[-.25,.46],[.25,.46],[.25,-.2],[.66,-.2],[0,-1.02],[-.66,-.2],[-.25,-.2]],0,.2,Gc(0))],
+  forecast:()=>[ball(0,.24,0,.78,['#ece0ff','#a583ea','#54359c']),lat([[.62,-1],[.62,-.86],[.4,-.74],[.46,-.5]],18,'b'),{at0:[-.2,.42,.74],fn:([X,Y],q)=>star(X,Y,q*.3,'#fff6c9')},{at0:[.28,.02,.74],fn:([X,Y],q)=>star(X,Y,q*.17,'#fff6c9')}],
+  rewind:()=>{const a=.75,e=Math.PI*1.78,c=Math.cos(a),n=Math.sin(a),m=([x,y])=>[-x,y];return [ext(ring(.64,.94,a,e,26).map(m),0,.15,'b'),ext([[.38,0],[1.2,0],[.79,.7]].map(([x,y])=>m([x*c+y*n,x*n-y*c])),0,.15,'b'),gm(2,0,-.2,0,.42,.4)]},
+  lean:()=>[gm(5,0,-.98,0,.76,.36),gm(5,0,-.62,0,.76,.36),...[0,1,2,3].map(k=>lay(ext(ring(.6,.78,k*Math.PI/2+.22,k*Math.PI/2+1.35,6),.34,.07,W3)))],
+  gambler:()=>{const c=(a,x,z,k)=>{const f=p=>({...p,v:p.v.map(([X,Y,Z])=>[X*Math.cos(a)-(Y+.9)*Math.sin(a)+x,X*Math.sin(a)+(Y+.9)*Math.cos(a)-.9,Z+z])});return [f(bx(0,.1,0,.52,.8,.05,CREAM)),f(ext([[0,.5],[.26,.1],[0,-.3],[-.26,.1]],.06,.03,k))]};return [...c(.34,-.16,-.16,Gc(1)),...c(-.24,.16,.1,Gc(0))]},
+  short:()=>[gm(1,0,-1.02,0,.8,.42),ext(ring(.2,.48,0,Math.PI*2,26).map(([x,y])=>[x,y+.46]),0,.15,'b'),stick([.36,.44],[.02,-.56],.14,'b')],
   // the extra deal (the special coins' pictures are the coins themselves: coinPic in room.js)
   parx:()=>[gm(1,0,-1,0,.74,.36),gm(3,0,-.64,0,.74,.36),ext([[-.2,1],[-.2,.42],[-.54,.42],[0,-.12],[.54,.42],[.2,.42],[.2,1]],0,.17,W3)]};
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
-const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,-.12,-.06],dice:[.55,-.6,.1],axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.3,0],heavy:[.25,-.3,0],merge:[.5,-.3,0],goal:[.2,-.45,0],boss:[.28,-.45,0],turn:[.62,-.6,0],look:[.2,-.35,0],full:[.75,-.785,0],crowbar:[.2,-.4,-.5],miser:[.3,-.5,0],trick:[.2,-.35,.25],conductor:[.35,-.5,0],weaver:[.3,-.3,0],turnstile:[.15,-.45,0],twins:[.2,-.45,0],toll:[.35,-.35,0],jester:[.3,-.5,0],thorn:[.45,-.6,0],checker:[.45,-.6,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0]};
+const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,-.12,-.06],dice:[.55,-.6,.1],axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.3,0],heavy:[.25,-.3,0],merge:[.5,-.3,0],goal:[.2,-.45,0],boss:[.28,-.45,0],turn:[.62,-.6,0],look:[.2,-.35,0],full:[.75,-.785,0],crowbar:[.2,-.4,-.5],miser:[.3,-.5,0],trick:[.2,-.35,.25],conductor:[.35,-.5,0],weaver:[.3,-.3,0],turnstile:[.15,-.45,0],twins:[.2,-.45,0],toll:[.35,-.35,0],jester:[.3,-.5,0],thorn:[.45,-.6,0],checker:[.45,-.6,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0],down:[.45,-.35,0],forecast:[.3,-.2,0],rewind:[.2,-.3,0],lean:[.4,-.6,0],gambler:[.25,-.2,0],short:[.3,-.35,0]};
 // ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
 const FRIEND=/^sly_?$/;
 {const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], RED=['#ff8a6a','#f4452e','#96180f'];
@@ -199,10 +206,12 @@ const ACTS={
       const sz=.42*Math.min(back(seg(t,0,200)),1-ei(seg(t,1130,1320)));if(sz>.02)push(depth(X,Y)+.1,()=>{glow(...P(X,Y,z+.2),S1*1.1,'255,150,60',.35);held(rz(roomF([X,Y,z],sz),.42*Math.cos(a)),'torch',Math.max(1.2,S1/60))});
       for(let k=0;k<6;k++){const u=seg(t,380+k*120,920+k*120);if(u>0&&u<1)push(8,()=>{const w=k*2.3,[A1,B]=P(x+.35*Math.cos(w),y+.35*Math.sin(w),h+u*.9);g.globalAlpha=.5*(1-u);shape(()=>g.arc(A1,B,S1*(.06+.12*u),0,7),'#eafcff',0);g.globalAlpha=1})}}}},
   // a ring of light climbs the gems and each one turns into the next number as it passes
-  up(b,v,i){const s=b.slots[i],n=R.run(s),m=s.length-n,nw=v.slots[i].slice(-n),z0=zOf(i)+m*TH(),[x,y]=pos(i);v.slots[i]=v.slots[i].slice(0,m);return {ms:850,draw(t,push){const u=io(seg(t,80,560)),k=u*n,D=depth(x,y);
-      push(D+.02,()=>{for(let j=0;j<n;j++){const w=k-j,p=w>0?Math.max(0,1-(t-80-480*(j/n))/260):0;coin(w>.5?nw[j]:s[m+j],x,y,z0+j*TH()+p*.05,1+.2*p,j<n-1,j>0,j<n-1)}});
-      if(t<700)push(D+.04,()=>{const [X,Y]=P(x,y,z0+k*TH()),R2=S1*.56,on=seg(t,0,140)*(1-seg(t,540,700));glow(X,Y,S1*1.1,'255,225,130',.6*on);g.globalAlpha=on;g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle=temple?'#fff2b8':'#fbc40f';g.lineWidth=S1*.07;g.stroke();g.globalAlpha=1});
-      if(t>520)push(8,()=>{const w=seg(t,520,850);for(let q=0;q<7;q++){const a=q*.9,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z0+n*TH()+w*.7+(q%3)*.1);star(X,Y,S1*.13*(1-w),'#e8ffd8')}})}}},
+  // (−1 is the same from the top down)
+  up(b,v,i,_,dn){const s=b.slots[i],n=R.run(s),m=s.length-n,nw=v.slots[i].slice(-n),z0=zOf(i)+m*TH(),[x,y]=pos(i);v.slots[i]=v.slots[i].slice(0,m);return {ms:850,draw(t,push){const u=io(seg(t,80,560)),k=u*n,D=depth(x,y);
+      push(D+.02,()=>{for(let j=0;j<n;j++){const e=dn?n-1-j:j,w=k-e,p=w>0?Math.max(0,1-(t-80-480*(e/n))/260):0;coin(w>.5?nw[j]:s[m+j],x,y,z0+j*TH()+p*.05,1+.2*p,j<n-1,j>0,j<n-1)}});
+      if(t<700)push(D+.04,()=>{const [X,Y]=P(x,y,z0+(dn?n-k:k)*TH()),R2=S1*.56,on=seg(t,0,140)*(1-seg(t,540,700));glow(X,Y,S1*1.1,'255,225,130',.6*on);g.globalAlpha=on;g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle=temple?'#fff2b8':'#fbc40f';g.lineWidth=S1*.07;g.stroke();g.globalAlpha=1});
+      if(t>520)push(8,()=>{const w=seg(t,520,850);for(let q=0;q<7;q++){const a=q*.9,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z0+n*TH()+w*.7+(q%3)*.1);star(X,Y,S1*.13*(1-w),dn?'#ffd8d0':'#e8ffd8')}})}}},
+  down(b,v,i){return ACTS.up(b,v,i,0,1)},
   // two piles rise, circle each other and land in each other's place
   swap(b,v,i,j){const l0=[b.slots[i],b.slots[j]],p=pos(i),q=pos(j),z1=[zOf(i),zOf(j)],mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,R0=Math.hypot(p[0]-mx,p[1]-my),w0=Math.atan2(p[1]-my,p[0]-mx),o={};v.slots[i]=[];v.slots[j]=[];return {ms:960,draw(t,push){const l=io(seg(t,0,220)),e=ei(seg(t,760,920)),u=io(seg(t,170,790)),lift=1.05*(l-e);
       l0.forEach((s,w)=>{if(!s.length)return;const c=w0+w*Math.PI+u*Math.PI,X=mx+R0*Math.cos(c),Y=my+R0*Math.sin(c),z=lift+z1[w]*(1-u)+z1[1-w]*u;if(lift>.05)push(-6,()=>{const [A1,B]=P(X,Y,0);g.globalAlpha=.3;shape(()=>g.ellipse(A1,B,S1*.36,S1*.27,0,0,7),'#000',0);g.globalAlpha=1});push(depth(X,Y)+(lift>.3?.9:0)+.02,()=>stack(s,X,Y,z));
@@ -274,7 +283,7 @@ const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970,sly:620}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,down:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970,sly:620}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},

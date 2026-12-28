@@ -1,6 +1,6 @@
 # Traps (Dec 27 2026)
 
-**Built Dec 27, dev only, in the level builder** (Obstacles → Traps, trial levels `/dev/?build#try6` to `#try9`): ten traps. Not in the campaign. Dropped by Matt: Fake coin (legibility) and Swap (the same piles in other places, so not even bad).
+**Built Dec 27, dev only, in the level builder** (Obstacles → Traps, trial levels `/dev/?build#try6` to `#try9`): ten traps. In the campaign since Dec 28, dev only: three on chapter 14's third level, hidden, on plain trays if there are enough; the boss clears them. Dropped by Matt: Fake coin (legibility) and Swap (the same piles in other places, so not even bad).
 
 How they work now:
 - **A trap goes off once and leaves a used trap** (Matt): its sign in grey on burnt-out plates. The tray works as normal, but no obstacle, ice or special tray can come there for the rest of the level. In code: `useUp(i)` → `S.hz[i] = {t:'used', was}` and `S.clr[i]`.

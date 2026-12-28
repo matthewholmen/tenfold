@@ -28,7 +28,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
   - May the other modes go live, or only the campaign?
 - [ ] **A room for the Furnace**: it's the only boss without one, it's played in the ordinary room.
-- [ ] **Twice as many pieces** (Matt, Dec 28): trays, items, charms, coins and most of all upgrades (the campaign sells only Extra deal). The whole list with new ideas: [pieces.md](pieces.md). Matt votes on the page first; then sim his yes list, then build the ones that already work.
+- [ ] **Twice as many pieces** (Matt, Dec 28): trays, items, charms, coins and most of all upgrades (the campaign sells only Extra deal). The whole list with new ideas: [pieces.md](pieces.md). Voted: 44 yes, 30 maybe, 12 no, with his notes and the reworked pieces at the top of that file. **The eleven that already worked are in on dev** (Dec 28; Dev tools → New pieces). Next: the new designs.
+  - After playing: is Short number worth buying? Is Low only a real obstacle now that it keeps out one number? Are three traps on 14-3 fun or mean? Two sets of spikes on 11-3?
 - [ ] **Progress between runs**: Matt agrees with the plan (Dec 28), nothing built yet: [meta-progression.md](meta-progression.md), screens in `sketches/meta.html`. The build order is at the end of it. **First: one friend, Sly**, to find out whether a small power is fun every level or a chore. It answers *A shop on Home* and gives the eyes a use.
   - Still to pick: Underneath → Drawer? Safe → Vault, and then another name for that boss?
 - [ ] **Light mode** for the rooms, parked (Matt, Dec 28: looks good, not a priority). A first look: `sketches/meta.html?light`; what it takes is in [meta-progression.md](meta-progression.md).
@@ -87,7 +88,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Temple**, dev only: Home → Puzzles → Temple. Five rooms. Then note: do you want a sixth, and could you tell what opens what without reading?
 
 ## New obstacle ideas
-- [x] **Spikes** (Matt, Dec 27): built on dev, with the boss the Thorn; see the top of this list. *Claude, not decided:* a chapter of its own in the campaign?
+- [x] **Spikes** (Matt, Dec 27): built on dev, with the boss the Thorn; see the top of this list. Chapter 11 since Dec 28.
 
 ## From the second Dec 26 notes ([notes-dec26b.md](notes-dec26b.md))
 - **Decided:** the descent is the default version from now on.
@@ -104,7 +105,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [x] Split off the flat game: its own project since Dec 26. The builder is in both.
 - [ ] Element and rarity coins, as a small sketch with one recipe.
 - [x] Forge and a Snake as opposites, Echo out. *Built Dec 26, dev.*
-- [ ] **Traps and the Thorn go into campaign chapters** (Matt, Dec 27: yes). Ten traps are built in the level builder ([traps.md](traps.md)); used traps still have to be cleared at the start of a level. *Claude:* chapters 11 and 14 bring no obstacle of their own, so spikes and the Thorn in one, traps in the other.
+- [x] **Traps and the Thorn go into campaign chapters** (Matt, Dec 27: yes): on dev since Dec 28, chapter 14 and chapter 11.
 - [x] Bomb coin back in the shop, from chapter 3. *Built Dec 27, dev.*
 - [ ] Drill and Magnet coins.
 - [x] Progress between runs: planned and agreed Dec 28, see the top of this list.
