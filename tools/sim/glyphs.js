@@ -5,13 +5,30 @@ const board = (ch, fill, mode = 2) => { const G = loadRules({ seed: 3 }); G.C = 
   const S = G.S; S.slots = S.slots.map(() => []); S.hz = S.hz.map(() => null); S.ice = S.ice.map(() => 0); S.ench = S.ench.map(() => ''); fill(S, G.open()); return G; };
 const view = (G, ...g) => { for (let v = 0; v < 4; v++) { G.setView(v); if (g.every(G.sees)) return v; } return -1; };
 const ten = v => Array(10).fill(v);
-for (let ch = 0; ch < 6; ch++) { const G = board(ch, () => {}); let good = true;
-  for (let v = 0; v < 4; v++) { G.setView(v); if (['gold', 'more', 'crack'].filter(G.sees).length !== 1 || ['even', 'odd'].filter(G.sees).length !== 1) good = false; }
+const LIM = ['even', 'odd', 'heavy', 'fog', 'low'], BON = ['gold', 'more', 'crack', 'spot', 'bat', 'match'];
+for (let ch = 0; ch < 14; ch++) { const G = board(ch, () => {}); let good = true;
+  for (let v = 0; v < 4; v++) { G.setView(v); if (BON.filter(G.sees).length !== 1 || LIM.filter(G.sees).length !== 1) good = false; }
   ok(good, `chapter ${ch + 1}: every view shows one bonus and one limit`); }
 { let a; const G = board(0, (S, o) => { a = o[0]; S.slots[a] = ten(2); });
   view(G, 'even'); ok(!G.mergeable().length && !G.isOver(), 'a full pile of 2s waits while you see No evens, and the game is not over');
   view(G, 'odd', 'more'); ok(G.mergeable().length === 1, 'after a turn it can merge'); G.doMerge(); ok(G.S.slots[a].length === 3, 'Extra glyph: three coins instead of two'); }
 { const G = board(0, (S, o) => { S.slots[o[0]] = ten(2); }), c = G.S.cash; view(G, 'odd', 'gold'); G.doMerge(); ok(G.S.cash === c + 2, 'Gold glyph: 2 gold more'); }
-{ let a; const G = board(1, (S, o) => { S.slots[o[0]] = ten(2); a = o[1]; S.hz[a] = { t: 'narrow', lv: 6, n: 0, d: 0, b: 0, a: 1, v: 0 }; }); view(G, 'odd', 'crack'); G.doMerge(); ok(G.S.hz[a]?.lv === 4, 'Breaker glyph: one merge counts twice'); }
+{ let a; const G = board(7, (S, o) => { S.slots[o[0]] = ten(2); a = o[1]; S.hz[a] = { t: 'narrow', lv: 6, n: 0, d: 0, b: 0, a: 1, v: 0 }; }); view(G, 'odd', 'crack'); G.doMerge(); ok(G.S.hz[a]?.lv === 4, 'Breaker glyph: one merge counts twice'); }
 { const G = board(0, (S, o) => { S.slots[o[0]] = ten(2); }, 0); ok(!G.glyphOn() && G.mergeable().length === 1, 'switched off, nothing changes'); }
 { const G = board(0, (S, o) => { S.slots[o[0]] = ten(2); }, 1); let n = 0; for (let v = 0; v < 4; v++) { G.setView(v); n += G.mergeable().length; } ok(n === 4, 'bonuses only: no view stops a merge'); }
+// deals: n of them in one view, on a board that's set up again each time. got(added coins, S, trays before)
+const deals = (ch, g, fill, got, n = 60) => { const G = board(ch, fill), S0 = JSON.stringify(G.S); let good = true; if (view(G, g) < 0) return false;
+  for (let q = 0; q < n; q++) { G.S = JSON.parse(S0); const was = G.S.slots.map(s => s.length), add = G.doDeal(); if (!got(add, G.S, was, G)) good = false; } return good; };
+const base = (ch, g) => { const c = []; for (const on of [0, 1]) { let s = 0; const G = board(ch, () => {}), S0 = JSON.stringify(G.S); const v = view(G, g); G.setView(on ? v : (v + 2) % 4); if (!on && G.sees(g)) return null;
+  for (let q = 0; q < 400; q++) { G.S = JSON.parse(S0); s += Object.values(G.doDeal()).reduce((a, b) => a + b, 0); } c.push(s / 400); } return c; };
+ok(deals(4, 'low', () => {}, (add, S, was, G) => { const lo = G.range(S.level)[0]; return S.slots.flat().every(x => G.K(x) || G.V(x) <= lo + 1); }), 'Low tide: only the two lowest numbers are dealt');
+ok(deals(1, 'match', (S, o) => { S.slots[o[2]] = [3, 3, 3]; S.fd = 0; }, (add, S, was, G) => { const i = G.open()[2]; return add[i] > 0 && G.V(S.slots[i][3]) === 3; }), 'Matchmaker: the pile lands on its own number');
+ok(deals(1, 'match', (S, o) => { S.slots[o[2]] = Array(8).fill(3); }, (add, S, was, G) => S.slots[G.open()[2]].length < 10 || G.V(S.slots[G.open()[2]][9]) !== 3), 'Matchmaker never fills a tray by itself');
+ok(deals(4, 'fog', () => {}, (add, S, was, G) => S.slots.every(s => s.every((x, p) => Math.abs(x) >= 1e5 || G.fits(G.V(x), G.top(s)) || Math.abs(x) % 1000 !== Math.abs(x)))), 'Fog: what you see is only the number on top');
+{ const [a, b] = base(1, 'heavy'); ok(Math.abs(b - a - 2) < .5, `Heavy deal: two coins more (${a.toFixed(1)} and ${b.toFixed(1)} a deal)`); }
+{ const G = board(1, (S, o) => { for (const i of o) S.slots[i] = ten(2); }), v = view(G, 'spot', 'heavy'); G.setView(v); const o = G.open(), l = o.map(i => G.planOf(i).made);
+  ok(l.every(m => m === 2 || m === 3) && l.filter(m => m === 3).length <= 3 && l.includes(3), `Spotlight: ${l.filter(m => m === 3).length} of ${o.length} open trays are lit`); }
+{ let a; const G = board(2, (S, o) => { a = o[1]; S.slots[a] = [1, 1, 3, 3, 3]; }); const v = view(G, 'bat');
+  ok(!G.batFull() && G.doItem('zap', a) === null, 'an empty Battery does nothing');
+  for (let q = 0; q < 3; q++) { G.S.slots[G.open()[0]] = ten(2); G.setView(view(G, 'bat', 'heavy')); G.doMerge(); }
+  const h = G.S.items.hammer; ok(G.batFull(), 'three merges fill the Battery'); G.setView((v + 2) % 4); ok(G.batFull() && !!G.doItem('zap', a) && G.S.slots[a].length === 2 && G.S.gb === 0 && G.S.items.hammer === h, 'it smashes the coins on top, costs no item and is empty again'); }
