@@ -10,9 +10,9 @@ for(let v=0;v<4;v++){window.OPT=part==='f'?{f:v}:{n:v};(0,eval)(src);
   const cv=document.createElement('canvas');cv.style.cssText='position:fixed;width:9px;height:9px;opacity:0';document.body.append(cv);
   const R=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});R.setLook(true,PAPER);
   const N=n=>Array(n).fill(0),base=(n,slots,ench,hz)=>({slots,ench,hz:hz.map(t=>t&&{t,n:1,v:3,lv:6,d:0,b:1}),ice:N(n),fire:N(n),rb:N(n),tt:N(n),open:N(n).map(()=>true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,nudge:-1,keys:[],cap:10,bare:false});
-  const one=(e,t,p=[2,2,2])=>`<img width=150 height=175 style="margin:-10px 0" src="${R.snap({...base(1,[p],[e],[t]),cols:1,rows:1,only:.75},150,175,true)}">`;
+  const one=(e,t,p=[2,2,2])=>`<img width=150 height=205 style="margin:-10px 0" src="${R.snap({...base(1,[p],[e],[t]),cols:1,rows:1,only:.75},150,205,true)}">`;
   const c=[[3,3,4,4],[5,5,5],[1,1,1,4,4],[2,2,2,2],[4,4],[3,3,3],[4,4,2],[],[5,5,5,5]];
   const room=part==='f'?base(9,c,['','gold','','safe','','','forge','','magnet'],['wall','','','lane','','lane','','wall','wall']):base(9,c,['','gold','','','','safe','','','magnet'],['even','','odd','odd','','even','low','','odd']);
   const d=document.createElement('div');d.className='r';
-  d.innerHTML=`<b>${names[v]}</b>`+(part==='f'?one('','wall',[])+one('','wall')+one('','lane')+one('magnet','lane')+one('gold','wall'):one('','even',[])+one('','even')+one('','odd')+one('magnet','even')+one('gold','low'))+`<img width=400 height=400 src="${R.snap({...room,cols:3,rows:3},400,400,true)}">`;T.append(d)}
+  d.innerHTML=`<b>${names[v]}</b>`+(part==='f'?one('','wall',[])+one('','wall')+one('','lane')+one('magnet','lane')+one('gold','wall'):one('','even',[])+one('','even')+one('','odd')+one('magnet','even')+one('gold','low'))+`<img width=400 height=430 src="${R.snap({...room,cols:3,rows:3,full:1},400,430,true)}">`;T.append(d)}
 document.title='ready'})()</script>

@@ -333,6 +333,7 @@ function skirt(e,i,z=0){if(!z&&e!=='spikes')return BL.side(...pos(i),e,null,edge
 // A special tray is what its block is made of; an obstacle is something black fitted over it, so both show at once and each is drawn only once.
 // Plain blocks stay bare: one with a picture on it looked as if it could do something. The sheets: sketches/tray-blocks.png and tray-blocks-2.png.
 // The drawings are GAP wide and HH high; BD is how deep the blocks really are, less on a short screen (size()).
+const FULL=1.25; // a full block, about a cube: what a phone with room for it shows, and the title screen and the sketches
 let BD=.8;
 const FLAT={gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1}; // these lie flat on the tray; the others stand on a black slab
 const BL=(()=>{
@@ -875,7 +876,7 @@ function tick(now){
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
-  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+.72*KZ),130);BD=Math.min(1.25,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
+  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+.72*KZ),130);BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
 function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
 const tellView=()=>a.seen?.(((Math.round((turnTo??ang)/(Math.PI/2)-.5)%4)+4)%4); // which way you look, 0–3: you see walls v+2 and v+3
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom
@@ -1158,7 +1159,7 @@ return {
   // one coin, and a small picture of a whole room (the builder's list). v.only = trays without room or background, that much space above the floor (sketches/inventory.html); v.ang = turned
   coinPic,
   snap(v,w,h,look){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const was=[temple,A,INK,{...C}];
-    aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;if(v.only)BD=.8;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
+    aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;if(v.only||v.full)BD=FULL;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room,E=kept.sky;delete kept.room;delete kept.sky;
       TC.honey.splice(0,4,...(bees()?AMBER:GOO));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;kept.sky=E;if(!D)delete kept.room;if(!E)delete kept.sky}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
@@ -1183,6 +1184,6 @@ return {
   // the title screen: a small room of its own that turns slowly, in the look of the room you're in
   hero(c,alive,set,paper,base){const ctx=c.getContext('2d'),none=()=>Array(9).fill(null),V0={slots:[[3,3,3,3,1,1],[2,2,2],[],[4,4,4,4,4],[],[1,1,1,1,1,1,1],[2,2],[],[5,5,5,3]],ench:['','spring','','','','','forge','',''],hz:none(),ice:[],fire:none(),rb:[],tt:[],open:Array(9).fill(true),down:[],held:-1,up:0,pick:null,hall:0,set,paper,base,bare:false,nudge:-1,keys:[]};
     const step=now=>{if(!alive())return;const q=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(w&&h){if(c.width!==w*q){c.width=w*q;c.height=h*q}
-      aside(ctx,()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;VW=V0;CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+BD+.12)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=Math.PI/4+(still.matches?0:now/9000);tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);A.back();A.room();dressedNow();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));A.front(now)})}
+      aside(ctx,()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;BD=FULL;VW=V0;CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+BD+.12)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=Math.PI/4+(still.matches?0:now/9000);tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);A.back();A.room();dressedNow();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));A.front(now)})}
       if(!still.matches)setTimeout(()=>requestAnimationFrame(step),33)};requestAnimationFrame(step)}
 };};
