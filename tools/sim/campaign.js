@@ -6,7 +6,7 @@
 // --try "8:6-10/4444/9,8:6-11/4444/8" --once: one attempt at a chapter with other numbers/coins to make/deal limit, a line per variant.
 //   node tools/sim/campaign.js [--runs 24] [--bot careful|greedy|sloppy] [--only 1,2,3] [--endless 2] [--budget 120] [--quiet]
 // The bot plays like the page: merges after every action, the shop between chapters, extra deals in a boss fight once it's out (NOXD=1: never), retries a lost chapter (up to 6 times,
-// then the chapter is forced past, as if its boss had run you out of deals). Level 1 (the fixed board) is played too.
+// then the chapter is forced past as if its boss was beaten, since a player would go on till it is; OLDFORCE=1: as if the boss had won, so no new tray). Level 1 (the fixed board) is played too.
 // --to 10 stops after chapter 10. --only plays each listed chapter on its own, from a fresh start where the earlier bosses count as beaten (their trays
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
 // stops handing out runs after --budget seconds (default 100).
@@ -65,7 +65,7 @@ function runJob(j) {
       (cur.tr ||= []).push([G.bossOf(G.chIdx(S.level) * G.CHL + G.CHL), G.lvIn(S.level) + 1]);
       cur.l3 = null;
       cur.lost.push(G.lvIn(S.level) + 1);
-      if (++cur.att > (j.boss ? 0 : MAXRETRY) + 1) { cur.att--; cur.forced = 1; G.campRetry(); G.campForce(); place(G); recs.push(cur); cur = newRec(); }
+      if (++cur.att > (j.boss ? 0 : MAXRETRY) + 1) { cur.att--; cur.forced = 1; G.campRetry(); if (process.env.OLDFORCE) G.campForce(); else { G.S.level = G.chIdx(G.S.level) * G.CHL + G.CHL; G.endChap([], true); G.S.over = false; } place(G); recs.push(cur); cur = newRec(); }
       else { G.campRetry(); place(G); }
       acts = 0; since = 0; continue;
     }
