@@ -45,7 +45,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
   - Off switch: one tray's obstacle or ice off for 3 deals. It waits in `S.off[i]`, out of `S.hz` and `S.ice`, so code that places, moves or counts obstacles must look there too.
   - Pickaxe: gone for good, a boss's too. `S.clr[i]` = the boss and the Frost leave that tray alone until the fight is over.
 - **Traps** (dev, level builder only): ten trays that look normal until they go off, with a clue on the back. Most go off once and leave a used trap: a plain tray where no obstacle or special tray can come. No text may give a hidden one away (`dull(h)`). [notes/traps.md](notes/traps.md).
-- **Special trays change after every boss** (Matt): two at a time on random trays (`newTrays()`, `CTRAYS`), `CENCH` = first chapter a kind comes. A tray you win is plain. The tray with key `gold` is called Mint.
+- **Special trays change after every boss** (Matt): 2 to 6 of them, at random, on random trays, at least two trays stay plain, a kind can come twice (`newTrays()`, `CTRAYS`), `CENCH` = first chapter a kind comes. A tray you win is plain. The tray with key `gold` is called Mint.
 - Snake (key `spring`), Echo and the Bomb coin are out of the campaign; old saves, other modes and the builder still know them.
 - **Money is gold**: `au(n)` for an amount, "3 gold" in sentences, `ico('cash')` as a picture, never "$". It sits beside the Deal button (`drawPurse()`). Undo (dev) is top right. When no tray can take a deal the button says "No free tray", and nothing sells one (`canDealNow()`).
 - **News about an obstacle** goes through `teach(kind, text)`: 3 times a kind, ever, above the Deal button; a tap closes it.

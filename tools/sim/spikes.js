@@ -13,7 +13,14 @@ G = lvl(T({ 0: { h: sp(1), c: [3, 2, 2] }, 1: { c: [2, 4] }, 2: { c: [5, 1] }, 3
 G.doMove(3, 2, 1); ok(up()[0] === 1, 'other moves left: they stay up'); ok(!G.isOver(), 'not over'); 
 G.doMove(1, 3, 1); G.S.slots[3] = [5, 3]; G.S.slots[1] = [2]; G.S.slots[2] = [5, 4]; G.S.hz[0].n = 1; G.S.items.up = 1; G.doItem('up', 2); ok(up()[0] === 0 && !G.isOver(), 'only spikes in the way: they go down');
 // the Thorn
-const C = loadRules({ seed: 5 }); C.C = { ...C.modeCfg('campaign'), cfgv: 3 }; C.shapeCfg(); C.campJump(8, 0, 0, {}); if (C.S.shop) C.campGo(); C.S.pt = C.wayOf().slice(); C.S.pt[8] = 'thorn'; while (C.lvIn(C.S.level) < 3) { C.S.mk = 99; C.levelUps([]); }
-for (let d = 0; d < 6; d++) { const q = i => C.isOpen(i) ? C.S.hz[i]?.n : null, a = [q(0), q(8)].filter(x => x != null), b = [q(2), q(6)].filter(x => x != null); ok(a.every(x => x === (d + 1) % 2) && b.every(x => x === d % 2), 'the Thorn, deal ' + d);
-  for (const [f, t] of legalMoves(C)) ok(!C.S.hz[f]?.n && !C.S.hz[t]?.n, 'a move through spikes'); if (!C.canDealNow()) break; C.doDeal(); }
+let turns = 0, freed = 0;
+for (let seed = 1; seed <= 40; seed++) {
+  const C = loadRules({ seed }); C.C = { ...C.modeCfg('campaign'), cfgv: 3 }; C.shapeCfg(); C.campJump(8, 0, 0, {}); if (C.S.shop) C.campGo(); C.S.pt = C.wayOf().slice(); C.S.pt[8] = 'thorn'; while (C.lvIn(C.S.level) < 3) { C.S.mk = 99; C.levelUps([]); }
+  for (let d = 0; d < 6; d++) {
+    const set = l => l.filter(i => C.isOpen(i) && C.S.hz[i]), A = set([0, 8]), B = set([2, 6]), n = i => C.S.hz[i].n, w = `the Thorn, board ${seed}, deal ${d}`;
+    if ([...A, ...B].every(i => !n(i))) { // all down: only right when the set whose turn it is would leave the board stuck
+      const up = d % 2 ? B : A; up.forEach(i => C.S.hz[i].n = 1); ok(!legalMoves(C).length && !C.canDealNow(), w + ': down without a reason'); freed++; break; }
+    ok(A.every(i => n(i) === (d + 1) % 2) && B.every(i => n(i) === d % 2), w); turns++;
+    for (const [f, t] of legalMoves(C)) ok(!C.S.hz[f]?.n && !C.S.hz[t]?.n, 'a move through spikes'); if (!C.canDealNow()) break; C.doDeal(); } }
+ok(turns > 80, 'too few turns looked at'); console.log(`the Thorn: ${turns} turns on 40 boards, ${freed} stuck boards freed`);
 console.log('spikes do what they say');

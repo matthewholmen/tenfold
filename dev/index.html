@@ -917,13 +917,15 @@ const CHAPS=[
   CH(3,'turnstile',[],[9,13],[4,4,6,6],10),CH(3,'checker',['odd','even'],[10,14],[4,4,4,4],11),CH(3,'weaver',['low','disp'],[11,15],MK,12),CH(3,'jester',[],[12,16],MK,11)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:2,under:3,magnet:4}; // the Snake and Echo left (Dec 2026): old saves and the level builder still have them
-// The special trays change after every boss (Dec 27 2026, Matt: they get stale): CTRAYS of them, on random open trays. A kind that's new in this
-// chapter always comes, then kinds you didn't just have. k = the chapter, from 0
-const CTRAYS=2;
+// The special trays change after every boss (Dec 27 2026, Matt: they get stale): CTRAYS = from how many to how many, at random, on
+// random open trays, and two trays always stay plain. A kind that's new in this chapter always comes, then kinds you didn't just have; once every kind
+// is there, some come twice. k = the chapter, from 0
+const CTRAYS=[2,6];
 function newTrays(k){
   const mix=a=>a.map(x=>[rng(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), was=S.ench.slice(), on=e=>+(CENCH[e]!==k+1)+2*was.includes(e);
-  const ks=mix(Object.keys(CENCH).filter(e=>CENCH[e]<=k+1)).sort((a,b)=>on(a)-on(b)).slice(0,CTRAYS), at=mix(open());
-  S.ench=Array(N).fill('');S.bk=Array(N).fill(0);ks.forEach((e,n)=>{if(at[n]!=null)S.ench[at[n]]=e});return ks.filter(e=>CENCH[e]===k+1)}
+  const all=Object.keys(CENCH).filter(e=>CENCH[e]<=k+1), at=mix(open()), n=CTRAYS[0]+rnd(Math.max(1,Math.min(CTRAYS[1],at.length-2)-CTRAYS[0]+1));
+  const ks=mix(all).sort((a,b)=>on(a)-on(b)).concat(mix(all)).slice(0,n);
+  S.ench=Array(N).fill('');S.bk=Array(N).fill(0);ks.forEach((e,n)=>{if(at[n]!=null)S.ench[at[n]]=e});return [...new Set(ks)].filter(e=>CENCH[e]===k+1)}
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
   lucky:1,wild:2,mimic:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
@@ -4105,7 +4107,8 @@ $('says').onclick=()=>$('says').classList.remove('on'); // a tap on the box itse
 // something new on the board: said the first 3 times for each kind, ever (told outlives a new game). After that a tap on the tray's side still explains it
 function teach(k,t){k='new_'+(k==='lane'?'wall':k);if(told[k]>=3)return;told[k]=(told[k]||0)+1;keepTold();says([t],9000)}
 // the special trays change after every boss: what this chapter's do, 3 times a kind
-function teachTrays(){const l=[...new Set(S.ench)].filter(e=>e&&!(told['new_'+e]>=3));if(!l.length)return;for(const e of l)told['new_'+e]=(told['new_'+e]||0)+1;keepTold();says(l.map(enchSays),9000)}
+function teachTrays(){const l=[...new Set(S.ench)].filter(e=>e&&!(told['new_'+e]>=3)).sort((a,b)=>(told['new_'+a]||0)-(told['new_'+b]||0)).slice(0,2); // two at a time, the ones you know least
+  if(!l.length)return;for(const e of l)told['new_'+e]=(told['new_'+e]||0)+1;keepTold();says(l.map(enchSays),9000)}
 let tt;function toast(t,ms=1800){const e=$('toast');e.textContent=t;e.classList.toggle('hi',shopOn);e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms)}
 function save(){if(ending?.on)return;try{localStorage.setItem(saveKey(),JSON.stringify(S))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(saveKey()));return valid(d)?d:null}catch(e){return null}}
