@@ -54,7 +54,7 @@ return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join
   get C(){return C}, set C(v){C=v},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},
   setMovesCost(v){if(typeof MOVESCOST!=='undefined')MOVESCOST=v},
-  setRng(f){rng=f}};`;
+  setRng(f){rng=f},setGlyphs(v){if(typeof GLYPHS!=='undefined')GLYPHS=v},setView(v){VIEW=v},glyphOn:()=>typeof glyphs==='function'&&!!glyphs(),sees:g=>sees(g)};`;
   const G = new Function(body)();
   // G.rng is the game's own random stream. Bots that look ahead swap in a dummy (G.setRng) and put this back,
   // so thinking never changes what gets dealt.

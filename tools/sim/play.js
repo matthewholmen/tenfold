@@ -22,7 +22,10 @@ const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length &
 
 // bots don't choose where a new groove opens: always the first locked one
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
-function settle(G) { let k = 0; place(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; } return k; }
+// wall glyphs: turning is free, so before a merge the bot turns to the best view: the extra coin, then obstacles, then gold
+function face(G) { if (!G.glyphOn()) return; let best = -1;
+  for (let v = 0, at = 0; v < 4; v++) { G.setView(v); const n = G.mergeable().length, s = n ? n * 4 + (G.sees('more') ? 3 : 0) + (G.sees('crack') && G.S.hz.some(Boolean) ? 2 : 0) + (G.sees('gold') ? 1 : 0) : 0; if (s > best) { best = s; at = v; } if (v === 3) return G.setView(at); } }
+function settle(G) { let k = 0; place(G); face(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; face(G); } return k; }
 const canDeal = G => G.canDealNow(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
 
 function apply(G, a) {
