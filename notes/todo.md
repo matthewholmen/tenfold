@@ -18,8 +18,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Eleven kinds now: which ones do you turn for, which do you ignore?
   - Low tide is a limit now (small coins only make the goal harder to reach): does it feel that way?
   - **Sleeping glyphs** (Dec 27): do you notice the carvings, and is waking one a nice surprise? Which condition do you really play for, which price do you pay?
-  - *Claude, ideas for next:* no words at all (a code beside the sign, or only the carving), a press-your-luck sign (gold every time, and every time a bigger next deal), a tray lost for the whole chapter, patterns on the board.
-  - *Claude, not built, Matt liked them:* Free hands, Heavy hands, Vault, Seal, Lucky number, the Watcher (a boss made of glyphs). Timed ones: not for now.
+  - All ideas for next time: [glyph-ideas.md](glyph-ideas.md). Matt tries it out first; build none of them until he says so.
 - [ ] *Claude:* the bot ends act 3 with over 300 gold. Late in the game there's nothing worth buying.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
