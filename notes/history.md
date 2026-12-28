@@ -514,3 +514,5 @@ Dec 28 2026: Sly built on dev (step 1 of the meta plan) to find out if a small p
 - Dec 28 2026: the Workshop with friends and the bag, and New run (step 3 of the plan between runs), dev only. A friend's uses go back to once a level with more bought, as planned, though Matt hadn't judged Sly yet.
 
 - Dec 28 2026: Challenges, Endless, tray upgrades, charms in the bag and the daily gems (steps 4–6 and 8 of the plan between runs), dev only, because Matt liked the Workshop. Walls wait for the verdict on the wall signs.
+
+Dec 28 2026: picking up a pile now says what its special coins do. Telling them apart by look alone was a memory test (Matt).
