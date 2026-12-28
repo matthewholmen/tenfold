@@ -1,6 +1,6 @@
 # Progress between runs (Dec 28 2026)
 
-**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Steps 1 to 3 are on dev (see Building it). **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
+**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Steps 1 to 6 and 8 are on dev (see Building it). **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
 
 - Screens to click through: [../sketches/meta.html](../sketches/meta.html) (`?small` = a small phone, `?light` = light mode)
 - What other games do, with sources: [meta-research/](meta-research/)
@@ -241,14 +241,20 @@ Three searches: big roguelites, puzzle games, and character powers with difficul
 1. **One friend: Sly**, in the campaign on dev, beside the Deal button, three times a level. The biggest question of all: is a small power fun, or a chore you forget? Everything else hangs on it, and nothing needs saving yet.
    *Built on dev, Dec 28: waiting for Matt's verdict.* Claude's choice: a swap isn't a move, so the Gate, fences and Moves cost don't notice it.
 2. **Gems and the end of a run.** Count them, show them on the losing and winning card and on Home.
-   *Built on dev, Dec 28.* Claude's choices: a campaign already under way gets 1 a level behind it, no bosses (it can't tell which were beaten in time); a boss that beats you pays nothing, but the act's bonus still comes if you get through it; the daily puzzle and boss of the day don't pay yet.
+   *Built on dev, Dec 28.* Claude's choices: a campaign already under way gets 1 a level behind it, no bosses (it can't tell which were beaten in time); a boss that beats you pays nothing, but the act's bonus still comes if you get through it; the daily puzzle and boss of the day came later (below).
 3. **The Workshop with Friends and Bag**, and the screen before a run. This is the smallest version that's worth playing for a week.
    *Built on dev, Dec 28: waiting for Matt's play.* Claude's choices: friends work once a level as planned (Sly had three); the bag tops you up to what's packed, so bought items stay; Second chance fires by itself when stuck, and on a second tap of Deal when out of gold; an act opens when you get past the boss before it, even over the deal limit; starting at act 2 or 3 gives that chapter's gold and items plus the bag; a campaign already past chapter 1 has the Workshop open. The kit goes to the rules through `setKit()`, not `C`.
 4. **Challenges**: one act, one life, five steps.
+   *Built on dev, Dec 28.* Claude's choices: an act's Challenges open when its stairs do, and step n+1 once step n is cleared; getting past the act's last boss clears a step, even over the deal limit; act 2 and 3 start with what the stairs give; the bag is full once; Keep going stays up to step 3; 20 gems the first time you clear each step, and levels pay as in the campaign, counted apart. Steps: one life; a deal less at a boss and dearer shop; obstacles and ice 2 merges tougher; more obstacles and no Keep going; one more low number at bosses.
 5. **Endless** with its new rules.
+   *Built on dev, Dec 28.* Claude's choices: opens once the campaign is cleared (Dev tools → Open all to try it now); starts at chapter 15 with what chapter 14's stairs give; the first chapter is only one life, then a Challenge rule more each chapter; five numbers, six from its 7th chapter, seven from its 13th; bag full again every third chapter.
 6. **Tray upgrades** in the run's shop.
+   *Built on dev, Dec 28.* Claude's choices: an upgrade takes the second special tray's place in the shop, at 14 gold (18 for Mint's second); Magnet is in, though the bots did a touch worse with it; a Magnet or Underneath still never brings a number that isn't dealt any more. The look: gold on the tray's own details, Mint with more coins on its side.
 7. **Walls**, once Matt has judged the signs.
 8. **Charms in the bag.**
+   *Built on dev, Dec 28.* Claude's choices: Piggy bank, Chain, Insurance, Crowbar and Spare tray, 40 gems each; one a bag; the bag's charm can't be sold.
+
+The daily puzzle and boss of the day pay their 3 gems (Dec 28): only today's puzzle, and the boss only when beaten within its deal limit.
 
 Light mode is parked.
 

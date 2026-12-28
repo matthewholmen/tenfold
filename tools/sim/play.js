@@ -5,7 +5,7 @@
 // a copy of the game state, fast (bots copy it thousands of times a game). Keep in step with the fields of S.
 const clone = S => ({ ...S, gk: S.gk && { c: S.gk.c, l: S.gk.l.map(q => q && { ...q }) }, lk: S.lk && { ...S.lk }, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(), bk: S.bk.slice(),
   items: { ...S.items }, bg: S.bg && { ...S.bg }, bag: { ...S.bag }, pile: S.pile.slice(), goal: S.goal && { ...S.goal },
-  charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()), eb: S.eb && S.eb.slice(), pick: S.pick.slice(), fr: S.fr.slice(), order: S.order.slice(), tt: S.tt?.slice(), th: S.th?.map(h => h && { ...h }), clr: S.clr?.slice(), off: S.off?.map(o => o && { ...o, h: o.h && { ...o.h } }), sc: S.sc && { ...S.sc, now: S.sc.now.slice(), was: S.sc.was.slice() }, run: S.run && { ...S.run }, bf: S.bf && { ...S.bf },
+  charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()), eb: S.eb && S.eb.slice(), pick: S.pick.slice(), fr: S.fr.slice(), order: S.order.slice(), tt: S.tt?.slice(), th: S.th?.map(h => h && { ...h }), clr: S.clr?.slice(), off: S.off?.map(o => o && { ...o, h: o.h && { ...o.h } }), sc: S.sc && { ...S.sc, now: S.sc.now.slice(), was: S.sc.was.slice() }, run: S.run && { ...S.run }, up: S.up && { ...S.up }, bf: S.bf && { ...S.bf },
   shop: S.shop && { ...S.shop, offers: S.shop.offers.slice(), sold: S.shop.sold.slice() } });
 
 // every pour the page would allow: [from, to, coins]
