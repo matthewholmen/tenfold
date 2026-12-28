@@ -8,11 +8,10 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
   - Menu → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
+- [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
 - [ ] **Wall glyphs**, the big one for the next pass: signs in the walls that only work while you see that wall.
-- [ ] Special trays that move when they do something (Forge fires up, Safe turns).
 - [ ] *Claude:* the bot ends act 3 with over 300 gold. Late in the game there's nothing worth buying.
-- [ ] *Claude:* Underneath still has a plain look; it needs its own like the others.
 
 ## Built, waiting for Matt to play (Dec 26 2026)
 - [ ] **The board as blocks**, dev (Dec 27). Any chapter; turn the room. Then note:

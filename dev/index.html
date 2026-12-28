@@ -4042,8 +4042,8 @@ function ash(i,{at:j0,cs}){
 function tug(i){if(roomOn())ROOM.shake(i);mo(el(i)?.querySelector('.dip'),[[0,{}],[240,{y:-8,e:OUT}],[360,{y:-7}],[760,{y:0,e:'ease-in-out'}]])}
 // an obstacle the deal brought: its tray takes the hit once the coins are down
 function land(i){if(roomOn()){ROOM.shake(i,360);setTimeout(()=>ROOM.bits(i,['#6b5a78','#a79bab','#43344f']),still?0:360)}mo(el(i),[[0,{}],[330,{}],[390,{y:7,e:FALL}],[620,{y:0,e:OUT}]])}
-// a deal passes a Safe tray by, or a Stays covered one with coins in it: it shakes its head
-function nah(add){for(const i of open())if((S.ench[i]==='safe'||S.ench[i]==='keep'&&!add[i])&&!frozen(i)){if(roomOn())ROOM.shake(i,300)}for(const i of open())if((S.ench[i]==='safe'||S.ench[i]==='keep'&&!add[i])&&!frozen(i))mo(el(i),[[0,{}],[300,{}],[380,{x:-6*STEPX,y:-3}],[480,{x:6*STEPX,y:3}],[570,{x:-4*STEPX,y:-2}],[650,{x:3*STEPX,y:1.5}],[730,{x:0,y:0}]])}
+// a deal passes a Safe tray by, or a Stays covered one with coins in it: the Safe turns its wheel, the other shakes its head
+function nah(add){for(const i of open())if((S.ench[i]==='safe'||S.ench[i]==='keep'&&!add[i])&&!frozen(i)){if(roomOn())S.ench[i]==='safe'?ROOM.work(i,120):ROOM.shake(i,300)}for(const i of open())if((S.ench[i]==='safe'||S.ench[i]==='keep'&&!add[i])&&!frozen(i))mo(el(i),[[0,{}],[300,{}],[380,{x:-6*STEPX,y:-3}],[480,{x:6*STEPX,y:3}],[570,{x:-4*STEPX,y:-2}],[650,{x:3*STEPX,y:1.5}],[730,{x:0,y:0}]])}
 // Mirror: a glint crosses the glass on groove f, and the copy on groove t starts as a coin of glass
 function reflect(f,t){
   mo(el(f)?.querySelector('.gln'),[[0,{o:1}],[330,{x:0,y:0}],[800,{x:95,y:55,e:'ease-in-out'}]]);
