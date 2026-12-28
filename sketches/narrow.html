@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Narrow</title>
+<!-- Other looks for Narrow. First: python3 sketches/narrow.py · ?part=f or n · ?set=0–5 the room -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+body{margin:0;padding:18px;background:#2c1b36;color:#fdeecb;font:700 19px "DM Sans",system-ui}.r{display:flex;align-items:center;gap:6px;margin-bottom:10px}.r b{width:120px}img{display:block}</style><div id="t"></div>
+<script>(async()=>{
+const q=new URLSearchParams(location.search),part=q.get('part')||'f',set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],src=await fetch('narrow-room.js').then(r=>r.text());
+try{await document.fonts.load('700 20px Skranji')}catch(e){}
+const names=['Now','1. Black coins','2. Belt','3. Six places'],T=document.getElementById('t');
+for(let v=0;v<4;v++){window.OPT={f:v};(0,eval)(src);
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;width:9px;height:9px;opacity:0';document.body.append(cv);
+  const R=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});R.setLook(true,PAPER);
+  const N=n=>Array(n).fill(0),base=(n,slots,ench,hz)=>({lo:1,slots,ench,hz:hz.map((t,i)=>t&&{t,c:slots[i].length,n:1,v:3,lv:6,d:0,b:1}),ice:N(n),fire:N(n),rb:N(n),tt:N(n),open:N(n).map(()=>true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,nudge:-1,keys:[],cap:10,bare:false});
+  const one=(e,t0,p=[2,2,2],t=t0)=>`<img width=160 height=225 style="margin:-10px 0" src="${R.snap({...base(1,[p],[e],[t]),cols:1,rows:1,only:1.15},160,225,true)}">`;
+  const c=[[3,3,4,4],[5,5,5],[1,1,1,4,4],[2,2,2,2],[4,4],[3,3,3],[4,4,2],[],[5,5,5,5]];
+  const room=base(9,c,['','gold','','','','safe','','',  'magnet'],['','','','','','','','','narrow']);
+  const d=document.createElement('div');d.className='r';
+  d.innerHTML=`<b>${names[v]}</b>`+one('magnet','narrow',[])+one('magnet','narrow')+one('','narrow',[2,2,2,2,2,2])+one('gold','narrow')+one('forge','narrow')+`<img width=400 height=430 src="${R.snap({...room,cols:3,rows:3,full:1},400,430,true)}">`;T.append(d)}
+document.title='ready'})()</script>
