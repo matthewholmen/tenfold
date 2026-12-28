@@ -10,7 +10,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
-- [ ] **Fences and Even, Odd, Low get another look** (Matt, Dec 27: they needn't look like fences; the number trays could be prettier). Three of each drawn, nothing in the game yet: `sketches/restrict-fences.png`, `restrict-numbers.png` (made by `restrict.py` and `restrict.html`). *Claude:* Lane, and Light and dark.
+- [ ] **Fences and Even, Odd, Low get another look.** Matt, Dec 28: the flat signs (`sketches/restrict-*.png`) aren't playful or graphic like the others; **the Gate is perfect**: a real little thing that is the rule. Second round, as objects, nothing in the game yet: `sketches/objects-fences.png`, `objects-numbers.png` (made by `objects.py` and `objects.html`). *Claude:* Train tunnel and Slot machine.
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
 - [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
