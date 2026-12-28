@@ -510,3 +510,5 @@ Dec 28 2026: Sly built on dev (step 1 of the meta plan) to find out if a small p
 - Dec 28 2026: gems (step 2 of the plan between runs), dev only. Counted by what's done and saved apart from every game, so a retry never takes any back.
 
 - Dec 28 2026: the eleven pieces Matt voted for that were already built went into the campaign on dev (notes/pieces.md). Chapter 11 got two sets of spikes and the Briar: with 6 coins to make on levels 3 and 4 the bot cleared 23–29% on the first try, with 4 it's 67% (the Turnstile's version was 61%), so it has 4. Chapter 14 with traps 58%, as before. Low only used to stop at the middle number, which left it out of most chapters; now it keeps out only the highest. Gambler used to give all offers free and raise every price by 1.
+
+- Dec 28 2026: the Workshop with friends and the bag, and New run (step 3 of the plan between runs), dev only. A friend's uses go back to once a level with more bought, as planned, though Matt hadn't judged Sly yet.

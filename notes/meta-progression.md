@@ -1,6 +1,6 @@
 # Progress between runs (Dec 28 2026)
 
-**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Steps 1 and 2 are on dev (see Building it). **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
+**Matt agrees with the plan** (Dec 28: "perfect, this feels like a real game"), with the changes marked *Matt* below. Steps 1 to 3 are on dev (see Building it). **His idea**: something like gems that you keep when a run ends, a shop on Home to spend them in, characters with a small power, and a game that is really two games. The rest is *Claude's*, after a round of research, about 9,400 games played by the bot and a critique by a second Claude who hadn't seen the plan.
 
 - Screens to click through: [../sketches/meta.html](../sketches/meta.html) (`?small` = a small phone, `?light` = light mode)
 - What other games do, with sources: [meta-research/](meta-research/)
@@ -243,6 +243,7 @@ Three searches: big roguelites, puzzle games, and character powers with difficul
 2. **Gems and the end of a run.** Count them, show them on the losing and winning card and on Home.
    *Built on dev, Dec 28.* Claude's choices: a campaign already under way gets 1 a level behind it, no bosses (it can't tell which were beaten in time); a boss that beats you pays nothing, but the act's bonus still comes if you get through it; the daily puzzle and boss of the day don't pay yet.
 3. **The Workshop with Friends and Bag**, and the screen before a run. This is the smallest version that's worth playing for a week.
+   *Built on dev, Dec 28: waiting for Matt's play.* Claude's choices: friends work once a level as planned (Sly had three); the bag tops you up to what's packed, so bought items stay; Second chance fires by itself when stuck, and on a second tap of Deal when out of gold; an act opens when you get past the boss before it, even over the deal limit; starting at act 2 or 3 gives that chapter's gold and items plus the bag; a campaign already past chapter 1 has the Workshop open. The kit goes to the rules through `setKit()`, not `C`.
 4. **Challenges**: one act, one life, five steps.
 5. **Endless** with its new rules.
 6. **Tray upgrades** in the run's shop.

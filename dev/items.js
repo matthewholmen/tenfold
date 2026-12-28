@@ -145,21 +145,50 @@ const OBJ={
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
 const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,-.12,-.06],dice:[.55,-.6,.1],axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.3,0],heavy:[.25,-.3,0],merge:[.5,-.3,0],goal:[.2,-.45,0],boss:[.28,-.45,0],turn:[.62,-.6,0],look:[.2,-.35,0],full:[.75,-.785,0],crowbar:[.2,-.4,-.5],miser:[.3,-.5,0],trick:[.2,-.35,.25],conductor:[.35,-.5,0],weaver:[.3,-.3,0],turnstile:[.15,-.45,0],twins:[.2,-.45,0],toll:[.35,-.35,0],jester:[.3,-.5,0],thorn:[.45,-.6,0],checker:[.45,-.6,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0],down:[.45,-.35,0],forecast:[.3,-.2,0],rewind:[.2,-.3,0],lean:[.4,-.6,0],gambler:[.25,-.2,0],short:[.3,-.35,0]};
 // ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
-const FRIEND=/^sly_?$/;
-{const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], RED=['#ff8a6a','#f4452e','#96180f'];
+const FRIEND=/^(sly|nibble|hop|fuss|peek|snooze)_?$/;
+{  const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], PALE=['#fff4e2','#f1e2d0','#b9a690'];
+  const BOW=['#ff6a5f','#e8323f','#8f1230'], LEA=['#e9a765','#bd763c','#6f3d1c'], TAN=['#ffd9a0','#dca365','#8d5a2c'];
+  const IR={o:['#ffc25a','#ff9420','#b04e08'],t:['#5cf0d4','#1fc7a8','#0b7a6c'],g:['#b6f25e','#7fd32a','#3d8412'],b:['#7cc6ff','#2f8df0','#1a4fae'],r:['#ff8a6a','#f4452e','#96180f'],l:['#d9c4ff','#a987f0','#5f3fb0']};
   const oval=(x,y,a,b=a,n=30)=>[...Array(n).keys()].map(k=>{const t=k/n*Math.PI*2;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
   const arc=(x,y,a,b,t0,t1,n=16)=>[...Array(n+1).keys()].map(k=>{const t=t0+(t1-t0)*k/n;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
-  const sof=(a,b,q)=>[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].flatMap(([u,v,k])=>arc(u*(a-q),v*(b-q),q,q,k*Math.PI/2,(k+1)*Math.PI/2,5));
-  const rt=(l,w,x,y)=>l.map(([X,Y])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w)]);
-  const on=(q,z,h,c)=>ext(q,F+z,h,c), P1=Math.PI, band=(x,y,a,b,w,t0,t1)=>[...arc(x,y,a,b,t0,t1),...arc(x,y,a-w,b-w,t1,t0)];
+  const sof=(a,b,q,x=0,y=0,n=5)=>[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].flatMap(([u,v,k])=>arc(x+u*(a-q),y+v*(b-q),q,q,k*Math.PI/2,(k+1)*Math.PI/2,n));
+  const rt=(l,w,x=0,y=0)=>l.map(([X,Y])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w)]);
+  const on=(q,z,h,c)=>ext(q,F+z,h,c), P1=Math.PI;
+  const body=()=>ext(sof(.86,.82,.2),0,F,BODY);
   // an eye: white, iris, pupil and a small light. l = where it looks, lid = how far the lid hangs (0–1), tilt = the lid's slope
-  const eye=(x,y,R,c,{l,q,b,lid,tilt})=>{const a=Math.asin(1-2*lid);return [on(oval(x,y,R,R*b),.03,.05,WH),on(oval(x+l[0],y+l[1],R*q),.1,.03,c),on(oval(x+l[0],y+l[1],R*q*.54),.14,.02,DK),on(oval(x+l[0]-R*q*.34,y+l[1]+R*q*.4,R*q*.27,R*q*.27,14),.17,.02,WH),
-    on(rt(arc(x,y,R*1.07,R*b*1.07,a,P1-a,20),tilt,x,y),.2,.04,LID)]};
-  const shut=(x,y,R)=>[on(oval(x,y,R,R),.03,.05,LID),on(band(x,y+R*.12,R*.74,R*.62,R*.17,P1*1.06,P1*1.94),.1,.03,DK)];
-  const sly=s=>[ext(sof(.86,.82,.2),0,F,BODY),...[-1,1].flatMap(k=>s?shut(k*.36,.3,.32):eye(k*.36,.3,.32,RED,{l:[.08,-.06],b:1.1,q:.6,lid:.32,tilt:k*.42})),
-    ...(s?[on([[-.24,-.32],[.24,-.32],...arc(0,-.32,.24,.24,2*P1,P1,18).slice(1,-1)],.03,.03,MO)]:[on([...arc(0,-.08,.72,.66,P1*1.07,P1*1.93,18),...arc(0,0,.72,.34,P1*1.86,P1*1.14,18)],.03,.05,WH),
-      ...[-.36,-.12,.12,.36].map(x=>{const a=-.08-.66*Math.sqrt(1-x*x/.72/.72),b=-.34*Math.sqrt(1-x*x/.72/.72);return on([[x-.018,a],[x+.018,a],[x+.018,b],[x-.018,b]],.085,.01,DK)})])];
-  OBJ.sly=()=>sly(0);OBJ.sly_=()=>sly(1);POSE.sly=POSE.sly_=[.24,-.34,-.13]}
+  const eye=(x,y,R,c,{l=[0,0],q=.64,b=1,lid=0,tilt=0,low=0}={})=>{const o=[on(oval(x,y,R,R*b),.03,.05,WH),on(oval(x+l[0],y+l[1],R*q),.1,.03,IR[c]),on(oval(x+l[0],y+l[1],R*q*.54),.14,.02,DK),on(oval(x+l[0]-R*q*.34,y+l[1]+R*q*.4,R*q*.27,R*q*.27,14),.17,.02,WH)];
+    if(lid){const a=Math.asin(1-2*lid);o.push(on(rt(arc(x,y,R*1.07,R*b*1.07,a,P1-a,20),tilt,x,y),.2,.04,LID))}
+    if(low){const a=Math.asin(1-2*low);o.push(on(arc(x,y,R*1.07,R*b*1.07,P1+a,2*P1-a,20),.2,.04,LID))}return o};
+  // the same eye shut: a lid with a line where it closes
+  const band=(x,y,a,b,w,t0,t1)=>[...arc(x,y,a,b,t0,t1),...arc(x,y,a-w,b-w,t1,t0)];
+  const shut=(x,y,R,b=1)=>[on(oval(x,y,R,R*b),.03,.05,LID),on(band(x,y+R*.12,R*.74,R*b*.62,R*.17,P1*1.06,P1*1.94),.1,.03,DK)];
+  const D=(x,y,a,b)=>[[x-a,y],[x+a,y],...arc(x,y,a,b,2*P1,P1,18).slice(1,-1)]; // an open smile: flat on top
+  const tooth=(x,y,w,h)=>[[x-w,y],[x+w,y],[x+w*.8,y-h],[x-w*.8,y-h]];
+  const face={
+    peek:s=>[...(s?shut(0,.15,.6):eye(0,.15,.6,'o',{l:[.03,-.02],q:.64})),
+      ...(s?[on(band(0,-.56,.17,.1,.07,P1,2*P1),.03,.04,PALE)]:[on(D(0,-.52,.32,.22),.03,.03,MO),on(tooth(.12,-.52,.07,.12),.08,.03,WH)])],
+    nibble:s=>{const y=s?-.36:-.27, h=s?.2:.45, w=.74;return [...[-1,1].flatMap(k=>s?shut(k*.32,.46,.26):eye(k*.32,.5,.27,'t',{l:[-k*.03,-.04],q:.66})),on(sof(w,h,s?.14:.22,0,y),.03,.05,s?WH:MO),
+      ...(s?[on([-3,-2,-1,0,1,2,3].map((k,n)=>[k*w/3.2,y+(n%2?.12:-.05)]).concat([3,2,1,0,-1,-2,-3].map((k,n)=>[k*w/3.2,y+(n%2?.05:-.12)])),.1,.03,DK)]
+        :[...[-1.5,-.5,.5,1.5].map(k=>on([[k*.35-.17,y+h-(Math.abs(k)>1&&k<0?.07:0)],[k*.35+.17,y+h-(Math.abs(k)>1&&k>0?.07:0)],[k*.35,y+h-.36]],.1,.04,WH)),...[-1,0,1].map(k=>on([[k*.35-.16,y-h],[k*.35+.16,y-h],[k*.35,y-h+.28]],.1,.04,WH))])]},
+    hop:s=>[...[-1,1].flatMap(k=>[lat([[.44,.0],[.44,F+.02]],30,BODY,{ax:'z',at:[k*.5,.56,0]}),...(s?shut(k*.5,.56,.36):eye(k*.5,.56,.36,'g',{l:[k*.01,.1],q:.64}))]),
+      ...(s?[on(band(0,-.28,.2,.13,.07,P1,2*P1),.03,.04,PALE)]:[on(oval(0,-.34,.19,.22),.03,.03,MO)])],
+    fuss:s=>[...[-1,1].flatMap(k=>s?shut(k*.37,.12,.31):eye(k*.37,.12,.31,'b',{l:[.05,-.02],q:.62,lid:k<0?.36:0})),
+      on(rt(sof(.32,.085,.08,-.4,.56),s?.1:-.1,-.4,.56),.03,.05,LID),on(rt(sof(.3,.085,.08,.42,s?.56:.66),s?-.1:-.34,.42,s?.56:.66),.03,.05,LID),
+      ...[-1,1].map(k=>on([[k*.05,-.52],[k*.5,-.3],[k*.54,-.52],[k*.5,-.76]],.08,.09,BOW)),on(sof(.13,.15,.06,0,-.53),.14,.12,BOW)],
+    sly:s=>[...[-1,1].flatMap(k=>s?shut(k*.36,.3,.32):eye(k*.36,.3,.32,'r',{l:[.08,-.06],b:1.1,q:.6,lid:.32,tilt:k*.42})),
+      ...(s?[on(D(0,-.32,.24,.24),.03,.03,MO)]:(()=>{const q=[...arc(0,-.08,.72,.66,P1*1.07,P1*1.93,18),...arc(0,.0,.72,.34,P1*1.86,P1*1.14,18)];return [on(q,.03,.05,WH),...[-.36,-.12,.12,.36].map(x=>{const a=-.08-.66*Math.sqrt(1-x*x/.72/.72),b=-.34*Math.sqrt(1-x*x/.72/.72);return on([[x-.018,a],[x+.018,a],[x+.018,b],[x-.018,b]],.085,.01,DK)})]})())],
+    snooze:s=>[...[-1,1].flatMap(k=>s?shut(k*.41,.18,.37):eye(k*.41,.18,.37,'l',{l:[0,-.12],q:.62,lid:.36})),
+      ...(s?[on(oval(-.1,-.46,.15,.19),.03,.03,MO),lat([...Array(9).keys()].map(k=>{const a=(k/8-.5)*P1;return [Math.max(.001,.25*Math.cos(a)),.25*Math.sin(a)]}),18,['#ffffff','#a8def5','#4f9cc4'],{at:[.34,-.42,F+.16]})]:[on(band(0,-.42,.22,.13,.07,P1,2*P1),.03,.04,PALE)])]};
+  for(const k in face){OBJ[k]=()=>[body(),...face[k](0)];OBJ[k+'_']=()=>[body(),...face[k](1)];POSE[k]=POSE[k+'_']=k==='sly'?[.24,-.34,-.13]:[.24,-.34,0]}
+}
+// the bag (what you bring on a run) and the heart of a second chance
+{const LEA=['#e9a765','#bd763c','#6f3d1c'], TAN=['#ffd9a0','#dca365','#8d5a2c'], BOW=['#ff6a5f','#e8323f','#8f1230'], DK=['#2b1a3a','#170c22','#0b0510'], P1=Math.PI;
+  const arc=(x,y,a,b,t0,t1,n=16)=>[...Array(n+1).keys()].map(k=>{const t=t0+(t1-t0)*k/n;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
+  const sof=(a,b,q,x=0,y=0,n=5)=>[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].flatMap(([u,v,k])=>arc(x+u*(a-q),y+v*(b-q),q,q,k*Math.PI/2,(k+1)*Math.PI/2,n)), band=(x,y,a,b,w,t0,t1)=>[...arc(x,y,a,b,t0,t1),...arc(x,y,a-w,b-w,t1,t0)];
+  // the heart of a second chance
+  OBJ.second=()=>[ext([...Array(40).keys()].map(k=>{const t=k/40*2*Math.PI;return [.062*16*Math.sin(t)**3,.062*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))+.12]}),-.24,.48,BOW)];POSE.second=[.2,-.42,0];
+  // the bag
+  OBJ.bag=()=>[ext(sof(.84,.66,.26,0,-.24),0,.4,LEA),ext([...arc(0,.02,.84,.4,0,P1,20),[-.84,-.18],...arc(0,-.18,.84,.36,P1,2*P1,20),[.84,-.18]],.05,.42,TAN),ext(band(0,.36,.36,.4,.12,-.1,P1+.1),0,.1,LEA),bx(0,-.5,.5,.15,.17,.05,'b'),bx(0,-.5,.56,.06,.07,.03,DK),...[-1,1].map(k=>bx(k*.52,.1,.48,.07,.2,.03,LEA))];POSE.bag=[.3,-.42,0];}
 // gems (what you keep between runs): a cut stone, always pink and always pointed below, so it's never a coin. 'gems' = a little heap of them
 { const PINK=['#ffd3ec','#ff62b4','#b01f78'];
   const cut=(x,y,z,k)=>{const l=lat([[.001,-1],[.84,.2],[.84,.32],[.5,.7]],8,PINK,{ph:Math.PI/8});return {...l,v:l.v.map(p=>[p[0]*k+x,p[1]*k+y,p[2]*k+z])}};
@@ -224,6 +253,14 @@ const ACTS={
         push(depth(X,Y)+.02+.9*Math.min(1,6*u*(1-u)),()=>coin(u>.5?q.to:q.c,X,Y,z,1+.14*Math.sin(u*Math.PI),0,0,0))}
       if(t>500)for(const q of l){const k=seg(t,500,620),[x,y]=pos(q.t);push(9,()=>wave(x,y,q.z2,.4+.4*k,.7*(1-k),'255,233,201'))}
       once(o,'a',t>=500,()=>thud(3))}}},
+  // Nibble: the top coin lifts off and is gone in two bites, crumbs and all
+  nibble(b,v,i){const s=b.slots[i],c=s.at(-1),z=zOf(i)+(s.length-1)*TH()+(b.held===i?.32:0),[x,y]=pos(i),bits=spray(i,[c],10,z+.6,.6),o={};return {ms:640,draw(t,push){const D=depth(x,y),up=z+.6*eo(seg(t,0,200)),q=t<230?1:t<330?.72:1-ei(seg(t,330,430))*1;
+      if(t<430&&q>.04)push(D+.9,()=>coin(c,x,y,up,q,0,0,0));if(t>230)flyBits(bits,i,t-230,push);once(o,'a',t>=230,()=>thud(3))}}},
+  // Hop: the top coin jumps, turns into the next number at the top of the jump, and lands
+  hop(b,v,i){const end=v.slots[i],s=b.slots[i],c=s.at(-1),to=end.at(-1),z=zOf(i)+(s.length-1)*TH()+(b.held===i?.32:0),z2=zOf(i)+(end.length-1)*TH(),[x,y]=pos(i),o={};v.slots[i]=end.slice(0,-1);return {ms:640,draw(t,push){const u=seg(t,40,500),h=Math.sin(u*Math.PI)*1.15;
+      if(t>=500)v.slots[i]=end;else push(depth(x,y)+.9,()=>coin(u>.5?to:c,x,y,z*(1-u)+z2*u+h,1+.16*Math.sin(u*Math.PI),0,0,0));
+      if(t>500){const k=seg(t,500,640);push(9,()=>wave(x,y,z2,.4+.4*k,.7*(1-k),'214,255,190'))}
+      once(o,'a',t>=500,()=>thud(3))}}},
   // the pile opens into a turning ring, then drops back one number at a time
   sort(b,v,i){const s=b.slots[i],rest=s.map((c,j)=>({v:c,j})),l=v.slots[i].map((c,k)=>{let q=rest.findIndex(r2=>r2.v===c);if(q<0)q=rest.findIndex(r2=>!r2.k&&same(r2.v,c));const [m]=rest.splice(Math.max(0,q),1);return m&&{...m,k,to:c}}).filter(Boolean),[x,y]=pos(i),z0=zOf(i),n=l.length,end=v.slots[i];v.slots[i]=[];return {ms:760+n*55,draw(t,push){const D=depth(x,y);
       v.slots[i]=end.slice(0,l.filter(q=>t>=740+q.k*55).length); // what has landed is an ordinary pile again
@@ -283,7 +320,7 @@ const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,down:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970,sly:620}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,down:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970,sly:620,nibble:640,hop:640}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},

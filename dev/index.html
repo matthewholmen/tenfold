@@ -263,18 +263,18 @@ main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 .it:disabled{opacity:.4;cursor:default}
 footer{display:flex;gap:12px;align-items:center;padding-bottom:5px}
 footer .deal{flex:1}
-.sly{flex:none;width:62px;height:58px;padding:0;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:end;gap:2px}.sly[hidden]{display:none}
-.sly img{width:52px;height:48px;object-fit:contain;transform-origin:50% 100%}.sly span{display:flex;gap:4px;height:9px}
-.sly i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink);opacity:.45}.sly i.f{background:var(--ink);opacity:1}
-.sly.on{background:var(--sun)}.sly.on i{border-color:var(--on)}.sly.on i.f{background:var(--on)}
-.sly.rdy img{animation:slybob 2.6s ease-in-out infinite}.sly.wink img{animation:slywink .45s}.sly.no img{animation:slyno .4s}.sly.wake img{animation:slywake .6s}
-@keyframes slybob{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-2deg)}}
-@keyframes slywink{25%{transform:scale(1.14,.82)}60%{transform:translateY(-6px) scale(.94,1.08)}}
-@keyframes slyno{25%{transform:rotate(-8deg)}60%{transform:rotate(7deg)}}
-@keyframes slywake{0%{transform:scale(1.1,.8)}45%{transform:translateY(-9px) scale(.92,1.12)}75%{transform:scale(1.06,.94)}}
-@media(prefers-reduced-motion:reduce){.sly img{animation:none!important}}
-@media(max-width:360px){.sly{width:52px}.sly img{width:46px;height:44px}}
-main.door .sly{visibility:hidden}
+.frb{flex:none;width:62px;height:58px;padding:0;border:0;border-radius:12px;background:none;display:grid;justify-items:center;align-content:end;gap:2px}.frb[hidden]{display:none}
+.frb img{width:52px;height:48px;object-fit:contain;transform-origin:50% 100%}.frb span{display:flex;gap:4px;height:9px}
+.frb i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink);opacity:.45}.frb i.f{background:var(--ink);opacity:1}
+.frb.on{background:var(--sun)}.frb.on i{border-color:var(--on)}.frb.on i.f{background:var(--on)}
+.frb.rdy img{animation:frbob 2.6s ease-in-out infinite}.frb.wink img{animation:frwink .45s}.frb.no img{animation:frno .4s}.frb.wake img{animation:frwake .6s}
+@keyframes frbob{0%,100%{transform:none}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes frwink{25%{transform:scale(1.14,.82)}60%{transform:translateY(-6px) scale(.94,1.08)}}
+@keyframes frno{25%{transform:rotate(-8deg)}60%{transform:rotate(7deg)}}
+@keyframes frwake{0%{transform:scale(1.1,.8)}45%{transform:translateY(-9px) scale(.92,1.12)}75%{transform:scale(1.06,.94)}}
+@media(prefers-reduced-motion:reduce){.frb img{animation:none!important}}
+@media(max-width:360px){.frb{width:52px}.frb img{width:46px;height:44px}}
+main.door .frb{visibility:hidden}
 .deckb{position:relative}
 .undo.xd{display:none;align-content:center;gap:0}.undo.xd.on{display:grid}.undo.xd.ask{background:var(--sun);color:var(--on)}.undo.xd.no>*{opacity:.45}
 .xd svg{width:26px;height:26px}.xd b{font-size:14px;line-height:1.1}
@@ -460,7 +460,7 @@ html.live .fd:not(.lead){display:none}
 /* Guide (a tab) and Map (from the campaign's card) as pages of Home: the same sheets, without the card. In front of Home, above its tabs */
 .modal.pg{z-index:41;inset:0 0 calc(100px + env(safe-area-inset-bottom));padding:calc(env(safe-area-inset-top) + 14px) 14px 0;background:none;grid-template-rows:minmax(0,1fr);place-items:stretch center}
 .modal.pg .card,#way.pg .card,#book.pg .card{width:100%;max-width:492px;height:100%;max-height:none;padding:0 0 10px;background:none;border:0;box-shadow:none}.pg .th h2{font-size:28px!important}
-.pg #bookx,:not(.pg)>.card #waych{display:none}#waych{width:auto;margin-left:auto;height:40px;padding:0 14px;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 2px 0 var(--line)}
+.pg #bookx,:not(.pg)>.card #waych,html:not(.live) #waych{display:none}#waych{width:auto;margin-left:auto;height:40px;padding:0 14px;font-size:14px;font-weight:700;border:1.5px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 2px 0 var(--line)}
 body:has(#title:not(.out)) :is(#menu2,#ask,#tune,#bosses,#pzs,#chs){z-index:46}
 body:has(#title:not(.out)) :is(#over,#news,#shop,#pzc,#vic,#says){visibility:hidden} /* the cards of the game behind Home wait there */
 /* picking a boss or a puzzle */
@@ -583,6 +583,32 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 #menu2 .card{max-width:340px;max-height:calc(100dvh - 32px);overflow:auto;text-align:left;padding:18px 18px 14px}
 #menu2 h2{margin:0}#menul{margin-top:8px}
 #menu2 p{margin:4px 0 14px;font-size:14px;color:var(--ink)}
+/* the Workshop and the screen before a run: whole screens of their own, over Home and over a lost chapter's card */
+.modal.bset{z-index:42;padding:0;background:radial-gradient(circle at 50% 32%,var(--glow),var(--paper) 62%);overflow:auto;place-items:start center}
+.modal.bset.on{display:grid}#pre.on{z-index:41}
+.bsc{width:100%;max-width:440px;min-height:100%;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 12px);text-align:left}
+#ws .bsc{height:100%;min-height:520px}.bh{display:flex;align-items:center;gap:6px;height:44px;flex:none}.bh h2{flex:1;margin:0;font-size:26px}.bh .bk{width:44px;height:44px;margin-left:-10px;font-size:34px;line-height:1}
+.gm{display:flex;align-items:center;gap:5px;min-height:44px;font-size:20px;font-weight:800;color:#ff9fd2;font-variant-numeric:tabular-nums}.gm .ico{width:26px;height:26px;object-fit:contain}
+.prc{display:inline-flex;align-items:center;gap:3px;height:22px;padding:0 7px 0 4px;border-radius:11px;background:#20142b;color:#ff9fd2;font:800 13px/1 "DM Sans",sans-serif;font-style:normal}.prc .ico{width:15px;height:15px;object-fit:contain}.prc.far{color:#c79ab5}
+.wst{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--line) 45%,transparent)}.wst button{display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:14px;font-size:15px;font-weight:700;color:var(--mute)}.wst .ico{width:34px;height:34px;object-fit:contain}.wst [aria-selected=true]{background:var(--card2);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.wsgr{flex:1;min-height:178px;max-height:300px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(0,1fr);gap:9px}
+.wsgr .tl{position:relative;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 3px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--line);line-height:1.1}.wsgr .tl>.ico{flex:0 1 62px;width:62px;min-height:0;object-fit:contain}.wsgr strong{font-size:14.5px}.wsgr span{min-height:22px;display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--mute)}
+.wsgr .tl.lk{background:color-mix(in srgb,var(--card) 45%,var(--paper))}.wsgr .lk>.ico{filter:brightness(.8) saturate(.6)}.bsc .on{box-shadow:0 0 0 3px var(--sun)!important}
+.wsgr .tk{position:absolute;right:-4px;top:-6px;width:22px;height:22px;border-radius:50%;background:#5cb85a;color:#0b2410;border:1.5px solid var(--line);display:grid;place-items:center;font:800 13px/1 sans-serif;font-style:normal}
+.wspn{height:148px;flex:none;display:flex;flex-direction:column;padding:10px 14px 13px;border-radius:16px;background:color-mix(in srgb,var(--line) 45%,transparent)}.wspn b{font-size:18px}.wspn p{margin:2px 0 0;font-size:14.5px;line-height:1.3;color:var(--mute)}.wspn div{display:flex;gap:9px;margin-top:auto}
+.wspn .act{flex:1;min-height:42px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;border:1.5px solid var(--line);border-radius:11px;background:var(--card2);box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:700}.wspn .act.buy{background:var(--sun);color:var(--on)}.wspn .act.no{background:var(--card);color:var(--mute)}.wspn .act .ico{width:20px;height:20px;object-fit:contain}
+.wscr{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;flex:none}.wscr>span{flex:1;font-size:13px;font-weight:700;color:var(--mute)}
+.bsc .sl{position:relative;flex:0 1 52px;width:52px;height:52px;display:grid;place-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);font-size:22px;font-weight:800;color:var(--mute);font-style:normal;flex-shrink:1}.bsc .sl>.ico{width:40px;height:40px;object-fit:contain}.bsc .sl.em{background:none;border:1.5px dashed var(--faint)}.bsc .sl.no{opacity:.45}.bsc .sl.us{color:var(--ink)}.bsc .sl .prc{padding:0 4px 0 2px}
+.wsn{margin:0;min-height:1.3em;font-size:13px;font-weight:700;text-align:center;color:var(--mute)}.wsn:empty{min-height:0}
+.prew{padding:8px 10px 10px;border-radius:18px;background:color-mix(in srgb,var(--line) 45%,transparent)}.prew>div{display:flex;align-items:center;gap:12px;min-height:92px}.prew>div>.ico{width:88px;height:88px;flex:none;object-fit:contain}.prew p{margin:0;font-size:14px;line-height:1.3;color:var(--mute)}.prew p b{display:block;font-size:22px;color:var(--ink)}.prew small{display:block;font-size:12px;font-weight:700}
+.prew>span{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:6px}.prew>span button{height:46px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}.prew>span .ico{width:36px;height:36px;object-fit:contain}.prew>span .off .ico{filter:brightness(.75) saturate(.5)}
+.prel{display:flex;align-items:center;gap:8px}.prel>span{flex:1;font-size:13px;font-weight:700;color:var(--mute)}.prel .wscr{justify-content:flex-end;gap:5px}.prel .sl{width:46px;height:46px}
+.bsc .lb{display:block;font-size:13px;font-weight:700;color:var(--mute)}
+.prea{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:5px}.prea button{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;padding:0 0 6px;line-height:1.15;text-align:center}.prea img{display:block;width:100%;height:72px;object-fit:cover;object-position:50% 40%}.prea b{display:block;font-size:15px}.prea span{font-size:12px;color:var(--mute)}.prea .lk img{filter:brightness(.4) saturate(.3)}.prea i{position:absolute;left:0;right:0;top:26px;display:grid;justify-content:center}
+#prego{flex:none;height:60px;margin-top:auto}#prego small{display:block;margin-top:4px;font:700 12px/1 "DM Sans",sans-serif;letter-spacing:0;text-transform:none}
+#tnew{flex:1}#tnew[hidden]{display:none}#title .lrow #tnew{background:var(--card);color:var(--ink);font-size:16px}#title .lrow .big{padding-left:6px;padding-right:6px;white-space:nowrap}#title .lrow:has(#tnew:not([hidden])){gap:8px}#title .lrow:has(#tnew:not([hidden])) .big{font-size:15px;letter-spacing:0;padding-left:2px;padding-right:2px}#title .lrow:has(#tnew:not([hidden])) #tmap{width:52px}
+.fd.wsc{background:linear-gradient(#7d4a3c,#4d2d33)}.wsc .shelf{display:flex;justify-content:space-around;align-items:flex-end;height:84px;padding:0 8px;border-bottom:9px solid #a4683a;box-shadow:0 1.5px 0 var(--line)}.wsc .shelf span{width:calc(16.6% - 3px)}.wsc .shelf .ico{display:block;width:100%;height:58px;object-fit:contain;object-position:50% 100%;margin-bottom:-3px}.wsc .shelf .off{filter:brightness(.74) saturate(.5)}
+@media (max-height:600px){.bsc{gap:7px}.wspn{height:134px}.prew>div{min-height:76px}.prew>div>.ico{width:72px;height:72px}.prea img{height:56px}#prego{height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}.ta{display:none}.tb{animation:none;opacity:1}.lane.nudge .c{animation:none}}
 </style>
 </head>
@@ -603,7 +629,7 @@ body{transition:background-color 1.1s}
   f.src=location.pathname+location.search+location.hash}</script>
 <div id="topedge" aria-hidden="true"></div>
 <button id="deskb" title="Phone view" aria-label="Phone view" onclick="deskTo('phone')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></button>
-<div id="title" data-tab="play"><div class="hplay" id="hfeed"><h1 id="tname">Tenfold</h1><div id="tgems" role="img" hidden></div><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><article class="fd lead" id="lead"><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><div class="ft"><small id="tsub"></small><div id="tst"></div><div class="lrow"><button class="big deal" id="tgo2">Play</button><button id="tmap" aria-label="Map"></button></div></div></article><div id="feed"></div></div><div class="hplay" id="hrec"></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><span></span>Play</button><button data-tb="rec"><span></span>Records</button><button data-tb="guide"><span></span>Guide</button></nav></div>
+<div id="title" data-tab="play"><div class="hplay" id="hfeed"><h1 id="tname">Tenfold</h1><div id="tgems" role="img" hidden></div><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><article class="fd lead" id="lead"><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><div class="ft"><small id="tsub"></small><div id="tst"></div><div class="lrow"><button class="big deal" id="tgo2">Play</button><button class="big" id="tnew" hidden>New run</button><button id="tmap" aria-label="Map"></button></div></div></article><div id="feed"></div></div><div class="hplay" id="hrec"></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><span></span>Play</button><button data-tb="rec"><span></span>Records</button><button data-tb="guide"><span></span>Guide</button></nav></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tline').hidden=true;document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
   <header>
@@ -626,7 +652,7 @@ body{transition:background-color 1.1s}
   <div class="tools"><button class="rbt" id="rtl" aria-label="Turn the room left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.3 5"/></svg></button><div class="items" id="items"></div><button class="rbt" id="rtr" aria-label="Turn the room right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M19.4 10a8 8 0 1 0 .3 5"/></svg></button></div>
   <div class="doors" id="doors"></div>
   <footer id="foot">
-    <button class="sly" id="sly" hidden><img id="slyp" alt=""><span aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <button class="frb" id="frb" hidden><img id="frp" alt=""><span aria-hidden="true"></span></button>
     <button class="undo deckb" id="deckb" aria-label="Special coins"><span id="deckic"></span><b id="deckn"></b></button>
     <button class="undo shopb" id="shopb" aria-label="Open the shop"><span id="shopic"></span><b>!</b></button>
     <button class="undo xd" id="xdb"><span id="xdic"></span><b id="xdp"></b></button>
@@ -690,12 +716,24 @@ body{transition:background-color 1.1s}
   <div class="dtl" id="wayd" aria-live="polite"></div>
 </div></div>
 <div id="sheet" hidden></div>
+<div class="modal bset" id="ws" role="dialog" aria-modal="true" aria-labelledby="wsh"><div class="bsc">
+  <div class="bh"><button class="bk" id="wsx" aria-label="Back">‹</button><h2 id="wsh">Workshop</h2><span class="gm" id="wsg" role="img"></span></div>
+  <div class="wst" id="wst" role="tablist"></div><div class="wsgr" id="wsgr"></div><div class="wspn" id="wspn" aria-live="polite"></div><div class="wscr" id="wscr"></div><p class="wsn" id="wsn"></p>
+</div></div>
+<div class="modal bset" id="pre" role="dialog" aria-modal="true" aria-labelledby="preh"><div class="bsc">
+  <div class="bh"><button class="bk" id="prex" aria-label="Back">‹</button><h2 id="preh">New run</h2><button class="gm" id="preg"></button></div>
+  <div class="prew" id="prew"></div>
+  <div class="prel"><span>Bag</span><div class="wscr" id="preb"></div></div>
+  <div><span class="lb">Where you start</span><div class="prea" id="prea"></div></div>
+  <p class="wsn" id="prel"></p>
+  <button class="big deal" id="prego">Go down</button>
+</div></div>
 <div class="modal sheet" id="book"><div class="card">
   <div class="th"><h2 id="bookh">Guide</h2><button id="bookx" aria-label="Close">×</button></div>
   <div class="btabs" id="btabs"></div>
   <div id="blist" tabindex="0"></div>
 </div></div>
-<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><div id="overg"></div><button class="big deal" id="revive" style="width:100%;margin-bottom:12px;display:none"></button><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button><button id="ohome">Home</button></div></div>
+<div class="modal" id="over"><div class="card"><h2 id="overh">Out of room</h2><p id="overt"></p><div class="tal" id="overs"></div><div id="overg"></div><button class="big deal" id="revive" style="width:100%;margin-bottom:12px;display:none"></button><button class="big deal" id="again" style="width:100%">Play again</button><button class="big ghost" id="ows" style="width:100%;margin-top:12px;display:none">Workshop</button><button class="big ghost" id="again2" style="width:100%;margin-top:12px;display:none"></button><button id="ohome">Home</button></div></div>
 <div class="modal" id="pzc"><div class="card"><div class="pzt" id="pzt"></div><small id="pzch"></small><h2 id="pzh"></h2><div class="pzi" id="pzi"></div><p id="pzr"></p><p class="pg" id="pzg"></p><button class="big deal" id="pzgo" style="width:100%">Play</button></div></div>
 
 <script src="items.js"></script><script src="bossrooms.js"></script><script src="room.js"></script><script src="backdrop.js"></script>
@@ -804,8 +842,9 @@ const ITEMS={hammer:['Smash','Tap a tray to smash the matching coins on top'],up
   sort:['Sort','Tap a tray to group its coins by number'],siphon:['Gather','Tap a tray: matching coins on top of other trays jump onto it'],
   all:['Sort all','Tap any tray to sort the whole board'],off:['Off switch','Tap a tray to turn its obstacle off'],axe:['Pickaxe','Tap a tray to break its obstacle for good'],
   fuse:['Fuse','Tap a tray with 7+ matching coins on top to merge them now'],dyna:['Dynamite','Tap a tray to empty it'],
-  forecast:['Forecast',''],hold:['Hold',''],rewind:['Rewind','']};
-const ITEMKEYS=Object.keys(ITEMS);
+  forecast:['Forecast',''],hold:['Hold',''],rewind:['Rewind',''],
+  second:['2nd chance','Stuck, or no gold for a deal: it empties 3 trays. It works by itself']};
+const ITEMKEYS=Object.keys(ITEMS).filter(k=>k!=='second'); // the second chance only comes in the bag
 const INSTANT=['forecast','hold','rewind'];
 const STARTITEMS=['hammer','up','torch','rainbow'];
 // Charms: always on while you hold them, 3 slots. [name, what it does]
@@ -1196,7 +1235,7 @@ function doXd(){const c=xdCost();if(!canXd()||S.cash<c||!canDealNow())return fal
 // Level n+1 of the chapter has been reached: what the stop brings.
 function arrive(msg,r){
   const st=cstop(S.level);
-  if(S.level===2){S.open=Math.min(N,S.open+2);msg.push({ic:'groove',t:'Two more trays',d:`${S.open} trays are open now.`,lo:1});lvAdd=addCoins(S)}
+  if(S.level===2){topBag();S.open=Math.min(N,S.open+2);msg.push({ic:'groove',t:'Two more trays',d:`${S.open} trays are open now.`,lo:1});lvAdd=addCoins(S)}
   if(S.level===3&&C.run){S.tb=[...S.tb,'gold'];msg.push({ic:'gold',t:'A Mint tray to use',d:`Tap it under the board, then tap a tray. It works for ${RUNP.dur} deals.`})}
   else if(S.level===3&&C.ench){const g=open().filter(i=>!S.ench[i]);if(g.length){S.ench[pick(g)]='gold';msg.push({ic:'gold',t:'A Mint tray',d:ENCH.gold[2]})}}
   if(S.level===3){S.items.hammer++;msg.push({ic:'hammer',t:'Free item: Smash',d:SHOP.hammer[2]})}
@@ -1238,7 +1277,8 @@ function endChap(msg,beat){
   swept={slots:S.slots.map(a=>a.slice()),ice:S.ice.slice(),hz:S.hz.map(h=>h&&{...h}),rb:S.rb.slice(),tray:S.tray.slice(),off:S.off.slice()};S.off=Array(N).fill(null);S.clr=Array(N).fill(0);
   S.slots=Array.from({length:N},()=>[]);S.ice=Array(N).fill(0);S.hz=Array(N).fill(null);S.rb=Array(N).fill(0);S.tray=[];
   if(C.run){Object.assign(swept,{ench:S.ench.slice(),tt:S.tt.slice(),th:S.th.slice()});S.ench=Array(N).fill('');S.tt=Array(N).fill(0);S.th=Array(N).fill(null)} // placed special trays go with the board
-  Object.assign(S,{rv:0,sly:0,aim:{},gb:0,gx:0,fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,xd:0,nz:0,nm:0,fr:Array(N).fill(0),dealsLv:0,level:S.level+1});
+  Object.assign(S,{rv:0,fu:0,aim:{},gb:0,gx:0,fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,xd:0,nz:0,nm:0,fr:Array(N).fill(0),dealsLv:0,level:S.level+1});
+  topBag(); // before the prize: a full bag has its price
   const w0=C.run?S.rn[k].w:S.dw, w=w0==='groove'?0:w0; // the prize on the door you took (the campaign: instead of a new tray, the Random run: on top of it)
   delete S.dw;
   if(beat){const e=C.run||!w?gainGroove():null;msg.push({ic:b,t:`You cleared ${theBoss(b)}${e===null&&!w?': +8 gold':''}`,d:e!==null?'Your reward is a new tray.':w?'You win the prize on its door.':'Every tray is already open, so you get gold.',lo:3});
@@ -1264,7 +1304,7 @@ function levelPoints(l0,p0,beat){if(p0&&l0>1)points(2,10*goalV()*Math.max(0,p0-S
 function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];
   if(staged()&&S.open>7){const l=taught(chIdx(S.level)).filter(t=>t!=='fd'&&t!=='trap');if(l.length){dropObs(pick(l));landed=null}}return d}
 // leaving the shop between chapters: the next chapter starts
-function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
+function campGo(){swapBag();if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
 // Campaign's level-ups: the goal is met, so go up a level (several, if one merge made enough)
 // Coins stay on the board from level to level, also before a boss (Dec 27 2026, Matt). Between Dec 26 and 27 they were handed in
 let handed=[]; // nothing fills it any more
@@ -1276,7 +1316,7 @@ function campUps(r){
     if(!C.run&&!C.lvl)gemDue.push({l:l0,a:chap(l0).a,b:cstop(l0)==='boss'?bossOf(l0):'',beat});
     if(C.run&&l0===RUNC.length*CHL){swept={won:0};S.won=1;msg.length=0;break} // the last boss: the run is cleared. swept: the UI shows the merge before the card
     if(cstop(l0)==='boss'){endChap(msg,beat);continue}
-    S.level++;S.dealsLv=0;S.mk=0;S.sly=0;
+    S.level++;S.dealsLv=0;S.mk=0;S.fu=0;
     const first=msg.length;arrive(msg,r);
     msg.splice(first,0,...chapIntro());
   }
@@ -1301,6 +1341,7 @@ function campRetry(){
   const k=S.ck, past1=S.level>1;if(!k)return null;
   S=norm(JSON.parse(k));S.ck=k;S.over=false;lvAdd=null;
   if(S.level===1&&past1)return {add:campStart(1),msg:[]};
+  swapBag(); // you may have packed something else since
   if(S.shop?.bt)return {add:{},msg:[]}; // back in the shop, with the cash and offers you had
   return {add:S.level>1?openDeal():{},msg:[]};
 }
@@ -1313,7 +1354,7 @@ function campJump(k,n,cash,items){
   for(let q=0;q<k;q++){if(!q){S.open=Math.min(N,S.open+2);const g=open().filter(i=>!S.ench[i]);if(C.ench&&!C.run&&g.length)S.ench[pick(g)]='gold'}
     S.level=q*CHL+CHL;endChap(mute,true);while(S.pick.length&&locked().length)openGroove(locked()[0])}
   if(S.won)S.won=2;
-  const kit=o=>{o.cash=cash;for(const i in o.items)o.items[i]=0;Object.assign(o.items,items)}, c=JSON.parse(S.ck);
+  const kit=o=>{o.cash=cash;for(const i in o.items)o.items[i]=0;Object.assign(o.items,items);o.bg={};topBag(o)}, c=JSON.parse(S.ck);
   if(c){c.pick=[];c.tp=1;if(S.won)c.won=2;if(k){c.open=S.open;c.order=S.order.slice();c.ench=S.ench.slice()}norm(c);kit(c);S.ck=JSON.stringify(c)}
   kit(S);
   if(!n&&S.shop)return {add:{},msg:[]}; // level 1 of a later chapter starts at its doors, or in its shop
@@ -1330,7 +1371,7 @@ function campStart(skip){
   const o=[0,COLS,1,COLS+1];S.order=o.concat(ORDER.filter(i=>!o.includes(i)).sort((a,b)=>a-b));
   S.slots[o[0]]=[1,1,1,1,1,3,3,3,3];S.slots[o[2]]=[3,3,3,3,2,2,2,2,2];S.slots[o[1]]=[2,2,2,1,1,1,1,1];
   S.cash=C.cash0;if(C.run){S.rn=runDraw();S.tp=1}else if(skip){
-    S.slots=S.slots.map(()=>[]);S.level=2;S.tp=1;S.open=Math.min(N,S.open+2);S.ck=JSON.stringify(S);return openDeal()}
+    S.slots=S.slots.map(()=>[]);S.level=2;S.tp=1;S.open=Math.min(N,S.open+2);topBag();S.ck=JSON.stringify(S);return openDeal()}
   else S.ck=JSON.stringify(S); // one life: no checkpoint
   return Object.fromEntries(S.slots.map((s,i)=>[i,s.length]).filter(x=>x[1]));
 }
@@ -1744,7 +1785,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.sly||=0;st.gb||=0;st.gx||=0;st.gk??=null;st.nm||=0;st.sh||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;st.nm||=0;st.sh||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -1837,6 +1878,7 @@ function levelUps(r=[]){
 // Shop offers: [kind, name, description, price]. Item → S.items, Coin → your deck (S.bag, dealt once a level),
 // Charm → S.charms (3 slots), Upgrade → right away.
 const SHOP={
+  second:['Item','2nd chance','Stuck, or no gold for a deal? It empties 3 trays and wipes what you owe. It works by itself, once.',60],
   hammer:['Item','Smash','Remove a tray’s top coins.',4],
   up:['Item','+1','A tray’s top coins go up by one: 3s become 4s.',7],
   down:['Item','−1','A tray’s top coins go down by one: 4s become 3s.',5],
@@ -1901,6 +1943,7 @@ function bagOk(t,v){
 // New groove gets dearer with each one bought (S.gbuy): $12, $20, $28…
 const cost=k=>offerOf(k)[3]+(k==='groove'?8*(S.gbuy||0):k==='parx'&&C.camp?6*S.parx:k==='short'?6*S.sh:0)+vow('price');
 const shopOk=k=>{const t=SHOP[k][0];
+  if(k==='second')return false;
   if(C.camp&&!campShop(k)||(RARE[k]||k==='off')&&(!C.camp||C.run)&&!C.shopall)return false;
   return k==='parx'?C.par>0:k==='short'?!!C.camp&&S.sh<SHORTMAX:k==='ench'?canEnch():k==='groove'?canGain():
     t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
@@ -2039,33 +2082,102 @@ function pourCount(f,t){
   if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&w<mx&&isW(src[src.length-1-w]))w++;if(w&&w<=rm){n=w;mv=0}}
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
-// ---- Sly (Dec 28 2026, the first friend of notes/meta-progression.md, on dev as a try): swaps the top coins of two trays, SLYN times a level (S.sly =
-// times used). Not a move: the Gate, fences, Mirrors, Decay and Moves cost don't notice it. What a tray holds still counts: stuck coins stay, ice and
-// raised spikes are shut, Even and Odd (Low) take only their numbers, and nothing goes into a Dispenser. The page sets SLY
-let SLY=0;
-const SLYN=3, slyOn=()=>!!(SLY&&C.camp&&!C.run&&!C.lvl&&S.level>1), slyLeft=()=>slyOn()?Math.max(0,SLYN-S.sly):0;
-// why Sly can't take tray i's top coin, or ''
-const slyWhy=i=>i===TR?'Sly can’t reach that tray':!isOpen(i)?'That tray is still locked':frozen(i)?'That tray is frozen':spiked(i)?'The spikes are up':!S.slots[i].length?'Sly needs a coin in both trays'
-  :noSource(i)?'Those coins are stuck':hz(i)==='disp'?'Coins can’t go into that tray':K(S.slots[i].at(-1))===6||S.slots[i].at(-1)<0?'That coin never moves':'';
+// ---- Friends, the bag and the second chance (Dec 28 2026, step 3 of notes/meta-progression.md, on dev): what you own, bought with gems, comes into a
+// campaign as KIT = {fr: the friend along, uses: a level, bag: [item, …]}. The page sets it from what's saved; null = none of this (live, the other modes).
+let KIT=null;
+const setKit=k=>{KIT=k};
+const kitOn=()=>!!(KIT&&C.camp&&!C.run&&!C.lvl);
+// Friends: [name, what it does, the hint while you pick a tray, price]. A friend is not a move: the Gate, fences, Mirrors, Decay and Moves cost don't
+// notice it. What a tray holds still counts: stuck coins stay, ice and raised spikes are shut (Snooze is the one for those)
+const FRIENDS={sly:['Sly','Swaps the top coins of two trays.','Tap two trays to swap their top coins',0],
+  nibble:['Nibble','Eats one top coin.','Tap a tray and Nibble eats its top coin',15],
+  hop:['Hop','Makes one top coin go up by one.','Tap a tray: its top coin goes up by one',25],
+  fuss:['Fuss','Sorts one tray.','Tap a tray to sort it',35],
+  peek:['Peek','Shows what the next deal brings.','',45],
+  snooze:['Snooze','Puts an obstacle to sleep until the next deal.','Tap an obstacle to put it to sleep',45]};
+const friend=()=>kitOn()&&S.level>1&&FRIENDS[KIT.fr]?KIT.fr:'';
+const friendName=()=>FRIENDS[friend()]?.[0]||'', friendLeft=()=>friend()?Math.max(0,KIT.uses-S.fu):0; // S.fu = times used this level
+// why the friend can't use tray i, or ''
+function friendWhy(i){
+  const f=friend(), name=friendName();
+  if(i===TR)return `${name} can’t reach that tray`;
+  if(!isOpen(i))return 'That tray is still locked';
+  if(f==='snooze')return canOff(i)&&!suspect(i)?'':S.off[i]?'That one is asleep already':'No obstacle there';
+  const s=S.slots[i];
+  if(frozen(i))return 'That tray is frozen';
+  if(spiked(i))return 'The spikes are up';
+  if(!s.length)return f==='sly'?'Sly needs a coin in both trays':'No coins there';
+  if(noSource(i))return 'Those coins are stuck';
+  if(hz(i)==='disp')return 'Coins can’t go into that tray';
+  if(f==='fuss')return sortGroove(s).every((x,p)=>x===s[p])?'That tray is sorted already':'';
+  return K(s.at(-1))===6||s.at(-1)<0?'That coin never moves':''}
 // why Sly can't swap trays i and j, or ''
-function slyNo(i,j){const w=slyWhy(i)||slyWhy(j);if(w)return w;
+function slyNo(i,j){const w=friendWhy(i)||friendWhy(j);if(w)return w;
   const a=S.slots[i].at(-1), b=S.slots[j].at(-1);if(i===j||a===b)return 'Those two coins are the same';
   return keepOut(j,V(a))?`That tray won’t take a ${V(a)}`:keepOut(i,V(b))?`That tray won’t take a ${V(b)}`:''}
+const friendNo=(i,j)=>friend()==='sly'?slyNo(i,j):friend()==='peek'?S.fq.length?'You can see the next deal already':!canDealNow()?'No tray can take a deal':'':friendWhy(i);
 function swapTops(i,j){
   const a=S.slots[i].at(-1), b=S.slots[j].at(-1), va=V(a), vb=V(b), ha=S.fr[i]&&S.fr[i]===va, hb=S.fr[j]&&S.fr[j]===vb, oi=runLen(S.slots[i])===1, oj=runLen(S.slots[j])===1;
   S.slots[i][S.slots[i].length-1]=b;S.slots[j][S.slots[j].length-1]=a;
   if(ha&&oi)S.fr[i]=0;if(hb&&oj)S.fr[j]=0;if(ha)S.fr[j]=va;if(hb)S.fr[i]=vb; // a burning coin takes its fire along
   for(const q of [i,j])if(hz(q)==='sticky')S.hz[q].n=1} // coins that land on Sticky stay, like a move's
-function useSly(i,j){
-  if(!slyLeft()||slyNo(i,j))return false;
-  noteAims();swapTops(i,j);S.sly++;S.over=false;refill();reveal();fixFire();unspike();return true}
-// would a swap get a stuck board going again? (One is enough: on a full board more swaps only pass the same top coins around)
-function slyHelps(noGly){
-  if(!slyLeft())return false;
-  const l=open(), o=S.slots, f=S.fr, h=S.hz;
-  for(let a=0;a<l.length;a++)for(let b=a+1;b<l.length;b++){const i=l[a], j=l[b];if(slyNo(i,j))continue;
-    S.slots=o.map(x=>x.slice());S.fr=f.slice();S.hz=h.map(x=>x&&{...x});swapTops(i,j);const ok=!isOver(noGly,1);S.slots=o;S.fr=f;S.hz=h;if(ok)return true}
+function friendDo(i,j){
+  const f=friend(), s=S.slots[i];
+  if(f==='sly')swapTops(i,j);
+  else if(f==='nibble')s.pop();
+  else if(f==='hop'){const x=s.at(-1), v=V(x);if(S.fr[i]===v&&runLen(s)===1)S.fr[i]=v+1;s[s.length-1]=shift(x,1);S.best=Math.max(S.best,v+1)}
+  else if(f==='fuss')S.slots[i]=sortGroove(s);
+  else if(f==='peek')S.fq=[Array.from({length:pilesOf(S)},()=>dealValue(S))];
+  else if(f==='snooze'){turnOff(i);S.off[i].n=1;if(isTrap(S.off[i].h))S.off[i].h.s=1}}
+function useFriend(i,j){
+  if(!friendLeft()||friendNo(i,j))return false;
+  noteAims();friendDo(i,j);S.fu++;S.over=false;refill();reveal();fixFire();unspike();return true}
+// would the friend get a stuck board going again? (One use is enough to ask about: after it you can use it again)
+function friendHelps(noGly){
+  const f=friend();if(!friendLeft()||f==='peek')return false;
+  const l=open(), was={slots:S.slots,fr:S.fr,hz:S.hz,off:S.off,ice:S.ice,best:S.best};
+  const at=f==='sly'?l.flatMap((i,a)=>l.slice(a+1).map(j=>[i,j])):l.map(i=>[i]);
+  for(const [i,j] of at){if(friendNo(i,j))continue;
+    Object.assign(S,{slots:was.slots.map(x=>x.slice()),fr:was.fr.slice(),hz:was.hz.map(x=>x&&{...x}),off:was.off.slice(),ice:was.ice.slice()});
+    friendDo(i,j);const ok=!isOver(noGly,1);Object.assign(S,was);if(ok)return true}
   return false}
+// The bag: what you bring. In the campaign it's full again at every chapter. Five items is the most you can hold, and a full bag counts.
+// S.bg = what the bag put there, so a chapter tried again can swap it for the bag you have now
+function topBag(st=S){
+  if(!kitOn()||st.level<2)return;
+  const want={};for(const k of KIT.bag)want[k]=(want[k]||0)+1;
+  let held=Object.values(st.items).reduce((a,n)=>a+n,0);
+  st.bg={};
+  for(const k in want){const add=Math.max(0,Math.min(want[k]-(st.items[k]||0),ITEMMAX-held));st.items[k]=(st.items[k]||0)+add;held+=add;st.bg[k]=Math.min(st.items[k],want[k])}}
+function swapBag(st=S){
+  if(!kitOn())return;
+  for(const k in st.bg||{}){const now=KIT.bag.filter(x=>x===k).length, gone=st.bg[k]-now; // only what you unpacked leaves, so the same bag changes nothing
+    if(gone>0){st.items[k]-=Math.min(gone,st.items[k]||0);st.bg[k]=now}}
+  topBag(st)}
+// Second chance (an item from the bag): stuck, or no gold for the deal in a boss fight: the 3 most mixed trays are emptied, what you owe is wiped,
+// and it's gone until the bag is full again. It works by itself
+const secondHeld=()=>!!(C.camp&&!C.run&&!C.lvl&&S.level>1&&S.items.second>0);
+function doSecond(){const l=revTrays();S.items.second--;S.over=false;delete S.broke;
+  for(const i of l){S.slots[i]=[];S.fr[i]=0;if(hz(i)==='sticky')S.hz[i].n=0}
+  S.nz=S.nm=0;if(priced()){S.xd=0;S.dealsLv=Math.min(S.dealsLv,par(S)-1)}
+  refill();reveal();fixFire();unspike();return l}
+function canSecond(){
+  if(!secondHeld())return false;
+  const S0=S, f=fed;S=JSON.parse(JSON.stringify({...S0,ck:null}));doSecond();const ok=canDealNow()&&canPay();S=S0;fed=f;return ok}
+// ---- What you own, and buying it with gems. o = {fr: {friend: 1}, who: the one coming along, lv: uses a level, it: {item: 1}, slots, bag: [item, …],
+// acts: how many acts you can start at}; g = the gems ({n}). Saved apart from every game, like the gems
+const LVPRICE=[0,60,120], SLOTPRICE=[0,50,100,150,200], BAGPRICE={hammer:10,up:15,sort:25,off:25,all:40,second:60}, ONEBAG={all:1,second:1}; // only one of these in a bag
+const newOwn=()=>({fr:{sly:1},who:'sly',lv:1,it:{},slots:1,bag:[],acts:1});
+const kitOf=o=>({fr:o.who,uses:o.lv,bag:o.bag.slice()});
+function spend(g,n){if(!(g.n>=n))return false;g.n-=n;return true}
+function buyFriend(o,g,k){if(o.fr[k]||!FRIENDS[k]||!spend(g,FRIENDS[k][3]))return false;o.fr[k]=1;o.who=k;return true}
+function buyUses(o,g){if(o.lv>=LVPRICE.length||!spend(g,LVPRICE[o.lv]))return false;o.lv++;return true}
+function buyItem(o,g,k){if(o.it[k]||!(k in BAGPRICE)||!spend(g,BAGPRICE[k]))return false;o.it[k]=1;bagAdd(o,k);return true}
+function buySlot(o,g){if(o.slots>=SLOTPRICE.length||!spend(g,SLOTPRICE[o.slots]))return false;o.slots++;return true}
+function bagAdd(o,k){if(!o.it[k]||o.bag.length>=o.slots||ONEBAG[k]&&o.bag.includes(k))return false;o.bag.push(k);return true}
+function bagOut(o,k){const n=o.bag.lastIndexOf(k);if(n<0)return false;o.bag.splice(n,1);return true}
+// the stairs: an act opens once you're past the boss that ends the one before it
+const ACTAT=[0,5,10], actsOpen=l=>ACTAT.filter(k=>l>k*CHL).length;
 // goal progress outside a merge (moves, items): reward and level up right away
 // the Twins' Mirrors copy once per deal, or shuttling coins between them would make free ones forever
 const mirrorDone=i=>!!(S.hz[i].b&&S.hz[i].n);
@@ -2318,7 +2430,7 @@ function mergeNow(r=mergeable(),keep={}){trapped=[];
   return {add,merged,pays,msg,fly,hit}; // hit: trays a Bomb coin took a coin from
 }
 // game over: no room for a deal anywhere, nothing to merge, no item or shop offer that could help
-function isOver(noGly,noSly){ // noGly, noSly: leaving out what only a glyph, or Sly, can still do
+function isOver(noGly,noFr){ // noGly, noFr: leaving out what only a glyph, or a friend, can still do
   if(S.bf?.res||S.res)return true; // the boss is beaten, or a custom level has ended
   if(C.run&&S.won)return false; // cleared: that has its own card
   if(S.pick.length)return false; // a groove is waiting to be opened
@@ -2339,7 +2451,7 @@ function isOver(noGly,noSly){ // noGly, noSly: leaving out what only a glyph, or
   if(C.items&&it.all>0){ // would Sort all get the board going again?
     const o=S.slots, f=S.fr, h=S.hz;S.slots=o.slice();S.fr=f.slice();S.hz=h.map(x=>x&&{...x});S.items={...it,all:0};
     const ok=sortBoard()&&!isOver();S.slots=o;S.fr=f;S.hz=h;S.items=it;if(ok)return false}
-  return !trayHelps()&&!offHelps()&&(noSly||!slyHelps(noGly));
+  return !trayHelps()&&!offHelps()&&(noFr||!friendHelps(noGly));
 }
 // ---- Puzzles (Dec 20 2026, Matt: "almost like a way of tutorializing you through how these things work").
 // Chapters of small boards (3×2, no deals, a move limit), each teaching one groove. The first board of a chapter is
@@ -2584,7 +2696,7 @@ const TRAPART={tdown:[[[12,3,12,20],[5,13,12,20,19,13]]],tshort:[[[4,12,9,12],[1
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
   return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,h)??(h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
-    open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h<0?0:armed==='sly'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
+    open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h<0?0:armed==='fr'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
 const boxOf=i=>roomOn()&&i!==TR?ROOM.rect(i):el(i).getBoundingClientRect(); // where a tray is on the page
@@ -2653,10 +2765,19 @@ if(DEV&&!BUILD){try{GM=JSON.parse(localStorage.getItem(PFX+'gems'))}catch(e){}
   if(!GM){let p=null;try{p=JSON.parse(localStorage.getItem(KEY));if(!(p?.cp===1&&p.level>1))p=null;
       else if(!p.gid){p.gid=Date.now();if(p.ck){const c=JSON.parse(p.ck);c.gid=p.gid;p.ck=JSON.stringify(c)}localStorage.setItem(KEY,JSON.stringify(p))}}catch(e){p=null}
     GM=gemStart(p);keepGems()}}
+// ---- The Workshop (dev, Dec 28 2026): what you own, saved in its own key like the gems (o in the rules: newOwn()). WS = the Dev tools switch. It opens
+// once you're past a first boss (OWN.open); until then Sly comes along, once a level
+let OWN=null, WS=1;
+const applyKit=()=>setKit(WS&&OWN?kitOf(OWN):null), keepOwn=()=>{try{localStorage.setItem(PFX+'own',JSON.stringify(OWN))}catch(e){}applyKit()};
+const wsOpen=()=>!!(WS&&OWN?.open&&GM);
+if(DEV&&!BUILD){let o=null, p=null;try{WS=localStorage.getItem(PFX+'workshop')==='off'?0:1;o=JSON.parse(localStorage.getItem(PFX+'own'));p=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  OWN={...newOwn(),...o};const l=p?.cp===1&&p.level||0;
+  if(l>CHL||Object.keys(ST.beat).length||Object.keys(GM.first).length)OWN.open=1;
+  OWN.acts=Math.max(OWN.acts,actsOpen(l));keepOwn()}
 // pays what's due. Undo goes with it: a level taken back and finished again would pay twice
 function noteGems(){
   if(!gemDue.length)return;const l=gemDue;gemDue=[];if(!GM||C.lvl)return;
-  for(const e of l)gemPay(GM,S.gid,e);
+  for(const e of l){gemPay(GM,S.gid,e);if(e.b&&OWN){OWN.open=1;OWN.acts=Math.max(OWN.acts,actsOpen(e.l+1));keepOwn()}} // past a boss: the Workshop is open, and maybe the next stairs
   undo=null;keepGems()}
 const gemPic=k=>ico(k||'gem');
 // the line on the card when a campaign ends: what this run brought, and what it was for
@@ -2810,7 +2931,7 @@ function drawShop(){
     return `<button class="offer${sold?' sold':''}${n===offer?' on':''}${!sold&&(poor||fullOf(k))?' no':''}${RARE[k]?' rare':''}" data-o="${n}"${sold?' disabled':''} aria-label="${name}, ${KINDW[kind]||kind}, ${sold?'sold':cost(k)+' gold'}">${pic(k)}<strong>${name}</strong><i>${sold?'Sold':au(cost(k))}</i></button>`}).join('');
   // what you own: item slots, then charm slots (round) with your special coins behind them, and between them the campaign's tray slots
   const slot=(a,k,c='',n='')=>k?`<button class="sl${c}${own===a+k+n?' on':''}" data-own="${a+k+n}" aria-label="${offerOf(k)[1]}">${pic(k)}</button>`:`<i class="sl${c} empty"></i>`, row=(t,h)=>`<div class="or"><small>${t}</small>${h}</div>`;
-  const its=ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)), bag=Object.keys(S.bag).filter(k=>S.bag[k]);
+  const its=[...ITEMKEYS,'second'].flatMap(k=>Array(S.items[k]||0).fill(k)), bag=Object.keys(S.bag).filter(k=>S.bag[k]);
   $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n],'','#'+n)).join('')):'')+(C.camp?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n],'','#'+n)).join('')):'')
     +(C.charms?row('Charms',[0,1,2].map(n=>slot('c:',S.charms[n],' rd')).join('')+(C.camp?bag.map(k=>slot('b:',k)).join(''):'')):'')+(bag.length&&!C.camp?row('Coins',bag.map(k=>slot('b:',k)).join('')):'');
   const k=offer>=0?sh.offers[offer]:own.slice(2).split('#')[0], nb=C.camp?chap(S.level).b:adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
@@ -3340,7 +3461,8 @@ function openSheet(){
     +sec('Obstacles',O.map(([k,n])=>c(k==='ice'?roomTile('ice'):curseTile(k),nameCase(n))))
     +sec('Items',ITEMKEYS.filter(k=>SHOPCH[k]).map(k=>c(ico(k),SHOP[k][1])))
     +sec('Gems',[c(ico('gem'),'Gem'),c(ico('gems'),'Gems')])
-    +sec('Friends',[c(ico('sly'),'Sly'),c(ico('sly_'),'Sly, done for the level')])
+    +sec('Friends',Object.keys(FRIENDS).flatMap(k=>[c(ico(k),FRIENDS[k][0],FRIENDS[k][1]),c(ico(k+'_'),FRIENDS[k][0]+', done')]))
+    +sec('Bag',[c(ico('bag'),'Bag'),c(ico('second'),'2nd chance')])
     +sec('Charms',CHARMKEYS.filter(k=>SHOPCH[k]).map(k=>c(chIco(k),CHARMS[k][0])).concat(c(ico('parx'),SHOP.parx[1]),SHOPCH.short?c(ico('short'),SHOP.short[1]):''))
     +sec('Special coins',Object.keys(DECK).filter(k=>SHOPCH[k]).map(k=>c(img(DECK[k]),SHOP[k][1])))
     +sec('Home',[['home','Play'],['records','Records'],['guide','Guide'],['map','Map'],['dice','Random run']].map(([k,n])=>c(ico(k),n)));
@@ -3571,7 +3693,7 @@ function laneSVG(i,add,kind){
       return `<g class="lane choose" data-i="${i}" role="button" tabindex="0" aria-label="Open locked tray ${i+1}${e?' as '+nameCase(e[0])+' tray':''}">`+wrap(trayBody(o,null,e?trayOf(e[1]):PALE,S.pick[0])+`<polygon class="gl" points="${pts(o,rim(4,6))}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-dasharray="6 5" stroke-linejoin="round"/>`+txt('OPEN HERE',`font-size="13" letter-spacing=".8" color="${INK}"${BODY[S.pick[0]]?` stroke="${CREAM}" stroke-width="4" stroke-linejoin="round" paint-order="stroke"`:''}`)+(e&&!BODY[S.pick[0]]?badge(S.pick[0]):''))}
     return '<g class="lane lock" aria-label="Locked tray">'+wrap(`<polygon points="${pts(o,rim())}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 5" stroke-linecap="round" opacity=".4"/>`+txt(C.lvl?C.lvl.trays[i].o?`OPENS IN ${Math.max(1,C.lvl.trays[i].o-S.merges)}`:'LOCKED':adv()?(C.camp?'BOSS REWARD':'BEAT A BOSS'):(u=>u?'NEXT · LV '+u:'LOCKED')(unlockLevel(0)),'font-size="10.500" letter-spacing=".8" opacity=".55"'));
   }
-  const s=S.slots[i], ff=fifo(i)&&i===sel, up=i===armA&&armed==='sly'?1:i===sel||i===armA?lift(ff?leave(i):s,i===sel?grab():CAP):0, a=add[i]||0, tk=kind==='in'?Math.min(a,tucked[i]||0):0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=dull(S.hz[i])?null:S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
+  const s=S.slots[i], ff=fifo(i)&&i===sel, up=i===armA&&armed==='fr'?1:i===sel||i===armA?lift(ff?leave(i):s,i===sel?grab():CAP):0, a=add[i]||0, tk=kind==='in'?Math.min(a,tucked[i]||0):0, en=ENCH[S.ench[i]], ice=S.ice[i], rb=S.rb[i], bw=(WD+8)/6, h=dull(S.hz[i])?null:S.hz[i], exit=S.pz?.r?.exit===i, mn=pzMin(i), hk=s.some(isKey);
   const hull=[[-4,-4,0],[0,0,HC],[L,0,HC],[L,0,0],[L+4,-4,0],[L+4,WD+4,0],[L+4,WD+4,-TRAY],[-4,WD+4,-TRAY],[-4,WD+4,0],[0,WD,HC],[0,0,HC]];
   // legibility (Dec 21 2026): a closed pile sinks into the table. While you hold coins, that's every groove they can't go to
   // because of a curse; while a Gate waits, every pile that can't make a move with it (shut())
@@ -3772,7 +3894,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
   {const u=$('undo'), at=clean()?document.querySelector('.cr1'):document.querySelector('.stage');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
   const sh=sel>=0&&sel!==TR&&!dull(S.hz[sel])&&S.hz[sel];
-  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armed==='sly'?(armA<0?'Tap two trays to swap their top coins':'Now tap the other tray'):armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} ${trayFor()}`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armed==='fr'?(armA<0?FRIENDS[friend()]?.[2]||'':'Now tap the other tray'):armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} ${trayFor()}`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(C.tem?isKey(S.slots[sel].at(-1))?S.pz.r.gates&&shutWhy(S.pz.r.exit)?'The door is shut. The key can wait in an empty tray':'Take the key to the door':'Tap an empty tray or a matching coin':isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
@@ -3782,7 +3904,7 @@ function render(add={},kind='in'){
   $('items').innerHTML=cp&&!cu?campItems():(hasC('tray')&&!cu?spare:'')
     +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}, ${S.items[k]}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
   if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');$('foot').style.display=fv?'':'none'}else $('foot').style.display='';
-  drawSly();
+  drawFriend();
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
   $('over').classList.toggle('on',S.over||win||!!res);
   $('overh').textContent=res?(res==='win'?C.tem?'You got through!':'Solved!':'Out of moves'):win?(cp?'You cleared it!':'Run won!'):'Out of room';
@@ -3807,6 +3929,7 @@ function render(add={},kind='in'){
     $('ohome').style.display='none';$('again').textContent='Play again';$('again2').textContent='Back to the builder';$('again2').style.display=''}
   drawSum(clean()&&(S.over||win),win);
   const gl=S.over||win?gemLine():'';if($('overg').innerHTML!==gl)$('overg').innerHTML=gl;
+  $('ows').style.display=S.over&&cp&&!C.run&&!cu&&wsOpen()?'':'none';
   drawCard();
 }
 // a custom level's header: its name, Edit and Restart, then the goal with its limits
@@ -3918,7 +4041,7 @@ function campHint(){
 // the items you hold, one small button each (two Smashes are two buttons), then the special trays you hold. No words: arming one says what it does
 function campItems(){
   const seen={}, b=(a,pic,name,c='')=>`<button class="it${c}${armed===a&&!seen[a]++?' on':''}" data-it="${a}" aria-label="${name}">${pic}</button>`;
-  return ITEMKEYS.flatMap(k=>Array(S.items[k]||0).fill(k)).slice(0,itemMax()).map(k=>b(k,ico(k),ITEMS[k][0])).join('')
+  return [...ITEMKEYS,'second'].flatMap(k=>Array(S.items[k]||0).fill(k)).slice(0,itemMax()).map(k=>b(k,ico(k),ITEMS[k][0])).join('')
     +(C.camp?S.tb.map(k=>b('tr_'+k,enchTile(k),hzNameOf(ENCH[k][0])+' tray',' spt')).join(''):'')}
 // the menu in a game: Guide, start this again, Home, and nothing else. Everything for trying things out is behind Dev tools (dev only), here and on Home.
 // mconf = what it shows: '' the menu, 'dev', 'jump', or a question: 'chap' (restart the chapter), 'over' (a new run or campaign), 'again' (another mode)
@@ -3943,9 +4066,9 @@ function drawMenu(){
     :mconf==='over'&&C.run?ask(`Start a new run? This one ends here: ${lost}.`,'over2')
     :mconf==='again'?ask('Start this one again? What you did in it is lost.','over2')
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and gold. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
-    :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
+    :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('chaps',ico('map'),'Chapters')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('sly',ico('sly'),'Sly',SLY?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')
+      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')
         +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +mrow('sheet',ico('lucky'),'Illustrations')+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,C.run?'New run':'Start over'):'')
@@ -3980,13 +4103,14 @@ $('menu2').onclick=e=>{
   if(t&&DEV&&mconf==='jump'){const k=t.dataset.k,d=+t.dataset.d,[lo,hi,by]={ch:[1,C.run?RUNC.length:JMAX,1],lv:[1,CHL,1],cash:[0,200,10],kit:[0,1,1]}[k];J[k]=Math.min(hi,Math.max(lo,J[k]+d*by));return drawMenu()}
   const b=e.target.closest('[data-m2]');if(!b)return;const a=b.dataset.m2;
   if(a==='look'){look={'':'dark',dark:'light',light:''}[look];try{localStorage.setItem(PFX+'look',look)}catch(e){}setLook();render();return drawMenu()}
+  if(a==='chaps'){$('menu2').classList.remove('on');return openChaps()}
   if(a==='sheet'){$('menu2').classList.remove('on');return openSheet()}
   if(a==='rlook'){otherRoom();return drawMenu()}
   if(a==='walls'){otherWalls();return drawMenu()}
   if(a==='xnum'){XNUM=XNUM?0:1;try{localStorage.setItem(PFX+'xnum',XNUM)}catch(e){}render();return drawMenu()}
   if(a==='gsleep'){GLYSLEEP=GLYSLEEP?0:1;try{localStorage.setItem(PFX+'gsleep',GLYSLEEP)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='glyphs'){GLYPHS=(GLYPHS+1)%3;try{localStorage.setItem(PFX+'glyphs',GLYPHS)}catch(e){}noteAims();render();save();drawMenu();return}
-  if(a==='sly'){SLY=SLY?0:1;try{localStorage.setItem(PFX+'sly',SLY?'on':'off')}catch(e){}if(armed==='sly'){armed=null;armA=-1}render();return drawMenu()}
+  if(a==='ws'){WS=WS?0:1;try{localStorage.setItem(PFX+'workshop',WS?'on':'off')}catch(e){}applyKit();if(armed==='fr'){armed=null;armA=-1}render();if(titleOn())drawHome();return drawMenu()}
   if(a==='newp'){setNew(!NEWP);try{localStorage.setItem(PFX+'newp',NEWP?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
@@ -4076,7 +4200,7 @@ function tap(i){
   if(armed&&trayKey(armed))return placeTray(trayKey(armed),i);
   glyAsk.k=-1;if(armed==='gfeed'||armed==='gvise')return paid(armK,i);
   if(armed){
-    if(armed==='sly')return slyTap(i);
+    if(armed==='fr')return friendTap(i);
     if(armed==='swap'&&armA<0){if(i===TR||frozen(i))return nope(i);armA=i;return render()}
     return armA>=0?useItem(armed,armA,i):useItem(armed,i);
   }
@@ -4105,34 +4229,47 @@ function placeTray(k,i){
   undo=snap;armed=null;sel=-1;render();save();
   mo(el(i),[[0,{y:-12}],[190,{y:3,e:FALL}],[330,{y:0,e:OUT}]]);toast(`${hzNameOf(ENCH[k][0])} ${trayFor()}`);if(!autoMerge(420))checkOver()}
 const offName=o=>o.ice?'Ice':hzName(o.h.t);
-// Sly's two taps: the first tray (its top coin comes up), then the second. A tray it can't use shakes, and Sly keeps waiting
-function slyTap(i){
-  const why=armA<0?slyWhy(i):i===armA?'':slyNo(armA,i);
+// A friend's turn: tap it, then a tray (Sly: two trays, the first one's top coin comes up). A tray it can't use shakes, and the friend keeps waiting
+function friendTap(i){
+  const two=friend()==='sly', why=two&&armA>=0?i===armA?'':slyNo(armA,i):friendWhy(i);
   if(why){nope(i);return toast(why)}
-  if(armA<0||i===armA){armA=armA<0?i:-1;return render()}
-  const snap=JSON.stringify(S), j=armA;if(!useSly(j,i))return;
-  undo=snap;armed=null;armA=-1;sel=-1;
-  const ms=roomOn()?ROOM.act('sly',j,i):0;
-  render({},'pop');save();slyWink();
-  if(!autoMerge(ms||420))checkOver();
-}
-// Sly beside the Deal button: eyes shut and dots empty when it's done for the level
-let slyWas=null, slyT=0;
-const slyMove=c=>{const b=$('sly');b.classList.remove('wink','no','wake');void b.offsetWidth;b.classList.add(c)};
-function slyFace(shut){const u=ROOM?.object(shut?'sly_':'sly'), e=$('slyp');if(u&&e.getAttribute('src')!==u)e.src=u}
-function slyWink(){slyMove('wink');slyFace(true);clearTimeout(slyT);slyT=setTimeout(()=>{slyT=0;slyFace(!slyLeft())},260)}
-function drawSly(){
-  const b=$('sly'), on=slyOn();b.hidden=!on;if(!on){slyWas=null;return}
-  const n=slyLeft(), k=chIdx(S.level);if(!slyT)slyFace(!n);
-  [...b.lastElementChild.children].forEach((e,q)=>e.classList.toggle('f',q<n));
-  b.classList.toggle('on',armed==='sly');b.classList.toggle('rdy',n>0&&!armed);b.setAttribute('aria-pressed',armed==='sly');
-  b.setAttribute('aria-label',n?`Sly: swap two top coins, ${n} left`:'Sly is done until the next level');
-  if(slyWas&&slyWas.k===k&&n>slyWas.n)slyMove('wake');slyWas={n,k}}
-$('sly').onclick=()=>{
-  hurry();if(busy||S.over||shopOn||newsOn()||atDoor()||!slyOn())return;
+  if(two&&(armA<0||i===armA)){armA=armA<0?i:-1;return render()}
+  two?friendGo(armA,i):friendGo(i)}
+function friendGo(i,j){
+  const f=friend(), snap=JSON.stringify(S);if(!useFriend(i,j))return;
+  undo=f==='peek'?null:snap;armed=null;armA=-1;sel=-1; // what you've seen can't be unseen
+  const act={sly:'sly',nibble:'nibble',hop:'hop',fuss:'sort',snooze:'off'}[f], ms=act&&roomOn()?ROOM.act(act,i,j):0;
+  render({},'pop');save();frWink();
+  if(f==='snooze')toast(`${offName(S.off[i])} asleep until the next deal`);
+  if(!autoMerge(ms||420))checkOver()}
+// the friend beside the Deal button: eyes shut and dots empty when it's done for the level
+let frWas=null, frT=0;
+const frMove=c=>{const b=$('frb');b.classList.remove('wink','no','wake');void b.offsetWidth;b.classList.add(c)};
+function frFace(shut){const u=ROOM?.object(friend()+(shut?'_':'')), e=$('frp');if(u&&e.getAttribute('src')!==u)e.src=u}
+function frWink(){frMove('wink');frFace(true);clearTimeout(frT);frT=setTimeout(()=>{frT=0;frFace(!friendLeft())},260)}
+function drawFriend(){
+  const b=$('frb'), f=friend();b.hidden=!f;if(!f){frWas=null;return}
+  const n=friendLeft(), k=chIdx(S.level), dots=b.lastElementChild;if(!frT)frFace(!n);
+  while(dots.children.length<KIT.uses)dots.append(document.createElement('i'));while(dots.children.length>KIT.uses)dots.lastChild.remove();
+  [...dots.children].forEach((e,q)=>e.classList.toggle('f',q<n));
+  b.classList.toggle('on',armed==='fr');b.classList.toggle('rdy',n>0&&!armed);b.setAttribute('aria-pressed',armed==='fr');
+  b.setAttribute('aria-label',n?`${friendName()}: ${FRIENDS[f][1]} ${n} left`:`${friendName()} is done until the next level`);
+  if(frWas&&frWas.k===k&&frWas.f===f&&n>frWas.n)frMove('wake');frWas={n,k,f}}
+$('frb').onclick=()=>{
+  hurry();if(busy||S.over||shopOn||newsOn()||atDoor()||!friend())return;
   if(S.pick.length)return toast('Open your new tray first');
-  if(!slyLeft()){slyMove('no');return toast('Sly is done until the next level')}
-  armed=armed==='sly'?null:'sly';armA=-1;sel=-1;render()};
+  if(!friendLeft()){frMove('no');return toast(`${friendName()} is done until the next level`)}
+  sel=-1;armA=-1;
+  if(friend()==='peek'){armed=null;const why=friendNo();if(why){frMove('no');return toast(why)}return friendGo()}
+  armed=armed==='fr'?null:'fr';render()};
+// the second chance goes off by itself: the trays empty one by one, like a revive
+function secondChance(){
+  const cols=S.slots.map(s=>s.length?pal(top(s)):null), l=doSecond();
+  undo=null;rw=null;sel=-1;armed=null;armA=-1;
+  const ms=roomOn()?ROOM.act('revive',l):0;
+  render();save();toast(`Second chance: ${l.length} trays emptied`,3200);
+  if(!ms&&roomOn()&&!still)for(const i of l)ROOM.bits(i,cols[i]);
+  if(!autoMerge(ms||420))checkOver()}
 function useItem(k,i,j){
   const it=k;if(k==='zap')k='hammer';
   const miss=(k==='off'||k==='axe')&&i!=null&&i!==TR&&suspect(i);
@@ -4207,9 +4344,9 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
   if(busy||S.over||shopOn||newsOn()||$('deal').disabled||shopWarn())return;if(C.lvl)S.tp=1; // disabled: no groove a deal can reach (a Safe groove may still have room)
   const kept=self===true?sel:-1, kt=kept>=0?top(leave(kept)):0;sel=-1;if(self!==true){armed=null;armA=-1}
   const dc=dealCost();
-  if(dc>S.cash){const q=Date.now()-giveUp;if(q<600)return; // a double tap isn't giving up
-    if(q>4000){giveUp=Date.now();return toast(`You can’t pay ${dc} gold. Tap again to give up.`,4000)}
-    giveUp=0;$('toast').classList.remove('on');S.broke=1;S.over=true;render();save();return}
+  if(dc>S.cash){const q=Date.now()-giveUp, sc=canSecond();if(q<600)return; // a double tap isn't giving up
+    if(q>4000){giveUp=Date.now();return toast(`You can’t pay ${dc} gold. Tap again to ${sc?'use your second chance':'give up'}.`,4000)}
+    giveUp=0;$('toast').classList.remove('on');if(sc)return secondChance();S.broke=1;S.over=true;render();save();return}
   if(dc)payFx(dc);
   rw=JSON.stringify(S);undo=null;
   const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=doDeal();
@@ -4230,7 +4367,8 @@ function checkOver(){if(C.puz)return puzCheck();
     if(d<=par(S)){const o=BF[S.bf.k]=BF[S.bf.k]||{};o[S.bf.act]=Math.min(o[S.bf.act]??99,d);try{localStorage.setItem(PFX+'boss',JSON.stringify(BF))}catch(e){}}
     setTimeout(()=>{busy=false;if(S!==S0)return;S.over=true;render();save()},800);return}
   S.over=isOver()&&!(S.items.rewind>0&&rw);
-  if(!S.over&&slyLeft()&&isOver(0,1))says(['Nothing fits any more. Tap Sly to swap two coins.'],9000);
+  if(S.over&&canSecond()){S.over=false;const S0=S;busy=true;toast('Nothing fits any more');setTimeout(()=>{busy=false;if(S===S0)secondChance()},still?60:900);return}
+  if(!S.over&&friendLeft()&&isOver(0,1))says([`Nothing fits any more. Tap ${friendName()}.`],9000);
   else if(!S.over&&(batFull()||feedable())&&isOver(1))says([batFull()?'Nothing fits any more. Tap the full Battery to smash a pile.':`Nothing fits any more. Feed a pile to a sign: ${keySays(keys().findIndex(q=>q?.t==='feed'&&!q.on))}`],9000);if(S.over){newHi=hiScore();render();save()}}
 let newHi=false; // the finished game set a new best score
 function autoMerge(wait){
@@ -4292,7 +4430,7 @@ function endStart(pre,n,cash,msg){ // after a merge (n merges, cash they paid): 
     if(S.ice[i]>pre.ice[i]||boss&&pre.ice[i]&&!S.ice[i]&&!msg.includes('Thawed'))if(!(i in ending.ice))ending.ice[i]=pre.ice[i]});
   ending.up=(ending.up||0)+S.cash-pre.cash-cash; // paid for the level, not for the merge: it comes with the next one
 }
-const FIELDS=['sly','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','eb'];
+const FIELDS=['fu','bg','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','eb'];
 function lookOf(e){
   if(e.boss)return {...e.look,mk:e.count?GHOST:1e9};
   const o={...S};for(const k of FIELDS)o[k]=e.look[k];
@@ -4553,6 +4691,7 @@ $('items').onclick=e=>{
   if(S.pick.length)return toast('Open your new tray first');
   if(e.target.closest('[data-tray]'))return tap(TR);
   if(!b)return;const k=b.dataset.it;if(!S.items[k]&&!trayKey(k))return;
+  if(k==='second')return toast(ITEMS.second[1],3200);
   if(k==='rewind')return rewind();
   if(k==='hold'&&shopWarn())return;
   if(INSTANT.includes(k)){armed=null;armA=-1;sel=-1;return useItem(k)}
@@ -4621,8 +4760,10 @@ $('again').onclick=()=>{if(C.lvl)return newGame();if(C.camp&&S.over)return retry
   if(r==='lose'){puzReset();undo=null;return render(),save()}
   if(S.won===1&&!S.over&&!C.run){S.won=2;save();newsT=0;render();between()}else newGame()};
 $('ohome').onclick=e=>{e.stopPropagation();goHome()};
+$('ows').onclick=openWs;
 $('again2').onclick=()=>{if(C.lvl)return window.BUILDER?.edit();if(S.bf)return openBosses();if(C.puz&&S.pz?.res){if(PZL[S.pz.n].fixed||isDay()){puzReset();undo=null;past=[];render();save()}else puzGo(S.pz.n)}};
 addEventListener('keydown',e=>{
+  if($on('ws')||$on('pre')){if(e.key==='Escape')$on('ws')?closeWs():$('prex').click();return}
   if($('chs').classList.contains('on')){if(e.key==='Escape')closeChaps();return}
   if(e.key==='Escape'&&titleOn())for(const k of ['menu2','ask','bosses','pzs','tune'])$(k).classList.remove('on');
   if($('pzs').classList.contains('on')){if(e.key==='Escape')$('pzs').classList.remove('on');return}
@@ -4646,7 +4787,6 @@ addEventListener('keydown',e=>{
 if(DEV)try{GLYPHS=+localStorage.getItem(PFX+'glyphs')||0;GLYSLEEP=+(localStorage.getItem(PFX+'gsleep')??1)}catch(e){} // off unless you switch it on
 if(DEV)try{XNUM=+(localStorage.getItem(PFX+'xnum')==='1')}catch(e){}
 if(DEV){let on=1;try{on=localStorage.getItem(PFX+'newp')!=='off'}catch(e){}setNew(on)} // the same for the pieces of notes/pieces.md
-if(DEV){SLY=1;try{if(localStorage.getItem(PFX+'sly')==='off')SLY=0}catch(e){}} // on for dev unless you switched it off
 if(DEV){MOVESCOST=1;try{if(localStorage.getItem(PFX+'movescost')==='off')MOVESCOST=0}catch(e){}} // on for dev unless you switched it off; the live game is without
 if(ROOM&&DEV)try{ROOM.walls=localStorage.getItem(PFX+'roomwalls')!=='off'}catch(e){}
 applyCfg();
@@ -4673,6 +4813,80 @@ function start(d){
   setupTitle();
 }
 const h=window.claude?.hot;
+// ---- The Workshop and the screen before a run
+const $on=k=>$(k).classList.contains('on');
+const gmHTML=()=>`${gemPic()}<b>${num(GM.n)}</b>`;
+const prc=n=>`<i class="prc${n>GM.n?' far':''}">${gemPic()}${n}</i>`;
+const buyB=(a,n,t)=>`<button class="act buy${n>GM.n?' no':''}" data-a="${a}" aria-label="${t}, ${n} gems"${n>GM.n?' aria-disabled="true"':''}>${t} ${gemPic()}${n}</button>`, actB=(a,t)=>`<button class="act" data-a="${a}">${t}</button>`;
+const lockPic='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const TIMES=['','Once a level.','Twice a level.','Three times a level.'];
+let wsTab='fr', wsAt={fr:'nibble',it:'hammer'};
+const inBag=k=>OWN.bag.filter(x=>x===k).length;
+// the bag's slots, the same on both screens. go: 'see' (Workshop: pick the thing) or 'turn' (before a run: tap a slot for the next item you own)
+const bagRow=go=>SLOTPRICE.map((pr,n)=>{const k=OWN.bag[n];
+  if(n<OWN.slots)return k?`<button class="sl" data-a="${go}:${go==='see'?k:n}" aria-label="${ITEMS[k][0]}${go==='turn'?'. Tap to change':''}">${ico(k)}</button>`:go==='turn'?`<button class="sl em" data-a="turn:${n}" aria-label="Empty slot. Tap for an item">+</button>`:'<i class="sl em" role="img" aria-label="Empty slot"></i>';
+  if(n===OWN.slots)return `<button class="sl em${go==='see'&&wsAt.it==='slot'?' on':''}" data-a="${go==='see'?'see:slot':'more'}" aria-label="Slot ${n+1}, ${pr} gems">${prc(pr)}</button>`;
+  return `<i class="sl em no" role="img" aria-label="Slot ${n+1}, not yet">${lockPic}</i>`}).join('');
+const wsTile=(k,name,own,state,tick)=>`<button class="tl${own?'':' lk'}${wsAt[wsTab]===k?' on':''}" data-a="see:${k}" aria-pressed="${wsAt[wsTab]===k}">${ico(k)}<strong>${name}</strong><span>${state}</span>${tick?'<i class="tk">✓</i>':''}</button>`;
+function drawWs(){
+  const fr=wsTab==='fr', k=wsAt[wsTab];let g='', pn='', cr='';
+  if(fr){g=Object.entries(FRIENDS).map(([q,f])=>wsTile(q,f[0],OWN.fr[q],OWN.fr[q]?OWN.who===q?'Comes along':'Yours':prc(f[3]),OWN.who===q)).join('');
+    if(k==='lv')pn=OWN.lv<3?`<b>${TIMES[OWN.lv+1].slice(0,-1)}</b><p>All your friends work ${TIMES[OWN.lv+1].toLowerCase()}</p><div>${buyB('lv',LVPRICE[OWN.lv],'Get it')}</div>`:'<b>Three times a level</b><p>That’s as often as they go.</p>';
+    else{const f=FRIENDS[k];pn=`<b>${f[0]}</b><p>${f[1]} ${TIMES[OWN.lv]}</p><div>${!OWN.fr[k]?buyB('fr:'+k,f[3],'Get '+f[0]):OWN.who===k?'':actB('who:'+k,'Take along')}</div>`}
+    cr='<span>Uses a level</span>'+[1,2,3].map(n=>n<=OWN.lv?`<i class="sl us" role="img" aria-label="${n}">${n}</i>`:n===OWN.lv+1?`<button class="sl em${k==='lv'?' on':''}" data-a="see:lv" aria-label="${TIMES[n]} ${LVPRICE[n-1]} gems">${prc(LVPRICE[n-1])}</button>`:`<i class="sl em no" role="img" aria-label="${n}, not yet">${n}</i>`).join('')}
+  else{g=Object.keys(BAGPRICE).map(q=>wsTile(q,ITEMS[q][0],OWN.it[q],OWN.it[q]?inBag(q)?`${inBag(q)} in the bag`:'Yours':prc(BAGPRICE[q]))).join('');
+    if(k==='slot')pn=OWN.slots<5?`<b>${['','Second','Third','Fourth','Fifth'][OWN.slots]} slot</b><p>Take ${OWN.slots+1} items along instead of ${OWN.slots}.</p><div>${buyB('slot',SLOTPRICE[OWN.slots],'Get it')}</div>`:'<b>Five slots</b><p>That’s as big as the bag gets.</p>';
+    else{const n=inBag(k), one=ONEBAG[k]?' Only one in a bag.':'', full=OWN.bag.length>=OWN.slots;
+      pn=`<b>${ITEMS[k][0]}</b><p>${k==='second'?'Stuck, or no gold for a deal? It empties 3 trays. Works by itself.':ITEMS[k][1].replace(/^Tap a tray: /,'').replace(/^./,c=>c.toUpperCase())+'.'}${one}</p><div>${!OWN.it[k]?buyB('it:'+k,BAGPRICE[k],'Get it'):(n?actB('out:'+k,n>1?'Take one out':'Take out'):'')+(n&&ONEBAG[k]?'':full?n?'':'<button class="act no" aria-disabled="true">The bag is full</button>':actB('put:'+k,n?'One more':'Put in the bag'))}</div>`}
+    cr=bagRow('see')}
+  $('wsg').innerHTML=gmHTML();$('wsg').setAttribute('aria-label',`${GM.n} gems`);
+  $('wst').innerHTML=[['fr','Friends','sly'],['it','Bag','bag']].map(([q,t,i])=>`<button role="tab" aria-selected="${q===wsTab}" data-a="tab:${q}">${ico(i)}${t}</button>`).join('');
+  $('wsgr').innerHTML=g;$('wspn').innerHTML=pn;$('wscr').innerHTML=cr;$('wsn').textContent=fr?'':'Full again at every chapter.'}
+const ACTPIC=[0,1,3]; // the room on each stair's tile
+let preAct=0;
+function drawPre(){
+  const f=FRIENDS[OWN.who], on=S.level>2||S.merges>0;preAct=Math.min(preAct,OWN.acts-1);
+  $('preg').innerHTML=gmHTML();$('preg').setAttribute('aria-label',`${GM.n} gems. Open the Workshop`);
+  $('prew').innerHTML=`<div>${ico(OWN.who)}<p aria-live="polite"><small>Comes along</small><b>${f[0]}</b>${f[1]} ${TIMES[OWN.lv]}</p></div><span>${Object.entries(FRIENDS).map(([q,x])=>`<button class="${OWN.who===q?'on':''}${OWN.fr[q]?'':' off'}" data-a="who:${q}" aria-pressed="${OWN.who===q}" aria-label="${x[0]}${OWN.fr[q]?'':', not yours yet'}">${ico(q)}</button>`).join('')}</span>`;
+  $('preb').innerHTML=bagRow('turn');
+  $('prea').innerHTML=ACTPIC.map((_,n)=>`<button class="${preAct===n?'on':''}${n<OWN.acts?'':' lk'}" data-a="act:${n}" aria-pressed="${preAct===n}"${n<OWN.acts?'':' aria-disabled="true"'}><img alt="" src="${modePic('a'+n)}">${n<OWN.acts?'':`<i>${lockPic}</i>`}<b>Act ${n+1}</b><span>${ROOMN[roomAt(ACTAT[n])]}</span></button>`).join('');
+  $('prel').textContent=on?`Your game in Chapter ${chIdx(S.level)+1} is lost.`:'';
+  $('prego').innerHTML=`Go down<small>${GEMBOSS[preAct]} gems a boss, ${GEMACT[preAct]} for the act</small>`}
+function openWs(){if(!wsOpen())return;drawWs();$('ws').classList.add('on')}
+function openPre(){if(!wsOpen())return;preAct=0;drawPre();$('pre').classList.add('on')}
+function closeWs(){$('ws').classList.remove('on');if($on('pre'))drawPre();else if(titleOn())drawHome();else render()}
+// start where you picked, with what you packed. Past act 1 you also get the trays you'd have by then, some gold and two items or four
+function goDown(){
+  $('pre').classList.remove('on');const k=ACTAT[preAct];
+  if(!k)newGame();else{const {cash,items}=chapKit(k), it={...items};let room=ITEMMAX-OWN.bag.length;
+    for(const q in it){it[q]=Math.min(it[q],Math.max(0,room));room-=it[q]}
+    for(const q of OWN.bag)it[q]=(it[q]||0)+1;
+    jumpTo(k,0,cash,it)}
+  enterGame()}
+$('wsx').onclick=closeWs;
+$('ws').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,v]=b.dataset.a.split(':');
+  if(a==='tab')wsTab=v;else if(a==='see'){wsAt[v==='lv'?'fr':v==='slot'||v in BAGPRICE?'it':'fr']=v}
+  else{ // a purchase the gems can't cover just does nothing: the button already says so
+    if(a==='fr')buyFriend(OWN,GM,v);else if(a==='who')OWN.who=v;else if(a==='lv')buyUses(OWN,GM);else if(a==='it')buyItem(OWN,GM,v);else if(a==='slot')buySlot(OWN,GM);else if(a==='put')bagAdd(OWN,v);else if(a==='out')bagOut(OWN,v);
+    keepGems();keepOwn()}
+  drawWs()};
+$('prex').onclick=()=>{$('pre').classList.remove('on');if(titleOn())drawHome()};
+$('preg').onclick=openWs;$('prego').onclick=goDown;
+$('pre').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const [a,v]=b.dataset.a.split(':');
+  if(a==='who'){if(!OWN.fr[v]){wsTab='fr';wsAt.fr=v;return openWs()}OWN.who=v;keepOwn()} // not yours yet: go and get it
+  else if(a==='act'){if(+v<OWN.acts)preAct=+v}
+  else if(a==='more'){wsTab='it';wsAt.it='slot';return openWs()}
+  else if(a==='turn'){const n=+v, cur=OWN.bag[n], l=Object.keys(BAGPRICE).filter(q=>OWN.it[q]&&(q===cur||!(ONEBAG[q]&&inBag(q))));
+    const nx=l[(l.indexOf(cur)+1)%l.length];
+    if(!l.length||nx===cur){wsTab='it';wsAt.it='hammer';return openWs()}
+    if(cur===undefined)OWN.bag.push(nx);else OWN.bag[n]=nx;keepOwn()}
+  drawPre()};
+// the Workshop's card on Home: who you have, and what your gems would get you
+function wsCard(){
+  if(!wsOpen())return '';
+  const l=[...Object.entries(FRIENDS).filter(([k])=>!OWN.fr[k]).map(([,f])=>[f[3],f[0],1]),...Object.keys(BAGPRICE).filter(k=>!OWN.it[k]).map(k=>[BAGPRICE[k],ITEMS[k][0]]),
+    ...(OWN.slots<5?[[SLOTPRICE[OWN.slots],'a bigger bag']]:[]),...(OWN.lv<3?[[LVPRICE[OWN.lv],'friends that work more often']]:[])].filter(x=>x[0]<=GM.n).sort((a,b)=>(a[2]||0)-(b[2]||0)||b[0]-a[0]);
+  return `<article class="fd wsc" data-fd="ws"><div class="shelf">${Object.keys(FRIENDS).map(k=>`<span class="${OWN.fr[k]?'':'off'}">${ico(k)}</span>`).join('')}</div><div class="ft"><h2>Workshop</h2><p>${l.length?`You have enough gems for ${l.at(-1)[1]}.`:'Friends, and a bag of items.'}</p><button class="go">Open</button></div></article>`}
 // ---- Home (Dec 28 2026): the page opens here, and the menu in a game leads back. Three tabs: Play (the campaign and the other modes, each with a picture
 // of its room), Map and Guide (the game's own sheets, shown as pages: class pg). Behind Home it's always the campaign that is loaded, so its
 // Map, Guide and colours are right; every other mode waits in its own save. The HTML is static, so the name shows at once.
@@ -4695,7 +4909,8 @@ function modePic(k){
   if(!ROOM)return '';if(modePics[k])return modePics[k];
   const R=Array.from({length:9},(_,i)=>i), n=x=>Array(x).fill(null), pile=(...q)=>q.flatMap(([v,c])=>Array(c).fill(v));
   const v={cols:3,rows:3,cap:10,gone:[],slots:[pile([3,4],[1,3]),pile([2,3]),[],pile([4,5]),pile([1,2]),pile([1,7]),pile([2,2]),[],pile([5,3],[3,2])],ench:Array(9).fill(''),hz:n(9),ice:Array(9).fill(0),fire:n(9),rb:Array(9).fill(0),tt:[],open:R.map(()=>true),down:[],held:-1,up:0,pick:null,hall:0,bare:false,nudge:-1,keys:[],full:1,clear:1,set:5,base:5,paper:PAPERS[5]};
-  if(k==='puz')Object.assign(v,{rows:2,cap:6,set:1,base:1,paper:PAPERS[1],slots:[pile([2,1],[1,2]).concat(KEYC),pile([3,3]),[],pile([1,3]),pile([2,4]),pile([1,3])],ench:Array(6).fill(''),
+  if(k[0]==='a'){const n=ACTPIC[+k[1]];Object.assign(v,{set:n,base:n,paper:PAPERS[n]})}
+  else if(k==='puz')Object.assign(v,{rows:2,cap:6,set:1,base:1,paper:PAPERS[1],slots:[pile([2,1],[1,2]).concat(KEYC),pile([3,3]),[],pile([1,3]),pile([2,4]),pile([1,3])],ench:Array(6).fill(''),
     exit:{i:2,open:true,c:TEMC[0]},base2:[null,null,null,null,null,{k:'plate',c:TEMC[0],h:.05}],marks:{2:{c:TEMC[0],door:1,t:''},5:{c:TEMC[0],t:'3/3',on:true}}});
   else if(k==='classic')Object.assign(v,{set:0,base:0,paper:PAPERS[0],slots:[pile([2,4]),[],pile([4,3],[1,2]),pile([1,8]),pile([3,3]),[],pile([5,2]),pile([3,5]),pile([1,3],[2,3])]});
   else if(k.startsWith('day')){const S0=S, C0=C; // deal that day's board, look at it, and put everything back
@@ -4724,11 +4939,11 @@ function drawHome(){
   $('tsub').textContent=go?`${ROOMN[room]} · Chapter ${chIdx(S.level)+1}, level ${lvIn(S.level)+1}`:'';
   const best=Math.max(HI.campaign||0,S.score||0);$('tst').innerHTML=go?[[num(S.score||0),'Score'],[num(best),'Best score'],[S.best,'Highest coin']].map(([b,t])=>`<div><b>${b}</b><span>${t}</span></div>`).join(''):'';
   if(GM){const e=$('tgems');e.hidden=false;e.setAttribute('aria-label',`${GM.n} gem${GM.n===1?'':'s'}`);e.innerHTML=gemPic()+`<b>${num(GM.n)}</b>`}
-  titleArt();if(!DEV)return;
+  $('tnew').hidden=!wsOpen();titleArt();if(!DEV)return;
   const now=today();if(!daySel||daySel>now||daySel<now-6)daySel=now;
   const ks=Object.keys(BOSS), beat=ks.filter(k=>BF[k]).length, sol=PZL.filter(P=>PR.best[P.id]!=null).length, r=peek('run'), f=savedBoss(), b=f?.k||ks[now%ks.length], c=peek('classic');
   const on=r?.level&&!r.over&&r.won!==1&&(r.level>1||r.tp);
-  $('feed').innerHTML=dayCard()
+  $('feed').innerHTML=wsCard()+dayCard()
     +card('boss','t_'+b,glow(b),f?'Bosses · Your fight':'Boss of the day',BOSS[b][0],BOSS[b][1],f?'Continue':'Fight')
     +card('run','run',roomGlow('#37519c','#0a0d26'),on?`Random run · Chapter ${chIdx(r.level)+1} of ${RUNC.length}`:RB.wins?`${RB.wins} run${RB.wins>1?'s':''} cleared`:`${RUNC.length} chapters, one life`,'Random run','Random bosses, and trays you buy yourself.',on?'Continue':'Play')
     +card('classic','classic',roomGlow('#b0703f','#3c2745'),HI.classic?`Best score ${num(HI.classic)}`:'Take it easy','Classic','Just sort and merge. No bosses, no shop.',c?.merges&&!c.over?'Continue':'Play')
@@ -4767,12 +4982,14 @@ function goHome(){
   leaveGame();if(C.mode!=='campaign'){C=cfgOf('campaign');saveCfg();applyCfg()}
   const g=load();if(g){S=norm(g);render()}else newGame();
   $('title').classList.remove('out');document.querySelector('main').inert=true;tabTo('play');$('tgo2').focus({preventScroll:true})}
-function enterGame(){if(!titleOn())return;closePages();homeTab='play';$('title').classList.add('out');document.querySelector('main').inert=false;between();ROOM?.go()}
+function enterGame(){if(!titleOn())return;closePages();homeTab='play';$('title').classList.add('out');document.querySelector('main').inert=false;between();ROOM?.go();
+  if(!S.over&&!busy&&canSecond()&&isOver())checkOver()} // closed while a second chance was on its way: it comes now
 function setupTitle(){
   const t=$('title'), home=!C.camp||C.run||document.documentElement.classList.contains('notitle');
   if(home){t.remove();document.querySelector('main').inert=false;between();return}
   if(DEV){t.querySelector('.hplay').insertAdjacentHTML('beforeend','<button id="hdev">Dev</button>');$('hdev').onclick=openDev}
   $('lead').onclick=enterGame;$('tmap').innerHTML=ico('map');$('tmap').onclick=e=>{e.stopPropagation();tabTo('map')};
+  $('tnew').onclick=e=>{e.stopPropagation();openPre()};$('tgems').onclick=openWs;
   new IntersectionObserver(l=>{const v=l.at(-1).isIntersecting;if(v===heroSeen)return;heroSeen=v;if(v&&titleOn()&&homeTab==='play')titleArt()},{root:t.querySelector('.hplay')}).observe($('lead')); // the room stops turning when you scroll it away
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&titleOn()&&homeTab==='play'&&lastDay!==today()){daySel=0;drawHome();lastDay=today()}});let lastDay=today(); // a new day, a new feed
   for(const [k,i] of [['play','home'],['rec','records'],['guide','guide']])$('tabs').querySelector(`[data-tb=${k}] span`).innerHTML=ico(i);
@@ -4780,7 +4997,7 @@ function setupTitle(){
   $('feed').onclick=e=>{const d=e.target.closest('[data-day]'), a=e.target.closest('[data-fd]');if(!a)return;
     if(d){daySel=+d.dataset.day;a.outerHTML=dayCard();$('feed').querySelector('.days .on').focus({preventScroll:true});return}
     const k=a.dataset.fd;
-    if(k==='day')playDay(daySel);else if(k==='puz')openPzs();else if(k==='run'||k==='classic')playMode(k);
+    if(k==='ws')openWs();else if(k==='day')playDay(daySel);else if(k==='puz')openPzs();else if(k==='run'||k==='classic')playMode(k);
     else if(k==='boss'){const f=savedBoss(), ks=Object.keys(BOSS);openBosses();if(!f){bossSel=ks[today()%ks.length];drawBosses()}}
     else{const {k:t,n}=a.dataset;tabTo('guide');bookTab=t;bookAt=+n;drawBook()}};
   tabTo('play');$('tgo2').focus({preventScroll:true});if(DEV&&/[?&]sheet\b/.test(location.search))openSheet()}
