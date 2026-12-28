@@ -423,8 +423,9 @@ const BL=(()=>{
   const DRIPS=[[[0,.14,1.02],[.14,.36,.58],[.36,.5,1],[.5,.76,.34],[.76,.9,.96],[.9,w,.8]],[[0,.2,.8],[.2,.36,1.04],[.36,.6,.42],[.6,.74,.98],[.74,.95,.68],[.95,w,1.02]]];
   // a fence: three big planks on two rails, standing out from the block (Matt, Dec 28 2026: the thin iron pickets looked weak on a side this big).
   // The two open sides stay as they are: nothing there is what open looks like
-  const FENCE=[.29,.4,.4,.29]; // how high the four planks on top stand: the end ones no higher than .3, or the one at the front corner covers a pile's lowest number
-  const PLANK=[['#a98bd0','#6f5494'],['#c4abe4','#87689f']];
+  const FENCE=[.3,.6,.6,.3]; // how high the four planks on top stand (Matt, Dec 28 2026: seeing the fence is worth hiding a bit of the lowest coins); the end ones no higher than .3, or the one at the front corner hides a pile's lowest number
+  // white, the one color no coin (5 is purple) and no room has. [lit, shaded] for two planks by turns, then the top edge and the back
+  const PLANK=[['#f1e2cf','#b9a9c0'],['#fff6e6','#cdbfd0']], PLANKTOP='#ffffff', PLANKBACK='#8d7b98';
   const pickets=(k,M,e)=>{e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>f.rect(0,0,w,h,'rgba(20,10,32,.55)',0));for(const y of [.3,.84])raise(k,bx(.02,y,w-.04,.13),.03,c('#2c203c','#1d1429'),c('#5d4a78','#43335a'),1.5);
     for(let j=0;j<3;j++){const x=.2+j*.37;raise(k,pg([[x-.135,.08],[x+.135,.08],[x+.135,1.02],[x,1.2],[x-.135,1.02]]),.09,c('#4a3866','#33254a'),c(...PLANK[j%2]),1.9);F(k,-.09,f=>{for(const y of [.365,.905])f.dot(x,y,.022,'#241833',0)})}};
   const oct=(x,y,q)=>()=>{for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;g[j?'lineTo':'moveTo'](x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()};
@@ -492,7 +493,7 @@ const BL=(()=>{
     // x, y = the middle of the tray, s = which of the two, along = it runs along x. Four planks, from the back to the front
     fence(x,y,s,along,z){const L=.52,n=4,o=s*.47,pw=L*2/n,hw=pw*.42,to=Math.sign(along?d[1]:d[0])*.03,at=(q,b,v)=>along?P(x+q,y+o+b,v):P(x+o+b,y+q,v);
       for(const k of [...Array(n).keys()].sort((p,q)=>(p-q)*(along?d[0]:d[1]))){const u=pw*(k+.5)-L,H=FENCE[k],face=b=>[at(u-hw,b,z),at(u+hw,b,z),at(u+hw,b,z+H-.08),at(u,b,z+H),at(u-hw,b,z+H-.08)],A1=face(to),B1=face(-to);
-        poly(B1,'#5d4683',1.3);for(const [p,q] of [[1,2],[2,3],[3,4],[4,0]])poly([A1[p],A1[q],B1[q],B1[p]],p===2||p===3?'#e6d8f6':'#5d4683',1.1);poly(A1,PLANK[k%2][0],1.4)}},
+        poly(B1,PLANKBACK,1.3);for(const [p,q] of [[1,2],[2,3],[3,4],[4,0]])poly([A1[p],A1[q],B1[q],B1[p]],p===2||p===3?PLANKTOP:PLANKBACK,1.1);poly(A1,PLANK[k%2][0],1.4)}},
     // the tops of the jaws, one with their ledge, and a dark hole the pile stands in
     iron(x,y,z){floorPlane(x,y,z,f=>f.dot(0,0,.46,'#1f1530',1.6))}};
 })();

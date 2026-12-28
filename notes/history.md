@@ -516,3 +516,4 @@ Dec 28 2026: Sly built on dev (step 1 of the meta plan) to find out if a small p
 - Dec 28 2026: Challenges, Endless, tray upgrades, charms in the bag and the daily gems (steps 4–6 and 8 of the plan between runs), dev only, because Matt liked the Workshop. Walls wait for the verdict on the wall signs.
 
 Dec 28 2026: picking up a pile now says what its special coins do. Telling them apart by look alone was a memory test (Matt).
+- Dec 28 2026: Fences are white and taller (Matt: still not visible enough, give them their own color, hiding a bit of the low coins is fine). The lilac was the 5 coin's color and close to the page's. White, pink, orange and lime compared in all six rooms: the last three are coin colors too, white stood out most. Middle planks .4 → .6; the end ones stay at .3, at .36 the front one hid a lowest number completely.
