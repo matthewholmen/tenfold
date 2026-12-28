@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin tower</title>
+<meta name="claude:search" content="A small playable game mock that mixes coin sorting, block fitting and a roguelike run. The player sorts numbered coins in trays; six matching coins become a tower block with that many squares, which is turned and dropped into a narrow tower. Full floors light up and pay gold, spent on upgrades between rounds. Dusk skyline look, like a cross of a sorting puzzle and Tetris.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=DM+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#fff6e3;--deep:#0b2e38;--sun:#ffd15c;--c:30px;--w:48px;
+--n1:#ffd23f;--n2:#ff7a59;--n3:#4cc9b0;--n4:#6fa8ff;--n5:#e58bd8;--n9:#7fbf5a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:700 15px/1.3 "DM Sans",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#0f4c5c,#2f7d80 38%,#f0a36b 72%,#0b2e38 72.2%);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible,#shaft:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#sky{position:fixed;inset:0 0 28%;width:100%;height:72%;opacity:.45}
+#app{position:relative;height:100%;max-width:460px;margin:auto;padding:8px 12px 12px;display:flex;flex-direction:column;gap:8px}
+header{display:flex;align-items:center;gap:10px;height:40px}
+header h1{font:400 21px/1 "Lilita One",system-ui;margin:0;white-space:nowrap}
+#goal{display:flex;gap:3px;align-items:center;flex:1;justify-content:flex-end}
+#goal i{flex:0 1 13px;height:9px;border-radius:2px;background:#0b2e3899}#goal i.on{background:var(--sun)}
+.gold::before{content:"";display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.25em;vertical-align:-.06em;background:radial-gradient(#ffe58a 38%,#c98a12 42% 55%,#ffd15c 58%)}
+header .gold{font-size:20px;font-weight:800}
+#site{flex:1;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;min-height:0}
+#shaft{position:relative;width:calc(var(--c)*5);height:calc(var(--c)*9);background:#0b2e3870;border:solid #12222a;border-width:0 5px;box-sizing:content-box;touch-action:none;overflow:hidden;cursor:pointer}
+#shaft .lines{position:absolute;inset:0 0 var(--c);background:repeating-linear-gradient(#fff2 0 1px,transparent 1px var(--c)),repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px var(--c))}
+.sq{position:absolute;width:var(--c);height:var(--c);background:var(--k);box-shadow:inset 0 -3px #0003,inset 0 2px #fff5}
+.sq::after{content:"";position:absolute;inset:27% 24% 24%;border-radius:2px 2px 0 0;background:#0b2e38b0}
+.sq.lit::after{background:#fff8d0;box-shadow:0 0 7px #fff3a8}
+.sq.fall{animation:fall .26s cubic-bezier(.5,0,.9,.6)}
+@keyframes fall{from{transform:translateY(calc(var(--d)*-1))}}
+.gh{position:absolute;width:var(--c);height:var(--c);background:var(--k);opacity:.6;outline:2px solid #fff;outline-offset:-2px;pointer-events:none}
+.gh.bad{background:#d63c24}
+.pay{position:absolute;right:3px;height:var(--c);line-height:var(--c);z-index:2;font-size:13px;font-weight:800;color:#12222a;pointer-events:none}
+.pay b{background:#fff8d0;border-radius:8px;padding:2px 6px}
+#ground{position:absolute;left:0;right:0;bottom:0;height:var(--c);background:#12222a}
+aside{display:flex;flex-direction:column;gap:7px;height:100%;justify-content:flex-end}
+aside p{margin:0;font-size:13px;text-align:center}
+.tool{min-height:52px;border-radius:10px;background:#0b2e38d0;padding:5px;line-height:1.2;box-shadow:0 3px #0006}
+.tool:disabled{opacity:.5}.tool.on{background:#d63c24}
+.slot{height:clamp(50px,11.5vh,82px);border-radius:10px;background:#0b2e3866;display:grid;place-items:center;width:100%}
+.slot.on{background:#0b2e38;box-shadow:inset 0 0 0 3px var(--sun)}
+.pc{position:relative}.pc i{position:absolute;background:var(--k);box-shadow:inset 0 -2px #0003,inset 0 1px #fff5}
+#hint{min-height:40px;display:grid;place-items:center;text-align:center;font-size:15px;margin:0;color:#12222a;background:#ffe9c9;border-radius:10px;padding:3px 10px}
+.co{z-index:0}#trays{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px;justify-items:center}
+.tray{position:relative;width:100%;max-width:62px;height:calc(var(--w) + var(--p)*5 + 12px);border-radius:12px;background:#041a21;box-shadow:inset 0 3px #0008,0 2px #ffffff1c}
+.tray.wait{box-shadow:0 0 0 3px #ff8a6a}
+.co{position:absolute;left:50%;width:var(--w);height:var(--w);margin-left:calc(var(--w)/-2);border-radius:50%;background:var(--k);color:#12222a;font:400 calc(var(--p) - 2px)/1 "Lilita One",system-ui;box-shadow:0 3px 0 color-mix(in srgb,var(--k) 62%,#000),0 4px 3px 2px #0005,inset 0 0 0 3px #fff5;display:flex;justify-content:center;align-items:flex-end;padding-bottom:2px;transition:transform .12s}
+.co.up{transform:translateY(-9px)}.co.new{animation:pop .24s backwards}
+@keyframes pop{from{transform:translateY(-34px);opacity:0}}
+#deal{height:52px;flex:none;border-radius:12px;background:var(--sun);color:#2a1a05;font:400 21px/1 "Lilita One",system-ui;box-shadow:0 4px #a56f14}
+#deal:active{transform:translateY(3px);box-shadow:0 1px #a56f14}#deal.end{background:#d63c24;color:#fff;box-shadow:0 4px #7c1d10}
+#sheet{position:fixed;inset:0;background:#071e25e0;display:none;place-items:center;padding:16px;z-index:9}
+#sheet.on{display:grid}#sheet>div{width:100%;max-width:400px;display:flex;flex-direction:column;gap:10px}
+#sheet h2{font:400 32px/1.05 "Lilita One",system-ui;margin:0}#sheet p{margin:0;font-weight:500;font-size:16px}
+.card{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:#17596a;border-radius:12px;padding:12px 14px;min-height:64px;align-items:center}
+.card b{font:400 19px/1.1 "Lilita One",system-ui}.card span{font-weight:500;grid-column:1}.card .gold{grid-area:1/2/3/3;font-size:18px;font-weight:800}
+.card:disabled{opacity:.45}
+.go{height:52px;border-radius:12px;background:var(--sun);color:#2a1a05;font:400 21px/1 "Lilita One",system-ui}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg id="sky" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="318" cy="205" r="42" fill="#ffe0a0"/><path fill="#2a6a70" d="M0 300V190h38v-34h30v60h26v-86l18-16 18 16v80h34v-40h40v60h30v-90h26v70h30v-30h34v50h30v-74h28v144z"/><path fill="#174b57" d="M0 300v-60h26v-40h34v52h40v-26h30v40h50v-20h36v24h40v-56h30v44h44v-24h30v36h40v30z"/></svg>
+<div id="app">
+<header><h1 id="round"></h1><div id="goal"></div><div class="gold" id="gold"></div></header>
+<div id="site"><aside id="left"></aside><div id="shaft" tabindex="0" role="application" aria-label="Tower. Arrow keys move and turn the block, Enter drops it."></div><aside id="crane"></aside></div>
+<p id="hint" aria-live="polite"></p>
+<div id="trays"></div>
+<button id="deal"></button>
+</div>
+<div id="sheet" role="dialog"><div id="card"></div></div>
+<script>
+// RULES ─ no page in here; tower-bot.js plays this block too
+const W=5,H=8,CAP=6,GOALS=[3,5,7,9,11,13],DEALS=8;
+const SHAPES={1:[['X']],2:[['XX']],3:[['XXX'],['XX','X.']],4:[['XXXX'],['XX','XX'],['XXX','.X.'],['XXX','X..'],['XXX','..X'],['XX.','.XX']],5:[['XXXXX'],['XXX','XX.'],['XXX','.XX'],['XXXX','X...'],['XXXX','...X']]};
+const PERKS={gap:['Roof gardens','A floor with one gap still counts.',16],five:['Small piles','5 matching coins make a block, not 6.',14],tray:['Extra tray','One more tray for coins.',12],crane:['Longer crane','Holds 2 more blocks.',7],
+time:['Night shift','2 more deals every round.',10],twin:['Twins','Every block of 1 brings a second one.',7],paint:['Matching paint','Floors with 1 or 2 colours pay 1 more.',10],gift:['House-warming','Each new floor pays 4 gold at once.',9]};
+let rng=Math.random,S;
+const pick=a=>a[Math.floor(rng()*a.length)],has=k=>S.perks.includes(k);
+const need=()=>has('five')?5:CAP,hold=()=>has('crane')?5:3;
+const block=n=>({n,c:pick(SHAPES[n]).flatMap((r,y)=>[...r].flatMap((v,x)=>v=='X'?[[x,y]]:[]))});
+const turn=b=>{const m=Math.max(...b.c.map(c=>c[1]));b.c=b.c.map(([x,y])=>[m-y,x])};
+const wide=b=>Math.max(...b.c.map(c=>c[0]))+1;
+const row=y=>S.grid[y]||(S.grid[y]=Array(W).fill(0));
+function fresh(){S={r:0,deals:DEALS,left:GOALS[0],gold:4,trays:[[],[],[],[],[],[]],grid:[],lit:[],base:0,crane:[],perks:[],used:0,over:'',shop:null,built:0};
+  for(let y=0;y<H;y++)row(y);for(let i=0;i<4;i++)for(let k=0;k<2;k++)S.trays[i].push(1+Math.floor(rng()*3));return S}
+const run=t=>{let k=0;while(k<t.length&&t[t.length-1-k]==t[t.length-1])k++;return k};
+const canMove=(a,b)=>{const A=S.trays[a],B=S.trays[b];return a!=b&&A.length&&B.length<CAP&&(!B.length||B[B.length-1]==A[A.length-1])};
+function move(a,b){if(!canMove(a,b))return 0;const A=S.trays[a],B=S.trays[b];let k=Math.min(run(A),CAP-B.length);for(let i=0;i<k;i++)B.push(A.pop());settle();return k}
+const ripe=t=>t.length>=need()&&run(t)==t.length;
+// matching piles become blocks, as long as the crane has room
+function settle(){let n=0;for(let i=0;i<S.trays.length;i++)while(ripe(S.trays[i])&&S.crane.length<hold()){const v=S.trays[i][0];S.crane.push(block(v));if(v==1&&has('twin')&&S.crane.length<hold())S.crane.push(block(1));S.trays[i].length=0;if(v<5)S.trays[i].push(v+1,v+1);n++}return n}
+const roof=()=>S.base+H;
+function land(b,x){if(x<0||x+wide(b)>W)return -1;const free=y=>b.c.every(([cx,cy])=>!(row(y+cy)[x+cx]));let y=roof();while(y>S.base&&free(y-1))y--;return b.c.every(c=>y+c[1]<roof())?y:-1}
+const pays=y=>{const k=new Set(S.grid[y].filter(v=>v&&v!=9)).size;return (k==1?3:k==2?2:1)+(k<3&&has('paint')?1:0)};
+const income=()=>S.lit.reduce((s,y)=>s+pays(y),0);
+function floors(){let n=0;for(let y=S.base;y<roof();y++){if(S.lit.includes(y))continue;const r=row(y),f=r.filter(Boolean).length;if(f==W||(f==W-1&&has('gap'))){S.grid[y]=r.map(v=>v||9);S.lit.push(y);S.built++;S.left--;n++;if(has('gift'))S.gold+=4}}
+  while(S.lit.includes(S.base))S.base++;for(let y=S.base;y<roof();y++)row(y);
+  if(n&&S.left<=0)won();return n}
+function won(){S.gold+=S.deals*2;if(S.r==GOALS.length-1){S.over='won';return}const o=Object.keys(PERKS).filter(k=>!has(k));S.shop=[];while(S.shop.length<3&&o.length)S.shop.push(o.splice(Math.floor(rng()*o.length),1)[0])}
+function drop(i,x){const b=S.crane[i],y=b?land(b,x):-1;if(y<0)return null;for(const[cx,cy]of b.c)row(y+cy)[x+cx]=b.n;S.crane.splice(i,1);const n=floors();if(!S.shop)settle();return{b,x,y,n}}
+const price=()=>4+2*S.used;
+function smash(x,y){if(S.gold<price()||y<S.base||S.lit.includes(y)||!row(y)[x])return false;S.gold-=price();S.used++;S.grid[y][x]=0;return true}
+function single(){if(S.gold<price()||S.crane.length>=hold())return false;S.gold-=price();S.used++;S.crane.push(block(1));return true}
+function deal(){if(S.deals<1)return 0;S.deals--;S.gold+=income();const m=S.r<2?3:S.r<4?4:5;for(const t of S.trays){const v=1+Math.floor(rng()*m);for(let k=rng()<.5?1:2;k--&&t.length<CAP;)t.push(v)}settle();return 1}
+const cost=k=>Math.round(PERKS[k][2]*(1+S.r*.9));
+function buy(k){if(S.gold<cost(k)||has(k))return false;S.gold-=cost(k);S.perks.push(k);S.shop=S.shop.filter(q=>q!=k);if(k=='tray')S.trays.push([]);return true}
+function next(){S.r++;S.left=GOALS[S.r];S.deals=DEALS+(has('time')?2:0);S.used=0;S.shop=null;settle();floors()}
+// END RULES
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='coin-tower.1';
+let sel=-1,cr=0,gx=null,tool=false,sure=false,fell=null,seen=[],msg='',tut={m:0,b:0,d:0};
+const col=n=>`--k:var(--n${n})`;
+const pic=(b,z)=>{const h=Math.max(...b.c.map(c=>c[1]))+1;return `<span class="pc" style="${col(b.n)};width:${wide(b)*z}px;height:${h*z}px;display:block">${b.c.map(([x,y])=>`<i style="left:${x*z}px;bottom:${y*z}px;width:${z}px;height:${z}px"></i>`).join('')}</span>`};
+function size(){const h=innerHeight,w=Math.min(innerWidth,460);const cw=Math.min(50,(w-24-5*S.trays.length)/S.trays.length-3),p=h<640?14:19;
+  const rest=h-20-40-40-52-32-(cw+p*5+12),c=Math.floor(Math.min(rest/9,(w-24-20-10-150)/5,44));
+  const s=document.documentElement.style;s.setProperty('--w',cw+'px');s.setProperty('--p',p+'px');s.setProperty('--c',c+'px')}
+function hint(){
+  if(msg)return msg;if(tool)return 'Tap a square to smash it.';
+  if(S.trays.some(ripe))return 'The crane is full. Place a block so that pile can go up.';
+  if(!tut.b&&S.crane.length)return 'Slide on the tower and let go to drop the block. Tap it on the right to turn it.';
+  if(!tut.m)return 'Tap a tray, then another, to put matching coins together.';
+  if(!S.built&&tut.b)return 'Fill a floor from side to side. It then pays gold every deal.';
+  if(!tut.d&&S.built)return 'Fewer colours on a floor means more gold.';
+  if(!S.deals)return 'No deals left. Finish '+S.left+' more with what you have.';
+  return `${need()} matching coins make a block. The number is its size.`}
+function draw(){size();
+  $('round').textContent='Round '+(S.r+1)+' of '+GOALS.length;const g=GOALS[S.r],d=g-Math.max(0,S.left);
+  $('goal').innerHTML=Array.from({length:g},(_,i)=>`<i class="${i<d?'on':''}"></i>`).join('');$('goal').title=d+' of '+g+' floors';$('gold').textContent=S.gold;
+  const b0=S.base-1;let h='<div class="lines"></div>';if(b0<0)h+='<div id="ground"></div>';
+  for(let y=Math.max(0,b0);y<b0+9;y++)row(y).forEach((v,x)=>{if(v){const f=fell&&fell.b.c.some(c=>c[0]+fell.x==x&&c[1]+fell.y==y);h+=`<div class="sq ${S.lit.includes(y)?'lit':''} ${f?'fall':''}" style="${col(v)};left:calc(var(--c)*${x});bottom:calc(var(--c)*${y-b0});--d:calc(var(--c)*${b0+9-(fell?fell.y:0)})"></div>`}});
+  for(const y of S.lit)if(y>=b0)h+=`<div class="pay" style="bottom:calc(var(--c)*${y-b0})"><b>+${pays(y)}</b></div>`;
+  $('shaft').innerHTML=h+'<div id="gh"></div>';ghost();
+  $('left').innerHTML=`<p>${S.left>0?S.left+(S.left==1?' floor':' floors')+' to go':''}</p><p>Tower pays <span class="gold">${income()}</span> a deal</p><button class="tool" id="one" ${S.gold<price()||S.crane.length>=hold()?'disabled':''}>Buy a 1<br><span class="gold">${price()}</span></button><button class="tool ${tool?'on':''}" id="smash" ${S.gold<price()&&!tool?'disabled':''}>Smash<br><span class="gold">${price()}</span></button>`;
+  cr=Math.min(cr,Math.max(0,S.crane.length-1));const z=hold()>3?9:12;
+  $('crane').innerHTML=Array.from({length:hold()},(_,i)=>{const b=S.crane[i];return `<button class="slot ${b&&i==cr?'on':''}" data-i="${i}" style="${hold()>3?'height:clamp(38px,7.4vh,56px)':''}" aria-label="${b?'Block of '+b.n:'Empty'}" ${b?'':'disabled'}>${b?pic(b,z):''}</button>`}).join('')+'<p>Tap to turn</p>';
+  $('trays').innerHTML=S.trays.map((t,i)=>{const up=i==sel?run(t):0,o=seen[i]||[];return `<button class="tray ${ripe(t)?'wait':''}" data-i="${i}" aria-label="Tray ${i+1}: ${t.join(' ')||'empty'}">${t.map((v,k)=>`<span class="co ${k>=t.length-up?'up':''} ${o[k]!=v?'new':''}" style="${col(v)};bottom:calc(6px + var(--p)*${k});z-index:${k};animation-delay:${o[k]!=v?k*25:0}ms">${v}</span>`).join('')}</button>`}).join('');
+  seen=S.trays.map(t=>[...t]);fell=null;
+  const D=$('deal');D.className=S.deals?'':'end';D.textContent=S.deals?`Deal coins (${S.deals} left)`:sure?'Tap again to end':'End this run';
+  $('hint').textContent=hint();sheet();
+  try{localStorage.setItem(KEY,JSON.stringify({S,tut}))}catch(e){}}
+function ghost(){const b=S.crane[cr],G=$('gh');if(!G)return;if(gx==null||!b||tool){G.innerHTML='';return}
+  gx=Math.max(0,Math.min(W-wide(b),gx));let y=land(b,gx);const bad=y<0;if(bad)y=roof()-Math.max(...b.c.map(c=>c[1]))-1;
+  G.innerHTML=b.c.map(([x,cy])=>`<div class="gh ${bad?'bad':''}" style="${col(b.n)};left:calc(var(--c)*${x+gx});bottom:calc(var(--c)*${y+cy-S.base+1})"></div>`).join('')}
+function sheet(){const o=$('sheet'),c=$('card');o.classList.toggle('on',!!(S.shop||S.over));
+  if(S.over)c.innerHTML=`<h2>${S.over=='won'?'The tower is done!':'The builders went home'}</h2><p>${S.built} floors, paying ${income()} gold a deal. You reached round ${S.r+1} of ${GOALS.length}.</p><button class="go" data-new>Build another</button>`;
+  else if(S.shop)c.innerHTML=`<h2>Round ${S.r+1} done</h2><p>You have <span class="gold">${S.gold}</span>. Next: ${GOALS[S.r+1]} floors.</p>${S.shop.map(k=>`<button class="card" data-k="${k}" ${S.gold<cost(k)?'disabled':''}><b>${PERKS[k][0]}</b><span>${PERKS[k][1]}</span><i class="gold" style="font-style:normal">${cost(k)}</i></button>`).join('')}<button class="go" data-next>Keep building</button>`}
+const act=()=>{msg='';sure=false};
+function put(){if(gx==null||!S.crane[cr])return;const f=drop(cr,gx);act();if(f){fell=f;tut.b=1;if(f.n)msg=f.n>1?f.n+' floors done!':'Floor done!'}else msg='It doesn’t fit there.';gx=null;draw()}
+function tray(i){act();if(sel<0){if(S.trays[i].length)sel=i}else if(sel==i)sel=-1;else{const a=sel;sel=-1;if(canMove(a,i)){move(a,i);tut.m=1}else if(S.trays[i].length)sel=i}draw()}
+function doDeal(){if(S.shop||S.over)return;const s=sure;act();sel=-1;if(S.deals){if(tut.b&&S.built)tut.d=1;const g=income();deal();if(g)msg='The tower paid '+g+' gold.'}else if(s)S.over='lost';else sure=true;draw()}
+function slot(i){act();tool=false;if(i==cr)turn(S.crane[i]);else cr=i;draw()}
+$('trays').addEventListener('click',e=>{const t=e.target.closest('.tray');if(t)tray(+t.dataset.i)});
+$('crane').addEventListener('click',e=>{const t=e.target.closest('.slot');if(t&&!t.disabled)slot(+t.dataset.i)});
+$('left').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;act();if(t.id=='one')single();else tool=!tool;draw()});
+$('deal').addEventListener('click',doDeal);
+$('card').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;act();if(t.dataset.k)buy(t.dataset.k);else if('next'in t.dataset)next();else{fresh();seen=[];cr=0}draw()});
+const sh=$('shaft'),at=e=>{const r=sh.getBoundingClientRect(),c=(r.width-10)/W;return[Math.floor((e.clientX-r.left-5)/c),S.base-1+Math.floor((r.bottom-e.clientY)/c),e.clientX>r.left-40&&e.clientX<r.right+40&&e.clientY>r.top-20&&e.clientY<r.bottom+20]};
+const aim=e=>{const b=S.crane[cr];gx=b?at(e)[0]-Math.floor((wide(b)-1)/2):null;ghost()};let down=false;
+sh.addEventListener('pointerdown',e=>{down=true;sh.setPointerCapture(e.pointerId);aim(e)});
+sh.addEventListener('pointermove',e=>{if(down||e.pointerType=='mouse')aim(e)});
+sh.addEventListener('pointerleave',()=>{if(!down){gx=null;ghost()}});
+sh.addEventListener('pointercancel',()=>{down=false;gx=null;ghost()});
+sh.addEventListener('pointerup',e=>{if(!down)return;down=false;const[x,y,ok]=at(e);if(tool){act();if(smash(x,y))tool=false;else msg='Pick a square on an unfinished floor.';draw()}else if(ok&&S.crane.length)put();else{gx=null;ghost()}});
+addEventListener('keydown',e=>{if(S.shop||S.over||e.metaKey||e.ctrlKey)return;const k=e.key;if(+k>=1&&+k<=S.trays.length)tray(+k-1);else if(k=='d')doDeal();else if(document.activeElement==sh&&S.crane[cr]&&/^(Arrow|Enter)/.test(k)){e.preventDefault();if(k=='Enter')put();else if(k=='ArrowUp'){act();turn(S.crane[cr]);gx??=0;draw()}else if(k=='ArrowDown'){cr=(cr+1)%S.crane.length;draw()}else{gx=(gx??2)+(k=='ArrowLeft'?-1:1);ghost()}}});
+addEventListener('resize',draw);
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.S&&!o.S.over){S=o.S;tut=o.tut}}catch(e){}
+if(!S)fresh();draw();
+}
+</script>
+</body>
+</html>

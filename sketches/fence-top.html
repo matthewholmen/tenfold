@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Fences seen from the top</title>
+<!-- Fences on a tray whose sides you can't see (the middle one). First: python3 sketches/fence-top.py · ?set=0–5 the room · ?ang=0–3 turned · ?v=0,3 some rows · ?w=370 size -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+body{margin:0;padding:16px;background:#2c1b36;color:#fdeecb;font:700 19px "DM Sans",system-ui}.r{display:flex;align-items:center;gap:8px;margin-bottom:8px}.r b{width:100px}img{display:block}</style><div id="t"></div>
+<script>(async()=>{
+const q=new URLSearchParams(location.search),set=+(q.get('set')||0),ang=Math.PI/4+(+(q.get('ang')||0))*Math.PI/2,PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],src=await fetch('fence-top-room.js',{cache:'no-store'}).then(r=>r.text());
+try{await document.fonts.load('700 20px Skranji')}catch(e){}
+const names=['Now','1. Planks on black','2. Planks only','3. Planks on a bridge'],T=document.getElementById('t'),SW=+(q.get('w')||370);
+for(const v of (q.get('v')||'0,1,2,3').split(',').map(Number)){window.OPT={f:v};(0,eval)(src);
+  const cv=document.createElement('canvas');cv.style.cssText='position:fixed;width:9px;height:9px;opacity:0';document.body.append(cv);
+  const R=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});R.setLook(true,PAPER);
+  const N=n=>Array(n).fill(0),C=[[3,3,4,4],[5,5,5],[1,1,1,4,4],[2,2,2,2],[5,5,4,3],[3,3,3],[4,4,2],[],[5,5,5,5]];
+  const room=(ench,hz)=>`<img width=${SW} height=${SW*1.08} src="${R.snap({lo:1,slots:C,ench,hz:hz.map(t=>t&&{t,n:1,v:3,lv:6,d:0,next:4}),ice:N(9),fire:N(9),rb:N(9),tt:N(9),open:N(9).map(()=>true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,nudge:-1,keys:[],cap:10,bare:false,cols:3,rows:3,full:1,ang},SW,SW*1.08,true)}">`;
+  const d=document.createElement('div');d.className='r';
+  d.innerHTML=`<b>${names[v]}</b>`+room(['','gold','','','','safe','forge','',''],['','','','','wall','','','',''])+room(['','gold','','','magnet','safe','forge','',''],['','','','','lane','','','wall',''])+room(['','safe','','under','gold','','forge','','magnet'],['','','','lane','wall','','','','wall']);T.append(d)}
+document.title='ready'})()</script>

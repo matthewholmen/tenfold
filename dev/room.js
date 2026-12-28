@@ -212,7 +212,7 @@ const TALL=()=>.4+1.3*hk, tallAt=(x,y)=>[x-r[0]*.34-d[0]*.28,y-r[1]*.34-d[1]*.28
 // the parts that stand round the pile: list of [x, y, draw]; those behind the pile are drawn before it, the rest after
 function around(i,h,x,y,z,top){
   const l=[];if(!h)return l;const t=h.t;if(t==='spikes')return spikes(i,h,x,y,z);
-  if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall',X=a?x:x+s*(ES-.09),Y=a?y+s*(ES-.09):y;l.push([X,Y,()=>BL.rail(X,Y,a,z)])}
+  if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall';l.push([a?x:x+s*.47,a?y+s*.47:y,()=>BL.fence(x,y,s,a,z)])}
   if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45;
     l.push([X,Y,()=>{g.globalAlpha=.62;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.45,C.glass,(f,w,q)=>{if(w>.5){f.line(.18,q-.5,.42,q-.16,2);f.line(.3,q-.52,.5,q-.24,2)}});g.globalAlpha=1}])}
   return l}
@@ -418,10 +418,9 @@ const BL=(()=>{
   const IR=['#382a49','#1d1429'],TIP=PALE, HON=()=>temple?TC.honey:C.honey;
   // where the slime hangs down: [from, to, how far down it stops]
   const DRIPS=[[[0,.14,1.02],[.14,.36,.58],[.36,.5,1],[.5,.76,.34],[.76,.9,.96],[.9,w,.8]],[[0,.2,.8],[.2,.36,1.04],[.36,.6,.42],[.6,.74,.98],[.74,.95,.68],[.95,w,1.02]]];
-  // an arrow with two heads: half its length, half as thick, its head's half width and length
-  const dbl=(x,y,l,q,b,n)=>pg([[x,y-l],[x+b,y-l+n],[x+q,y-l+n],[x+q,y+l-n],[x+b,y+l-n],[x,y+l],[x-b,y+l-n],[x-q,y+l-n],[x-q,y-l+n],[x-b,y-l+n]]);
   // a fence: three big planks on two rails, standing out from the block (Matt, Dec 28 2026: the thin iron pickets looked weak on a side this big).
   // The two open sides stay as they are: nothing there is what open looks like
+  const FENCE=[.29,.4,.4,.29]; // how high the four planks on top stand: the end ones no higher than .3, or the one at the front corner covers a pile's lowest number
   const PLANK=[['#a98bd0','#6f5494'],['#c4abe4','#87689f']];
   const pickets=(k,M,e)=>{e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>f.rect(0,0,w,h,'rgba(20,10,32,.55)',0));for(const y of [.3,.84])raise(k,bx(.02,y,w-.04,.13),.03,c('#2c203c','#1d1429'),c('#5d4a78','#43335a'),1.5);
     for(let j=0;j<3;j++){const x=.2+j*.37;raise(k,pg([[x-.135,.08],[x+.135,.08],[x+.135,1.02],[x,1.2],[x-.135,1.02]]),.09,c('#4a3866','#33254a'),c(...PLANK[j%2]),1.9);F(k,-.09,f=>{for(const y of [.365,.905])f.dot(x,y,.022,'#241833',0)})}};
@@ -486,8 +485,11 @@ const BL=(()=>{
     hit(x,y,X,Y,z=0){return edgeSides(x,y).some(k=>{X0=x;Y0=y;if(!seen(k))return false;const l=z*S1*KZ,q=[pt(k,0,0),pt(k,w,0),pt(k,w,h*.93),pt(k,0,h*.93)].map(([a,b],j)=>[a,j>1?b-l:b]);return q.every(([a,b],j)=>{const [A,B]=q[(j+1)%4],[c1,d1]=q[(j+2)%4];return ((A-a)*(Y-b)-(B-b)*(X-a))*((A-a)*(d1-b)-(B-b)*(c1-a))>=0})})},
     // the yellow line round the block you asked about
     mark(x,y,u,z=0){X0=x;Y0=y;g.save();g.globalAlpha=u;g.translate(0,-z*S1*KZ);for(const k of edgeSides(x,y))if(seen(k))F(k,0,f=>f.rect(.02,.02,w-.04,h-.04,0,3.4,'#ffc93c'));g.restore()},
-    // a fence's rail: one black beam, flush with the block, and on it the only arrow a fence has: the way coins can go. Higher would cover the number of the bottom coin
-    rail(X,Y,along,z){slab(X,Y,along?E:.088,along?.088:E,z,z+.13,['#43335a','#382a49','#1d1429']);plane([X,Y,z+.13],along?[0,1,0]:[1,0,0],along?[1,0,0]:[0,1,0],f=>f.path(dbl(0,0,.4,.028,.07,.15),TIP,0))},
+    // one of a tray's two fences: the planks of the side again, standing well inside the tray, so you see whose fence it is on the middle tray too (Matt, Dec 28 2026).
+    // x, y = the middle of the tray, s = which of the two, along = it runs along x. Four planks, from the back to the front
+    fence(x,y,s,along,z){const L=.52,n=4,o=s*.47,pw=L*2/n,hw=pw*.42,to=Math.sign(along?d[1]:d[0])*.03,at=(q,b,v)=>along?P(x+q,y+o+b,v):P(x+o+b,y+q,v);
+      for(const k of [...Array(n).keys()].sort((p,q)=>(p-q)*(along?d[0]:d[1]))){const u=pw*(k+.5)-L,H=FENCE[k],face=b=>[at(u-hw,b,z),at(u+hw,b,z),at(u+hw,b,z+H-.08),at(u,b,z+H),at(u-hw,b,z+H-.08)],A1=face(to),B1=face(-to);
+        poly(B1,'#5d4683',1.3);for(const [p,q] of [[1,2],[2,3],[3,4],[4,0]])poly([A1[p],A1[q],B1[q],B1[p]],p===2||p===3?'#e6d8f6':'#5d4683',1.1);poly(A1,PLANK[k%2][0],1.4)}},
     // the tops of the jaws, one with their ledge, and a dark hole the pile stands in
     iron(x,y,z){floorPlane(x,y,z,f=>f.dot(0,0,.46,'#1f1530',1.6))}};
 })();
@@ -575,7 +577,7 @@ const TEMPLE={
     return z+up},
   around(i,h,x,y,z){
     const l=[];if(!h)return l;const t=h.t;if(t==='spikes')return spikes(i,h,x,y,z);
-    if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall',X=a?x:x+s*(ES-.09),Y=a?y+s*(ES-.09):y;l.push([X,Y,()=>BL.rail(X,Y,a,z)])}
+    if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall';l.push([a?x:x+s*.47,a?y+s*.47:y,()=>BL.fence(x,y,s,a,z)])}
     if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45;
       l.push([X,Y,()=>{g.globalAlpha=.42;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,TC.glass);g.globalAlpha=1;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,null,(f,w,q)=>{if(w<.5)return;f.rect(.04,.04,w-.08,q-.08,0,5.5);f.rect(.04,.04,w-.08,q-.08,0,3,PALE);for(let k=0;k<2;k++){const u=still.matches?.4+k*.3:(tm*.25+k*.5)%1;f.path(()=>g.ellipse(w/2,q/2,.36*u,.58*u,0,0,7),0,1.8,`rgba(225,255,250,${1-u})`)}})}])}
     return l},
