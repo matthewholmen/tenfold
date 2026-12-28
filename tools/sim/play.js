@@ -3,7 +3,7 @@
 // Deal only works while some open groove has room, and the game ends when isOver() says so.
 
 // a copy of the game state, fast (bots copy it thousands of times a game). Keep in step with the fields of S.
-const clone = S => ({ ...S, lk: S.lk && { ...S.lk }, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(), bk: S.bk.slice(),
+const clone = S => ({ ...S, gk: S.gk && { c: S.gk.c, l: S.gk.l.map(q => q && { ...q }) }, lk: S.lk && { ...S.lk }, slots: S.slots.map(a => a.slice()), rb: S.rb.slice(), ice: S.ice.slice(), ench: S.ench.slice(), bk: S.bk.slice(),
   items: { ...S.items }, bag: { ...S.bag }, pile: S.pile.slice(), goal: S.goal && { ...S.goal },
   charms: S.charms.slice(), hz: S.hz.map(h => h && { ...h }), tray: S.tray.slice(), fq: S.fq.map(q => q.slice()), eb: S.eb && S.eb.slice(), pick: S.pick.slice(), fr: S.fr.slice(), order: S.order.slice(), tt: S.tt?.slice(), th: S.th?.map(h => h && { ...h }), clr: S.clr?.slice(), off: S.off?.map(o => o && { ...o, h: o.h && { ...o.h } }), sc: S.sc && { ...S.sc, now: S.sc.now.slice(), was: S.sc.was.slice() }, run: S.run && { ...S.run }, bf: S.bf && { ...S.bf },
   shop: S.shop && { ...S.shop, offers: S.shop.offers.slice(), sold: S.shop.sold.slice() } });
@@ -31,13 +31,22 @@ function faceDeal(G) { if (!G.glyphOn()) return; const W = { low: -3, match: 2, 
 // a full Battery: smash the shortest run on top of the fullest pile
 function useBattery(G) { if (!G.batFull()) return; const s = G.S.slots, o = G.open().filter(i => !G.frozen(i) && s[i].length);
   if (o.length) { const at = i => s[i].length * 2 - G.runLen(s[i]) * 3; G.doItem('zap', o.reduce((a, b) => at(b) > at(a) ? b : a)); } }
+// sleeping glyphs: before a deal the bot pays for a bonus when it's cheap enough. What a sign waits for it doesn't aim at
+function wakeGlyphs(G) { const l = G.keys(); if (!l) return; const S = G.S, o = G.open(), empty = o.filter(i => !S.slots[i].length).length;
+  l.forEach((q, k) => { if (!q || q.on || !G.glyList()[k]) return;
+    if (q.t === 'gold') { if (S.cash >= q.n + 8) G.payGlyph(k); }
+    else if (q.t === 'dare') { if (empty >= 3) G.payGlyph(k); }
+    else if (q.t === 'vise') { const c = o.filter(G.viseOK); if (empty >= 3 && c.length) G.payGlyph(k, c.reduce((a, b) => S.slots[b].length < S.slots[a].length ? b : a)); }
+    else if (q.t === 'feed') { const c = o.filter(i => G.runLen(S.slots[i]) >= q.n && G.top(S.slots[i]) === G.range(S.level)[0]); if (c.length) G.payGlyph(k, c[0]); } }); }
+// stuck: feeding a sign makes room too
+function feedAny(G) { const k = (G.keys() || []).findIndex((q, k) => q && q.t === 'feed' && !q.on && G.glyList()[k]); if (k >= 0) G.open().some(i => G.payGlyph(k, i)); }
 function settle(G) { let k = 0; place(G); face(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; face(G); } return k; }
 const canDeal = G => G.canDealNow(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
 
 function apply(G, a) {
   if (a.type === 'move') G.doMove(...a.m);
   else if (a.type === 'item') G.doItem(a.k, a.i);
-  else { useBattery(G); faceDeal(G); G.doDeal(); }
+  else { useBattery(G); wakeGlyphs(G); faceDeal(G); G.doDeal(); }
   settle(G);
 }
 
@@ -87,4 +96,4 @@ function playGame(G, bot, { maxDeals = 1500, maxMovesPerDeal = 60 } = {}) {
   return r;
 }
 
-module.exports = { useBattery, playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };
+module.exports = { useBattery, feedAny, playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };

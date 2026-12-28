@@ -1118,7 +1118,7 @@ function endChap(msg,beat){
   swept={slots:S.slots.map(a=>a.slice()),ice:S.ice.slice(),hz:S.hz.map(h=>h&&{...h}),rb:S.rb.slice(),tray:S.tray.slice(),off:S.off.slice()};S.off=Array(N).fill(null);S.clr=Array(N).fill(0);
   S.slots=Array.from({length:N},()=>[]);S.ice=Array(N).fill(0);S.hz=Array(N).fill(null);S.rb=Array(N).fill(0);S.tray=[];
   if(C.run){Object.assign(swept,{ench:S.ench.slice(),tt:S.tt.slice(),th:S.th.slice()});S.ench=Array(N).fill('');S.tt=Array(N).fill(0);S.th=Array(N).fill(null)} // placed special trays go with the board
-  Object.assign(S,{aim:{},gb:0,fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,xd:0,nz:0,nm:0,fr:Array(N).fill(0),dealsLv:0,level:S.level+1});
+  Object.assign(S,{aim:{},gb:0,gx:0,fz:-1,fq:[],shop:null,fd:0,streak:0,cu:0,mk:0,xd:0,nz:0,nm:0,fr:Array(N).fill(0),dealsLv:0,level:S.level+1});
   const w0=C.run?S.rn[k].w:S.dw, w=w0==='groove'?0:w0; // the prize on the door you took (the campaign: instead of a new tray, the Random run: on top of it)
   delete S.dw;
   if(beat){const e=C.run||!w?gainGroove():null;msg.push({ic:b,t:`You beat ${BOSS[b][0]}${e===null&&!w?': +8 gold':''}`,d:e!==null?'Your reward is a new tray.':w?'You win the prize on its door.':'Every tray is already open, so you get gold.',lo:3});
@@ -1447,9 +1447,38 @@ const GLIMIT={even:1,odd:1,heavy:1,fog:1,low:1}; // the others are bonuses
 const GLYCH=['gold even more odd','spot heavy match even','bat odd gold heavy','more even match heavy','spot fog match low','gold odd bat heavy','match fog more low','crack heavy spot fog','bat odd more low','crack fog match heavy','gold odd bat fog','spot low crack even','more fog match odd','bat even gold low'].map(x=>x.split(' '));
 // what's on walls 0–3 in this chapter ('' = nothing), or null. Not on the small first level
 function glyphs(){if(!GLYPHS||!C.camp||C.run||C.lvl||S.level===1)return null;
-  const k=chIdx(S.level), w=GLYCH[k%GLYCH.length].map(g=>GLYPHS<2&&GLIMIT[g]?'':g);return w.map((_,i)=>w[(i+k)%4])}
+  return glyAll().map(g=>GLYPHS<2&&GLIMIT[g]?'':g)}
+const glyAll=()=>{const k=chIdx(S.level), w=GLYCH[k%GLYCH.length];return w.map((_,i)=>w[(i+k)%4])};
 const seesWall=k=>k===(VIEW+2)%4||k===(VIEW+3)%4;
-const sees=g=>{const w=glyphs();return !!w&&w.some((x,k)=>x===g&&seesWall(k))};
+const sees=g=>{const w=glyphs();return !!w&&w.some((x,k)=>x===g&&seesWall(k)&&awake(k))};
+// Sleeping glyphs (Dec 27 2026, Matt): a sign can be a dull carving until something wakes it. S.gk = {c: chapter, l: per wall null (always awake)
+// or {t, n, on}}, drawn at random for every chapter. HOLDS: it works for as long as they're true. PRICES: you pay once (payGlyph), then it's awake till the chapter ends
+let GLYSLEEP=0, gfix=null; // GLYSLEEP, dev, Menu → Sleeping glyphs. gfix: who's awake when a merge starts counts for the whole merge
+const midTray=()=>Math.floor(ROWS/2)*COLS+Math.floor(COLS/2), viseOK=i=>isOpen(i)&&i!==TR&&i!==midTray()&&!frozen(i)&&!S.hz[i]&&!S.off[i]&&!S.tt[i]&&!S.clr[i];
+const HOLDS={ // now = how far along you are, n = how much it takes
+  mid:{n:1,t:()=>'the middle tray is empty',now:()=>isOpen(midTray())&&!S.slots[midTray()].length?1:0},
+  empty:{n:3,t:n=>`${n} trays are empty`,now:()=>open().filter(i=>!frozen(i)&&!S.slots[i].length).length},
+  full:{n:2,t:n=>`${n} trays are full`,now:()=>open().filter(i=>hz(i)!=='disp'&&S.slots[i].length&&!roomOf(i)).length},
+  same:{n:3,t:n=>`${n} trays have the same number on top`,now:()=>{const c={};let m=0;for(const i of open()){const v=top(S.slots[i]);if(v)m=Math.max(m,c[v]=(c[v]||0)+1)}return m}},
+  high:{n:1,t:()=>`a ${goalV()} lies on the board`,now:()=>open().some(i=>S.slots[i].some(x=>V(x)>=goalV()))?1:0},
+  crowd:{n:1,t:()=>'no tray is empty',now:()=>open().some(i=>!S.slots[i].length)?0:1}};
+const PRICES={gold:()=>Math.min(15,5+chIdx(S.level)),feed:()=>5,vise:()=>NARROW,dare:()=>6}; // n: gold, coins to feed it, what the vise leaves, extra coins in the next deal
+function rollKeys(w){ // of the two bonuses one waits for something and one has its price, now and then one is simply awake; limits have no price
+  const mix=l=>{l=l.slice();for(let i=l.length-1;i>0;i--){const j=rnd(i+1);[l[i],l[j]]=[l[j],l[i]]}return l}, hold=mix(['mid','empty','full','same','high']), price=mix(Object.keys(PRICES)), lim=mix(['','full','crowd','high']), h1=rnd(2);let b=0;
+  return w.map(g=>{const t=GLIMIT[g]?lim.pop():b++===h1?(g==='bat'?'high':hold.pop()):rng()<.2?'':price.pop();return t?{t,n:HOLDS[t]?.n||PRICES[t](),on:0}:null})}
+function keys(){if(!GLYSLEEP||!glyphs())return null;const c=chIdx(S.level);if(S.gk?.c!==c)S.gk={c,l:rollKeys(glyAll())};return S.gk.l}
+const keyOn=q=>!q||!!q.on||!!HOLDS[q.t]&&HOLDS[q.t].now()>=q.n;
+const awake=k=>gfix?gfix[k]:keyOn(keys()?.[k]);
+const canFeed=(i,n)=>!frozen(i)&&!!top(S.slots[i])&&runLen(S.slots[i])>=n;
+const feedable=()=>!!keys()?.some((q,k)=>q&&q.t==='feed'&&!q.on&&glyphs()[k]&&open().some(i=>canFeed(i,q.n)));
+// pay what the sign on wall k asks for (i = the tray, for feed and vise). Returns false when you can't
+function payGlyph(k,i){
+  const q=keys()?.[k];if(!q||q.on||!PRICES[q.t]||!glyphs()[k])return false;
+  if(q.t==='gold'){if(S.cash<q.n)return false;S.cash-=q.n}
+  else if(q.t==='feed'){if(i==null||i===TR||!isOpen(i)||!canFeed(i,q.n))return false;const s=S.slots[i];if(S.fr[i]===top(s))S.fr[i]=0;s.splice(-runLen(s))}
+  else if(q.t==='vise'){if(i==null||!viseOK(i))return false;S.hz[i]={t:'narrow',b:0,a:Math.max(0,...open().map(j=>S.hz[j]?.a||0))+1,lv:hzN(),n:0,d:0,v:0}}
+  else S.gx+=q.n;
+  q.on=1;S.over=false;refill();reveal();unspike();return true}
 let dealing=0; // 1 while a deal lands: the opening board of a chapter isn't touched by glyphs
 const onWall=(i,k)=>k%2?rowOf(i)===(k===1?ROWS-1:0):i%COLS===(k===0?COLS-1:0); // does tray i lie along wall k?
 const spotOn=i=>sees('spot')&&onWall(i,glyphs().indexOf('spot'));
@@ -1547,7 +1576,7 @@ function addCoins(st){
   let sp=st.pile?.length?st.pile.pop():null; // one coin from your deck per deal, on top of a pile
   const hi=range(st.level)[1], bk=bossOf(st.level,st), dk=lvlFx('dark',st.dealsLv+1);
   // glyphs. Matchmaker: one pile lands on its own number, like on a Magnet: never the coin that fills the tray
-  const fog=dealing&&sees('fog'), heavy=dealing&&sees('heavy')?2:0;let pair=-1;
+  const fog=dealing&&sees('fog'), heavy=dealing?(sees('heavy')?2:0)+(st.gx||0):0;let pair=-1;if(dealing)st.gx=0; // gx: extra coins you agreed to, to wake a glyph
   if(dealing&&sees('match')){const n=room.findIndex(i=>{const t=top(st.slots[i]);return t&&t<=hi&&roomOf(i,st)>1&&st.ench[i]!=='under'&&st.ench[i]!=='fill'});
     if(n>=0){pair=room[n];if(n>=k){room.splice(n,1);room.splice(full.length,0,pair)}}}
   room.slice(0,k).forEach((i,n)=>{
@@ -1557,7 +1586,7 @@ function addCoins(st){
     const s=st.slots[i], t=top(s), mg=st.ench[i]==='magnet'||st.hz[i]?.t==='lode'&&st.hz[i].n;
     const mag=(mg||i===pair)&&t&&t<=hi&&roomOf(i,st)>1?t:0;
     const bp=bk==='miser'?1+rnd(2):C.pmin+rnd(C.pmax-C.pmin+1)+lvlRamp('grow'), b0=s.length;
-    let c=Math.min(roomOf(i,st)-(st.hz[i]?.t==='tdoor'?Math.max(0,CAP-TRAPROOM):0)-(mag?1:0),Math.max(1,bp+(k===1?heavy:n<heavy?1:0)+ot+vow('pile')-(hasC('lean',st)?1:0))), v=mag||(q?q[n%q.length]:dealValue(st));
+    let c=Math.min(roomOf(i,st)-(st.hz[i]?.t==='tdoor'?Math.max(0,CAP-TRAPROOM):0)-(mag?1:0),Math.max(1,bp+Math.floor(heavy/k)+(n<heavy%k?1:0)+ot+vow('pile')-(hasC('lean',st)?1:0))), v=mag||(q?q[n%q.length]:dealValue(st));
     if(st.ench[i]==='fill')c=roomOf(i,st)-(st.hz[i]?.t==='tdoor'?Math.max(0,CAP-TRAPROOM):0);
     add[i]=c;
     const extra=sp&&c>0?1:0;c-=extra;
@@ -1579,7 +1608,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.gb||=0;st.nm||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.gb||=0;st.gx||=0;st.gk??=null;st.nm||=0;st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -2069,7 +2098,8 @@ function alarm(i,r){
   const l=nbrs(i).filter(j=>!S.hz[j]&&!S.off[j]&&!S.tt[j]&&!frozen(j)&&!r.includes(j));if(!l.length)return;
   const j=pick(l), t=pick(ALARMS.filter(t=>t!=='narrow'||sz(S.slots[j])<=NARROW));
   S.hz[j]={t,b:0,a:Math.max(0,...open().map(q=>S.hz[q]?.a||0))+1,lv:hzN(),n:0,d:0,v:t==='low'?lowCap():0};goOff(i,[j,t])}
-function doMerge(r=mergeable(),keep={}){trapped=[];
+function doMerge(r,keep){gfix=glyphs()&&[0,1,2,3].map(awake);try{return mergeNow(r,keep)}finally{gfix=null}}
+function mergeNow(r=mergeable(),keep={}){trapped=[];
   const bells=r.filter(i=>hz(i)==='talarm');for(const i of open())if(S.hz[i]?.g)useUp(i); // any merge lets the Glue go
   const add={}, merged=[], pays=[], bombs=[], msg=[], fly=[]; // fly: [from, to, coins, how many of them sprung] for the UI
   let gain=0, cash=0, combo=0; // combo: the 2nd merge since the last deal counts double, the 3rd three times…
@@ -2121,7 +2151,7 @@ function doMerge(r=mergeable(),keep={}){trapped=[];
   return {add,merged,pays,msg,fly,hit}; // hit: trays a Bomb coin took a coin from
 }
 // game over: no room for a deal anywhere, nothing to merge, no item or shop offer that could help
-function isOver(){
+function isOver(noGly){ // noGly: leaving out what only a glyph can still do
   if(S.bf?.res||S.res)return true; // the boss is beaten, or a custom level has ended
   if(C.run&&S.won)return false; // cleared: that has its own card
   if(S.pick.length)return false; // a groove is waiting to be opened
@@ -2135,7 +2165,7 @@ function isOver(){
   if(free.some(t=>roomOf(t)>0&&free.some(f=>(n=>n&&helps(f,n))(pourCount(f,t)))))return false;
   if(C.lvl&&C.lvl.stop&&canXd()&&S.cash>=xdCost()&&free.some(i=>dealable(i)))return false; // one more deal can be bought
   if(hasC('tray')&&free.some(i=>pourCount(i,TR)))return false;
-  if(batFull()&&free.some(i=>S.slots[i].length))return false;
+  if(!noGly&&(batFull()&&free.some(i=>S.slots[i].length)||feedable()))return false;
   if(C.items&&(it.hammer>0||it.up>0||it.dyna>0||it.torch>0&&open().some(frozen)
     ||it.down>0&&free.some(i=>top(S.slots[i])>1)||it.fuse>0&&free.some(i=>top(S.slots[i])&&runLen(S.slots[i])>=7&&!noMerge(i))))return false;
   if(S.shop&&S.shop.offers.some((k,n)=>!S.shop.sold.includes(n)&&cost(k)<=S.cash&&['hammer','up','dyna','groove'].includes(k)))return false;
@@ -2314,15 +2344,29 @@ const au=n=>`<au-coin role="img" aria-label="gold"></au-coin>\u2060${n}`; // an 
 // ---- The turning room (Dec 26 2026, dev/room.js): the campaign's board, drawn on a canvas. Everything below still runs on the flat SVG board, unseen, and tells ROOM what to show
 const ROOM=window.makeRoom?.($('room'),{V,K,key:isKey,hidden,extra:x=>{if(!C.bag||hidden(x)||!V(x))return null;const q=vb(V(x));return q.m||q.e||q.g?[...(q.m?[['m',q.m]]:[]),...(q.e?[['e']]:[]),...(q.g?[['g']]:[])]:null},opp:i=>opp(i),traps:k=>TRAPART[k],run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
   door:j=>S.drs?pickDoor(j):goDoor(),ask(i){if(window.GAME?.tapRoom||S.pick.length||armed)return false;if(!(busy||S.over||shopOn||newsOn()||atDoor()))says(traySays(i));return true},seen:v=>turned(v),glyph(k){const g=glyphs()?.[k];if(!g||busy||S.over||shopOn||newsOn()||atDoor())return false;
+    if(PRICES[keys()?.[k]?.t]&&!keys()[k].on)return askPrice(k);
     if(g==='bat'&&batFull()&&!S.pick.length){armed=armed==='zap'?null:'zap';armA=-1;sel=-1;render();return true}
-    says([glySays(g)+(g==='bat'&&S.gb?` Now ${S.gb} of ${GBAT}.`:'')],5000);return true},
+    says([glySays(g)+(g==='bat'&&S.gb?` Now ${S.gb} of ${GBAT}.`:''),...(HOLDS[keys()?.[k]?.t]?[keySays(k)]:[])],6000);return true},
   tap(i){if(window.GAME?.tapRoom)return GAME.tapRoom(i);if(i>=0)return tap(i);if(sel>=0){sel=-1;render()}}});
 // the room has been turned to view v: other walls, so other glyphs work. A pile they held back goes off now
+// a sleeping sign says what it takes; one with a price asks first, a second tap pays (or lets you pick the tray)
+let glyAsk={k:-1,t:0}, armK=-1, glyWas=null;
+const keySays=k=>{const q=keys()[k], h=HOLDS[q.t];if(h)return `${awake(k)?'Awake':'Asleep'}: it works while ${h.t(q.n)}${q.n>1?` (now ${h.now()})`:''}.`;
+  return 'Asleep: '+{gold:`${q.n} gold wakes it.`,feed:`feed it ${q.n} or more matching coins from the top of a tray.`,vise:`it wakes if one of your trays goes in a vise and holds only ${q.n} coins.`,dare:`it wakes if your next deal brings ${q.n} extra coins.`}[q.t]};
+const canPayKey=q=>q.t==='gold'?S.cash>=q.n:q.t==='feed'?open().some(i=>canFeed(i,q.n)):q.t==='vise'?open().some(viseOK):true;
+function askPrice(k){const q=keys()[k], ok=canPayKey(q);
+  if(ok&&!S.pick.length&&glyAsk.k===k&&Date.now()-glyAsk.t<9000){glyAsk.k=-1;if(q.t==='feed'||q.t==='vise'){armed='g'+q.t;armK=k;armA=-1;sel=-1;render()}else paid(k);return true}
+  glyAsk={k,t:Date.now()};says([glySays(glyphs()[k]),keySays(k)+(ok?' Tap the sign again to do it.':{gold:` You have ${S.cash}.`,feed:' No tray has that yet.',vise:' No tray can take one now.'}[q.t])],9000);return true}
+function paid(k,i){const snap=JSON.stringify(S);if(!payGlyph(k,i)){nope(i);return toast(armed==='gfeed'?`It wants ${keys()[k].n} matching coins on top`:'Pick a tray at the edge without an obstacle')}
+  undo=snap;armed=null;armA=-1;sel=-1;render({},'pop');save();toast(`${GLY[glyphs()[k]][0]} is awake`);if(!autoMerge(700))checkOver()}
+// a sign you see has just woken up: say what it does, the first few times
+function glyWoke(){const w=glyphs(), up=w&&keys()?w.map((g,k)=>!!g&&awake(k)):null, was=glyWas;glyWas=up&&{c:S.gk.c,up};
+  if(up&&was?.c===S.gk.c&&up.some((x,k)=>x&&!was.up[k]&&seesWall(k))){const S0=S;setTimeout(()=>{if(S===S0&&!busy&&!S.over&&!shopOn&&!newsOn()&&!armed)teachGlyphs()},900)}}
 const glySays=g=>`${GLY[g][0]}: ${GLY[g][1]}`;
-function turned(v){if(v===VIEW)return;VIEW=v;if(!glyphs())return;noteAims();
+function turned(v){if(v===VIEW)return;VIEW=v;glyAsk.k=-1;if(!glyphs())return;noteAims();
   if(busy||S.over||S.pick.length||shopOn||newsOn()||atDoor()||titleOn())return;
   render();save();if(!autoMerge(480))teachGlyphs()}
-function teachGlyphs(){const w=glyphs();if(!w)return;const l=w.filter((g,k)=>g&&seesWall(k)&&!(told['new_gl'+g]>=3));if(!l.length)return;for(const g of l)told['new_gl'+g]=(told['new_gl'+g]||0)+1;keepTold();says(l.map(glySays),9000)}
+function teachGlyphs(){const w=glyphs();if(!w)return;const l=w.filter((g,k)=>g&&seesWall(k)&&awake(k)&&!(told['new_gl'+g]>=3));if(!l.length)return;for(const g of l)told['new_gl'+g]=(told['new_gl'+g]||0)+1;keepTold();says(l.map(glySays),9000)}
 const roomOn=()=>!!ROOM; // every mode is drawn in the room
 // which room a level is in. Campaign: the chapter's. The other modes go down too: a room an act (or every 4 levels); Puzzle has one for each chapter
 const placeOf=()=>C.lvl?C.lvl.look.room%PLAINROOM:C.puz?{'Chain reactions':3,'Get out':0,Temple:1}[PZL[S.pz?.n]?.ch]??1:C.camp?roomAt(chIdx(S.level)-(S.dr?1:0),C.run):adv()?Math.min(5,S.bf?S.bf.act-1:actOf(S.level)):roomAt(chIdx(S.level),1);
@@ -2369,7 +2413,7 @@ const TRAPART={tdown:[[[12,3,12,20],[5,13,12,20,19,13]]],tshort:[[[4,12,9,12],[1
   tleak:[[[12,3,7,11,6,15,8,19,12,20.5,16,19,18,15,17,11,12,3]]],tmag:[[[4,18,5,11,9,7,14,7,18,11,19,18],[15,14,19,18,23,14]],[[4,18,2]]]};
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,h)??(h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,h)??(h&&(staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,up:h>=0?lift(S.slots[h]):0,pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -3406,7 +3450,7 @@ function render(add={},kind='in'){
   const gs=gates();flips=gateWas.filter(i=>!gs.includes(i)&&hz(i)==='gate');gateWas=gs;
   fit();paintBoard(add,kind);
   if(unlocked.length){for(const i of unlocked)nope(i,'hop');unlocked=[];toast('Unlocked!')}
- showRoom(add,kind);drawNews();
+ showRoom(add,kind);drawNews();glyWoke();
   for(const i of open())if(caps[i]>was[i].cap)soon(()=>shove(i));caps=was.map(w=>w?.cap);
   setTimeout(()=>board.querySelectorAll('.cut>.rise').forEach(e=>e.parentNode.removeAttribute('clip-path')),350); // risen: nothing to cut off any more
   const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
@@ -3459,7 +3503,7 @@ function render(add={},kind='in'){
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
   {const u=$('undo'), at=clean()?document.querySelector('.cr1'):document.querySelector('.stage');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
   const sh=sel>=0&&sel!==TR&&!dull(S.hz[sel])&&S.hz[sel];
-  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
+  const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(C.tem?isKey(S.slots[sel].at(-1))?S.pz.r.gates&&shutWhy(S.pz.r.exit)?'The door is shut. The key can wait in an empty tray':'Take the key to the door':'Tap an empty tray or a matching coin':isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
@@ -3628,7 +3672,7 @@ function drawMenu(){
       +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+(C.camp&&!DEV?mrow('chaps',mi('<path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/>'),'Chapters'):'')+(!DEV?'':mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over')))
       +(DEV&&roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
       +(DEV&&C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off'):'')
-      +(DEV&&C.camp&&!C.run?mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS]):'')
+      +(DEV&&C.camp&&!C.run?mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
       +(DEV&&C.camp&&!C.run?mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off'):'')
       +(skin||!DEV?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +(DEV&&!window.claude?mrow('build',ico('groove'),'Level builder'):'')+(DEV?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'Modes')+mrow('tune',ico('vows'),'Settings'):'')}
@@ -3660,6 +3704,7 @@ $('menu2').onclick=e=>{
   if(a==='rlook'){otherRoom();return drawMenu()}
   if(a==='walls'){otherWalls();return drawMenu()}
   if(a==='xnum'){XNUM=XNUM?0:1;try{localStorage.setItem(PFX+'xnum',XNUM)}catch(e){}render();return drawMenu()}
+  if(a==='gsleep'){GLYSLEEP=GLYSLEEP?0:1;try{localStorage.setItem(PFX+'gsleep',GLYSLEEP)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='glyphs'){GLYPHS=(GLYPHS+1)%3;try{localStorage.setItem(PFX+'glyphs',GLYPHS)}catch(e){}noteAims();render();save();drawMenu();return}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
@@ -3747,6 +3792,7 @@ function tap(i){
   if(!isOpen(i))return;
   const s=slot(i);
   if(armed&&trayKey(armed))return placeTray(trayKey(armed),i);
+  glyAsk.k=-1;if(armed==='gfeed'||armed==='gvise')return paid(armK,i);
   if(armed){
     if(armed==='swap'&&armA<0){if(i===TR||frozen(i))return nope(i);armA=i;return render()}
     return armA>=0?useItem(armed,armA,i):useItem(armed,i);
@@ -3869,7 +3915,7 @@ function checkOver(){if(C.puz)return puzCheck();
     const S0=S, d=S.bf.deals;busy=true;
     if(d<=par(S)){const o=BF[S.bf.k]=BF[S.bf.k]||{};o[S.bf.act]=Math.min(o[S.bf.act]??99,d);try{localStorage.setItem(PFX+'boss',JSON.stringify(BF))}catch(e){}}
     setTimeout(()=>{busy=false;if(S!==S0)return;S.over=true;render();save()},800);return}
-  S.over=isOver()&&!(S.items.rewind>0&&rw);if(S.over){newHi=hiScore();render();save()}}
+  S.over=isOver()&&!(S.items.rewind>0&&rw);if(!S.over&&(batFull()||feedable())&&isOver(1))says([batFull()?'Nothing fits any more. Tap the full Battery to smash a pile.':`Nothing fits any more. Feed a pile to a sign: ${keySays(keys().findIndex(q=>q?.t==='feed'&&!q.on))}`],9000);if(S.over){newHi=hiScore();render();save()}}
 let newHi=false; // the finished game set a new best score
 function autoMerge(wait){
   if(!mergeable().length)return false;
@@ -3930,7 +3976,7 @@ function endStart(pre,n,cash,msg){ // after a merge (n merges, cash they paid): 
     if(S.ice[i]>pre.ice[i]||boss&&pre.ice[i]&&!S.ice[i]&&!msg.includes('Thawed'))if(!(i in ending.ice))ending.ice[i]=pre.ice[i]});
   ending.up=(ending.up||0)+S.cash-pre.cash-cash; // paid for the level, not for the merge: it comes with the next one
 }
-const FIELDS=['gb','level','dealsLv','shop','xd','parx','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','eb'];
+const FIELDS=['gb','gx','gk','level','dealsLv','shop','xd','parx','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','eb'];
 function lookOf(e){
   if(e.boss)return {...e.look,mk:e.count?GHOST:1e9};
   const o={...S};for(const k of FIELDS)o[k]=e.look[k];
@@ -4276,7 +4322,7 @@ addEventListener('keydown',e=>{
   if(k>=0&&!e.repeat){e.preventDefault();tap(k)}
 });
 
-if(DEV)try{GLYPHS=+localStorage.getItem(PFX+'glyphs')||0}catch(e){} // off unless you switch it on
+if(DEV)try{GLYPHS=+localStorage.getItem(PFX+'glyphs')||0;GLYSLEEP=+(localStorage.getItem(PFX+'gsleep')??1)}catch(e){} // off unless you switch it on
 if(DEV)try{XNUM=+(localStorage.getItem(PFX+'xnum')==='1')}catch(e){}
 if(DEV){MOVESCOST=1;try{if(localStorage.getItem(PFX+'movescost')==='off')MOVESCOST=0}catch(e){}} // on for dev unless you switched it off; the live game is without
 if(ROOM&&DEV)try{ROOM.walls=localStorage.getItem(PFX+'roomwalls')!=='off'}catch(e){}
