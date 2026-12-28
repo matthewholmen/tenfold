@@ -438,7 +438,7 @@ main.clean .cr1 .nd.past{opacity:.75}main.clean .cr1 .nd.now{width:18px;border-r
 main.clean .cr1 .nd.bs{width:20px;height:20px;background:none;opacity:.6}main.clean .cr1 .nd.bs .ico{width:20px;height:20px}
 main.clean .cr1 .nd.bs.now{width:24px;height:24px;border-radius:50%;background:var(--boss);opacity:1}main.clean .cr1 .nd.bs.now .ico{width:18px;height:18px}
 /* at the door after a boss there's only the room, the turn arrows and the way on */
-main.door footer .undo{display:none!important}main.door #cgoal,main.door #cnd,main.door #items,main.door #rlow{visibility:hidden}
+main.door footer .undo{display:none!important}main.door #deal{font-size:17px}main.door #cgoal,main.door #cnd,main.door #items,main.door #rlow{visibility:hidden}
 .doors{display:none}main.door.two .tools{display:none}main.door.two .doors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .drc{display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:center;align-content:center;text-align:left;min-height:76px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);color:var(--ink)}
 .drc.on{background:var(--sun);color:var(--on)}.drc>.ico{width:34px;height:34px}.drc strong{font-size:14px;line-height:1.15}.drc span{grid-column:1/3;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.drc span .ico{width:24px;height:24px}.drc span .curse{width:32px;height:24px;object-fit:contain}
@@ -474,6 +474,7 @@ main.clean .deal.mvs .dl{margin-top:2px}.deal.mvs{position:relative;padding-top:
 .deal .dw{display:inline-flex;align-items:center;gap:8px}.deal .pr{display:inline-block;font-size:16px;line-height:22px;padding:0 8px;border-radius:7px;text-transform:none}
 .deal.poor{background:var(--card);color:var(--ink);--nt:var(--ink)}.deal.poor .pr{background:#b3102a;color:#fff}main.clean .deal.poor .dl{margin-top:1px;font-size:12px;line-height:12px}
 .float.dear{color:#ff8a7a}.float.cheap{color:#8fe08a}.float.dear,.float.cheap{font-size:18px;padding:1px 8px;border-radius:9px;background:#20142b}
+@media(max-width:360px){main.clean footer{gap:8px}main.clean footer .undo{width:44px}.purse{min-width:56px;padding:0 6px;font-size:18px;margin-right:-9.5px}main.clean .deal{padding-left:4px;padding-right:4px}.deal .dw{gap:5px}.deal .pr{padding:0 6px}main.clean .deal .dl{gap:3px}.dl i{flex:0 1 7px}}
 au-coin.pay{position:fixed;width:16px;height:16px;margin:0;z-index:12;pointer-events:none}
 main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:4px;min-height:8px;opacity:1;letter-spacing:0;text-transform:none}
 .dl i{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--on);opacity:.45}.dl i.on{background:var(--on);opacity:1}
@@ -712,7 +713,7 @@ const INSTANT=['forecast','hold','rewind'];
 const STARTITEMS=['hammer','up','torch','rainbow'];
 // Charms: always on while you hold them, 3 slots. [name, what it does]
 const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you hold (up to 5).'],
-  chain:['Chain','Each merge after your last deal pays 1 gold more than the one before.'],
+  chain:['Chain','Between deals, each merge pays 1 gold more than the last.'],
   lean:['Lean deals','Piles have 1 fewer coin, but big numbers come sooner.'],
   collector:['Collector','Merging your biggest number gives double XP.'],
   undertaker:['Scrap','Every coin you smash or blow up pays 1 gold.'],
@@ -2486,10 +2487,10 @@ function drawShop(){
   $('own').innerHTML=(C.camp?row('Items',Array.from({length:itemMax()},(_,n)=>slot('i:',its[n],'','#'+n)).join('')):'')+(C.run?row('Trays',Array.from({length:RUNP.trays},(_,n)=>slot('t:',S.tb[n]&&'tr_'+S.tb[n],'','#'+n)).join('')):'')
     +(C.charms?row('Charms',[0,1,2].map(n=>slot('c:',S.charms[n],' rd')).join('')+(C.run?bag.map(k=>slot('b:',k)).join(''):'')):'')+(bag.length&&!C.run?row('Coins',bag.map(k=>slot('b:',k)).join('')):'');
   const k=offer>=0?sh.offers[offer]:own.slice(2).split('#')[0], nb=C.camp?chap(S.level).b:adv()&&S.run?S.run.b[actOf(S.level)%S.run.b.length]:'';
-  $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need '+au(cost(k)):'Buy'}</button>`)
+  $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need '+cost(k):'Buy'}</button>`)
     :own?dtl('',offerOf(k)[1],own[0]==='b'?'×'+S.bag[k]:'',own[0]==='c'?CHARMS[k][1]:offerOf(k)[2],own[0]==='b'?'':own[0]==='c'?`<button class="act" data-sell="${k}">Sell ${au(sellPrice(k))}</button>`:`<button class="act" data-drop="${k}">Drop</button>`)
     :nb?dtl(ico(nb),BOSS[nb][0],'Next boss',BOSS[nb][1]):'<span>Tap something to see what it does.</span>';
-  const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?au(rc):'Free');$('reroll').setAttribute('aria-label',rc?`New offers for ${rc} gold`:'New offers, free');$('reroll').disabled=S.cash<rc;
+  const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?`<span>${au(rc)}</span>`:'Free');$('reroll').setAttribute('aria-label',rc?`New offers for ${rc} gold`:'New offers, free');$('reroll').disabled=S.cash<rc;
 }
 function openShop(){if(!S.shop||S.over)return;if(atDoor())return goDoor();if(S.pick.length)return toast('Open your new tray first');shopOn=true;offer=-1;own='';shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
 // between two chapters: place a new tray, the doors, then the shop, which opens by itself
@@ -3358,7 +3359,7 @@ function render(add={},kind='in'){
   const pr=par(S), ot=overtime(S);
   $('deal').classList.toggle('ot',!!ot);
   const bk=bossOf(S.level);
-  $('deal').innerHTML=pz?`Restart<span class="dl">Same ${C.tem?'room':'board'}</span>`:'Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${cu?ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`:ot?(bk?`No reward · +${ot} a pile`:`Out of deals · +${ot} a pile`):bk?`Boss · ${pr-S.dealsLv} left`:`${pr-S.dealsLv} left`+(C.shop?` · $${pr-S.dealsLv}`:'')}</span>`:'');
+  $('deal').innerHTML=pz?`Restart<span class="dl">Same ${C.tem?'room':'board'}</span>`:'Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${cu?ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`:ot?(bk?`No reward · +${ot} a pile`:`Out of deals · +${ot} a pile`):bk?`Boss · ${pr-S.dealsLv} left`:`${pr-S.dealsLv} left`+(C.shop?` · ${au(pr-S.dealsLv)}`:'')}</span>`:'');
   if(cu&&C.lvl.pace&&room){const d=$('deal').querySelector('.dl');if(d)d.insertAdjacentHTML('beforeend',' · <span id="dlp"></span>');else $('deal').insertAdjacentHTML('beforeend','<span class="dl" id="dlp"></span>');$('deal').insertAdjacentHTML('beforeend','<i class="bar" id="dlb"></i>')}
   if(clean()&&pr){const l=pr-S.dealsLv;$('deal').innerHTML='Deal<span class="dl">'+(ot?`+${ot} a pile`:pr>14?l:Array.from({length:pr},(_,q)=>`<i${q<l?' class="on"':''}></i>`).join(''))+'</span>';
     $('deal').setAttribute('aria-label',ot?`Deal. Out of deals: ${ot} extra coin${ot>1?'s':''} a pile`:`Deal, ${l} left`)}else $('deal').removeAttribute('aria-label');
@@ -3773,7 +3774,7 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
   rw=JSON.stringify(S);undo=null;
   const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=doDeal();
   if(kept>=0&&!add[kept]&&!frozen(kept)&&kt&&top(leave(kept))===kt&&!noSource(kept)&&!shutWhy(kept))sel=kept;
-  render(add);save();nah(add);for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)toast(S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} trays froze`:C.lvl?'A tray froze':'The Frost froze a tray');
+  render(add);save();nah(add);for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)teach('frz',S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} trays froze`:C.lvl?'A tray froze':'The Frost froze a tray');
   if(back.length&&!landed)toast(`${[...new Set(back.map(b=>b.t==='ice'?'Ice':hzName(b.t)))].join(' and ')} back on`);for(const b of back)land(b.i);back=[];
   if(landed){const {t,i}=landed;landed=null;if(i>=0)land(i);teach(t,t==='fd'?'Some of these coins are face-down. They turn up on top.':t==='ice'?`A tray froze. ${breakN()} merges thaw it.`:`${hzName(t)}: ${hzRule(S.hz[i])}`)}
   if(C.run&&worn.length)toast(`${worn.map(k=>hzNameOf(ENCH[k][0])).join(' and ')} tray${worn.length>1?'s':''} used up`);

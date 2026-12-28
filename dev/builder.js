@@ -99,7 +99,7 @@ const PANEL={
     :'<p class="note">Deals are off: the level is only the coins you place, like a puzzle.</p>')},
   rules:()=>{const g=L.goal;return head('Goal')+seg('goal.t','To win',Object.entries(LVGOAL),'make')
     +(g.t==='make'?num('goal.v','Number to make',2,99)+num('goal.n','How many',1,99,{note:'A merge makes two'}):g.t==='merge'?num('goal.n','Merges',1,99):g.t==='empty'?num('goal.n','Empty trays at once',1,47):'')
-    +head('Limits')+(L.deal.on?num('lim','Deals',0,50,{say:v=>v||'No limit'})+(L.lim?seg('stop','After the last deal',[[0,'Piles get bigger'],[1,'No more deals']],0)+onoff('xd','Buy more deals with cash',0,'$4, then twice as much each time'):''):'')
+    +head('Limits')+(L.deal.on?num('lim','Deals',0,50,{say:v=>v||'No limit'})+(L.lim?seg('stop','After the last deal',[[0,'Piles get bigger'],[1,'No more deals']],0)+onoff('xd','Buy more deals with gold',0,'4 gold, then twice as much each time'):''):'')
     +num('moves','Moves',0,200,{say:v=>v||'No limit'})
     +num('time','Time',0,900,{by:15,say:v=>v?G.clock(v):'No limit',note:'The clock starts with the first tap'})+(L.time?num('tadd','Each merge gives back',0,30,{say:v=>v?v+' s':'Nothing'}):'')
     +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two trays one way, one to the side':'')
