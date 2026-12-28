@@ -106,7 +106,7 @@ main.room .stage{position:relative;margin:0 -10px}
 main.room #board{opacity:0;pointer-events:none}
 main.room #room{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 main.room .rbt{display:grid;place-items:center;position:absolute;bottom:4px;width:48px;height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 2px 0 var(--line)}
-.rbt svg{width:24px;height:24px}#rtl{left:10px}#rtr{right:10px}main.room #rlow{left:10px;bottom:auto;top:4px}#rlow[aria-pressed=true]{background:var(--sun);color:var(--on)}
+.rbt svg{width:24px;height:24px}#rtl{left:10px}#rtr{right:10px}
 #thero{display:none;width:min(100% + 48px,460px);margin:0 -24px;height:min(46vh,380px);flex:none}.hero #thero{display:block}.hero #tart{display:none}
 img.rt{object-fit:contain}
 .lane{cursor:pointer;outline:none}
@@ -459,7 +459,7 @@ main.clean .cr1 .nd.past{opacity:.75}main.clean .cr1 .nd.now{width:18px;border-r
 main.clean .cr1 .nd.bs{width:20px;height:20px;background:none;opacity:.6}main.clean .cr1 .nd.bs .ico{width:20px;height:20px}
 main.clean .cr1 .nd.bs.now{width:24px;height:24px;border-radius:50%;background:var(--boss);opacity:1}main.clean .cr1 .nd.bs.now .ico{width:18px;height:18px}
 /* at the door after a boss there's only the room, the turn arrows and the way on */
-main.door footer .undo{display:none!important}main.door #deal{font-size:17px}main.door #cgoal,main.door #cnd,main.door #items,main.door #rlow{visibility:hidden}
+main.door footer .undo{display:none!important}main.door #deal{font-size:17px}main.door #cgoal,main.door #cnd,main.door #items,main.door #undo{visibility:hidden}
 .doors{display:none}main.door.two .tools{display:none}main.door.two .doors{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .drc{display:grid;grid-template-columns:34px 1fr;gap:4px 8px;align-items:center;align-content:center;text-align:left;min-height:76px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);color:var(--ink)}
 .drc.on{background:var(--sun);color:var(--on)}.drc>.ico{width:34px;height:34px}.drc strong{font-size:14px;line-height:1.15}.drc span{grid-column:1/3;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700}.drc span .ico{width:24px;height:24px}.drc span .curse{width:32px;height:24px;object-fit:contain}
@@ -478,7 +478,8 @@ main.clean .it{width:40px;height:40px;flex:0 1 40px;padding:0;border-width:0;bor
 main.clean .it .ico{width:28px;height:28px}main.clean .it .obj{width:38px;height:38px}@media (min-height:681px){.offer>img.obj{width:46px;height:46px}}main.clean .ch .obj{width:26px;height:26px}@media (min-height:681px){.bt .tile .obj{width:44px;height:44px}}img.obj{object-fit:contain}
 [data-look=dark].temple .nd.bs .ico.pt{filter:none}main.clean .it .curse{width:36px;height:30px}main.clean .spt{border-radius:20px}
 main.clean .rbt,main.room .rbt{position:static;width:44px;height:44px;flex:none;border:0;background:none;box-shadow:none}
-main.clean .stage #rlow,main.room .stage #rlow{position:absolute;left:10px;top:0}main.clean .rbt#rlow[aria-pressed=true],main.room .rbt#rlow[aria-pressed=true]{background:var(--sun)}
+/* Undo (dev): top right, in the row with the goal, or in the corner of the board in the other modes */
+main.room .stage #undo{position:absolute;right:10px;top:0}main.clean .cr1 #undo{grid-area:1/3;justify-self:end}#undo:disabled{opacity:.3;cursor:default}
 /* Adventure, Bag, Classic, Sandbox, Bosses, Puzzle and Temple: item buttons are pictures between the two turn buttons, as in the campaign; picking one says what it does */
 main.room:not(.camp) .items{flex:1;min-width:0;margin:0;padding:8px 6px 4px;gap:8px}main.room:not(.camp) .it{flex:none;width:44px;height:44px;padding:0;font-size:0;justify-content:center}main.room:not(.camp) .it .ico{width:28px;height:28px;margin:0}main.room:not(.camp) .it b{font-size:11px}
 main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{width:52px}main.clean .xd svg,.xd img.ico{width:24px;height:24px;display:block}.undo.deckb img{width:36px;height:36px;display:block}main.clean .xd b{font-size:13px}
@@ -555,13 +556,12 @@ body{transition:background-color 1.1s}
   <div class="goal" id="goal" aria-live="polite"></div>
   <div class="charms" id="charms"></div>
   <div class="stage"><svg id="board" viewBox="0 0 360 382" role="group" aria-label="Coin trays"></svg><canvas id="room" aria-hidden="true"></canvas>
-    <button class="rbt" id="rlow" aria-label="Lower the piles" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9M8 8.500l4 4 4-4"/><path d="M4 17h16M4 21h16"/></svg></button></div>
+    <button class="rbt" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
   <p class="hint"><small id="hint">Tap a pile, then tap where it goes</small><small class="keys" id="keys"></small></p>
   <div class="fc" id="fc"></div>
   <div class="tools"><button class="rbt" id="rtl" aria-label="Turn the room left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.3 5"/></svg></button><div class="items" id="items"></div><button class="rbt" id="rtr" aria-label="Turn the room right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M19.4 10a8 8 0 1 0 .3 5"/></svg></button></div>
   <div class="doors" id="doors"></div>
   <footer id="foot">
-    <button class="undo" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
     <button class="undo deckb" id="deckb" aria-label="Special coins"><span id="deckic"></span><b id="deckn"></b></button>
     <button class="undo shopb" id="shopb" aria-label="Open the shop"><span id="shopic"></span><b>!</b></button>
     <button class="undo xd" id="xdb"><span id="xdic"></span><b id="xdp"></b></button>
@@ -1091,7 +1091,8 @@ const freeLeft=()=>{const [free,per,off]=noiseOf();return Math.max(0,Math.min(fr
 // Extra deals (Dec 22 2026): in a boss fight cash buys one more deal, each twice as dear as the last (S.xd = bought this fight).
 // This is what money is always good for.
 const XDEAL=4, canXd=()=>C.lvl?!!(C.lvl.xd&&C.par):!!(C.camp&&C.shop&&bossOf(S.level))&&!priced(), xdCost=()=>XDEAL*2**S.xd;
-function doXd(){const c=xdCost();if(!canXd()||S.cash<c)return false;S.cash-=c;S.xd++;return true}
+function doXd(){const c=xdCost();if(!canXd()||S.cash<c||!canDealNow())return false; // never sold when no tray has room for it
+  S.cash-=c;S.xd++;return true}
 // Level n+1 of the chapter has been reached: what the stop brings.
 function arrive(msg,r){
   const st=cstop(S.level);
@@ -2338,7 +2339,6 @@ const FLATWORDS={}, ROOMWORDS={HAZ:{wall:['FENCES','Coins can only move along th
 function roomWords(){const on=roomOn();for(const [n,T] of [['HAZ',HAZ],['BOSS',BOSS]])for(const k in ROOMWORDS[n]){const f=FLATWORDS[n+k]||=T[k].slice(0,2);[T[k][0],T[k][1]]=on?ROOMWORDS[n][k]:f}}
 const roomTile=(k,e)=>`<img class="ico curse rt" alt="" src="${ROOM.picture(k,e)}">`;
 $('rtl').onclick=()=>ROOM.turn(1);$('rtr').onclick=()=>ROOM.turn(-1);
-$('rlow').onclick=()=>{ROOM.low=!ROOM.low;$('rlow').setAttribute('aria-pressed',ROOM.low);$('rlow').setAttribute('aria-label',ROOM.low?'Raise the piles':'Lower the piles')};
 document.addEventListener('visibilitychange',()=>ROOM?.go());
 board.addEventListener('focusin',e=>{const l=e.target.closest('.lane[data-i]');if(l&&l.matches(':focus-visible'))ROOM?.focus(+l.dataset.i)});board.addEventListener('focusout',()=>ROOM?.focus(-1));
 const RAIN=[1,8,3,11,2,9].map(v=>PAL[v-1][0]); // the Rainbow's bands: the coins' own colours
@@ -3399,11 +3399,12 @@ function render(add={},kind='in'){
     $('deal').setAttribute('aria-label',`Deal ${dc?`for ${dc} gold`:'for free'}, ${late?'past the limit':pr-S.dealsLv+' left'}${dc>S.cash?'. You can’t pay that':''}`)}
   {const e=$('deal'), n=pcd?freeLeft():0;e.classList.toggle('mvs',pcd);e.classList.toggle('low',pcd&&n<4);if(pcd){e.style.setProperty('--fl',n);e.style.setProperty('--fn',noiseOf()[0]);e.setAttribute('aria-label',e.getAttribute('aria-label')+`, ${n} free move${n===1?'':'s'} left`)}}
   {const at=pcd?S.level+'/'+S.dealsLv:'';if(at&&at===costAt&&dc!==costWas)priceFx(dc-costWas);costAt=at;costWas=dc}
+  if(clean()&&!room&&!S.over&&!S.pick.length){const e=$('deal'), d=e.querySelector('.dl');if(d)d.textContent='No free tray';e.setAttribute('aria-label','Deal. No tray is free')}
   const dr=atDoor();document.querySelector('main').classList.toggle('door',dr);if(dr){undo=null;$('deal').disabled=false;$('deal').style.display='';const no=S.drs&&dsel<0;$('deal').disabled=!!no;$('deal').textContent=no?'Pick a door':'Go through the door';$('deal').removeAttribute('aria-label')}drawDoorCards(dr);
   $('deal').classList.toggle('poor',pcd&&dc>S.cash&&!dr);$('deal').classList.toggle('pc',!!(cu&&C.lvl.pace));
   drawPurse(pcd&&dc>S.cash);
   if(cu)drawClock();
-  const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc?' no':'');
+  const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc||!room?' no':'');
   if(xd){$('xdic').innerHTML=ico('parx');$('xdp').innerHTML=au(xc);$('xdb').setAttribute('aria-label',`Buy one more deal for ${xc} gold`)}
   const spare=hasC('tray')?spareTray():'';
   putHTML($('charms'),C.charms?S.charms.map(k=>cp&&k==='tray'?spare:`<button class="ch" data-ch="${k}" aria-label="${CHARMS[k][0]}">${ico(k)}${clean()?'':CHARMS[k][0]}</button>`).join(''):'');spareFx();
@@ -3414,7 +3415,7 @@ function render(add={},kind='in'){
   $('shopic').innerHTML=ico('shop');
   if(C.shop){$('deckic').innerHTML=C.bag?ico('bag'):coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
-  $('undo').disabled=!undo;
+  {const u=$('undo'), at=clean()?document.querySelector('.cr1'):document.querySelector('.stage');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
   const sh=sel>=0&&sel!==TR&&!dull(S.hz[sel])&&S.hz[sel];
   const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armA>=0?'Now tap the tray to swap with':trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} for ${RUNP.dur} deals`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
@@ -3554,7 +3555,7 @@ function campHint(){
     if(S.dealsLv>=par(S)&&!S.nz)return 'Past the limit, each deal costs twice as much as the last';
     if((loud||S.dealsLv&&!S.nz)&&costTold!==q+loud){costTold=q+loud;told.cost=(told.cost||0)+1;keepTold()}
     if((told.cost||0)<9){if(loud)return `Each move adds ${per} gold to the next deal. A merge takes ${off} off`;if(S.dealsLv)return `${free} free moves a deal. After that, each adds ${per} gold to the next deal`}}
-  if(sel<0&&canXd()&&S.dealsLv>=par(S)&&S.cash>=xdCost())return `Out of deals. You can buy one more for ${xdCost()} gold`;
+  if(sel<0&&canXd()&&S.dealsLv>=par(S)&&S.cash>=xdCost()&&canDealNow())return `Out of deals. You can buy one more for ${xdCost()} gold`;
   return ''}
 // the items you hold, one small button each (two Smashes are two buttons), then a Random run's special trays. No words: arming one says what it does
 function campItems(){
@@ -4090,10 +4091,11 @@ function melt(i,num){
 let xdAsk=0;
 $('xdb').onclick=()=>{hurry();
   if(busy||S.over||shopOn||newsOn()||!canXd())return;
+  if(!canDealNow())return toast('No tray is free for a deal');
   const c=xdCost();if(S.cash<c)return toast(`One more deal costs ${c} gold`);
   clearTimeout(xdAsk);
   if(!xdAsk){xdAsk=setTimeout(()=>{xdAsk=0;render()},3000);render();return toast(`Tap again: one more deal for ${c} gold`)}
-  xdAsk=0;undo=null;doXd();rw=null;render();save();toast('One more deal')};
+  xdAsk=0;if(!doXd())return render();undo=null;rw=null;render();save();toast('One more deal')};
 function floatText(t,x,y,c=''){const d=document.createElement('div');d.className='float'+c;d.innerHTML=t;d.style.left=x-18+'px';d.style.top=y+'px';document.body.append(d);setTimeout(()=>d.remove(),950)}
 let st;function says(l,ms=3200){const e=$('says'), b=$('deal')?.getBoundingClientRect().top||innerHeight;$('toast').classList.remove('on');
   e.replaceChildren(...l.map(t=>{const p=document.createElement('p'),k=t.match(/^([^:.]{2,16}): (.+)$/s);if(k){const n=document.createElement('b');n.textContent=k[1]+':';p.append(n,' ',k[2])}else p.textContent=t;return p}));

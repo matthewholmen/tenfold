@@ -47,7 +47,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Traps** (dev, level builder only): ten trays that look normal until they go off, with a clue on the back. Most go off once and leave a used trap: a plain tray where no obstacle or special tray can come. No text may give a hidden one away (`dull(h)`). [notes/traps.md](notes/traps.md).
 - **Special trays change after every boss** (Matt): two at a time on random trays (`newTrays()`, `CTRAYS`), `CENCH` = first chapter a kind comes. A tray you win is plain. The tray with key `gold` is called Mint.
 - Snake (key `spring`), Echo and the Bomb coin are out of the campaign; old saves, other modes and the builder still know them.
-- **Money is gold**: `au(n)` for an amount, "3 gold" in sentences, `ico('cash')` as a picture, never "$". It sits beside the Deal button (`drawPurse()`).
+- **Money is gold**: `au(n)` for an amount, "3 gold" in sentences, `ico('cash')` as a picture, never "$". It sits beside the Deal button (`drawPurse()`). Undo (dev) is top right. When no tray can take a deal the button says "No free tray", and nothing sells one (`canDealNow()`).
 - **News about an obstacle** goes through `teach(kind, text)`: 3 times a kind, ever, above the Deal button; a tap closes it.
 - **End of a level**: the rules are a step ahead; `ending` keeps the old level on the page (`inLook()`) until merges, chains and the short "Level done" are over (`finish()`, `bossWin()`, `endDone()`). Anything new a level-up changes in `S` must go in `FIELDS`, or it shows too early.
 - **Score** (dev): `S.sc` = merges, combos, deals saved, bosses, for this chapter and before; it's in the checkpoint, so a retry counts nothing twice. Combos pay score, never gold.

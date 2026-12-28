@@ -270,7 +270,7 @@ function click(e){
 
 // ---- playing: the game's own screen, with Edit and Restart in its header
 const editing=()=>document.body.classList.contains('lbe');
-function play(){document.activeElement?.blur();brush=null;pickd=ci=-1;document.body.classList.remove('lbe');document.querySelector('main').inert=false;$('lb').inert=true;home.insertBefore(cv,$('rlow'));G.tapRoom=null;
+function play(){document.activeElement?.blur();brush=null;pickd=ci=-1;document.body.classList.remove('lbe');document.querySelector('main').inert=false;$('lb').inert=true;$('board').after(cv);G.tapRoom=null;
   G.idle();paint();G.C=G.lvlCfg(clone(L));G.newGame()}
 function edit(){G.idle();for(const k of ['over','news','book'])$(k).classList.remove('on');enter();$('lb').inert=false;paint();draw()}
 function enter(){document.body.classList.add('lbe');document.querySelector('main').inert=true;$('lbs').prepend(cv);G.tapRoom=onRoom}
