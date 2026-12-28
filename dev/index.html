@@ -767,7 +767,7 @@ const NARROW=6, STOCK=4, DECAY=3; // STOCK: coins a Dispenser keeps ready; DECAY
 const breakN=()=>C.ice+vow('hold'); // merges, anywhere, that break a curse or a block of ice
 // The campaign's obstacles break in stages (Dec 26 2026, Matt: not all at once): merges wear down one at a time, STAGE merges each, in the
 // order they were placed (h.a). Ice goes first. Elsewhere every merge still wears down all of them together.
-const STAGE=4, staged=()=>!!C.camp&&!C.run, hzN=()=>staged()?STAGE:breakN();
+const STAGE=6, staged=()=>!!C.camp&&!C.run, hzN=()=>staged()?STAGE:breakN();
 const hzTurn=()=>{let b=-1;for(const i of open()){const h=S.hz[i];if(wears(h)&&(b<0||(h.a||0)<(S.hz[b].a||0)))b=i}return b};
 const waits=i=>staged()&&!!S.hz[i]&&!S.hz[i].b&&(open().some(frozen)||hzTurn()!==i); // not its turn yet
 const hzName=t=>HAZ[t][0][0]+HAZ[t][0].slice(1).toLowerCase();
@@ -786,7 +786,7 @@ const BOSS={miser:['The Miser','Dealt piles have only 1–2 coins, and one extra
   // bossSet() puts it on the board at the start and at every deal. These curses never break (S.hz[i].b). Rules ≤ 66 characters
   // (they're the hint, 2 lines at 320px). For now only the Bosses mode uses them; Adventure draws from ADVBOSS.
   mason:['The Mason','Row only trays run down the diagonal, one in each row.',[5,7,9],()=>layAll((c,r)=>c===r?'wall':'')],
-  conductor:['The Conductor','Three edges are Column only: coins there move up and down only.',[5,7,9],()=>layAll((c,r)=>edge(c,r)&&!corner(c,r)&&r<ROWS-1?'lane':'')],
+  conductor:['The Conductor','Two edges are Column only: coins there move up and down only.',[5,7,9],()=>layAll((c,r)=>edge(c,r)&&!corner(c,r)&&r===1?'lane':'')],
   weaver:['The Weaver','One corner is Row only, two are Column only.',[5,7,9],()=>layAll((c,r)=>!corner(c,r)||c&&r?'':c||r?'lane':'wall')],
   turnstile:['The Turnstile','One row is Sticky. It moves down a row with every deal.',[5,7,9],d=>layAll((c,r)=>r===d%ROWS?'sticky':'')],
   toll:['The Tollkeeper','The Gate moves every deal, and the trays beside it are Sticky.',[5,7,9],()=>{
@@ -797,7 +797,7 @@ const BOSS={miser:['The Miser','Dealt piles have only 1–2 coins, and one extra
   rot:['The Rot','Every 3rd move, coins in the four corners drop by one.',[5,7,9],()=>layAll((c,r)=>corner(c,r)?'decay':'')],
   // Dec 26 2026: three bees walk round the outer trays, one tray further with every deal, and take their honey along (it was a fixed layout: corners and centre)
   bees:['The Beekeeper','Coins stick in honey. With each deal the bees carry it on.',[5,7,9],d=>{
-    const mx=(COLS-1)/2, my=(ROWS-1)/2, an=i=>Math.atan2(rowOf(i)-my,i%COLS-mx), l=open().filter(i=>edge(i%COLS,rowOf(i))).sort((a,b)=>an(a)-an(b)), n=Math.min(open().length<8?2:3,Math.floor(l.length/2)), m={};
+    const mx=(COLS-1)/2, my=(ROWS-1)/2, an=i=>Math.atan2(rowOf(i)-my,i%COLS-mx), l=open().filter(i=>edge(i%COLS,rowOf(i))).sort((a,b)=>an(a)-an(b)), n=Math.min(C.camp&&chap(S.level).a<2||open().length<8?2:3,Math.floor(l.length/2)), m={};
     for(let k=0;k<n;k++)m[l[(d+Math.floor(k*l.length/n))%l.length]]='sticky';return m}],
   // Dec 24 2026: the middle column went free when the signs began to block moves (all nine signed: the bot won 17 / 4 / 0 of 24 instead of 24 / 18 / 2)
   checker:['The Checkerboard','The side columns take only odd or only even numbers.',[5,7,9],()=>layAll((c,r)=>c===0||c===COLS-1?(c+r)%2?'even':'odd':'')],
@@ -840,7 +840,7 @@ const OFFN=3;
 let back=[];
 const canOff=i=>i!==TR&&isOpen(i)&&!S.off[i]&&(!!S.hz[i]&&!isUsed(S.hz[i])||frozen(i)||suspect(i));
 function turnOff(i){if(suspect(i))return;S.off[i]={n:OFFN,h:S.hz[i],ice:S.ice[i]};S.hz[i]=null;S.ice[i]=0}
-function offEnd(i){const {h,ice}=S.off[i];S.off[i]=null;S.ice[i]=ice;if(h){S.hz[i]=h;if(h.t==='sticky')h.n=0;if(h.t==='gate')h.n=1;h.d=0} // coins on a Sticky tray start loose
+function offEnd(i){const {h,ice}=S.off[i];S.off[i]=null;S.ice[i]=ice;if(h){S.hz[i]=h;if(h.t==='sticky')h.n=C.camp&&S.slots[i].length?1:0;if(h.t==='gate')h.n=1;h.d=0} // in the campaign Sticky catches the coins it lands on
   if(h||ice)back.push({i,t:ice?'ice':h.t})}
 const offTick=()=>{for(const i of open()){const o=S.off[i];if(o&&o.n>0&&!--o.n){if(primed(i))o.n=-1;else offEnd(i)}}};
 // The Pickaxe (rare item, Dec 26 2026): the obstacle or ice is gone for good, a boss's or a switched-off one too. S.clr[i] = a boss's layout, the Frost and a
@@ -879,15 +879,22 @@ const bossOf=(l,st=S)=>C.lvl?'':C.camp?cstop(l)==='boss'?chap(l,st).b:'':adv()&&
 // 'fd' (face-down) are obstacles too. After the table: endless, a random boss at act 3 strength, range ENDW wide, up 1 a chapter.
 const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merges pay nothing there)
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
-const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[2,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
+const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[4,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
-  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],MK,7),CH(1,'frost',['ice'],[2,6],MK,7),CH(1,'mason',['wall'],[3,7],MK,7),CH(1,'vise',['narrow'],[3,7],MK,6),
-  CH(2,'trick',['fd'],[4,9],[2,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[2,4,6,4],8),CH(2,'toll',['gate'],[6,11],[2,4,4,4],8),CH(2,'twins',['mirror'],[7,12],[2,4,4,4],6),CH(2,'rot',['decay'],[8,12],[2,2,2,2],13),
-  CH(3,'turnstile',[],[8,13],[2,4,4,6],10),CH(3,'checker',['odd','even'],[9,14],[2,4,4,4],10),CH(3,'weaver',['low','disp'],[11,15],[2,2,4,4],12),CH(3,'jester',[],[11,16],[2,4,4,4],10)];
+  CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],[4,4,4,2],7),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,7],MK,7),CH(1,'vise',['narrow'],[3,7],MK,7),
+  CH(2,'trick',['fd'],[4,9],[4,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[4,4,6,4],8),CH(2,'toll',['gate'],[6,10],[4,4,4,4],8),CH(2,'twins',['mirror'],[7,12],[4,4,4,4],6),CH(2,'rot',['decay'],[8,12],MK,10),
+  CH(3,'turnstile',[],[9,13],[4,4,6,6],10),CH(3,'checker',['odd','even'],[10,14],[4,4,4,4],11),CH(3,'weaver',['low','disp'],[11,15],MK,12),CH(3,'jester',[],[12,16],[4,4,4,4],12)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
-const CENCH={gold:1,safe:2,forge:3,spring:4,magnet:5}; // spring = the Snake. Echo left (Dec 26 2026): old saves and the level builder still have it
+const CENCH={gold:1,safe:2,forge:2,under:3,magnet:4}; // the Snake and Echo left (Dec 2026): old saves and the level builder still have them
+// The special trays change after every boss (Dec 27 2026, Matt: they get stale): CTRAYS of them, on random open trays. A kind that's new in this
+// chapter always comes, then kinds you didn't just have. k = the chapter, from 0
+const CTRAYS=2;
+function newTrays(k){
+  const mix=a=>a.map(x=>[rng(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]), was=S.ench.slice(), on=e=>+(CENCH[e]!==k+1)+2*was.includes(e);
+  const ks=mix(Object.keys(CENCH).filter(e=>CENCH[e]<=k+1)).sort((a,b)=>on(a)-on(b)).slice(0,CTRAYS), at=mix(open());
+  S.ench=Array(N).fill('');S.bk=Array(N).fill(0);ks.forEach((e,n)=>{if(at[n]!=null)S.ench[at[n]]=e});return ks.filter(e=>CENCH[e]===k+1)}
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
-  lucky:1,wild:2,bomb:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
+  lucky:1,wild:2,mimic:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // no 'ench': every chapter hands out its own kind and there's one of each, so there'd be nothing to sell
 const chIdx=l=>Math.floor((l-1)/CHL), lvIn=l=>(l-1)%CHL;
 const cstop=l=>{const n=lvIn(l);return n===3?'boss':n===2&&chIdx(l)?'haz':''}; // the shop isn't a stop any more: it opens between chapters (endChap)
@@ -995,7 +1002,7 @@ function freezeOne(msg,r){
 // has an OBSP chance (per act; the last is endless) to drop one the player already knows on a random tray, while fewer than OBSMAX that can
 // break are out and at least 4 trays stay clear. 'fd' = this deal's coins land face-down. landed = {t, i} for the UI.
 // Level 3 starts with the chapter's new kind (or a known one, if it has none), so its card can explain it.
-const OBSP=[.3,.3,.2,.3], OBSMAX=[1,2,2,3];
+const OBSP=[.4,.4,.3,.4], OBSMAX=[1,2,2,3];
 let landed=null;
 function rollObs(){ // the kind this deal brings, or ''
   if(!staged()||bossOf(S.level))return '';
@@ -1085,9 +1092,7 @@ function endChap(msg,beat){
   else msg.push({ic:b,red:1,t:`${BOSS[b][0]} won`,d:'You used more deals than the limit, so there’s no reward.',lo:3});
   if(!C.run&&k===CHAPS.length-1&&!S.won)S.won=1;
   if(chIdx(S.level)>=CHAPS.length){const n=chIdx(S.level)-CHAPS.length, was=n?S.eb[n-1]:CHAPS.at(-1).b;S.eb=S.eb.slice(0,n);S.eb[n]=pick(bossPool().filter(x=>x!==was))}
-  // a new kind of special tray joins the pool: one plain open tray becomes one
-  const nk=chIdx(S.level)?Object.keys(CENCH).find(e=>CENCH[e]===chIdx(S.level)+1):'', free=open().filter(i=>!S.ench[i]);
-  if(nk&&!C.run&&C.ench&&free.length&&!S.pick.includes(nk)&&!S.ench.includes(nk)){S.ench[pick(free)]=nk;msg.push({ic:nk,nk:1,t:`Special tray: ${hzNameOf(ENCH[nk][0])}`,d:ENCH[nk][2]})}
+  if(!C.run&&C.ench){swept.ench=S.ench.slice();for(const e of newTrays(chIdx(S.level)))msg.push({ic:e,nk:1,t:`Special tray: ${hzNameOf(ENCH[e][0])}`,d:ENCH[e][2]})}
   fillPile();
   if(C.shop)S.shop={...newShop(),bt:1}; // bt: between chapters. The board stays empty until you leave (campGo)
   delete S.dr;S.ck=null; // the checkpoint: before the doors and the shop, so a retry can take the other door and spend the same cash another way
@@ -1096,20 +1101,14 @@ function endChap(msg,beat){
   if(S.shop)S.dr=1;else{lvAdd=openDeal();msg.push(...chapIntro())} // dr: the boss is beaten but you're still in its room The way on is the door (a retry starts at the two doors, or behind it if there's only one)
 }
 // a chapter's opening board: two deals' worth of coins
-function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];return d}
+// (Dec 27 2026: from chapter 3 on with an obstacle you know already, so the level after a boss isn't a rest)
+function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];
+  if(staged()){const l=taught(chIdx(S.level)).filter(t=>t!=='fd');if(l.length){dropObs(pick(l));landed=null}}return d}
 // leaving the shop between chapters: the next chapter starts
 function campGo(){if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
 // Campaign's level-ups: the goal is met, so go up a level (several, if one merge made enough)
-// A level is done: the coins made for it are handed in and leave the board, higher ones too, so the next level can't be half done before it starts
-// (Dec 26 2026: old 5s merging into 6s used to finish a boss in one move). handed = [tray, place in the pile, coin] for the UI
-let handed=[];
-// Before a boss the number right below the goal goes too (Dec 27 2026: with a tray of nines ready, the fight was over in a move or two)
-function handIn(){
-  const v=goalV()-(cstop(S.level+1)==='boss'?1:0);
-  for(const i of open()){const s=S.slots[i], out=x=>V(x)>=v&&V(x)<100;if(!s.some(out))continue;
-    s.forEach((x,k)=>{if(out(x))handed.push([i,k,x])});S.slots[i]=s.filter(x=>!out(x));
-    if(S.fr[i]&&!fireAt(i))S.fr[i]=0;if(hz(i)==='sticky'&&!S.slots[i].length)S.hz[i].n=0}
-}
+// Coins stay on the board from level to level, also before a boss (Dec 27 2026, Matt). Between Dec 26 and 27 they were handed in
+let handed=[]; // nothing fills it any more
 function campUps(r){
   const msg=[];if(C.run&&S.won)return msg;
   while(S.mk>=goalN()){
@@ -1117,7 +1116,7 @@ function campUps(r){
     payLevel(msg,l0,p0);
     if(C.run&&l0===RUNC.length*CHL){swept={won:0};S.won=1;msg.length=0;break} // the last boss: the run is cleared. swept: the UI shows the merge before the card
     if(cstop(l0)==='boss'){endChap(msg,beat);continue}
-    handIn();S.level++;S.dealsLv=0;S.mk=0;
+    S.level++;S.dealsLv=0;S.mk=0;
     const first=msg.length;arrive(msg,r);
     msg.splice(first,0,...chapIntro());
   }
@@ -1420,7 +1419,7 @@ const gone=i=>C.lvl?.trays[i]?.s===2; // a custom level can leave a place with n
 const canGain=()=>locked().length>S.pick.length;
 function gainGroove(){
   if(!canGain())return null;
-  const e=C.ench?newEnch():'';S.pick=[...S.pick,e];if(locked().length===1)openGroove(locked()[0]);return e}
+  const e=C.ench&&(!C.camp||C.run)?newEnch():'';S.pick=[...S.pick,e];if(locked().length===1)openGroove(locked()[0]);return e}
 function openGroove(i){
   if(!S.pick.length||!locked().includes(i))return false;
   const [e,...rest]=S.pick, o=S.order.filter(x=>x!==i);o.splice(S.open,0,i);
@@ -1549,7 +1548,7 @@ function addHaz(msg,r,t,stay){ // stay: it doesn't break (b, like a boss's); bos
   let cand=open().filter(i=>!S.hz[i]&&!S.off[i]&&!S.tt[i]&&!frozen(i)&&!r.includes(i)&&(t!=='mirror'||isOpen(opp(i))));
   if(t==='narrow'&&cand.some(i=>S.slots[i].length<=NARROW))cand=cand.filter(i=>S.slots[i].length<=NARROW);
   if(t==='disp'&&cand.some(i=>S.slots[i].length<=STOCK))cand=cand.filter(i=>S.slots[i].length<=STOCK);
-  if(cand.length){const g=pick(cand), a=Math.max(0,...open().map(i=>S.hz[i]?.a||0)), first=!staged()||hzTurn()<0&&!open().some(frozen);S.hz[g]={t,b:stay?1:0,a:t==='disp'?Math.min(0,...open().map(i=>S.hz[i]?.a||0))-1:a+1,lv:stay?0:hzN(),n:t==='shrink'?2:t==='gate'?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Obstacle: ${hzName(t)}`,d:`${hzRule(S.hz[g])} ${stay?'It stays for the whole level.':`${first?'Any':'After that,'} ${hzN()} merges break it.`}`});if(t==='disp')refill()}
+  if(cand.length){const g=pick(cand), a=Math.max(0,...open().map(i=>S.hz[i]?.a||0)), first=!staged()||hzTurn()<0&&!open().some(frozen);S.hz[g]={t,b:stay?1:0,a:t==='disp'?Math.min(0,...open().map(i=>S.hz[i]?.a||0))-1:a+1,lv:stay?0:hzN(),n:t==='shrink'?2:t==='gate'||t==='sticky'&&C.camp&&S.slots[g].length?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Obstacle: ${hzName(t)}`,d:`${hzRule(S.hz[g])} ${stay?'It stays for the whole level.':`${first?'Any':'After that,'} ${hzN()} merges break it.`}`});if(t==='disp')refill()}
 }
 function hazards(msg,r){ageHaz();if(rng()<C.haz/100)addHaz(msg,r,pick(HAZKEYS))}
 // Adventure, on arriving at level S.level (l0 = the level just finished): boss result, map hazards, boss intro
@@ -1847,7 +1846,7 @@ function doMove(f,t,n){trapped=[];
   // crack, ice stops it, and a pile that's about to merge is safe. bite = the piles as they were, for the UI
   const bite={};
   for(const i of open()){const h=S.hz[i], p=S.slots[i];if(h?.t!=='decay'||frozen(i)||primed(i))continue;
-    if(!p.length)h.d=0;else if(++h.d>=DECAY){h.d=0;if(p.some(x=>V(x)>1)){bite[i]=p.slice();S.slots[i]=p.map(x=>V(x)>1?shift(x,-1):x)}}}
+    if(!p.length)h.d=0;else if(++h.d>=DECAY){h.d=0;const lo=C.camp?range(S.level)[0]:1;if(p.some(x=>V(x)>lo)){bite[i]=p.slice();S.slots[i]=p.map(x=>V(x)>lo?shift(x,-1):x)}}}
   if(hasC('steady')&&C.shop&&++S.steady%5===0){S.cash++;out.push('Steady hand +$1')}
   S.rb=S.rb.map(x=>Math.max(0,x-1));
   // a pour into a Mirror drops one more coin of that value on the groove opposite, if it has room
@@ -1878,8 +1877,8 @@ function doDeal(){if(priced()){S.cash=Math.max(0,S.cash-dealCost());if(S.dealsLv
   const ob=rollObs(), fd=S.fd;if(ob==='fd'){S.fd=1;landed={t:'fd',i:-1}}
   const add=addCoins(S);for(const j in hopped)add[j]=(add[j]||0)+hopped[j];S.fd=fd;offTick();refill();S.dealsLv++;if(ob&&ob!=='fd')dropObs(ob);
   if(bossOf(S.level)==='bees')honeyed();
-  // the Frost freezes a groove at each deal (never more than 3 at once)
-  if(bossOf(S.level)==='frost'&&open().filter(i=>frozen(i)||S.off[i]?.ice).length<3){
+  // the Frost freezes a groove at each deal (never more than 3 at once, 2 in the campaign's first act)
+  if(bossOf(S.level)==='frost'&&open().filter(i=>frozen(i)||S.off[i]?.ice).length<(C.camp&&chap(S.level).a<2?2:3)){
     const c=open().filter(i=>!frozen(i)&&!S.off[i]&&!S.clr[i]&&S.slots[i].length&&!primed(i));if(c.length){S.fz=pick(c);S.ice[S.fz]=breakN()}}
   if(bossOf(S.level)==='fire')ignite();
   if(C.lvl){lvlDealt();S.pd=S.el||0}
@@ -2295,7 +2294,7 @@ function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr
 const boxOf=i=>roomOn()&&i!==TR?ROOM.rect(i):el(i).getBoundingClientRect(); // where a tray is on the page
 // once the room turns, "row" and "column" mean nothing, but the line between two fences does
 const FLATWORDS={}, ROOMWORDS={HAZ:{wall:['FENCES','Coins can only move along the line between the fences.'],lane:['FENCES','Coins can only move along the line between the fences.'],disp:['DISPENSER','Coins can’t go in. Take some out and new ones pop up from below.']},
-  BOSS:{mason:['The Mason','Three trays on a diagonal have fences, all facing the same way.'],conductor:['The Conductor','Three edge trays have fences: coins follow the line between them.'],weaver:['The Weaver','Three corner trays have fences. One is turned the other way.'],
+  BOSS:{mason:['The Mason','Three trays on a diagonal have fences, all facing the same way.'],conductor:['The Conductor','Two edge trays have fences: coins follow the line between them.'],weaver:['The Weaver','Three corner trays have fences. One is turned the other way.'],
     turnstile:['The Turnstile','One line of trays is Sticky. It moves over with every deal.'],twins:['The Twins','Two facing sides are Mirrors. Each copies a coin once per deal.'],checker:['The Checkerboard','Two facing sides take only odd or only even numbers.']}};
 function roomWords(){const on=roomOn();for(const [n,T] of [['HAZ',HAZ],['BOSS',BOSS]])for(const k in ROOMWORDS[n]){const f=FLATWORDS[n+k]||=T[k].slice(0,2);[T[k][0],T[k][1]]=on?ROOMWORDS[n][k]:f}}
 const roomTile=(k,e)=>`<img class="ico curse rt" alt="" src="${ROOM.picture(k,e)}">`;

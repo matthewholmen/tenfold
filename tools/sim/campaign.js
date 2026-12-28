@@ -3,6 +3,7 @@
 // --door any|easy|hard|tray|prize|one: which of the two doors it takes: at random (default), the easier or harder boss (hardOf), the one with or without the new
 // tray, or no choice (the default order, a tray or $8 from every boss). After a loss it takes the other door (--same: the same one). --table: a row per boss and act.
 // --ways 9:twins,conductor/4:fire  one attempt at a chapter with that boss, from a fresh start (all trays open, no items or cash; --trays 7: only 7 open).
+// --try "8:6-10/4444/9,8:6-11/4444/8" --once: one attempt at a chapter with other numbers/coins to make/deal limit, a line per variant.
 //   node tools/sim/campaign.js [--runs 24] [--bot careful|greedy|sloppy] [--only 1,2,3] [--endless 2] [--budget 120] [--quiet]
 // The bot plays like the page: merges after every action, the shop between chapters, extra deals in a boss fight once it's out (NOXD=1: never), retries a lost chapter (up to 6 times,
 // then the chapter is forced past, as if its boss had run you out of deals). Level 1 (the fixed board) is played too.
@@ -12,7 +13,8 @@
 const { fork } = require('child_process');
 const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal } = require('./play.js'), { BOTS } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
-const MAXRETRY = 6;
+const MAXRETRY = process.argv.includes('--once') || process.env.ONCE ? 0 : 6; // --once: one try a chapter, for quick tuning
+const COST = !process.argv.includes('--nocost') && !process.env.NOCOST; // moves raise the price of deals in boss fights (the default on dev); --nocost: the old rule
 const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.slots[i].length; return c / (o.length * G.CAP); };
 // how many of the goal's coins the board could make right now, if every pile were sorted: a level's head start
 const pot = G => { const c = {}, V = G.goalV(); for (const i of G.open()) for (const x of G.S.slots[i]) if (G.V(x)) c[G.V(x)] = (c[G.V(x)] || 0) + 1; let m = 0; for (let v = 1; v < V; v++) { m = 2 * Math.floor((c[v] || 0) / G.CAP); if (v + 1 < V) c[v + 1] = (c[v + 1] || 0) + m; } return m; };
@@ -23,10 +25,13 @@ function runJob(j) {
   if (process.env.PATCH) j.patches = JSON.parse(process.env.PATCH);
   const G0 = loadRules(), cfg = { ...G0.modeCfg('campaign'), vow: {} };
   const G = loadRules({ seed: j.s, cfg, patches: j.patches || [] });
+  if (j.row) { const [r, mk, lim] = j.row.split('/'); Object.assign(G.CHAPS[j.from - 1], { r: r.split('-').map(Number), mk: mk.split('').map(Number), lim: +lim }); }
+  G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
     for (let c = 1; c < j.from; c++) { G.S.level = (c - 1) * G.CHL + G.CHL; G.endChap([], true); place(G); }
+    if (j.kit) { G.S.cash = Math.min(60, 10 * (j.from - 1)); Object.assign(G.S.items, { hammer: 1, up: 1 }, j.from > 5 ? { sort: 1, swap: 1 } : {}); G.S.shop ||= null; } // what a player has by then (chapKit() in the page)
     delete G.S.drs; delete G.S.dr; G.S.ck = null; G.S.ck = JSON.stringify(G.S); // retry = this chapter's start
     G.S.level = (j.from - 1) * G.CHL + 1; // endChap already dealt the opening board: back to the checkpoint
     G.campRetry(); place(G);
@@ -47,12 +52,13 @@ function runJob(j) {
   for (;;) {
     settle(G);
     const S = G.S;
-    if (S.shop) { door(); bot.shop(G, r); if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
+    if (S.shop) { door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     let lost = G.isOver(), a = null;
     if (!lost) {
       a = since < 60 ? bot.choose(G, r) : { type: 'deal' };
       if (a.type === 'deal' && !canDeal(G)) { a = bot.stuck(G, r); if (!a) lost = true; }
+      if (a?.type === 'deal' && !G.canPay()) { lost = true; cur.broke = (cur.broke || 0) + 1; }
       if (S.dealsLv > 60 || ++acts > 20000) lost = true; // a run-away level counts as lost
     }
     if (lost) {
@@ -90,21 +96,22 @@ if (process.env.CAMPW) {
   process.on('message', j => {
     if (!j) process.exit(0);
     let recs = []; try { recs = runJob(j); } catch (e) { process.send({ err: String(e.stack || e), j }); }
-    process.send({ recs });
+    process.send({ recs: recs.map(r => ({ ...r, key: j.key })) });
   });
   process.send('r');
 } else {
   const only = arg('only', ''), cs = only ? only.split(',').map(Number) : null, to = +arg('to', 14) + +arg('endless', 0), bot = arg('bot', 'careful');
   const budget = +arg('budget', 100), t0 = Date.now(), deadline = t0 + budget * 1000, jobs = [], all = [], door = arg('door', 'any'), same = process.argv.includes('--same');
-  for (let s = 1; s <= +arg('runs', 24); s++) {
-    if (arg('ways')) for (const w of arg('ways').split('/')) { const [c, bs] = w.split(':'); for (const boss of bs.split(',')) jobs.push({ s, from: +c, to: +c, bot, door, boss, trays: +arg('trays', 0) }); }
-    else if (cs) for (const c of cs) jobs.push({ s, from: c, to: c, bot, door, same });
+  for (let s = 1 + +arg('seed', 0); s <= +arg('runs', 24) + +arg('seed', 0); s++) {
+    if (arg('try')) for (const t of arg('try').split(',')) { const [c, row] = t.split(':'); jobs.push({ s, from: +c, to: +c, bot, door, kit: 1, row, key: t }); }
+    else if (arg('ways')) for (const w of arg('ways').split('/')) { const [c, bs] = w.split(':'); for (const boss of bs.split(',')) jobs.push({ s, from: +c, to: +c, bot, door, boss, trays: +arg('trays', 0) }); }
+    else if (cs) for (const c of cs) jobs.push({ s, from: c, to: c, bot, door, same, kit: 1 });
     else jobs.push({ s, from: 1, to, bot, door, same });
   }
   jobs.forEach(j => j.deadline = deadline);
   let live = 6, errs = 0, total = jobs.length;
   for (let w = 0; w < 6; w++) {
-    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1' } });
+    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1' } });
     c.on('message', m => {
       if (m !== 'r') { if (m.err) { if (!errs++) console.error(m.err); } else all.push(...m.recs); }
       c.send(Date.now() > deadline ? null : jobs.shift() || null);
@@ -112,13 +119,18 @@ if (process.env.CAMPW) {
     c.on('exit', () => { if (!--live) report(); });
   }
   function report() {
+    if (arg('try')) { const by = {}; for (const r of all) (by[r.key] ||= []).push(r); // one line per variant
+      console.log(`${all.length} attempts, ${jobs.length} not started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `, ${errs} CRASHED` : ''}\nvariant               cleared  lost on L1/L2/L3/boss (broke)   merges per level`);
+      for (const k of arg('try').split(',')) { const l = by[k] || [], m = x => { const a = l.map(r => r.hs?.[x]?.m).filter(y => y != null).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : '-'; };
+        console.log(`${k.padEnd(22)}${String(Math.round(100 * l.filter(r => !r.forced).length / l.length)).padStart(4)}%    ${[1, 2, 3, 4].map(n => l.filter(r => r.lost[0] === n).length).join('/')} (${l.reduce((a, r) => a + (r.broke || 0), 0)})`.padEnd(62) + [0, 1, 2, 3].map(m).join('/')); }
+      return; }
     if (arg('ways')) { const t = {}; for (const r of all) { const e = t[`${r.ch + 1}:${r.tr[0][0]}`] ||= [0, 0, [0, 0, 0, 0], 0]; e[0]++; if (r.forced) e[2][r.tr[0][1] - 1]++; else { e[1]++; e[3] += r.beat; } }
       console.log(`${all.length} attempts, ${jobs.length} not started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `, ${errs} CRASHED` : ''}`);
       for (const [k, e] of Object.entries(t).sort((a, b) => a[0].split(':')[0] - b[0].split(':')[0] || b[1][1] / b[1][0] - a[1][1] / a[1][0])) console.log(`${k.padEnd(14)} cleared ${String(Math.round(100 * e[1] / e[0])).padStart(3)}% of ${e[0]}, in time ${e[3]}, lost on level ${e[2].join('/')}`); return; }
     const G = loadRules(), med = a => { a = a.filter(x => x != null).sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : '-'; };
     const pc = (n, d) => d ? String(Math.round(100 * n / d)).padStart(3) + '%' : '  - ';
     console.log(`bot ${bot}; ${total - jobs.length} of ${total} runs started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `; ${errs} runs crashed` : ''}`);
-    console.log('ch boss       range   runs  1st-try  tries  forced  boss<=lim  deals/level (par 5, boss lim)   fill  cash  items  xdeal  lost on L1/L2/L3/L4');
+    console.log('ch boss       range   runs  1st-try  tries  forced  boss<=lim  deals/level (par 5, boss lim)   fill  cash  items  broke  lost on L1/L2/L3/L4');
     const by = {}; for (const r of all) (by[r.ch] ||= []).push(r);
     const act = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
     for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) {
@@ -129,7 +141,7 @@ if (process.env.CAMPW) {
       console.log(String(k + 1).padStart(2) + ' ' + c.b.padEnd(10) + `${c.r[0]}-${c.r[1]}`.padEnd(7) + String(rs.length).padStart(5) + pc(first, rs.length).padStart(9)
         + (avg(rs.map(r => r.att)).toFixed(1)).padStart(8) + pc(rs.filter(r => r.forced).length, rs.length).padStart(8) + pc(ok.filter(r => r.beat).length, ok.length).padStart(10)
         + ('  ' + dl.join('/') + ` (${c.lim})`).padEnd(31) + (Math.round(100 * avg(fl)) + '%').padStart(5) + ('$' + Math.round(avg(rs.map(r => r.cash)))).padStart(6)
-        + avg(rs.map(r => r.items)).toFixed(1).padStart(6) + avg(rs.map(r => r.xd)).toFixed(1).padStart(7) + '   ' + lost.join('/'));
+        + avg(rs.map(r => r.items)).toFixed(1).padStart(6) + String(rs.reduce((a, r) => a + (r.broke || 0), 0)).padStart(7) + '   ' + lost.join('/'));
     }
     if (process.argv.includes('--l3')) for (const k of Object.keys(by).map(Number).sort((a, b) => a - b)) { // how the obstacle level goes
       const l = by[k].map(r => r.l3).filter(Boolean); if (!l.length || k < 1) continue; const av = f => (l.reduce((a, x) => a + f(x), 0) / l.length).toFixed(1);
