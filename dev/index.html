@@ -913,7 +913,7 @@ const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[4,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
 const CHAPS=[
   CH(1,'miser',[],[1,3],[1,2,4,4],8),CH(1,'bees',['sticky'],[1,4],[4,4,4,2],7),CH(1,'frost',['ice'],[2,5],MK,7),CH(1,'mason',['wall'],[3,7],MK,7),CH(1,'vise',['narrow'],[3,7],[4,4,4,2],7),
-  CH(2,'trick',['fd'],[4,8],[4,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[4,4,6,4],8),CH(2,'toll',['gate'],[6,10],[4,4,4,4],9),CH(2,'twins',['mirror'],[7,11],[4,4,4,4],7),CH(2,'rot',['decay'],[8,12],MK,10),
+  CH(2,'trick',['fd'],[4,8],[4,4,6,4],8),CH(2,'conductor',['lane'],[5,9],[4,4,6,4],8),CH(2,'toll',['gate'],[6,10],[4,4,4,4],9),CH(2,'twins',['mirror'],[7,11],[4,4,6,6],7),CH(2,'rot',['decay'],[8,12],MK,10),
   CH(3,'turnstile',[],[9,13],[4,4,6,6],10),CH(3,'checker',['odd','even'],[10,14],[4,4,4,4],11),CH(3,'weaver',['low','disp'],[11,15],MK,12),CH(3,'jester',[],[12,16],MK,11)];
 // the chapter each special tray kind is taught in (Bank never), and the chapter each shop offer first appears in (nothing else is sold)
 const CENCH={gold:1,safe:2,forge:2,under:3,magnet:4}; // the Snake and Echo left (Dec 2026): old saves and the level builder still have them
@@ -1006,7 +1006,7 @@ function payDoor(b,w,msg){
   if(tk&&!traysFull()){S.tb=[...S.tb,tk];msg.push({ic:tk,t:`${winName(w)} to use`,d:`Tap it under the board, then tap a tray. It works for ${RUNP.dur} deals.`})}
   else if(kd==='Item'&&itemsHeld()<itemMax()){S.items[w]++;msg.push({ic:w,t:SHOP[w][1],d:SHOP[w][2]})}
   else if(kd==='Charm'&&S.charms.length<3&&!hasC(w)){S.charms=[...S.charms,w];msg.push({ic:w,t:SHOP[w][1],d:SHOP[w][2]})}
-  else{S.cash+=n;msg.push({ic:'lucky',t:`+${n} gold`,d:n===w?'The prize behind this door.':'You had no room for the prize, so you get gold.',nr:n!==w})}}
+  else{S.cash+=n;msg.push({ic:'cash',t:`+${n} gold`,d:n===w?'The prize behind this door.':'You had no room for the prize, so you get gold.',nr:n!==w})}}
 const winText=()=>{const w=C.run?S.rn[chIdx(S.level)].w:S.dw;return C.run?w?`: ${canGain()?'new tray + ':''}${winName(w)}`:' a new tray':w&&w!=='groove'?`${typeof w==='number'?'':':'} ${winName(w)}`:canGain()?' a new tray':' 8 gold'}; // "… to win" + this
 const itemMax=()=>C.run?RUNP.items:ITEMMAX, traysFull=()=>S.tb.length>=RUNP.trays;
 const canPlace=i=>i!==TR&&isOpen(i)&&!frozen(i)&&!S.ench[i]&&!isUsed(S.hz[i]);
@@ -1105,7 +1105,7 @@ function arrive(msg,r){
 // cash for a finished level: $1 per deal left, and the Piggy bank's interest (no deals on level 1, so nothing to pay there)
 function payLevel(msg,l0,p0){
   if(C.shop&&p0&&l0>1){const b=Math.max(0,p0-S.dealsLv);S.cash+=b;
-    if(b||!C.camp)msg.push({ic:'lucky',t:`+${b} gold`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays 1 gold.`:'You used every deal. Each deal you save pays 1 gold.',lo:1})}
+    if(b||!C.camp)msg.push({ic:'cash',t:`+${b} gold`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays 1 gold.`:'You used every deal. Each deal you save pays 1 gold.',lo:1})}
   if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push({ic:'piggy',t:`+${b} gold`,d:'Piggy bank interest.',lo:1})}}
 }
 // The boss level is done (beat = within its deal limit): reward, then the board is swept and the next chapter starts clean.
@@ -1583,6 +1583,7 @@ function ageHaz(){for(const i of open()){const h=S.hz[i];if(h?.t==='shrink')h.n=
 function addHaz(msg,r,t,stay){ // stay: it doesn't break (b, like a boss's); bossStart() clears it
   // a Mirror needs an open groove opposite; a Narrow goes where it fits if it can (the coins it holds stay)
   let cand=open().filter(i=>!S.hz[i]&&!S.off[i]&&!S.tt[i]&&!frozen(i)&&!r.includes(i)&&(t!=='mirror'||isOpen(opp(i))));
+  if(staged()&&cand.some(i=>edge(i%COLS,rowOf(i))))cand=cand.filter(i=>edge(i%COLS,rowOf(i))); // not the middle tray: its side never shows, so you couldn't tap it to read the rule
   if(t==='narrow'&&cand.some(i=>S.slots[i].length<=NARROW))cand=cand.filter(i=>S.slots[i].length<=NARROW);
   if(t==='disp'&&cand.some(i=>S.slots[i].length<=STOCK))cand=cand.filter(i=>S.slots[i].length<=STOCK);
   if(cand.length){const g=pick(cand), a=Math.max(0,...open().map(i=>S.hz[i]?.a||0)), first=!staged()||hzTurn()<0&&!open().some(frozen);S.hz[g]={t,b:stay?1:0,a:t==='disp'?Math.min(0,...open().map(i=>S.hz[i]?.a||0))-1:a+1,lv:stay?0:hzN(),n:t==='shrink'?2:t==='gate'||t==='sticky'&&C.camp&&S.slots[g].length?1:0,d:0,v:t==='low'?lowCap():0};msg.push({ic:t,red:1,t:`Obstacle: ${hzName(t)}`,d:`${hzRule(S.hz[g])} ${stay?'It stays for the whole level.':`${first?'Any':'After that,'} ${hzN()} merges break it.`}`});if(t==='disp')refill()}
@@ -1620,7 +1621,7 @@ function levelUps(r=[]){
     const p0=par(S), beat=S.dealsLv<=p0; // par of the level just finished (a boss's deal limit)
     S.xp-=need(S.level);S.level++;msg.push({lv:S.level,t:`Level ${S.level}`});
     if(C.shop&&p0){const b=Math.max(0,p0-S.dealsLv);S.cash+=b;
-      msg.push({ic:'lucky',t:`+${b} gold`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays 1 gold.`:'You used every deal. Each deal you save pays 1 gold.'})}
+      msg.push({ic:'cash',t:`+${b} gold`,d:b?`You had ${b} deal${b>1?'s':''} left. Each one pays 1 gold.`:'You used every deal. Each deal you save pays 1 gold.'})}
     if(C.shop&&hasC('piggy')){const b=Math.min(5,Math.floor(S.cash/5));if(b){S.cash+=b;msg.push({ic:'piggy',t:`+${b} gold`,d:'Piggy bank interest.'})}}
     S.dealsLv=0;
     const [t,p]=tierOf(S.level);if(t>0&&p===0){const v=range(S.level)[1];msg.push({ic:'v:'+v,t:`${v}s arrive`,d:C.bag?'They join the bag from now on.':'A new biggest number in the deal.'})}
@@ -2474,7 +2475,7 @@ function tell(m){
 }
 // what the boss's end brought, in one line: the prize and all the cash you got. Who won was said before (bossWin) (a new tray is said by the hint that asks where to put it)
 function overText(rows){
-  const h=rows.find(x=>x.lo===3), cash=rows.reduce((n,x)=>n+ +(/\+(\d+) gold$/.exec(x.t)?.[1]||0),0), won=rows.filter(x=>!x.lo&&!x.g&&!x.nk&&x.ic!=='lucky').map(x=>x.t.replace(/ to use$/,''));
+  const h=rows.find(x=>x.lo===3), cash=rows.reduce((n,x)=>n+ +(/\+(\d+) gold$/.exec(x.t)?.[1]||0),0), won=rows.filter(x=>!x.lo&&!x.g&&!x.nk&&x.ic!=='cash').map(x=>x.t.replace(/ to use$/,''));
   return [h?.red?'No reward':'',...won,rows.some(x=>x.nr)?'No room for the prize':'',cash?`+${cash} gold`:''].filter(Boolean).join(' · ')}
 // Campaign cards hold at most 3 rows. Only rows marked lo can go: cash and shop first (1), then the goal, which the header shows anyway (2),
 // then "You beat…" (3). A row that explains a new tray, boss, obstacle or groove choice is never dropped, even if that leaves 4.
@@ -2594,7 +2595,7 @@ $('way').onclick=e=>{if(e.target.id==='way')return closeWay();const t=e.target.c
 const atDoor=()=>!!S.dr&&(roomOn()||!!S.drs)&&!S.pick.length&&S.won!==1&&!S.over&&S.slots.every(s=>!s.length); // not while the last merge still plays on the old board
 // Two doors: the first tap on one, or on its card under the room, says what's behind it, a second tap or the button goes in
 let dsel=-1, dselT=0; // the door picked, and when
-const prizeIco=w=>typeof w==='number'?ico('lucky'):trayKey(w)?enchTile(trayKey(w)):ico(w);
+const prizeIco=w=>typeof w==='number'?ico('cash'):trayKey(w)?enchTile(trayKey(w)):ico(w);
 const picOf=h=>/<img/.test(h)?h.match(/src="([^"]*)"/)[1]:'data:image/svg+xml,'+encodeURIComponent(h.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ')); // an icon, for the room to draw
 function pickDoor(j){
   if(busy||!atDoor()||newsOn()||shopOn||!S.drs?.[j])return;
@@ -2862,7 +2863,8 @@ function vchip(v){const [c,t]=pal(v), b=C.bag?vb(v):{};
 const BRIGHT={'#d9cbb6':'#c08a58','#b5dc9e':'#46dd7c','#f7c58f':'#ff7a2e','#f6e38c':'#ffd34a','#fffaf2':'#efe6ff','#f2cf6b':'#ffc93c','#f4a3a0':'#ff5a5f','#a3c6f0':'#4fb0ff','#c9b0ec':'#c078ff','#e46b5c':'#ff4d4d','#9ea2a9':'#a9b7cf','#e8b93a':'#ffc93c','#5b8fd6':'#4fb0ff'}, PAINTED={};
 const painted=k=>PAINTED[k]||=`<svg class="ico pt" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.4 1.2) scale(.88)"><g stroke="#0b0514" stroke-width="6" transform="translate(0 1)">${ICO[k].replace(/ (fill|stroke|stroke-width)="[^"]*"/g,'')}</g><g stroke="#fff3d6" stroke-width="2.1">${ICO[k].replace(/#[0-9a-f]{6}/g,m=>BRIGHT[m]||m)}</g></g></svg>`;
 const solidIco=k=>{const u=skin&&ROOM.object(k);return u?`<img class="ico obj" alt="" src="${u}">`:''};
-const ico=k=>k.includes(":")?vchip(+k.split(':')[1]):skin?solidIco(k)||painted(k):`<svg class="ico tl" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
+const GOLDICO='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#ffcf3f" stroke="#6b4206" stroke-width="1.8"/><circle cx="12" cy="12" r="5.2" fill="#ffdf6b" stroke="#c98a12" stroke-width="1.8"/></svg>'; // gold, the money (the Lucky coin is a coin you play)
+const ico=k=>k==='cash'?GOLDICO:k.includes(":")?vchip(+k.split(':')[1]):skin?solidIco(k)||painted(k):`<svg class="ico tl" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 
 // Bag mode: a bar of each value's share of the deal, then one row per value with what's been done to it
 function bagHTML(){
@@ -2959,14 +2961,14 @@ function campBook(){
       row(coin(4),'Merge',`${cap1(NW[CAP]||String(CAP))} matching coins in one tray become two of the next number.`),
       row(coin(5),'Make the coins','The top of the screen shows the coins this level asks for. Merging makes them, and each one you make fills a spot. Tap it to read the goal in words.'),
       row(ico('deal'),'Deals','Tap Deal to drop new coins on your trays. The dots show how many are left. Each unused one pays 1 gold. Past the last one, deals drop extra coins.'),
-      row(ico('boss'),'Bosses','Each chapter ends with a boss. The coins you made and the number just below them leave the board first. Beat it within its deal limit to win a prize. Then you often pick one of two doors.'),
+      row(ico('boss'),'Bosses','Each chapter ends with a boss. Beat it within its deal limit to win a prize. Then you often pick one of two doors.'),
       ...(roomOn()?[row(ico('turn'),'Turn the room','Swipe the board, or tap the arrows, to see the other sides. The button at the top left lowers the piles so you can see over them.'),
         row(ico('look'),'What a tray does','Tap the side of the board, under a tray, to read what that tray does.')]:[]),
       row(ico('shop'),'Gold and the shop','Mint trays, saved deals and some coins pay gold. The shop opens after every boss. '+(MOVESCOST?'In a boss fight your moves make the next deal cost more, and merges make it cheaper. If you can’t pay, you lose.':'In a boss fight you can also buy extra deals.')),
       row(ico('full'),'Running out of room','If every tray is full and nothing can merge, you start the chapter again with the trays, items and gold you had then.')]],
-    grooves:['Special trays help you. Each has its own colour and rule.',
+    grooves:['Special trays help you. Each has its own colour and rule. They change after every boss.',
       some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2])]))],
-    hazards:[`Obstacles make trays harder to use. Merges anywhere break them, one at a time: ${roomOn()?'the number':'the row of dots'} shows which is next. A boss’s obstacles stay until the chapter ends.`,some(obs)],
+    hazards:[`Obstacles make trays harder to use. Merges anywhere break them, one at a time: ${roomOn()?'the yellow bolts show':'the row of dots shows'} which is next. A boss’s obstacles stay until the chapter ends.`,some(obs)],
     items:['One-use tools from the shop. You can hold five.',
       shopL(ITEMKEYS,k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],
     charms:['Always on while you hold them. Three slots; sell one in the shop for half price.',
@@ -3582,8 +3584,8 @@ function drawMenu(){
       +(C.camp?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map'):'')
       +(C.run?mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'New run'):mrow('chap',mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>'),'Restart chapter')+(C.camp&&!DEV?mrow('chaps',mi('<path d="M4 4h6v6h-6z"/><path d="M14 4h6v6h-6z"/><path d="M4 14h6v6h-6z"/><path d="M14 14h6v6h-6z"/>'),'Chapters'):'')+(!DEV?'':mrow('over',mi('<path d="M12 3c7.2 0 9 1.8 9 9s-1.8 9 -9 9s-9 -1.8 -9 -9s1.8 -9 9 -9z"/><path d="M15 12h-6"/><path d="M12 9v6"/>'),'Start over')))
       +(DEV&&roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(DEV&&C.camp&&!C.run?mrow('xnum',ico('plus')||ico('deal'),'Extra number',XNUM?'On':'Off'):'')
-      +(DEV&&C.camp&&!C.run?mrow('cost',ico('lucky'),'Moves cost',MOVESCOST?'On':'Off'):'')
+      +(DEV&&C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off'):'')
+      +(DEV&&C.camp&&!C.run?mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off'):'')
       +(skin||!DEV?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +(DEV&&!window.claude?mrow('build',ico('groove'),'Level builder'):'')+(DEV?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('modes',ico('adventure'),'Modes')+mrow('tune',ico('vows'),'Settings'):'')}
 // Chapters (title screen and menu): a new game at any of them, as if you beat every boss before it, with about the cash and items a player has by then
