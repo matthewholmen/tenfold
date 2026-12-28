@@ -99,14 +99,14 @@ const PANEL={
     :'<p class="note">Deals are off: the level is only the coins you place, like a puzzle.</p>')},
   rules:()=>{const g=L.goal;return head('Goal')+seg('goal.t','To win',Object.entries(LVGOAL),'make')
     +(g.t==='make'?num('goal.v','Number to make',2,99)+num('goal.n','How many',1,99,{note:'A merge makes two'}):g.t==='merge'?num('goal.n','Merges',1,99):g.t==='empty'?num('goal.n','Empty trays at once',1,47):'')
-    +head('Limits')+(L.deal.on?num('lim','Deals',0,50,{say:v=>v||'No limit'})+(L.lim?seg('stop','After the last deal',[[0,'Piles get bigger'],[1,'No more deals']],0)+onoff('xd','Buy more deals with cash',0,'$4, then twice as much each time'):''):'')
+    +head('Limits')+(L.deal.on?num('lim','Deals',0,50,{say:v=>v||'No limit'})+(L.lim?seg('stop','After the last deal',[[0,'Piles get bigger'],[1,'No more deals']],0)+onoff('xd','Buy more deals with gold',0,'4 gold, then twice as much each time'):''):'')
     +num('moves','Moves',0,200,{say:v=>v||'No limit'})
     +num('time','Time',0,900,{by:15,say:v=>v?G.clock(v):'No limit',note:'The clock starts with the first tap'})+(L.time?num('tadd','Each merge gives back',0,30,{say:v=>v?v+' s':'Nothing'}):'')
     +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two trays one way, one to the side':'')
     +(L.mv.w===3?'':seg('mv.j','Crossing other piles',[[0,'Yes'],[1,'No']],0,L.mv.j?'Coins need empty trays all the way':'')+num('mv.d','How far',0,7,{say:v=>!v?'Anywhere':v===1?'Next door':v+' trays'}))
     +seg('mv.o','Odd, Even and Low trays',[[1,'Keep others out'],[0,'Any coin can wait']],0)
     +num('mv.n','Most coins in one move',0,L.cap,{say:v=>v||'No limit'})
-    +head('Money')+num('cash','Cash at the start',0,999,{by:5,say:v=>'$'+v})
+    +head('Gold')+num('cash','Gold at the start',0,999,{by:5})
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
     +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
     +(L.deal.on?head('Special coins the dealer has')+'<p class="note">One comes with each deal until they run out.</p>'+Object.keys(DECK).map(k=>num('bag.'+k,`${ico(k)}${SHOP[k][1]}`,0,20)).join(''):'')},
