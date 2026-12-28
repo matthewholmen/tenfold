@@ -88,10 +88,20 @@ const OBJ={
   frost:()=>[lat([[.3,-.8],[.34,.4],[.02,1]],6,ICEC),lat([[.2,-.8],[.24,.0],[.02,.42]],6,ICEC,{at:[-.52,0,.12]}),lat([[.2,-.8],[.22,.12],[.02,.56]],6,ICEC,{at:[.5,0,.1]}),bx(0,-.86,.05,.9,.12,.5,'a')],
   heavy:()=>[lat([[.86,-.8],[.8,-.62],[.5,.26],[.42,.34]],4,'a',{ph:Math.PI/4}),ext(ring(.17,.34,-.15,Math.PI+.15,12).map(([x,y])=>[x,y+.42]),0,.1,'b')],
   undertaker:()=>[bx(0,-.84,0,.86,.13,.46,'h'),ext([[-.56,-.74],[.56,-.74],[.56,.34],[.42,.7],[0,.92],[-.42,.7],[-.56,.34]],0,.2,'a'),{at0:[0,.12,.2],fn:([X,Y],s)=>skull(X,Y,s*.3)}],
+  // the pictures of the bar on Home: a room with a pile in it, a cup, the Guide, and the Map
+  home:()=>{const W=['#f7dcaa','#cfa674','#7d5842'],F=['#fff0cf','#e6c894','#94704c'],k=.78,w=[[-.9,-.7],[.9,-.7],[.9,.5],[.6,.5],[.6,.24],[.2,.24],[.2,.5],[-.2,.5],[-.2,.24],[-.6,.24],[-.6,.5],[-.9,.5]],b=ext(w,0,.12,W),a=ext([[-.9,-.7],[.66,-.7],[.66,.24],...w.slice(4)],0,.12,W); // a stops at b, so the corner is clean
+    return [bx(0,-.84,0,.95,.2,.95,F),{...b,v:b.v.map(([x,y,z])=>[x,y,z-.78])},{...a,v:a.v.map(([x,y,z])=>[z-.78,y,-x])},gm(1,-.05,-.64,-.1,.46,.36),gm(3,-.05,-.28,-.1,.46,.36),gm(2,.5,-.64,.5,.36,.34)].map(p=>({...p,v:p.v.map(q=>q.map(n=>n*k))}))},
+  records:()=>[bx(0,-.92,0,.56,.16,.44,'h'),lat([[.4,-.76],[.34,-.64],[.13,-.52],[.13,-.26],[.3,-.16],[.54,.08],[.64,.4],[.66,.84],[.74,.86],[.74,.98]],20,'b'),lat([[.6,.97],[.6,1]],20,['#b4701a','#8a4d12','#5a2d0c']),
+    ...[-1,1].map(q=>ext(ring(.2,.38,-Math.PI/2,Math.PI/2,14).map(([x,y])=>[q*(x*1.05+.56),y+.46]),0,.1,'b')),ext([[0,.14],[.24,.42],[0,.7],[-.24,.42]],.6,.12,GEMS[0].slice(0,3))],
+  guide:()=>{const c=GEMS[4].slice(0,3),z=.4;return [bx(.04,0,0,.7,.88,.3,['#fffdf2','#f3e8cd','#b3a183']),...[-.34,.34].map(z=>bx(0,0,z,.78,.98,.06,c)),bx(-.76,0,0,.08,.98,.4,c),lat([[.44,.39],[.44,.5],[.36,.56]],8,'b',{ax:'z',at:[.04,0,0],ph:Math.PI/8}),
+    ext([[.8,1],[.8,.62],[.42,1]],z,.05,'b'),ext([[.8,-1],[.8,-.62],[.42,-1]],z,.05,'b')]},
+  dice:()=>{const P0=['#5b2140','#3a1230','#1c0d24'],q=.62,d=(ax,at)=>lat([[.13,-.02],[.13,.02]],14,P0,{ax,at});return [bx(0,0,0,q,q,q,['#ffffff','#f1e6f6','#a896bd']),d('z',[0,0,q]),d('z',[-.32,.32,q]),d('z',[.32,-.32,q]),d('x',[q,.28,.28]),d('x',[q,-.28,-.28]),lat([[.17,-.02],[.17,.02]],14,GEMS[0].slice(0,3),{at:[0,q,0]})]},
+  map:()=>{const at=(k,p)=>{const a=k%2?.5:-.5,c=Math.cos(a),n=Math.sin(a);return {...p,v:p.v.map(([x,y,z])=>[(k-1)*.6+x*c+z*n,y,z*c-x*n])}},q=[['#fffdf0','#fff0c4','#a8865a'],['#e6f8b8','#a9d873','#5a8a3c']],R0=['#ff8a80','#f5333f','#8c1034'],x=[[0,.07],[.13,.2],[.2,.13],[.07,0],[.2,-.13],[.13,-.2],[0,-.07],[-.13,-.2],[-.2,-.13],[-.07,0],[-.2,.13],[-.13,.2]];
+    return [0,1,2].map(k=>at(k,bx(0,0,0,.345,.78,.05,q[k%2]))).concat([[0,-.12,-.42],[0,.1,-.14],[1,-.12,.08],[1,.12,-.1]].map(([k,X,Y])=>at(k,bx(X,Y,.07,.08,.08,.03,GEMS[1].slice(0,3)))),at(2,ext(x.map(([X,Y])=>[X*1.35,Y*1.35+.2]),.08,.05,R0)))},
   // the extra deal (the special coins' pictures are the coins themselves: coinPic in room.js)
   parx:()=>[gm(1,0,-1,0,.74,.36),gm(3,0,-.64,0,.74,.36),ext([[-.2,1],[-.2,.42],[-.54,.42],[0,-.12],[.54,.42],[.2,.42],[.2,1]],0,.17,W3)]};
 // ---- A picture of one object, for the item slots, the shop and the Guide. The camera is the room's, turned to face you
-const POSE={axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0]};
+const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,-.12,-.06],dice:[.55,-.6,.1],axe:[.25,-.5,-.55],hammer:[.32,-.6,-.62],torch:[.3,-.3,-.45],fuse:[.12,-.5,-.1],swap:[.42,-.4,0],up:[.45,-.35,0],rainbow:[.3,-.42,0],dyna:[.42,-.45,-.16],insure:[.15,-.45,0],undertaker:[.3,-.45,0],chain:[.45,-.55,.5],piggy:[.35,-.5,0],parx:[.4,-.35,0]};
 const pics={};
 function object(k){const id=k;if(pics[id])return pics[id];const n=240,c=document.createElement('canvas');c.width=c.height=n;
   R.aside(c.getContext('2d',{willReadFrequently:true}),{s:n*.36,w:n},()=>{sync();const old=[EW,GL];EW=n*.024;GL=.7;const [a,b,e]=POSE[k]||[.42,-.5,0];try{things(rz(ry(rx(flatF([0,0,0]),a),b),e),OBJ[k](),{ss:2})}finally{[EW,GL]=old}});sync();

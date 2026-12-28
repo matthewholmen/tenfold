@@ -21,7 +21,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Are three empty trays enough to get going again, or too much?
 - [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
 - [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
-- [ ] **Home as a feed**, dev (Dec 28): cards to scroll, a floating bar with Home, Map, Guide. Then note:
+- [ ] **Home as a feed**, dev (Dec 28): cards to scroll, a floating bar with Play, Records, Guide. Then note:
+  - **Records**: the right numbers? Is the Map easy to find on the campaign's card?
   - Right cards, right order? Adventure, Bag and Sandbox are only under Dev tools.
   - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
   - May the other modes go live, or only the campaign?
