@@ -9,6 +9,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Menu → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
+- [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
 - [ ] **Wall glyphs**, first version on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
