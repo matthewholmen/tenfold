@@ -10,7 +10,6 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
-- [ ] **Fences get another look.** Matt, Dec 28: it must work as a one-off (mostly one a row), so no track or pipe across the board; the old fence is okay on top but weak on the big side; a tunnel could work with the right thing in it. Third round: `sketches/fence.png` (made by `fence.py` and `fence.html`). *Claude:* Doors.
 - [ ] **Use the eyes for something** (Matt loves them, Dec 28): one-eyed, two-eyed and sleepy faces on a black block, row 1 in `sketches/objects-numbers.png`, code in `sketches/objects.py` (`peek`). Not for Even and Odd.
 - [ ] **Low is parked** (Matt, Dec 28): it depends on the chapter's numbers and works on few levels. Old saves and the builder still have it, with its old post.
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.

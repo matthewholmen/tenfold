@@ -374,10 +374,10 @@ const BL=(()=>{
     gold:{plate:plate(['#ffd548','#d09a18'],['#f3bd2c','#ba8514']),side(k){F(k,0,f=>{f.rect(0,0,w,h,c('#ffd548','#d09a18'),0);for(const [a,b,p,q] of [[0,h,.13,h-.13],[w,h,w-.13,h-.13],[0,0,.13,.13],[w,0,w-.13,.13]])f.line(a,b,p,q,1.1)});
       recess(k,bx(.13,.13,w-.26,h-.26),.07,c('#b87a10','#7d4f0c'),c('#ffe98a','#e8b838'),[.13,w-.13,.13],()=>F(k,.07,f=>{f.rect(-.1,-.1,w+.2,h+.2,c('#e8a81c','#a8720f'),0);for(let j=0;j<16;j+=2)f.path(()=>{const a=j*Math.PI/8,b=a+Math.PI/8;g.moveTo(m,h/2);g.lineTo(m+1.2*Math.cos(a),h/2+1.2*Math.sin(a));g.lineTo(m+1.2*Math.cos(b),h/2+1.2*Math.sin(b));g.closePath()},c('#f7c436','#c08a1a'),0)}));
       const t=Math.max(.06,Math.abs(Math.cos(swing()*Math.PI*2))),el=q=>()=>g.ellipse(m,h/2,q*t,q,0,0,7);raise(k,el(.33),.05+.06*hump(),c('#b87a10','#7d4f0c'),c('#ffe060','#e6b030'));F(k,-.05-.06*hump(),f=>{f.path(el(.26),c('#ffd034','#d29a1c'),1.1);gem4(m,h/2,.15*t,.19,f)})}},
-    safe:{plate:plate(['#7ea4d6','#45639c'],['#8fb4e0','#5577b0']),side(k){const y=h/2-.02;F(k,0,f=>{f.rect(0,0,w,h,c('#7ea4d6','#45639c'),0);f.rect(.07,.07,w-.14,h-.14,0,1)});
+    safe:{plate:plate(['#7ea4d6','#45639c'],['#8fb4e0','#5577b0']),side(k){const y=h/2-.02;F(k,0,f=>{f.rect(0,0,w,h,c('#7ea4d6','#45639c'),0);f.rect(.07,.07,w-.14,h-.14,0,1);for(const a of [.15,w-.15])for(const b of [.15,h-.15])f.dot(a,b,.045,c('#f4ecff','#c3cbe8'),1.1)});
       recess(k,circ(m,h/2,.46),.08,c('#2c4270','#1b2a4c'),c('#a9c8ee','#6f8fc4'),[m-.46,m+.46,h/2-.5],()=>F(k,.08,f=>{f.rect(-.2,-.2,w+.4,h+.4,c('#a9c8ee','#6f8fc4'),0);f.dot(m,h/2,.44,c('#3a5488','#24365e'),1.3)}));
       raise(k,circ(m,y,.36),.05,c('#4a6ca6','#2e4676'),c('#8fb4e0','#5577b0'));F(k,-.05,f=>f.dot(m,y,.3,0,1));
-      F(k,-.11,f=>{const tn=.5+swing()*Math.PI*2/3,W1=(l,col)=>f.path(()=>{for(let j=0;j<3;j++){const a=j*Math.PI*2/3+tn;g.moveTo(m,y);g.lineTo(m+.23*Math.cos(a),y+.23*Math.sin(a))}g.moveTo(m+.23,y);g.arc(m,y,.23,0,7)},0,l,col);W1(S1*.085,INK);W1(S1*.045,'#59f0ff');f.dot(m,y,.085,'#f4ecff',1.4)})}},
+      F(k,-.11,f=>{const tn=.5+swing()*Math.PI*2/3,L=(a,l,col)=>f.path(()=>{g.moveTo(m-.24*Math.cos(a),y-.24*Math.sin(a));g.lineTo(m+.24*Math.cos(a),y+.24*Math.sin(a))},0,l,col);for(let j=0;j<3;j++)L(j*Math.PI/3+tn,S1*.062);for(let j=0;j<3;j++)L(j*Math.PI/3+tn,S1*.04,'#59f0ff');for(let j=0;j<6;j++)f.dot(m+.24*Math.cos(j*Math.PI/3+tn),y+.24*Math.sin(j*Math.PI/3+tn),.045,'#59f0ff',1.2);f.dot(m,y,.085,'#f4ecff',1.4)})}},
     forge:{plate:k=>F(k,0,f=>{f.rect(0,0,w,h,c('#8a4030','#562621'),0);for(const [y,o] of [[0,.2],[.33,.95],[.66,.16],[.99,.9]]){f.line(0,y,w,y,1);f.line(o,y,o,y+.33,1)}}),
      side(k){this.plate(k);F(k,0,f=>{for(let j=0;j<6;j++){const a=Math.PI*j/6,b=a+Math.PI/6,q=(v,l)=>[m+l*Math.cos(v),.56+l*Math.sin(v)];f.path(pg([q(a,.37),q(a,.49),q(b,.49),q(b,.37)]),c('#b5614a','#74362c'),1.2)}for(const x of [m-.49,m+.37])f.rect(x,0,.12,.56,c('#b5614a','#74362c'),1.2)});
       recess(k,arch(.37,.1,.56),.14,c('#c2340f','#a02a10'),'#ffb83a',[m-.37,m+.37,.1],()=>F(k,.14,f=>{const b=hump();f.rect(-.2,-.2,w+.4,h+.4,b>.4?'#ffa52e':'#ff7a1f',0);f.dot(m,.4,.46+.14*b,b>.4?'#ffd34a':'#ffa52e',0);f.dot(m,.34,.32+.16*b,b>.4?'#fff0a8':'#ffd34a',0)}));
@@ -404,8 +404,11 @@ const BL=(()=>{
   const DRIPS=[[[0,.14,1.02],[.14,.36,.58],[.36,.5,1],[.5,.76,.34],[.76,.9,.96],[.9,w,.8]],[[0,.2,.8],[.2,.36,1.04],[.36,.6,.42],[.6,.74,.98],[.74,.95,.68],[.95,w,1.02]]];
   // an arrow with two heads: half its length, half as thick, its head's half width and length
   const dbl=(x,y,l,q,b,n)=>pg([[x,y-l],[x+b,y-l+n],[x+q,y-l+n],[x+q,y+l-n],[x+b,y+l-n],[x,y+l],[x-b,y+l-n],[x-q,y+l-n],[x-q,y-l+n],[x-b,y-l+n]]);
-  // a fence: iron pickets hanging from the rail, set into the block. The two open sides stay as they are: nothing there is what open looks like
-  const pickets=(k,M,e)=>{e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>{f.rect(.13,.16,w-.26,h-.16,c('#241833','#140d1d'),1.7);const n=4,W0=w-.26,p=W0/n;for(let j=0;j<n;j++){const x=.13+(j+.5)*p;f.path(pg([[x-.07,.23],[x+.07,.23],[x+.07,h-.24],[x,h-.1],[x-.07,h-.24]]),c('#6a5488','#43335a'),1.2)}f.rect(.13,.5,W0,.13,c('#6a5488','#43335a'),1.2)})};
+  // a fence: three big planks on two rails, standing out from the block (Matt, Dec 28 2026: the thin iron pickets looked weak on a side this big).
+  // The two open sides stay as they are: nothing there is what open looks like
+  const PLANK=[['#a98bd0','#6f5494'],['#c4abe4','#87689f']];
+  const pickets=(k,M,e)=>{e?(M.dark||M.plate||M.side).call(M,k):M.side(k);F(k,0,f=>f.rect(0,0,w,h,'rgba(20,10,32,.55)',0));for(const y of [.3,.84])raise(k,bx(.02,y,w-.04,.13),.03,c('#2c203c','#1d1429'),c('#5d4a78','#43335a'),1.5);
+    for(let j=0;j<3;j++){const x=.2+j*.37;raise(k,pg([[x-.135,.08],[x+.135,.08],[x+.135,1.02],[x,1.2],[x-.135,1.02]]),.09,c('#4a3866','#33254a'),c(...PLANK[j%2]),1.9);F(k,-.09,f=>{for(const y of [.365,.905])f.dot(x,y,.022,'#241833',0)})}};
   const oct=(x,y,q)=>()=>{for(let j=0;j<8;j++){const a=(j+.5)*Math.PI/4;g[j?'lineTo':'moveTo'](x+q*Math.cos(a),y+q*Math.sin(a))}g.closePath()};
   const bare=(k,M,e)=>e?(M.plate||M.side).call(M,k):M.side(k); // what an obstacle with a picture of its own goes over
   const sheet=(k,M,e,fn)=>{bare(k,M,e);raise(k,bx(.13,.16,w-.26,h-.32),.05,c('#241833','#140d1d'),c('#382a49','#211730'),1.7);F(k,-.05,f=>{fn(f)})};
