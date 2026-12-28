@@ -776,7 +776,8 @@ function badge(i,m){const [x,y]=pos(i),st=stepOf(i);
   if(m.door)SMALL(X,Y,q);
   if(tw){g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.fillText(m.t,X+(L?q*.42:0),Y+q*.08)}}
 // ---- what the puzzles need: steps, the plate, the scales, the door the key goes to, and arrows between trays
-const three=c=>[mix(c,'#ffffff',.3),c,mix(c,'#1c0d24',.35)].map(v=>v[0]==='#'?v:'#'+v.match(/\d+/g).map(n=>(+n).toString(16).padStart(2,'0')).join(''));
+const hex=v=>v[0]==='#'?v:'#'+v.match(/\d+/g).map(n=>(+n).toString(16).padStart(2,'0')).join('');
+const three=c=>[mix(c,'#ffffff',.3),c,mix(c,'#1c0d24',.35)].map(hex);
 const floorOf=()=>temple?SG===1?HALL[0]:ST.F[0]:C[ROOMS[G.tierOf()[0]%ROOMS.length][0]];
 function riser(i,x,y,z){const F=floorOf(),e=GAP/2;slab(x,y,e,e,0,z,F,(f,w,h)=>f.line(0,h*.72,w,h*.72,.8),f=>{f.rect(-.5,-.5,1,1,0,.8);if(!VW.slots[i].length)f.dot(0,0,.42,mix(F[1],F[2],.35),1)});g.translate(0,-z*S1*KZ)}
 function movable(b,x,y,z,h){const K=three(b.c);
@@ -811,21 +812,25 @@ const GLYART={ // round 0,0; x runs left to right on screen
 // the numbers a limit stops, struck out
 function struck(f,l,c,hot){const i0=INK;INK=c;l.forEach((s,j)=>f.text(s,(j-1)*.36,-.01,.5));INK=i0;
   for(const [w,l] of [[6,'#120a1c'],[3,hot?'#ff4a3d':'#b59ad0']])ln(f,()=>{g.moveTo(-.5,-.24);g.lineTo(.5,.24)},w,l)}
+// A sleeping glyph (VW.glyUp[k] false) is a carving in the room's own stone. glyWk: per wall, how far awake it's drawn (0–1)
+const glyWk={}, glyStone=()=>!temple?C.stone:ST?.F?.[1]||HALL[1];
+const carved=(f,c)=>{const [hi,,lo]=c,q=x=>x==='#120a1c'?lo:mix(hi,lo,.45);return {dot:(x,y,R2,k,w)=>f.dot(x,y,R2,q(k),w?1:0),rect:(x,y,w,h,k,l,e)=>f.rect(x,y,w,h,q(k),l?1:0,e&&lo),path:(p,k,w)=>f.path(p,k&&q(k),w?1:0),line:f.line,text:(...a)=>{const i0=INK;INK=lo;f.text(...a);INK=i0},stone:q}};
 function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const e=VW.gly[k],al=glyphFade(k);if(!al)continue;
-  const lim=LIMITS[e],full3=e==='bat'&&VW.glyN>=3,hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),z0=glyZ[0],z1=glyZ[1],h=z1-z0,n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=glyT[k]&&now-glyT[k]<600?1-(now-glyT[k])/600:0;
-  const col=lim?['#3a2c4a','#1b1226','#120a1c']:['#8d7fa8','#5a4c74','#3a2f52'],b={x:n[0]*(far-.05),y:n[1]*(far-.05),hx:k%2?glyW:.07,hy:k%2?.07:glyW};
+  const wk=glyWk[k]??=VW.glyUp?.[k]===false?0:1,lim=LIMITS[e],full3=e==='bat'&&VW.glyN>=3&&wk===1||VW.glyPick===k,hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),z0=glyZ[0],z1=glyZ[1],h=z1-z0,n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=glyT[k]&&now-glyT[k]<600?1-(now-glyT[k])/600:0;
+  const stone=glyStone(),col=(lim?['#3a2c4a','#1b1226','#120a1c']:['#8d7fa8','#5a4c74','#3a2f52']).map((c,j)=>wk===1?c:hex(mix(stone[j],c,wk))),b={x:n[0]*(far-.05),y:n[1]*(far-.05),hx:k%2?glyW:.07,hy:k%2?.07:glyW};
   g.save();g.globalAlpha=al;
-  if(e==='spot'){const at=(q,o)=>P(n[0]*(far-o)+t[0]*q*m,n[1]*(far-o)+t[1]*q*m,.01);poly([at(-.98,.03),at(.98,.03),at(.98,GAP-.03),at(-.98,GAP-.03)],`rgba(255,226,122,${.4+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke()} // the trays it lights
+  if(e==='spot'&&wk){g.save();g.globalAlpha=al*wk;const at=(q,o)=>P(n[0]*(far-o)+t[0]*q*m,n[1]*(far-o)+t[1]*q*m,.01);poly([at(-.98,.03),at(.98,.03),at(.98,GAP-.03),at(-.98,GAP-.03)],`rgba(255,226,122,${.4+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke();g.restore()} // the trays it lights
   if(!walls)for(const s of [-1,1])slab(b.x+t[0]*s*glyW*.7,b.y+t[1]*s*glyW*.7,.05,.05,0,z0,col);
-  const [X,Y]=P(b.x,b.y,(z0+z1)/2);if(hot)glow(X,Y,S1*1.25,'255,60,50',.35+.45*u);else if(full3)glow(X,Y,S1*1.4,'255,225,140',VW.glyArm?.95:.3+.4*u);else if(used)glow(X,Y,S1*1.6,'255,225,140',.9*used);
+  const [X,Y]=P(b.x,b.y,(z0+z1)/2);if(hot)glow(X,Y,S1*1.25,'255,60,50',.35+.45*u);else if(full3)glow(X,Y,S1*1.4,'255,225,140',VW.glyArm||VW.glyPick===k?.95:.3+.4*u);else if(used)glow(X,Y,S1*1.6,'255,225,140',.9*used);
   slab(b.x,b.y,b.hx,b.hy,z0,z1,col);
   const q=t[0]*r[0]+t[1]*r[1]>0?1:-1;
   plane([n[0]*(far-.125),n[1]*(far-.125),(z0+z1)/2],[t[0]*q,t[1]*q,0],[0,0,1],f=>{const w=glyW-.05,v=h/2-.05;
-    f.rect(-w,-v,w*2,v*2,lim?'#241833':'#241a38',1.2);f.rect(-w,-v,w*2,v*2,0,hot||VW.glyArm&&full3?3.5:2.4,hot?'#ff4a3d':lim?'#8b7a9c':'#ffcf6b');GLYART[e]?.(f,hot?'#fff':'#f0e8fa',hot)});
+    if(wk<1){const c=carved(f,stone);f.rect(-w,-v,w*2,v*2,mix(stone[1],stone[2],.45),1);GLYART[e]?.(c,c.stone('#fff'),0);if(!wk)return;g.globalAlpha=al*wk}
+    f.rect(-w,-v,w*2,v*2,lim?'#241833':'#241a38',1.2);f.rect(-w,-v,w*2,v*2,0,hot||VW.glyArm&&full3||VW.glyPick===k?3.5:2.4,hot?'#ff4a3d':lim?'#8b7a9c':'#ffcf6b');GLYART[e]?.(f,hot?'#fff':'#f0e8fa',hot)});
   g.restore()}}
 // a merge or a deal has used the bonuses you see: they light up
 function glyphUsed(kind,add,now){if(!VW.gly)return;const l=Object.keys(add).map(Number);if(!l.length)return;
-  VW.gly.forEach((e,k)=>{if(!e||LIMITS[e]||(kind==='in')!==!!glyDeal[e])return;const [far]=half(k);if(e!=='spot'||l.some(i=>squash[i]&&SIDES[k][0]*pos(i)[0]+SIDES[k][1]*pos(i)[1]>far-GAP))glyT[k]=now})}
+  VW.gly.forEach((e,k)=>{if(!e||VW.glyUp?.[k]===false||LIMITS[e]||(kind==='in')!==!!glyDeal[e])return;const [far]=half(k);if(e!=='spot'||l.some(i=>squash[i]&&SIDES[k][0]*pos(i)[0]+SIDES[k][1]*pos(i)[1]>far-GAP))glyT[k]=now})}
 const glyphFade=k=>glyOn(k)?glyFace(k):0;
 const glyphAt=(px,py)=>{aim();return [0,1,2,3].find(k=>{if(glyphFade(k)<.5)return false;const n=SIDES[k],[far]=half(k),t=[-n[1],n[0]],l=[-1,1].flatMap(s=>glyZ.map(z=>P(n[0]*far+t[0]*s*glyW,n[1]*far+t[1]*s*glyW,z))),xs=l.map(p=>p[0]),ys=l.map(p=>p[1]);
   return px>=Math.min(...xs)&&px<=Math.max(...xs)&&py>=Math.min(...ys)&&py<=Math.max(...ys)})??-1};
@@ -862,9 +867,10 @@ function tick(now){
   for(const i of ALL){if(!VW.slots[i])continue;const w=VW.open[i]&&VW.caps?.[i]&&landed(i)>=VW.caps[i]?1:0;if((lit[i]||0)!==w){lit[i]=ease(lit[i]||0,w,90,.02);if(lit[i]!==w)more=true}}
   if(VW.base2)VW.base2.forEach((b,i)=>{if(!b)return;rz[i]=ease(rz[i]??b.h,b.h,90,.004);if(rz[i]!==b.h)more=true});else rz.length=0;
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
+  if(VW.gly)for(const k of [0,1,2,3]){const w=VW.glyUp?.[k]===false?0:1;glyWk[k]??=w;if(glyWk[k]!==w){if(w&&!glyWk[k])glyT[k]=now;glyWk[k]=still.matches?w:ease(glyWk[k],w,150,.02);if(glyWk[k]!==w)more=true}}
   for(const i in works)if(now>works[i].t+works[i].ms)delete works[i];
   draw(now);
-  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&Object.values(glyT).some(t=>now-t<600)||(VW.glyHot||VW.glyN>=3&&VW.gly)&&!still.matches)go();
+  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&Object.values(glyT).some(t=>now-t<600)||(VW.glyHot||VW.glyPick>=0||VW.glyN>=3&&VW.gly)&&!still.matches)go();
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
@@ -915,7 +921,7 @@ function bursts(now){burst=burst.filter(b=>now-b.t<700);for(const b of burst){co
 // Each has its own stone, sky, underside, closed spots and three wall pieces: idol, door, painting. The sketch: sketches/descent.html.
 let HUNG=1, SG=1, ST=null, WP=null, BG='#120a20'; // ST: the room's colours (SETS); BG: the page's colour, which the room melts into; WP: the wall being drawn, for light on it
 // ln: a line without the ink outline; wg: light at a point of the wall being drawn
-const ln=(f,p,w,c)=>{f.path(p,0,0);g.strokeStyle=c;g.lineWidth=w*LWS();g.stroke()}, LWS=()=>Math.max(.55,Math.min(1.25,S1/85));
+const ln=(f,p,w,c)=>{f.path(p,0,0);g.strokeStyle=f.stone?f.stone(c):c;g.lineWidth=w*LWS();g.stroke()}, LWS=()=>Math.max(.55,Math.min(1.25,S1/85));
 const wg=(x,y,R2,c,al=1)=>{if(!WP)return;const [X,Y]=WP(x,y);glow(X,Y,R2*S1,c,al)};
 const T0=()=>still.matches?0:tm, pulse=(q=1,s=0)=>.5+.5*Math.sin(tm*q+s);
 const arch=(m,w,h,o=0)=>()=>{g.moveTo(m-w,o);g.lineTo(m-w,h);g.arc(m,h,w,Math.PI,0,true);g.lineTo(m+w,o);g.closePath()};

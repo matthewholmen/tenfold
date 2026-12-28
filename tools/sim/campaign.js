@@ -11,7 +11,7 @@
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
 // stops handing out runs after --budget seconds (default 100).
 const { fork } = require('child_process');
-const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, useBattery } = require('./play.js'), { BOTS } = require('./bots.js');
+const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, useBattery, feedAny } = require('./play.js'), { BOTS } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = process.argv.includes('--once') || process.env.ONCE ? 0 : 6; // --once: one try a chapter, for quick tuning
 const COST = !process.argv.includes('--nocost') && !process.env.NOCOST; // moves raise the price of deals in boss fights (the default on dev); --nocost: the old rule
@@ -27,7 +27,7 @@ function runJob(j) {
   const G = loadRules({ seed: j.s, cfg, patches: j.patches || [] });
   if (j.row) { const [r, mk, lim] = j.row.split('/'); Object.assign(G.CHAPS[j.from - 1], { r: r.split('-').map(Number), mk: mk.split('').map(Number), lim: +lim }); }
   G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
-  G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
+  G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
@@ -55,7 +55,7 @@ function runJob(j) {
     const S = G.S;
     if (S.shop) { door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
-    if (!canDeal(G)) { useBattery(G); settle(G); if (G.S.shop) continue; }
+    if (!canDeal(G)) { useBattery(G); settle(G); if (!canDeal(G) && G.isOver(1)) { feedAny(G); settle(G); } if (G.S.shop) continue; }
     let lost = G.isOver(), a = null;
     if (!lost) {
       a = since < 60 ? bot.choose(G, r) : { type: 'deal' };
