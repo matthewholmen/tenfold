@@ -793,28 +793,40 @@ function exitDoor(){const e=VW.exit;if(!e)return;const [x,y]=pos(e.i),c=e.i%STR,
     else{f.path(arc(.39,1.14),mix(K[2],'#1c0d24',.35),1.4);for(const q of [-.13,.13])f.line(m+q,z0,m+q,z0+1.46-Math.abs(q)*.3,1);f.dot(m,z0+1.02,.075,'#ffcf4b',1.2);f.path(()=>{g.moveTo(m-.035,z0+1.02);g.lineTo(m-.06,z0+.84);g.lineTo(m+.06,z0+.84);g.lineTo(m+.035,z0+1.02);g.closePath()},'#ffcf4b',1);f.dot(m,z0+1.02,.035,INK,0)}})}
 // VW.gly = the glyph on each wall (index.html, Wall glyphs), VW.glyHot = the limits holding a full pile back right now. A tablet high on the wall, over the
 // piles; with the walls hidden it stands there on two posts. You only ever see the ones that work, so there's no "off" look
-let glyT=0; // when a merge last used the bonus you see
+let glyT={}; // per wall: when its bonus was last used
 const glyZ=[1.3,2.16], glyW=.6, glyFace=k=>Math.max(0,Math.min(1,(-(SIDES[k][0]*d[0]+SIDES[k][1]*d[1])-.05)/.4)), glyOn=k=>VW.gly?.[k]&&VW.door==null&&VW.pick===null;
-const GLYART={
-  gold(f,m,y){for(const [a,b] of [[-.17,-.1],[.17,-.1],[0,.13]]){f.dot(m+a,y+b,.17,'#f39a16',1.5);f.dot(m+a,y+b,.11,'#ffe27a',0)}},
-  more(f,m,y){f.path(()=>{const a=.09,b=.29;for(const [u,v] of [[-a,-b],[a,-b],[a,-a],[b,-a],[b,a],[a,a],[a,b],[-a,b],[-a,a],[-b,a],[-b,-a],[-a,-a]])g.lineTo(m+u,y+v);g.closePath()},'#6be08a',1.8)},
-  crack(f,m,y){f.rect(m-.3,y-.25,.6,.5,'#6fb6ff',1.8);f.path(()=>{for(const [u,v] of [[.02,.27],[-.1,.08],[.08,.02],[-.06,-.27],[.02,-.27],[.2,.07],[.02,.12],[.12,.27]])g.lineTo(m+u,y+v);g.closePath()},'#120a1c',0)}};
+const LIMITS={even:1,odd:1,heavy:1,fog:1,low:1}, glyShape=(f,l,c,w=1.6)=>f.path(()=>{for(const [u,v] of l)g.lineTo(u,v);g.closePath()},c,w);
+const glyDeal={match:1}; // works at a deal, the other bonuses at a merge
+const GLYART={ // round 0,0; x runs left to right on screen
+  gold(f){for(const [a,b] of [[-.17,-.1],[.17,-.1],[0,.13]]){f.dot(a,b,.17,'#f39a16',1.5);f.dot(a,b,.11,'#ffe27a',0)}},
+  more(f){const a=.09,b=.29;glyShape(f,[[-a,-b],[a,-b],[a,-a],[b,-a],[b,a],[a,a],[a,b],[-a,b],[-a,a],[-b,a],[-b,-a],[-a,-a]],'#6be08a',1.8)},
+  crack(f){f.rect(-.3,-.25,.6,.5,'#6fb6ff',1.8);glyShape(f,[[.02,.27],[-.1,.08],[.08,.02],[-.06,-.27],[.02,-.27],[.2,.07],[.02,.12],[.12,.27]],'#120a1c',0)},
+  spot(f){glyShape(f,[[-.09,.16],[.09,.16],[.4,-.3],[-.4,-.3]],'#ffe27a',1.6);glyShape(f,[[-.16,.14],[.16,.14],[.1,.31],[-.1,.31]],'#d9cfe6',1.6)},
+  bat(f){f.rect(.4,-.09,.08,.18,'#d9cfe6',1.4);f.rect(-.44,-.22,.84,.44,'#120a1c',2.4,'#d9cfe6');for(let j=0;j<3;j++)if(j<VW.glyN)f.rect(-.38+j*.25,-.16,.22,.32,VW.glyN>=3?'#ffe27a':'#6be08a',1)},
+  low(f,c){glyShape(f,[[-.08,.31],[.08,.31],[.08,.13],[.2,.13],[0,-.06],[-.2,.13],[-.08,.13]],c,1.6);for(const y of [-.14,-.27])ln(f,()=>{g.moveTo(-.42,y);for(let j=0;j<4;j++)g.quadraticCurveTo(-.42+(j+.5)*.21,y+(j%2?-.1:.1),-.42+(j+1)*.21,y)},3,c)},
+  match(f){for(const s of [-1,1])f.dot(s*.27,0,.19,'#ff86c8',1.8);for(const y of [-.06,.06])f.rect(-.27,y-.022,.54,.044,'#fff',0)},
+  // a limit: pale on black
+  heavy(f,c){glyShape(f,[[-.24,.14],[.24,.14],[.4,-.29],[-.4,-.29]],c,1.6);ln(f,()=>g.arc(0,.2,.09,0,7),3,c);f.text('+2',0,-.09,.36)},
+  fog(f,c){f.dot(0,0,.29,c,1.6);f.text('?',0,-.01,.46)},
+  even:(f,c,hot)=>struck(f,['2','4','6'],c,hot),odd:(f,c,hot)=>struck(f,['1','3','5'],c,hot)};
+// the numbers a limit stops, struck out
+function struck(f,l,c,hot){const i0=INK;INK=c;l.forEach((s,j)=>f.text(s,(j-1)*.36,-.01,.5));INK=i0;
+  for(const [w,l] of [[6,'#120a1c'],[3,hot?'#ff4a3d':'#b59ad0']])ln(f,()=>{g.moveTo(-.5,-.24);g.lineTo(.5,.24)},w,l)}
 function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const e=VW.gly[k],al=glyphFade(k);if(!al)continue;
-  const lim=e==='even'||e==='odd',hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),z0=glyZ[0],z1=glyZ[1],h=z1-z0,n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=!lim&&now-glyT<600?1-(now-glyT)/600:0;
+  const lim=LIMITS[e],full3=e==='bat'&&VW.glyN>=3,hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),z0=glyZ[0],z1=glyZ[1],h=z1-z0,n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=glyT[k]&&now-glyT[k]<600?1-(now-glyT[k])/600:0;
   const col=lim?['#3a2c4a','#1b1226','#120a1c']:['#8d7fa8','#5a4c74','#3a2f52'],b={x:n[0]*(far-.05),y:n[1]*(far-.05),hx:k%2?glyW:.07,hy:k%2?.07:glyW};
   g.save();g.globalAlpha=al;
+  if(e==='spot'){const at=(q,o)=>P(n[0]*(far-o)+t[0]*q*m,n[1]*(far-o)+t[1]*q*m,.01);poly([at(-.98,.03),at(.98,.03),at(.98,GAP-.03),at(-.98,GAP-.03)],`rgba(255,226,122,${.4+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke()} // the trays it lights
   if(!walls)for(const s of [-1,1])slab(b.x+t[0]*s*glyW*.7,b.y+t[1]*s*glyW*.7,.05,.05,0,z0,col);
-  const [X,Y]=P(b.x,b.y,(z0+z1)/2);if(hot)glow(X,Y,S1*1.25,'255,60,50',.35+.45*u);else if(used)glow(X,Y,S1*1.6,'255,225,140',.9*used);
+  const [X,Y]=P(b.x,b.y,(z0+z1)/2);if(hot)glow(X,Y,S1*1.25,'255,60,50',.35+.45*u);else if(full3)glow(X,Y,S1*1.4,'255,225,140',VW.glyArm?.95:.3+.4*u);else if(used)glow(X,Y,S1*1.6,'255,225,140',.9*used);
   slab(b.x,b.y,b.hx,b.hy,z0,z1,col);
-  plane([n[0]*(far-.125)-t[0]*m,n[1]*(far-.125)-t[1]*m,0],[t[0],t[1],0],[0,0,1],f=>{const y=(z0+z1)/2,w=glyW*2;
-    f.rect(m-glyW+.05,z0+.05,w-.1,h-.1,lim?'#241833':'#241a38',1.2);f.rect(m-glyW+.05,z0+.05,w-.1,h-.1,0,hot?3.5:2.4,hot?'#ff4a3d':lim?'#8b7a9c':'#ffcf6b');
-    if(!lim)GLYART[e]?.(f,m,y)});
-  if(lim)glyphNos(k,e,b,t,(z0+z1)/2,hot);
+  const q=t[0]*r[0]+t[1]*r[1]>0?1:-1;
+  plane([n[0]*(far-.125),n[1]*(far-.125),(z0+z1)/2],[t[0]*q,t[1]*q,0],[0,0,1],f=>{const w=glyW-.05,v=h/2-.05;
+    f.rect(-w,-v,w*2,v*2,lim?'#241833':'#241a38',1.2);f.rect(-w,-v,w*2,v*2,0,hot||VW.glyArm&&full3?3.5:2.4,hot?'#ff4a3d':lim?'#8b7a9c':'#ffcf6b');GLYART[e]?.(f,hot?'#fff':'#f0e8fa',hot)});
   g.restore()}}
-// the numbers a limit stops, struck out. Written the way you read them: u runs left to right on screen, on either wall
-function glyphNos(k,e,b,t,y,hot){const n=SIDES[k],q=t[0]*r[0]+t[1]*r[1]>0?1:-1,o=[b.x-n[0]*.075,b.y-n[1]*.075,y],c=hot?'#fff':'#f0e8fa';
-  plane(o,[t[0]*q,t[1]*q,0],[0,0,1],f=>{const i0=INK;INK=c;(e==='even'?['2','4','6']:['1','3','5']).forEach((s,j)=>f.text(s,(j-1)*.36,-.01,.5));INK=i0;
-    for(const [w,l] of [[6,'#120a1c'],[3,hot?'#ff4a3d':'#b59ad0']])ln(f,()=>{g.moveTo(-.5,-.24);g.lineTo(.5,.24)},w,l)})}
+// a merge or a deal has used the bonuses you see: they light up
+function glyphUsed(kind,add,now){if(!VW.gly)return;const l=Object.keys(add).map(Number);if(!l.length)return;
+  VW.gly.forEach((e,k)=>{if(!e||LIMITS[e]||(kind==='in')!==!!glyDeal[e])return;const [far]=half(k);if(e!=='spot'||l.some(i=>squash[i]&&SIDES[k][0]*pos(i)[0]+SIDES[k][1]*pos(i)[1]>far-GAP))glyT[k]=now})}
 const glyphFade=k=>glyOn(k)?glyFace(k):0;
 const glyphAt=(px,py)=>{aim();return [0,1,2,3].find(k=>{if(glyphFade(k)<.5)return false;const n=SIDES[k],[far]=half(k),t=[-n[1],n[0]],l=[-1,1].flatMap(s=>glyZ.map(z=>P(n[0]*far+t[0]*s*glyW,n[1]*far+t[1]*s*glyW,z))),xs=l.map(p=>p[0]),ys=l.map(p=>p[1]);
   return px>=Math.min(...xs)&&px<=Math.max(...xs)&&py>=Math.min(...ys)&&py<=Math.max(...ys)})??-1};
@@ -852,7 +864,7 @@ function tick(now){
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
   for(const i in works)if(now>works[i].t+works[i].ms)delete works[i];
   draw(now);
-  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&now-glyT<600||VW.glyHot&&!still.matches)go();
+  if(more||IT?.busy()||[pop,shake,feed,squash].some(o=>Object.keys(o).length)||burst.length||bits.length||loose.length||Object.keys(boltT).length||Object.keys(works).length||VW.gly&&Object.values(glyT).some(t=>now-t<600)||(VW.glyHot||VW.glyN>=3&&VW.gly)&&!still.matches)go();
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
@@ -1108,9 +1120,10 @@ return {
     if(temple&&!still.matches&&old.slots.length&&old.set!==v.set&&(old.set>6||v.set>6)&&cv.width&&a.wake()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);creep={c,t:now,out:v.set<7,line:SETS[v.set]?.line}}
     if(v.hz.some(h=>h?.t==='plinth')&&(jump||!old.hz.some(h=>h?.trap||h?.t==='plinth')))tback=backs();
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&kind==='mg')for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
-    if(kind==='mg'&&!jump){shock(old,v,add,keep);glyT=now}
+    if(kind==='mg'&&!jump)shock(old,v,add,keep);
     VW=v;if(v.door!=null&&old.door==null)faceDoor();if(jump){fly=[];ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
     if(bees())swarm(now);
+    if(!jump&&(kind==='mg'||kind==='in'))glyphUsed(kind,add,now);
     if(!jump)for(const i of ALL){const e=v.ench[i],n=add[i];if(!n||keep.includes(i))continue; // Mint and Forge at a merge, the Magnet when a deal matches its top coin
       if(kind==='mg'?squash[i]&&(e==='gold'||e==='forge'):kind==='in'&&e==='magnet'&&old.slots[i]?.length&&same(v.slots[i].at(-1),old.slots[i].at(-1)))work(i)}
     for(const i of ALL)if(squash[i]&&!keep.includes(i))delete squash[i];

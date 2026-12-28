@@ -24,14 +24,20 @@ const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length &
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 // wall glyphs: turning is free, so before a merge the bot turns to the best view: the extra coin, then obstacles, then gold
 function face(G) { if (!G.glyphOn()) return; let best = -1;
-  for (let v = 0, at = 0; v < 4; v++) { G.setView(v); const n = G.mergeable().length, s = n ? n * 4 + (G.sees('more') ? 3 : 0) + (G.sees('crack') && G.S.hz.some(Boolean) ? 2 : 0) + (G.sees('gold') ? 1 : 0) : 0; if (s > best) { best = s; at = v; } if (v === 3) return G.setView(at); } }
+  for (let v = 0, at = 0; v < 4; v++) { G.setView(v); const n = G.mergeable().length, s = n ? n * 4 + (G.sees('more') ? 3 : 0) + (G.sees('bat') && G.S.gb < 3 ? 2 : 0) + (G.sees('spot') ? 2 : 0) + (G.sees('crack') && G.S.hz.some(Boolean) ? 2 : 0) + (G.sees('gold') ? 1 : 0) : 0; if (s > best) { best = s; at = v; } if (v === 3) return G.setView(at); } }
+// before a deal: the view that's best to deal in
+function faceDeal(G) { if (!G.glyphOn()) return; const W = { low: -3, match: 2, heavy: -2, fog: -2 }; let best = -99, at = 0;
+  for (let v = 0; v < 4; v++) { G.setView(v); let s = 0; for (const k in W) if (G.sees(k)) s += W[k]; if (s > best) { best = s; at = v; } } G.setView(at); }
+// a full Battery: smash the shortest run on top of the fullest pile
+function useBattery(G) { if (!G.batFull()) return; const s = G.S.slots, o = G.open().filter(i => !G.frozen(i) && s[i].length);
+  if (o.length) { const at = i => s[i].length * 2 - G.runLen(s[i]) * 3; G.doItem('zap', o.reduce((a, b) => at(b) > at(a) ? b : a)); } }
 function settle(G) { let k = 0; place(G); face(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; face(G); } return k; }
 const canDeal = G => G.canDealNow(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
 
 function apply(G, a) {
   if (a.type === 'move') G.doMove(...a.m);
   else if (a.type === 'item') G.doItem(a.k, a.i);
-  else G.doDeal();
+  else { useBattery(G); faceDeal(G); G.doDeal(); }
   settle(G);
 }
 
@@ -81,4 +87,4 @@ function playGame(G, bot, { maxDeals = 1500, maxMovesPerDeal = 60 } = {}) {
   return r;
 }
 
-module.exports = { playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };
+module.exports = { useBattery, playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };
