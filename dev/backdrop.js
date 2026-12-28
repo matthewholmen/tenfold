@@ -7,7 +7,7 @@ const TONES={
  0:['#33203c','#603751'], 1:['#0f081b','#392566'], 2:['#05161e','#0f3847'], 3:['#0c1218','#222a32'], 4:['#03040b','#192752'], 5:['#010106','#21194a'],
  frost:['#0d1f36','#194965'], miser:['#1f1409','#533713'], bees:['#241506','#603909'], mason:['#251112','#5c2a21'], vise:['#101620','#2d384d'],
  trick:['#100c18','#33284c'], conductor:['#0b1917','#21453f'], toll:['#1a0e21','#482551'], twins:['#130f2f','#352c72'], rot:['#14190b','#3a461b'],
- turnstile:['#0b1813','#1f4739'], checker:['#180e21','#412a56'], weaver:['#120b23','#342460'], jester:['#1b0c16','#4e263e'], thorn:['#230812','#631b33']};
+ turnstile:['#0b1813','#1f4739'], checker:['#180e21','#412a56'], weaver:['#120b23','#342460'], jester:['#1b0c16','#4e263e'], thorn:['#230812','#631b33'], fire:['#190a08','#5e2412']};
 const DOT=3,CELL=8,STEP=.19; // DOT: px on the page; the light itself is worked out once every CELL dots and smoothed in between
 const BAYER=Array.from({length:16},(_,i)=>{const b=(x,y)=>(x*.5+y*y*.75)%1,x=i%4,y=i>>2;return b(x>>1,y>>1)*.25+b(x%2,y%2)});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,u)=>a+(b-a)*u,soft=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};

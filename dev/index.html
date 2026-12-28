@@ -41,7 +41,7 @@ const ROOMAT=[0,0,0,1,1,1,1,2,2,2,3,3,4,4], RUNROOMAT=[0,0,1,1,2,2,3,4], PLAINRO
 const MOOD={frost:{set:7,paper:'#10263d',tint:'#4f9fd8',tools:2},miser:{set:8,paper:'#25180b',tint:'#c08a35'},bees:{set:9,paper:'#2c1a08',tint:'#c98a2a'},mason:{set:10,paper:'#2c1515',tint:'#c0705a'},
   vise:{set:11,paper:'#141a26',tint:'#7288ac'},trick:{set:12,paper:'#15101f',tint:'#8478a4'},conductor:{set:13,paper:'#0f1f1d',tint:'#62998c'},toll:{set:14,paper:'#1f1228',tint:'#9a6ab8'},
   twins:{set:15,paper:'#181338',tint:'#8474dc'},rot:{set:16,paper:'#1a1f0d',tint:'#8ca045'},turnstile:{set:17,paper:'#0f1d18',tint:'#5a9a74'},checker:{set:18,paper:'#1f1229',tint:'#9a72b4'},
-  weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#210f1b',tint:'#a65a72'},thorn:{set:21,paper:'#2b0b17',tint:'#c4506e'}};let mood='';
+  weaver:{set:19,paper:'#170f2b',tint:'#8a6cc8'},jester:{set:20,paper:'#210f1b',tint:'#a65a72'},thorn:{set:21,paper:'#2b0b17',tint:'#c4506e'},fire:{set:22,paper:'#210e0b',tint:'#d0602a'}};let mood='';
 const roomAt=(k,run)=>run?RUNROOMAT[Math.min(k,RUNROOMAT.length-1)]:ROOMAT[k]??5;
 let room=0;try{const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d?.cp===1&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0))}catch(e){} // before the first paint: Home shows the campaign's room
 const isDark=()=>skin||(look?look==='dark':DARKMQ.matches);
@@ -3214,7 +3214,7 @@ $('revive').onclick=e=>{e.stopPropagation();revive()};
 // ---- Bosses mode: the picker. BF = fights won within the deal limit, {boss: {act: fewest deals}}, kept apart from the game
 let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem(PFX+'boss'))||{}}catch(e){}
 const HARD=['Easy','Medium','Hard'];
-const glow=k=>MOOD[k]?`radial-gradient(circle at 50% 42%,color-mix(in srgb,${MOOD[k].paper} 45%,${MOOD[k].tint}),${MOOD[k].paper} 80%)`:'radial-gradient(circle at 50% 42%,#a5482f,#2a0f14 80%)'; // the light behind a boss's room (the Fire has no room of its own)
+const glow=k=>MOOD[k]?`radial-gradient(circle at 50% 42%,color-mix(in srgb,${MOOD[k].paper} 45%,${MOOD[k].tint}),${MOOD[k].paper} 80%)`:'radial-gradient(circle at 50% 42%,#a5482f,#2a0f14 80%)'; // the light behind a boss's room
 let bossSel=''; // the boss picked in the sheet
 const savedBoss=()=>{const g=peek('boss');return g?.bf&&!g.bf.res&&!g.over?g.bf:null}; // a fight you left in the middle
 function drawBosses(){

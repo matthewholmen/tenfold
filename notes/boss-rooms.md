@@ -3,7 +3,7 @@ Matt: no literal boss; floor, walls, trays and obstacles all turn into it. Legib
 
 How each one looks now, scored, and what to do about it: [boss-audit.md](boss-audit.md) (Dec 28).
 
-What every boss room keeps: the coins' colours and numbers, the shape of each tray, black = obstacle.
+What every boss room keeps: the coins' colours and numbers, the shape of each tray, and of each obstacle; a boss's own obstacles have the room's colors (Dec 28), all others are black.
 
 | Boss now | The room | Behind it |
 |---|---|---|
@@ -21,7 +21,8 @@ What every boss room keeps: the coins' colours and numbers, the shape of each tr
 | **Checkerboard** | A chessboard; dark squares odd, light squares even | A tilted chessboard |
 | **Weaver** | Webs on walls and floor, hanging threads | Two huge webs |
 | **Jester** | Diamonds in dark stone, thrown about; every floor diamond turned its own way | Large diamonds, turning |
-| **Thorn** (Dec 27) | Rose stone with thorny stems, thorns below | A few huge thorns |
+| **Thorn** (Dec 27) | Rose stone with green thorny stems, also round the board | A few huge thorns |
+| **Fire** (Dec 28) | Black iron plates cracked by the heat, furnace doors in the walls | |
 
 ## Names since Dec 28 2026
 A place, not a person (Matt). Old name = the key in the code.

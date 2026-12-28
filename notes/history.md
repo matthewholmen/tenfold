@@ -521,3 +521,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 
 - Dec 28 2026: audit of the boss rooms (Matt: only the ice convinces). The board's sides were bare everywhere, the best art hung on walls he hides, rules weren't made of their room. First three rebuilt: moon rock and a night sky, real brick with brick walls for fences, a clean machine belt with bright slime only where it sticks. In the Slime Works green trim on every tray had to go, or it looked sticky.
 - Dec 28 2026: Dev tools → Open all is now Unlock all and also gives you everything in the Workshop (Matt: try all the items without messing around with gems, but keep the gems). Off by default; what he bought is put aside and comes back.
+
+- Dec 28 2026: the other 13 boss rooms done the same way (Matt: board, walls and colorful obstacles in all, backgrounds after). The Furnace had no room at all and got one. Tried and dropped: gold mirrors in the Mirror Hall (looked like the Mint), gold bars with slanted ends (looked like woven planks).

@@ -1,6 +1,6 @@
 # How the boss rooms look: audit (Dec 28 2026)
 Matt: the Ice Cave convinces, many others are dull; use the board better, then give each background one accent or atmospheric effect.
-Picture of all 16, best to worst, walls hidden (how Matt plays): [../sketches/boss-audit.jpg](../sketches/boss-audit.jpg). Taken from the real game at 390 × 763, act 2, not yet looked at on a phone. The scores are Claude's judgement. **Built on dev, Dec 28: the Moon Room, Brickyard and Slime Works** (board, walls, their own obstacle; the background accents not yet). The scores are from before that.
+Picture of all 16, best to worst, walls hidden (how Matt plays): [../sketches/boss-audit.jpg](../sketches/boss-audit.jpg). Taken from the real game at 390 × 763, act 2, not yet looked at on a phone. The scores are Claude's judgement. **Built on dev, Dec 28: board, walls and own obstacles in all 16** (pictures: [walls hidden](../sketches/boss-rooms-new.jpg), [with walls](../sketches/boss-rooms-new-walls.jpg), [the first three](../sketches/boss-rooms-first-three.jpg)). Still to do: the background accents, step 4. The scores are from before that.
 
 ## Why the Ice Cave works
 1. The board is ice: the lightest floor of all (81% light, the others 49–73%), against a dark background.
@@ -57,6 +57,8 @@ Accent = light or weather in the grain itself, slow, quieter round the board. No
 | Chess Room | 2 | Big squares, more contrast |
 | Moon Room | 1 | *Done:* night sky, eight big moons that slowly wax and wane |
 | Furnace | 1 | Iron plates with glowing cracks |
+
+All done Dec 28, the Furnace now has a room of its own (22).
 
 ## Order
 1. Sides and floors in the room's material, for all 16: one shared change, the biggest gain. Material only, never a picture (a picture on a plain block looks like a power).
