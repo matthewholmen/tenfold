@@ -176,6 +176,11 @@ const ACTS={
       if(sz>.02)push(D+.6,()=>{const f0=ry(roomF([0,0,0]),.55),L=1.7*S0,pv=[0,1,2].map(q=>[x,y,z][q]+f0.X[q]*L),f=rz({...f0,s:sz},Math.PI/2-th);f.o=[0,1,2].map(q=>pv[q]+f.Y[q]*(L-.6*S0));held(f,'axe',Math.max(1.3,S1/52))});
       hits.forEach((w,k)=>{const u=seg(t,w,w+320);if(u>0&&u<1)push(9,()=>{wave(x,y,.05,.4+(k?.8:.35)*eo(u),.7*(1-u),'255,235,190');glow(...P(x,y,.3),S1*(k?1.1:.7)*(1-u*.3),'255,235,170',.6*(1-u))})});
       once(o,'a',t>hits[0],()=>thud(3));once(o,'b',t>hits[1],()=>{thud(6);R.bits(i,cols);jump(i,1.7)})}}},
+  // revive: the piles of a few trays (i = a list) shoot up out of the room, one after the other
+  revive(b,v,l){const o={};for(const i of l)v.slots[i]=b.slots[i];return {ms:460+l.length*170,draw(t,push){l.forEach((i,k)=>{const t0=60+k*170,u=seg(t,t0,t0+400),[x,y]=pos(i);if(!u)return;
+      v.slots[i]=[];if(u<1)push(depth(x,y)+.02+u,()=>stack(b.slots[i],x,y,zOf(i)+9*ei(u)));
+      push(9,()=>{const w=seg(t,t0,t0+340);if(w<1){wave(x,y,.03,.4+.8*eo(w),.7*(1-w),'255,225,130');glow(...P(x,y,.3),S1*1.1*(1-w*.3),'255,215,110',.7*(1-w))}});
+      once(o,k,true,()=>thud(3))})}}},
   // every gem that isn't in its place yet flies to its own number's tray. They leave a pile from the top and land in one from the bottom,
   // and lie in the ordinary pile until they leave and from the moment they land: nothing jumps when the act is over
   all(b,v){const go=ALL.filter(i=>v.open[i]&&JSON.stringify(b.slots[i])!==JSON.stringify(v.slots[i])),end=v.slots.slice(),l=[],stay={},gap=Math.min(12,100/go.length);
@@ -192,7 +197,7 @@ const board=v=>JSON.stringify([v.slots,v.ice,v.rb,v.open,v.hz.map(h=>h&&h.t)]);
 return {
   has:k=>k in OBJ,object,
   // an item is about to be used on tray i (and j). Returns how long it takes to play, 0 if there's nothing to see
-  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080}[k]:0},
+  act(k,i,j){act=null;pend=ACTS[k]&&!R.still()?{k,i,j}:null;return pend?{hammer:950,torch:1450,up:800,swap:950,sort:1320,rainbow:950,fuse:900,dyna:1500,all:1100,off:980,axe:1080,revive:970}[k]:0},
   // a new board is about to be shown. True: an item's act plays it, so the room adds no moves of its own
   shown(b,v){if(pend){const {k,i,j}=pend;pend=null;sync();const w=copy(v);for(const q of [i,j])if(q>=0)w.fire[q]=null;act={...ACTS[k](b,w,i,j),v:w,is:board(v),p:0,l:0,now:performance.now()};return true}
     if(act){if(board(v)!==act.is)act=null;else for(const k of ['held','up','down','keys'])act.v[k]=v[k]}return false},

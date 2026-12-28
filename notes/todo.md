@@ -12,6 +12,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
 - [ ] **Fences and Even, Odd, Low get another look.** Matt, Dec 28: the flat signs (`sketches/restrict-*.png`) aren't playful or graphic like the others; **the Gate is perfect**: a real little thing that is the rule. Second round, as objects, nothing in the game yet: `sketches/objects-fences.png`, `objects-numbers.png` (made by `objects.py` and `objects.html`). *Claude:* Train tunnel and Slot machine.
 - [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
+- [ ] **Revive**, dev (Dec 28): stuck with gold left, pay 10 to empty the 3 most mixed trays; 20, then 40, in the same chapter. Then note:
+  - Is 10 gold the right price? Do you save gold for it, or still spend it in the shop?
+  - Are three empty trays enough to get going again, or too much?
+- [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
+- [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
 - [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?

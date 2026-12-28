@@ -15,6 +15,7 @@ const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, us
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = process.argv.includes('--once') || process.env.ONCE ? 0 : 6; // --once: one try a chapter, for quick tuning
 const COST = !process.argv.includes('--nocost') && !process.env.NOCOST; // moves raise the price of deals in boss fights (the default on dev); --nocost: the old rule
+const REV = process.argv.includes('--revive') || !!process.env.REV; // --revive: pay gold to go on from a stuck board, as in the game (off here: the balance target counts chapters without it)
 const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.slots[i].length; return c / (o.length * G.CAP); };
 // how many of the goal's coins the board could make right now, if every pile were sorted: a level's head start
 const pot = G => { const c = {}, V = G.goalV(); for (const i of G.open()) for (const x of G.S.slots[i]) if (G.V(x)) c[G.V(x)] = (c[G.V(x)] || 0) + 1; let m = 0; for (let v = 1; v < V; v++) { m = 2 * Math.floor((c[v] || 0) / G.CAP); if (v + 1 < V) c[v + 1] = (c[v + 1] || 0) + m; } return m; };
@@ -63,6 +64,7 @@ function runJob(j) {
       if (a?.type === 'deal' && !G.canPay()) { lost = true; cur.broke = (cur.broke || 0) + 1; }
       if (S.dealsLv > 60 || ++acts > 20000) lost = true; // a run-away level counts as lost
     }
+    if (lost && REV && G.isOver() && G.canRevive()) { G.doRevive(); cur.rev = (cur.rev || 0) + 1; since = 0; continue; }
     if (lost) {
       (cur.tr ||= []).push([G.bossOf(G.chIdx(S.level) * G.CHL + G.CHL), G.lvIn(S.level) + 1]);
       cur.l3 = null;
@@ -113,7 +115,7 @@ if (process.env.CAMPW) {
   jobs.forEach(j => j.deadline = deadline);
   let live = 6, errs = 0, total = jobs.length;
   for (let w = 0; w < 6; w++) {
-    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1' } });
+    const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1', REV: REV ? '1' : '' } });
     c.on('message', m => {
       if (m !== 'r') { if (m.err) { if (!errs++) console.error(m.err); } else all.push(...m.recs); }
       c.send(Date.now() > deadline ? null : jobs.shift() || null);
@@ -153,6 +155,7 @@ if (process.env.CAMPW) {
     if (process.argv.includes('--table')) { const t = {}; for (const r of all) for (const [b, l] of r.tr || []) { const e = t[`${b}@${r.ch < 14 ? G.chap(r.ch * 4 + 1).a : 4}`] ||= [0, 0, 0, 0]; e[0]++; if (l) e[1]++; if (l === 3) e[2]++; if (l === 4) e[3]++; }
       console.log('boss@act: chapter lost (on level 3 / on the boss), tries: ' + Object.entries(t).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0]).map(([k, e]) => `${k} ${pc(e[1], e[0]).trim()} (${e[2]}/${e[3]}) ${e[0]}`).join(', ')); }
     console.log(`tries for the chapters played: ${(all.reduce((a, r) => a + r.att, 0) / all.length).toFixed(2)} a chapter, ${pc(all.filter(r => r.att === 1 && !r.forced).length, all.length).trim()} first try, ${pc(all.filter(r => r.forced).length, all.length).trim()} forced`);
+    if (REV) console.log(`revived: ${all.filter(r => r.rev).length} of ${all.length} chapters, ${all.reduce((a, r) => a + (r.rev || 0), 0)} times`);
     console.log('first-try clear by act: ' + [1, 2, 3].map(a => `act ${a} ${pc(act[a][0], act[a][1]).trim()}`).join(', '));
   }
 }
