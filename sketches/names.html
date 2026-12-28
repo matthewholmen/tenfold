@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Name mixer</title>
+<meta name="claude:search" content="A name generator that joins a word from one list to a word from another. Roll a pair, hold one half, keep the names you like, and edit both word lists. A random game name maker for a coin and dungeon puzzle.">
+<style>
+:root{--bg:#2e2040;--card:#46335c;--ink:#fff0d0;--soft:#c9b6d8;--gold:#f4bd5c;--edge:#1c1229}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif;padding:16px 14px 40px}
+main{max-width:420px;margin:0 auto;display:grid;gap:14px}
+button{font:inherit;color:inherit;background:var(--card);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 var(--edge);min-height:44px;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:14px;display:grid;gap:12px}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.half{font-size:clamp(22px,7.4vw,30px);font-weight:800;min-height:96px;background:var(--bg);overflow-wrap:anywhere}
+.half small{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+.half[aria-pressed=true]{border-color:var(--gold)}
+.half[aria-pressed=true] small{color:var(--gold)}
+.row{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+#tens[aria-pressed=true]{border-color:var(--gold);color:var(--gold);font-weight:700}
+.gold{background:var(--gold);color:var(--edge);font-weight:800;font-size:19px}
+h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2 button{font-size:13px;min-height:36px;padding:0 12px;text-transform:none;letter-spacing:0;color:var(--ink)}
+ul{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+li button{width:100%;padding:6px 8px;font-weight:700;overflow-wrap:anywhere}
+li button[aria-pressed=true]{background:var(--gold);color:var(--edge)}
+.none{color:var(--soft);font-size:14px}
+summary{cursor:pointer;min-height:36px;font-weight:700}
+label{display:block;font-size:13px;color:var(--soft);margin:10px 0 4px}
+textarea{width:100%;min-height:96px;background:var(--bg);color:var(--ink);border:2px solid var(--edge);border-radius:10px;padding:8px;font:inherit}
+</style>
+</head>
+<body>
+<main>
+  <section class="card">
+    <div class="halves">
+      <button class="half" id="a" aria-pressed="false"></button>
+      <button class="half" id="b" aria-pressed="false"></button>
+    </div>
+    <button id="tens" aria-pressed="true">First word means ten</button>
+    <p class="none">Tap a word to hold it while you roll.</p>
+    <div class="row">
+      <button class="gold" id="roll">Roll</button>
+      <button id="keep">Keep</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Ten at once <button id="more">New ten</button></h2>
+    <ul id="batch"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Kept <button id="copy">Copy</button></h2>
+    <ul id="kept"></ul>
+    <p class="none" id="empty">Tap any name to keep it. Tap again to drop it.</p>
+  </section>
+
+  <details class="card">
+    <summary>Change the words</summary>
+    <label for="la">First words</label><textarea id="la"></textarea>
+    <label for="lt">Ten words</label><textarea id="lt"></textarea>
+    <label for="lb">Second words</label><textarea id="lb"></textarea>
+    <label><input type="checkbox" id="joined"> Join as one word</label>
+    <button id="reset" style="width:100%;margin-top:10px">Back to my starting words</button>
+  </details>
+</main>
+<script>
+const A='Coin Gold Gem Hoard Loot Penny Copper Change Trove Relic Treasure Mint Vault Ruin Crypt Cellar Cavern Stone Deep Under Sunken Buried Pocket Ten Tray Stack Sort Lucky Lost Turning';
+const B='Delver Diver Digger Explorer Seeker Sorter Stacker Keeper Hoarder Raider Crawler Warden Miner Hunter Delve Descent Drop Fall Deep Hole Well Keep Vault Hoard Fold Turn Sort Room Pile Stairs';
+const T='Ten X Dime Tithe Deca Decem Denar Tenner Decuple Zehn Diez Tien';
+const $=id=>document.getElementById(id), KEY='namemixer';
+let st={t:T,tens:true,a:A,b:B,kept:[],joined:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const words=s=>s.split(/[\s,]+/).filter(Boolean);
+const any=l=>l[Math.random()*l.length|0]||'?';
+let cur=['',''], batch=[];
+const held=el=>el.getAttribute('aria-pressed')==='true';
+const name=([x,y])=>st.joined?x+y.toLowerCase():x+' '+y;
+function pair(fa,fb){
+  let x,y,n=0;
+  do{x=fa||any(words(st.tens?st.t:st.a));y=fb||any(words(st.b))}while(x.toLowerCase()===y.toLowerCase()&&++n<20);
+  return [x,y];
+}
+const holds=()=>[held($('a'))?cur[0]:'',held($('b'))?cur[1]:''];
+function roll(){cur=pair(...holds());draw()}
+function deal(){
+  const seen=new Set(), h=holds(); batch=[];
+  for(let i=0;i<200&&batch.length<10;i++){const n=name(pair(...h));if(!seen.has(n)){seen.add(n);batch.push(n)}}
+  draw();
+}
+function toggle(n){const i=st.kept.indexOf(n);i<0?st.kept.push(n):st.kept.splice(i,1);save();draw()}
+function list(el,names){
+  el.replaceChildren(...names.map(n=>{
+    const li=document.createElement('li'), b=document.createElement('button');
+    b.textContent=n;b.setAttribute('aria-pressed',st.kept.includes(n));b.onclick=()=>toggle(n);
+    li.append(b);return li;
+  }));
+}
+function draw(){
+  $('tens').setAttribute('aria-pressed',st.tens);
+  ['a','b'].forEach((id,i)=>{
+    const el=$(id), s=document.createElement('small');
+    s.textContent=held(el)?'Held':i?'Second':'First';
+    el.replaceChildren(s,document.createTextNode(cur[i]));
+  });
+  $('keep').textContent=st.kept.includes(name(cur))?'Kept':'Keep';
+  list($('batch'),batch);list($('kept'),st.kept);
+  $('empty').hidden=st.kept.length>0;
+}
+for(const id of ['a','b'])$(id).onclick=()=>{$(id).setAttribute('aria-pressed',!held($(id)));draw()};
+$('tens').onclick=()=>{st.tens=!st.tens;$('a').setAttribute('aria-pressed',false);save();roll();deal()};
+$('roll').onclick=roll;
+$('keep').onclick=()=>toggle(name(cur));
+$('more').onclick=deal;
+$('copy').onclick=async()=>{
+  const b=$('copy');
+  try{await navigator.clipboard.writeText(st.kept.join('\n'));b.textContent='Copied'}catch(e){b.textContent="Couldn't copy"}
+  setTimeout(()=>b.textContent='Copy',1500);
+};
+$('lt').value=st.t;$('la').value=st.a;$('lb').value=st.b;$('joined').checked=st.joined;
+for(const [id,k] of [['lt','t'],['la','a'],['lb','b']])$(id).oninput=()=>{st[k]=$(id).value;save()};
+$('joined').onchange=()=>{st.joined=$('joined').checked;save();deal()};
+$('reset').onclick=()=>{st.t=T;st.a=A;st.b=B;$('lt').value=T;$('la').value=A;$('lb').value=B;save();deal()};
+roll();deal();
+</script>
+</body>
+</html>

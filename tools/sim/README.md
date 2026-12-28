@@ -77,3 +77,5 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 `node tools/sim/spikes.js` checks the spikes, the Thorn's corners and the way out of a stuck board.
 
 `node tools/sim/noise.js` tests moves that raise the price of the next deal, in boss fights: `--make` plays up to the bosses and keeps the boards, `--from` fights them under each rule. See its header.
+
+`node tools/sim/meta.js --set minus|act|endless|limits|…` tests progress between runs (powers, tray upgrades, starting items, Challenge steps) as patches on the real rules; nothing of it is in the game. See its header. `--show FILES` adds up earlier runs. Results: [notes/meta-progression.md](../../notes/meta-progression.md).

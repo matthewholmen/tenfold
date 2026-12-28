@@ -410,3 +410,6 @@ Matt's idea, after Clank!: you're fighting the temple. Boss fights only. After s
 - No merge discount: $29 a fight instead of $20. No free moves: 56% won (even with $5 off a merge). Free moves between 8 and 15 hardly matter at $1 a move.
 - A poor start: arriving with $10, $30 or $60 wins 61 / 68 / 69% (gentle), 48 / 53 / 58% (harsh). So there is a spiral, a small one (85 fights a cell).
 - Not tested: a whole run on one life, where paying a boss leaves less for the next shop. Chapter 5's numbers are off: the bot shuffles for ever in small rooms, which a person wouldn't.
+
+## Dec 28 2026: progress between runs
+All tables are in [meta-progression.md](meta-progression.md) under *What the bots say*; the script is `tools/sim/meta.js`, about 9,400 games. In one line: single powers, items and tray upgrades are worth 0 to 11 points a chapter, all together they turn 1.9 cleared chapters on one life into 4.6 of 5.

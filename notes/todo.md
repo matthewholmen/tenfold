@@ -8,6 +8,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
   - Menu → Dev tools → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
+- [ ] **The Magnet slurps** (Matt, Dec 28), not built: when a deal matches its top coin, show the coins being pulled in, before, during or after they fall. When it can't match, nothing: coins just drop, so you see the difference.
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
 - [ ] **Use the eyes for something** (Matt loves them, Dec 28): one-eyed, two-eyed and sleepy faces on a black block, row 1 in `sketches/objects-numbers.png`, code in `sketches/objects.py` (`peek`). Not for Even and Odd.
@@ -27,8 +28,11 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
   - May the other modes go live, or only the campaign?
 - [ ] **A room for the Furnace**: it's the only boss without one, it's played in the ordinary room.
-- [ ] **More upgrades?** Extra deal is the only one the campaign sells (Matt was surprised, Dec 28).
-- [ ] **A shop on Home** (Matt, Dec 28, an idea): gold only exists inside a campaign or a run, so first decide what a shop outside a game would sell, and for what.
+- [ ] **Twice as many pieces** (Matt, Dec 28): trays, items, charms, coins and most of all upgrades (the campaign sells only Extra deal). The whole list with new ideas: [pieces.md](pieces.md). Matt votes on the page first; then sim his yes list, then build the ones that already work.
+- [ ] **Progress between runs**: Matt agrees with the plan (Dec 28), nothing built yet: [meta-progression.md](meta-progression.md), screens in `sketches/meta.html`. The build order is at the end of it. **First: one friend, Sly**, to find out whether a small power is fun every level or a chore. It answers *A shop on Home* and gives the eyes a use.
+  - Still to pick: Underneath → Drawer? Safe → Vault, and then another name for that boss?
+- [ ] **Light mode** for the rooms, parked (Matt, Dec 28: looks good, not a priority). A first look: `sketches/meta.html?light`; what it takes is in [meta-progression.md](meta-progression.md).
+- [ ] **Sticky as gold honey everywhere**, not only at the Beekeeper's (Matt, Dec 28, not now).
 - [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
 - [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Dev tools → Wall glyphs → Bonuses or All. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
@@ -103,7 +107,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Traps and the Thorn go into campaign chapters** (Matt, Dec 27: yes). Ten traps are built in the level builder ([traps.md](traps.md)); used traps still have to be cleared at the start of a level. *Claude:* chapters 11 and 14 bring no obstacle of their own, so spikes and the Thorn in one, traps in the other.
 - [x] Bomb coin back in the shop, from chapter 3. *Built Dec 27, dev.*
 - [ ] Drill and Magnet coins.
-- [ ] Progress between runs: needs "what is a run" decided first (part 1 below).
+- [x] Progress between runs: planned and agreed Dec 28, see the top of this list.
 
 ## From the fifth Dec 26 notes ([notes-dec26e.md](notes-dec26e.md))
 - [x] Builder in the room, flat game split off, Snake, goals, side numbers, full trays, Beekeeper. *Built Dec 26, dev.* Then note: do handed-in coins feel like a reward or a loss? Can you still see a full tray in the back, now only its base lights up?
@@ -113,7 +117,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] Keyboard directions: turned by one key on Dec 26 (Q = left corner). See if they make sense now.
 
 ## Decided (Matt, Dec 27 2026)
-- **A run is one life.** *Claude:* and one act long; the length isn't settled.
+- **The campaign keeps its free tries; one life is for Challenges (one act long) and Endless** (Matt, Dec 28, with the plan in [meta-progression.md](meta-progression.md)).
 - **Moves and deals are one system** (Matt's idea, after Clank!): in boss fights moves raise the price of the next deal, merges lower it, deals past the limit cost a lot, and if you can't pay the run ends. Gold is your life. Replaces the button that sells deals and the bigger piles. Simmed ([sim-results.md](sim-results.md)) and built on dev Dec 27, off by default. 12 free moves, $1 a move, $3 off a merge; act 3: 8 free, $2 a move. One life isn't built: a loss still restarts the chapter.
 - **Extra obstacles for cash are what Challenges are** (Matt): one system, not two. Challenges aren't in the campaign yet.
 - **Move limit:** worth testing. Simmed Dec 27 ([sim-results.md](sim-results.md)): 12 to 15 moves a deal is where it starts to matter. *Claude:* try 15 as one boss, not everywhere.

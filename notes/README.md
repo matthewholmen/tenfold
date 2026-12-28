@@ -5,6 +5,8 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | File | What's in it |
 |---|---|
 | [todo.md](todo.md) | **Start here.** The one current to-do list, in order, with what Matt decided on Dec 22 |
+| [meta-progression.md](meta-progression.md) | Dec 28: progress between runs, a proposal: gems, a Workshop on Home, friends with a small power, Challenges, Endless, and what the bots say about it. Research in [meta-research/](meta-research/), screens in `sketches/meta.html` |
+| [pieces.md](pieces.md) | Dec 28: every tray, item, charm, coin, upgrade and obstacle: in the campaign, built but unused, on paper, and new ideas to double the set. Nothing decided |
 | [history.md](history.md) | The old CLAUDE.md, whole: why things are the way they are, the older modes, past tuning |
 | [notes-dec26d.md](notes-dec26d.md) | Dec 26, fourth list: what was built, and answers on the overlapping trays, a trap tray, special coins, element coins, progress between runs and splitting off the flat game |
 | [notes-dec26e.md](notes-dec26e.md) | Dec 26, fifth list: links to both games, what was built, why goals were off, a turning mechanic, and a look for every boss |

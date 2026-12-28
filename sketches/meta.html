@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tenfold: between runs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<!-- A mock-up, not part of the game (Dec 28 2026). Open it through the preview server: /sketches/meta.html · ?small the frames at 320 × 568 · ?art every new
+     picture, large and at 48 px. It draws with the game's own dev/room.js and dev/items.js; the new solids are in ART below and are added when the page loads. -->
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
+/* the Ruins' colours, from dev/index.html */
+:root{color-scheme:dark;--paper:#3c2745;--ink:#ffeed0;--sun:#ffb84a;--mute:#ffeed0d1;--line:#1a0d1f;--card:#583b5e;--card2:#66476b;--on:#2a1208;--dim:#745778;--rose:#7a2c48;--red:#ffb9ad;--faint:#ffeed04d;--rule:#ffffff1c;--dark:#20142b;--gem:#ff9fd2}
+/* light mode, a first try (Matt, Dec 28): only the page changes, the rooms and the coins keep their colours. --dark stays dark: pills, the toast and the deals left */
+.ok{color:#7fd97c;display:grid}
+:root{--back:#170d1c;--glow:#523660;--well:#1a0d1f8c;--gold:#ffe7a6;--edge:#4d3557}
+:root.light{color-scheme:light;--paper:#eedfca;--ink:#2d1833;--mute:#2d1833c4;--line:#2d1833;--card:#fbf1e1;--card2:#fffaf0;--dim:#dccbb4;--rose:#f3cfd0;--red:#9b2434;--faint:#2d183355;--rule:#2d18331f;--gem:#b3186f;--back:#d8c5ab;--glow:#fbf0de;--well:#2d183326;--gold:#8a5600;--edge:#b79f84}
+.light .st,.light .pn,.light .wh,.light .tal{background:#2d183314}.light .tabs [aria-current]{background:#2d18331c;color:var(--ink)}.light .ws{--ink:#ffeed0;--mute:#ffeed0d1;color:var(--ink)}.light #top a{color:var(--ink)}.light .ch.in .n{color:#ffeed0}.light .ok{color:#2f7d3a}.light .toast{color:#ffeed0}.light .off{filter:brightness(1.05) saturate(.35) opacity(.62)}.light .tl.lk .p{filter:saturate(.6) opacity(.75)}.light .ws .off{filter:brightness(.74) saturate(.5)}.light .dots i{opacity:.6}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--back);color:var(--ink);font:500 15px/1.35 "DM Sans",system-ui,sans-serif;padding:20px 0 32px;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:Skranji,"DM Sans",sans-serif;font-weight:700;line-height:1.15}h1{font-size:28px}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #7fd4ff;outline-offset:2px}
+img{display:block;object-fit:contain}img:not([src]){visibility:hidden}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#top{max-width:1236px;margin:0 auto 20px;padding:0 20px}#top p{margin-top:4px;color:var(--mute)}#top a{display:inline-block;padding:12px 0;color:var(--sun);font-weight:700}
+#row{display:flex;gap:28px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 12px;scrollbar-width:none}#row::-webkit-scrollbar{display:none}
+section{flex:none;scroll-snap-align:center;width:var(--w);--w:clamp(320px,calc(100vw - 28px),390px)}
+section>h2{font-size:21px}section>p{min-height:2.7em;margin:3px 0 10px;color:var(--mute);font-size:14.5px}
+.small section{--w:320px}.small .ph{height:568px}
+@media(max-width:759px){#top{padding:0 14px}}
+@media(min-width:760px){#row{flex-wrap:wrap;justify-content:center;gap:36px 32px;overflow:visible}body{padding-top:32px}}
+/* a phone */
+.ph{position:relative;container:ph/size;width:var(--w);height:763px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 2px var(--edge);background:radial-gradient(circle at 50% 32%,var(--glow),var(--paper) 62%);user-select:none;-webkit-user-select:none}
+.sc{position:absolute;inset:0;display:flex;flex-direction:column;gap:12px;padding:14px 14px 18px}
+.big{height:56px;border:1.5px solid var(--line);border-radius:12px;background:var(--sun);color:var(--on);box-shadow:0 5px 0 var(--line);font:700 20px/1 Skranji,"DM Sans",sans-serif;transition:transform .08s,box-shadow .08s}
+.big:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}.big.alt{background:var(--card);color:var(--ink)}
+.act{min-height:46px;padding:0 14px;border:1.5px solid var(--line);border-radius:11px;background:var(--card2);box-shadow:0 3px 0 var(--line);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.act.buy{background:var(--sun);color:var(--on)}.act.no{background:var(--dim);color:var(--mute)}.act:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.act img{width:22px;height:22px}
+.hd{display:flex;align-items:center;gap:6px;height:44px;flex:none}.hd h3{font-size:26px;flex:1}.hd .bk{width:44px;height:44px;margin-left:-10px;display:grid;place-items:center}.hd svg,.ar svg,.mn svg{width:24px;height:24px}
+.gems{display:flex;align-items:center;gap:5px;min-height:44px;font-size:20px;font-weight:800;color:var(--gem);font-variant-numeric:tabular-nums}.gems img{width:26px;height:26px}.gems.pop img{animation:pop .4s}
+@keyframes pop{40%{transform:scale(1.4)}}
+.pr{display:inline-flex;align-items:center;gap:3px;height:24px;padding:0 8px 0 5px;border-radius:12px;background:var(--dark);color:#ff9fd2;font:800 14px/1 "DM Sans",sans-serif;font-style:normal}.pr img{width:16px;height:16px}.pr.far{color:#c79ab5}
+.gold{color:var(--gold);font-weight:800;display:inline-flex;align-items:center;gap:4px}.gold svg{width:1.05em;height:1.05em}
+.dots{display:inline-flex;gap:4px;height:10px;align-items:center}.dots i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);opacity:.45}.dots i.f{background:var(--ink);opacity:1}
+.toast{position:absolute;z-index:9;left:50%;bottom:104px;transform:translate(-50%,8px);width:max-content;max-width:88%;padding:9px 16px;border-radius:12px;background:var(--dark);border:1.5px solid var(--line);box-shadow:0 4px 0 #0005;font-size:15px;font-weight:700;line-height:1.25;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}.toast.on{opacity:1;transform:translate(-50%,0)}
+.lb{font-size:13px;font-weight:700;color:var(--mute)}
+/* 1 Home */
+#s1{padding:0;display:block}.feed{position:absolute;inset:0;overflow:hidden auto;scrollbar-width:none;padding:14px 14px 116px}.feed::-webkit-scrollbar{display:none}
+.tt{position:relative;display:grid;place-items:center;height:52px}.tt h3{font-size:46px;letter-spacing:-.01em}.tt .gems{position:absolute;right:2px;top:4px}
+.fd{margin-top:12px;border:1.5px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);overflow:hidden;background:color-mix(in srgb,var(--card) 60%,var(--paper))}
+.fd .rm{width:100%;height:252px;padding-top:8px}.fd .ft{padding:4px 16px 18px;text-align:center}.fd .ft .lb{letter-spacing:.02em}.fd h3{font-size:25px}
+.lrow{display:flex;gap:10px;margin-top:10px}.lrow .big:first-child{flex:1}.lrow .alt{width:116px;font-size:17px}
+.fd.ws{background:linear-gradient(#7d4a3c,#4d2d33);margin-top:18px}.ws .ft{display:grid;grid-template-columns:1fr auto;gap:0 14px;align-items:center;text-align:left;padding:10px 16px 18px}.ws p{font-size:14px;color:var(--mute)}.ws .big{grid-area:1/2/3/3;height:46px;min-width:92px;font-size:17px;box-shadow:0 4px 0 var(--line)}
+.shelf{display:flex;justify-content:space-around;align-items:flex-end;height:88px;padding:0 10px;border-bottom:9px solid #a4683a;box-shadow:0 1.5px 0 var(--line),inset 0 -1.5px 0 var(--line);position:relative}.shelf img{width:calc(16.6% - 3px);max-height:66px;margin-bottom:-3px;object-position:50% 100%}
+.off{filter:brightness(.74) saturate(.5)}
+.tabs{position:absolute;left:12px;right:12px;bottom:14px;height:72px;display:flex;padding:6px;background:var(--card);border:1.5px solid var(--line);border-radius:22px;box-shadow:0 5px 0 var(--line),0 12px 26px #0007}
+.tabs button{flex:1;display:grid;align-content:end;justify-items:center;gap:3px;padding-bottom:5px;border-radius:16px;font-size:13px;font-weight:700;line-height:1.1;color:var(--mute)}.tabs img{width:40px;height:40px;transform-origin:50% 100%;transition:transform .22s cubic-bezier(.3,1.6,.5,1)}
+.tabs [aria-current]{background:color-mix(in srgb,var(--line) 42%,transparent);color:var(--sun)}.tabs [aria-current] img{transform:translateY(-3px) scale(1.32)}
+.fade{position:absolute;inset:auto 0 0;height:120px;pointer-events:none;background:linear-gradient(transparent,var(--paper) 72%)}
+.recs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.rec{display:flex;align-items:center;gap:10px;min-height:84px;padding:10px 12px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;box-shadow:0 4px 0 var(--line)}.rec img{flex:none;width:44px;height:44px}.rec b{display:block;font:700 22px/1.1 Skranji,"DM Sans",sans-serif;white-space:nowrap}.rec span{font-size:12.5px;line-height:1.2;color:var(--mute);display:block}
+.gc{display:grid;grid-template-columns:104px 1fr;align-items:center;min-height:116px;margin-top:12px;border:1.5px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 4px 0 var(--line);overflow:hidden}.gc>img{width:78px;height:78px;margin:auto}.gc>div{padding:12px 14px 12px 0}.gc h3{font-size:20px}.gc p{font-size:14.5px;color:var(--mute);margin-top:4px}
+/* 2 Workshop */
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:5px;border-radius:18px;background:color-mix(in srgb,var(--line) 45%,transparent);flex:none}.st button{display:grid;justify-items:center;gap:2px;padding:6px 0;border-radius:14px;font-size:13px;font-weight:700;line-height:1.1;color:var(--mute)}.st img{width:38px;height:38px}.st [aria-selected=true]{background:var(--card2);color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;min-height:0;grid-auto-rows:minmax(0,1fr)}
+.tl{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 4px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:0 3px 0 var(--line);line-height:1.1}.tl img.p{flex:0 1 74px;width:74px;min-height:0}.tl strong{font-size:15px}.tl .ss{height:24px;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--mute)}
+.tl.lk{background:color-mix(in srgb,var(--card) 45%,var(--paper))}.tl.lk .p{filter:brightness(.86) saturate(.7)}.tl.on,.sl.on,.fb.on,.at.on{box-shadow:0 0 0 3px var(--sun)}.tl.new .p{animation:pop .45s}
+.tk{position:absolute;right:-5px;top:-6px;width:24px;height:24px;border-radius:50%;background:#5cb85a;border:1.5px solid var(--line);display:grid;place-items:center}.tk svg{width:14px;height:14px;color:#0b2410}
+.pn{flex:none;height:172px;display:flex;flex-direction:column;padding:11px 14px 13px;border-radius:16px;background:color-mix(in srgb,var(--line) 45%,transparent)}.pn b{font-size:18px}.pn .nm{display:flex;align-items:center;gap:9px}.pn p{margin-top:2px;font-size:15px;line-height:1.32;color:var(--mute)}.pn p.nx{color:var(--ink)}.pn .bt{display:flex;gap:9px;margin-top:auto}.pn .bt .act{flex:1}
+.cr{display:flex;align-items:center;gap:9px;height:56px;flex:none}.cr .lb{flex:1}.cr:has(.sl:nth-child(5)){justify-content:space-between}.sl.no{opacity:.45}.sl.no svg{width:18px;height:18px}.ln .sl{width:50px}.ln{gap:6px}.ln .lb{line-height:1.2}
+.sl{position:relative;flex:none;width:52px;height:52px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);display:grid;place-items:center}.sl img{width:40px;height:40px}.sl.em{background:none;border:1.5px dashed var(--faint)}.sl .pr{padding:0 6px 0 3px;height:22px;font-size:13px}.ph .sl .pr img{width:15px;height:15px}
+/* 3 Before a run */
+.sc.bf{justify-content:space-between;gap:8px}.wh{padding:10px 12px 12px;border-radius:18px;background:color-mix(in srgb,var(--line) 45%,transparent)}.wh .a{display:flex;align-items:center;gap:14px;min-height:104px}.wh .a img{width:104px;height:104px;flex:none}.wh h4{font:700 23px/1.1 Skranji,"DM Sans",sans-serif;margin:2px 0}.wh p{font-size:14.5px;line-height:1.3;color:var(--mute)}
+.fs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:8px}.fb{height:50px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center}.fb img{width:40px;height:40px}
+.ln{display:flex;align-items:center;gap:9px}.ln .lb{flex:1}
+.as{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:5px}.at{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;padding-bottom:7px;line-height:1.15;text-align:center}.at img.r{width:100%;height:74px;object-fit:cover;object-position:50% 40%}.at b{display:block;font-size:15px}.at span{font-size:12.5px;color:var(--mute)}.at.lk img.r{filter:brightness(.4) saturate(.3)}.at .pd{position:absolute;left:50%;top:20px;width:36px;height:36px;transform:translateX(-50%)}
+.cp{display:grid;grid-template-columns:48px 1fr 48px;gap:8px;margin-top:5px}.ar{height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);display:grid;place-items:center}.ar[aria-disabled=true]{opacity:.4}.cn{height:54px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);box-shadow:0 3px 0 var(--line);line-height:1.2;padding:0 8px}.cn b{display:block;font-size:15.5px}.cn span{font-size:12.5px;color:var(--mute)}
+.bf>.big{flex:none;height:62px;font-size:23px}.bf>.big small{display:block;font:700 13px/1 "DM Sans",sans-serif;margin-top:5px}
+/* 4 In play */
+#s4{gap:0;padding:10px 10px 20px}.ph1{display:grid;grid-template-columns:44px 1fr 72px;align-items:center;height:44px;flex:none}.ph1 .g4{display:flex;justify-content:center;gap:8px}.g4 svg{width:36px;height:36px}.g4 img{width:36px;height:36px}.ph1 .gold{justify-self:end;font-size:19px;padding-right:4px}.mn{width:44px;height:44px;display:grid;place-items:center}
+.nd{display:flex;gap:7px;justify-content:center;align-items:center;height:20px;flex:none}.nd i{width:6px;height:6px;border-radius:50%;background:var(--ink);opacity:.3}.nd .p{opacity:.75}.nd .n{width:18px;border-radius:3px;background:var(--sun);opacity:1}
+.stage{position:relative;flex:1;min-height:0;margin:0 -10px}#room{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+#hint{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);width:max-content;max-width:86%;padding:7px 14px;border-radius:14px;background:color-mix(in srgb,var(--paper) 92%,transparent);font-size:15px;font-weight:700;line-height:1.25;text-align:center;pointer-events:none}#hint:empty{display:none}
+.tr{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none}.tr .mn{flex:none}#its{display:flex;gap:6px}.it{width:46px;height:46px;border-radius:12px;display:grid;place-items:center}.it img{width:40px;height:40px}.it.on{background:var(--sun)}.it{position:relative}.it b{position:absolute;right:0;bottom:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--dark);color:#ffeed0;font-size:12px;line-height:18px}
+.foot{display:flex;align-items:flex-end;gap:9px;flex:none;height:66px}
+#fr{position:relative;flex:none;width:76px;height:70px;border-radius:14px;display:grid;justify-items:center;align-content:end;gap:3px}#fr img{width:58px;height:56px;transform-origin:50% 100%}#fr.on{background:var(--sun)}#fr.on .dots i{border-color:var(--on)}#fr.on .dots i.f{background:var(--on)}#fr.rdy img{animation:bob 2.4s ease-in-out infinite}#fr.did img{animation:chomp .5s}
+@keyframes bob{50%{transform:scale(1.04,.95)}}@keyframes chomp{30%{transform:scale(1.14,.82)}60%{transform:scale(.94,1.12)}}
+.dl{flex:1;display:flex;height:54px;margin-bottom:5px}.dl span{flex:none;width:62px;display:grid;place-content:center;justify-items:center;gap:3px;border:1.5px solid var(--line);border-right:0;border-radius:12px 0 0 12px;background:var(--dark);box-shadow:0 5px 0 var(--line);line-height:1;font-size:12px;font-weight:600;color:#fff8f0c4}.dl span b{font-size:21px;color:#fff8f0}.dl .big{flex:1;height:54px;border-radius:0 12px 12px 0;text-transform:uppercase}
+.sheet{position:absolute;inset:0;z-index:5;display:none;place-items:center;background:#1a0d1fb8;padding:20px}.sheet.on{display:grid}.sheet>div{width:100%;max-width:290px;display:grid;gap:12px;padding:18px;border-radius:18px;background:var(--paper);border:1.5px solid var(--line)}.sheet h3{font-size:22px}
+/* 5 the shop */
+#s5{place-items:center;display:grid;padding:12px}.cd{position:relative;width:100%;max-height:100%;display:flex;flex-direction:column;gap:12px;padding:14px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 6px 0 var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:center}.sh h3{font-size:24px}.sh .gold{font-size:23px}
+.ofs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.of{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:11px 4px 9px;border:1.5px solid var(--line);border-radius:12px;background:var(--card2);box-shadow:0 3px 0 var(--line);line-height:1.1}.of img{width:52px;height:50px}.of strong{font-size:14px;height:16px;white-space:nowrap}.of em{font-style:normal;font-weight:700;font-size:14px;background:var(--sun);color:var(--on);border-radius:99px;padding:3px 10px;display:inline-flex;gap:4px;align-items:center}.of em svg{width:14px;height:14px}.of.no em{background:var(--dim);color:var(--mute)}.of.on{box-shadow:0 0 0 3px var(--sun)}.of.sold{opacity:.35}.of .lv{position:absolute;right:-5px;top:-7px;display:flex;align-items:center;height:22px;padding:0 7px;border-radius:11px;background:#5cb85a;color:#0b2410;border:1.5px solid var(--line);font-size:12px;font-weight:800}
+.dt{display:flex;align-items:center;gap:10px;height:96px;border-block:1px solid var(--rule)}.dt>div{flex:1}.dt strong{font-size:16.5px}.dt small{margin-left:7px;font-size:12.5px;font-weight:700;color:var(--mute)}.dt p{font-size:14px;line-height:1.3;color:var(--mute);margin-top:2px}
+.ow{display:grid;gap:8px}.ow div{display:flex;align-items:center;gap:7px}.ow small{width:52px;font-size:12.5px;font-weight:700;color:var(--mute)}.ow i{width:40px;height:40px;border-radius:10px;border:1.5px dashed var(--faint);display:grid;place-items:center}.ow i:has(img){border:1.5px solid var(--line);background:var(--card2)}.ow i.r{border-radius:50%}.ow img{width:32px;height:32px}
+.rw{display:grid;grid-template-columns:100px 1fr;gap:10px;padding-bottom:4px}.rw .big{height:48px;font-size:16px}.rw .gold{font-size:17px;justify-content:center}
+/* 6 the end of a run */
+#s6{justify-content:space-between;text-align:center}.eh h3{font-size:31px}.eh p{color:var(--mute);margin-top:4px;font-size:15.5px}
+.way{display:grid;grid-template-columns:5fr 5fr 4fr;gap:10px}.way div{display:flex;gap:4px;align-items:flex-end}.way i{flex:1;height:14px;border-radius:4px;background:var(--well);border:1.5px solid var(--line)}.way i.f{background:var(--ink)}.way i.n{background:var(--sun);height:22px}.way span{grid-row:2;font-size:12.5px;font-weight:700;color:var(--mute);text-align:left}
+.tal{padding:12px 16px 14px;border-radius:18px;background:color-mix(in srgb,var(--line) 45%,transparent)}.tal>img{width:150px;height:124px;margin:2px auto 8px}.tal div{display:flex;justify-content:space-between;align-items:center;height:38px;font-size:16px;font-weight:600;color:var(--mute)}.tal .gems{min-height:0;font-size:18px}.tal .gems img{width:20px;height:20px}.tal .sum{height:48px;margin-top:4px;border-top:1.5px solid var(--rule);color:var(--ink);font-weight:800;font-size:18px}.tal .sum .gems{font-size:26px}.tal .sum .gems img{width:30px;height:30px}
+.nx1{display:flex;align-items:center;gap:12px;text-align:left}.nx1>img{width:56px;height:56px}.nx1>div{flex:1}.nx1 b{display:flex;justify-content:space-between;font-size:15px}.nx1 b span{color:var(--gem)}.br{height:16px;margin-top:6px;border-radius:9px;background:var(--well);border:1.5px solid var(--line);overflow:hidden}.br i{display:block;height:100%;background:#ff62b4;border-radius:7px;transition:width .5s}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 7 the Challenges */
+#s7{gap:6px;padding-bottom:12px}.ls{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,minmax(44px,1fr));gap:0;list-style:none;padding:0}
+.ch{position:relative;width:100%;height:100%;display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;text-align:left;padding:0 10px 0 4px;border-radius:12px;line-height:1.16}.ch .n{width:34px;height:34px;justify-self:center;display:grid;place-items:center;font:700 18px/1 Skranji,"DM Sans",sans-serif;background:var(--card);border-radius:10px;box-shadow:0 0 0 1.5px var(--line)}.ch b{display:block;font-size:16px}.ch span.t{font-size:13.5px;color:var(--mute)}.ch .x{font-size:14px;font-weight:800;color:var(--gem);display:flex;align-items:center;gap:4px}.ch .x svg{width:18px;height:18px}
+.ch.in{background:color-mix(in srgb,var(--card) 70%,transparent);border-radius:0}.ch.in .n{background:var(--ink);color:var(--on)}.ch.f1{border-radius:12px 12px 0 0}.ch.sel{background:var(--card2);box-shadow:0 0 0 3px var(--sun);border-radius:12px;z-index:1}.ch.sel .n{background:var(--sun);color:var(--on)}.ch.lk>*{opacity:.62}
+.sl.us{font:700 20px/1 Skranji,sans-serif;font-style:normal;display:grid;place-items:center;color:var(--ink)}i.sl.em{font-style:normal;display:grid;place-items:center;color:var(--mute)}.ch .x img{width:20px;height:20px}#s7 .as{margin:0 0 6px}.pp{display:grid;place-items:center;height:18px}
+/* a small phone */
+@container ph (max-height:680px){
+ .sc{padding:8px 10px 14px;gap:8px}.hd{height:40px}.hd h3{font-size:22px}.big{height:50px}.toast{bottom:84px;font-size:14px}
+ .feed{padding:8px 12px 106px}.tt{height:46px}.tt h3{font-size:37px}.fd .rm{height:186px}.fd .ft{padding:2px 14px 16px}.lrow .alt{width:98px;font-size:16px}.shelf{height:72px}
+ .st button{padding:4px 0}.st img{width:28px;height:28px}.gr{gap:7px}.tl{padding:4px;gap:2px}.tl img.p{flex-basis:50px;width:50px}.tl strong{font-size:14px}.tl .ss{height:22px}.pn{height:146px;padding:8px 11px 10px}.pn b{font-size:16px}.pn p{font-size:13.5px;line-height:1.28}.cr{height:46px}.sl{width:46px;height:46px}.sl img{width:34px;height:34px}.ln{gap:4px}.ln .sl,.cr .sl:first-child:nth-last-child(5),.cr .sl:first-child:nth-last-child(5)~.sl{width:44px}.sl .pr{padding:0 4px 0 1px;font-size:12px}.ph .sl .pr img{width:13px;height:13px}.act{min-height:44px;padding:0 9px;font-size:14px}
+ .bf{gap:5px}.wh{padding:6px 9px 8px;border-radius:14px}.wh .a{min-height:66px;gap:10px}.wh .a img{width:66px;height:66px}.wh h4{font-size:18px}.wh p{font-size:13px;line-height:1.25}.fs{gap:4px;margin-top:5px}.fb{height:44px}.fb img{width:34px;height:34px}.at img.r{height:46px}.at .pd{top:8px;width:30px;height:30px}.at{padding-bottom:4px}.at b{font-size:14px}.at span{font-size:12px}.as,.cp{margin-top:3px}.as{gap:7px}.ar,.cn{height:46px}.cn b{font-size:14.5px}.cn span{font-size:12px}.cp{grid-template-columns:44px 1fr 44px;gap:7px}.bf>.big{height:52px;font-size:20px}.lb{font-size:12.5px}
+ #s4{padding:4px 8px 14px}.g4 svg,.g4 img{width:31px;height:31px}.stage{margin:0 -8px}.tr{height:46px}.foot{height:62px;gap:7px}#fr{width:66px;height:64px}#fr img{width:50px;height:48px}.dl span{width:52px}.dl .big{font-size:18px}#hint{font-size:14px;padding:6px 12px}
+ #s5{padding:8px}.cd{gap:8px;padding:10px 12px 12px}.sh h3{font-size:21px}.sh .gold{font-size:20px}.ofs{gap:8px}.of{padding:7px 3px 7px;gap:4px}.of img{width:38px;height:36px}.of strong{font-size:13px}.dt{height:92px}.dt p{font-size:13px}.ow{gap:6px}.ow i{width:32px;height:32px}.ow img{width:26px;height:26px}.rw .big{height:44px}
+ .eh h3{font-size:25px}.eh p{font-size:14px;margin-top:1px}.tal{padding:6px 14px 6px}.tal>img{width:72px;height:56px;margin-bottom:0}.tal div{height:27px;font-size:14.5px}.tal .sum{height:38px;font-size:16px}.tal .sum .gems{font-size:22px}.nx1>img{width:44px;height:44px}
+ .cn{padding:0 3px}.ch.lk .pc{display:none}
+ #s7{gap:2px;padding:6px 8px 8px 10px}.ch b{font-size:14.5px}.ch span.t{font-size:12.5px}.ch .n{width:30px;height:30px;font-size:16px}
+}
+@container ph (max-width:350px){.gems{font-size:18px}.gems img{width:23px;height:23px}.rec{padding:8px;gap:8px}.rec img{width:36px;height:36px}.rec b{font-size:19px}.gc{grid-template-columns:86px 1fr}.gc>img{width:64px;height:64px}.of strong{font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#art{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;padding:0 20px}#art div{text-align:center}#art .b{width:170px;height:170px;margin:auto}#art .s{display:inline-block;width:48px;height:48px;margin:0 6px}
+</style></head><body>
+<header id="top"><h1>Between runs</h1><p>Seven screens that share one purse of gems. Everything you can tap works.</p><a id="sz" href="?small"></a> <a id="lm" href="?light" style="margin-left:20px"></a></header>
+<main id="row"></main><div id="art" hidden></div>
+<script>
+// ---- WHAT MAY CHANGE AFTER THE TESTS: the ladder, prices and numbers
+// The steps of a Challenge: one act, one life. Each keeps all the ones above it. 0 = the campaign. [name, what it does]
+const CHAL=[['Campaign','Lose a chapter? Try it again.'],['One life','Lose once and it’s over.'],['Tight fights','One deal less at a boss, a dearer shop.'],['Tough obstacles','They take 2 more merges.'],['No mercy','More obstacles, and no Keep going.'],['One more number','One extra low number at every boss.']];
+const PAY=[[1,5,10],[1,8,20],[1,12,30]]; // gems for a level, a boss and the whole act, act by act
+const FIRST=10, STEP=20; // the first time you clear a boss, the first time you clear a step
+const LVP=[0,60,120]; // friends working twice, three times a level (one level for all of them)
+// a friend: name, what it does, the hint while you pick a tray, price
+const FRIENDS={sly:['Sly','Swaps the top coins of two trays.','Tap two trays to swap their top coins',0],nibble:['Nibble','Eats one top coin.','Tap a tray and Nibble eats its top coin',15],hop:['Hop','Makes one top coin go up by one.','Tap a tray: its top coin goes up by one',25],
+  fuss:['Fuss','Sorts one tray.','Tap a tray to sort it',35],peek:['Peek','Shows what the next deal brings.','',45],snooze:['Snooze','Puts an obstacle to sleep until the next deal.','Tap an obstacle to put it to sleep',45]};
+const ITEMS={hammer:['Smash','Removes a tray’s top coins.',10],up:['+1','A tray’s top coins go up by one: 3s become 4s.',15],sort:['Sort','Groups a tray’s coins by number.',25],off:['Off switch','Turns a tray’s obstacle off for 3 deals.',25],all:['Sort all','Sorts the whole board.',40],second:['2nd chance','Stuck, or no gold for a deal? It empties 3 trays and pays for you. Works by itself, once.',60]};
+const SLOTP=[0,50,100,150,200]; // the bag's slots, 2 to 5
+const ONE={all:1,second:1}; // only one of these in a bag
+const TRAYP=[0,40,80]; // a tray's upgrades
+const TRAYS={gold:['Mint','A merge here pays 2 gold.','3 gold a merge','4 gold a merge'],forge:['Forge','A merge here makes 3 coins, not 2.','merges with 9 coins'],under:['Drawer','Deals slide in under the pile.','what slides in matches the bottom coin'],safe:['Safe','Deals never land here.','no obstacle can land here'],magnet:['Magnet','Deals here match its top coin.','a deal never skips it']};
+const SIGNS={gold:['Gold','Every merge pays 2 gold.',40],more:['Extra','Every merge makes one more coin.',40],crack:['Breaker','Merges count double against obstacles.',40],spot:['Spotlight','Merges in the three trays by this wall make one more coin.',40],bat:['Battery','Three merges fill it. Then it’s a free Smash.',40],match:['Matchmaker','One pile of each deal lands on its own number.',40]};
+const ACTS=[['Act 1','The Ruins',0],['Act 2','The Temple',1],['Act 3','The Machine',3]];
+// what the player has when the page opens
+const G={gems:60,fr:{sly:1,nibble:1},lv:2,who:'nibble',it:{hammer:1,up:1},slots:3,bag:['hammer','hammer','up'],tr:{gold:2},sg:{gold:1,more:1},acts:2,act:0,clr:[1,0,0],ch:2};
+const openTo=()=>G.act<G.acts?G.clr[G.act]+1:0; // the highest step you may try in this act
+// the run on the last screen: how it ended
+const RUN={ch:4,lv:4,act:0,at:'the Brickyard',levels:12,bosses:3,first:1};
+// ---- NEW SOLIDS. This function is pasted into the game's own dev/items.js (fetched as text, nothing in dev/ changes), so it can use ext, lat, bx…
+// x right, y up, z towards you. A friend is a black block with its face on the front; k + '_' is the same friend resting, eyes shut
+const ART=function(){
+  const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], PALE=['#fff4e2','#f1e2d0','#b9a690'];
+  const PINK=['#ffd3ec','#ff62b4','#b01f78'], BOW=['#ff6a5f','#e8323f','#8f1230'], LEA=['#e9a765','#bd763c','#6f3d1c'], TAN=['#ffd9a0','#dca365','#8d5a2c'];
+  const IR={o:['#ffc25a','#ff9420','#b04e08'],t:['#5cf0d4','#1fc7a8','#0b7a6c'],g:['#b6f25e','#7fd32a','#3d8412'],b:['#7cc6ff','#2f8df0','#1a4fae'],r:['#ff8a6a','#f4452e','#96180f'],l:['#d9c4ff','#a987f0','#5f3fb0']};
+  const oval=(x,y,a,b=a,n=30)=>[...Array(n).keys()].map(k=>{const t=k/n*Math.PI*2;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
+  const arc=(x,y,a,b,t0,t1,n=16)=>[...Array(n+1).keys()].map(k=>{const t=t0+(t1-t0)*k/n;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
+  const sof=(a,b,q,x=0,y=0,n=5)=>[[1,1,0],[-1,1,1],[-1,-1,2],[1,-1,3]].flatMap(([u,v,k])=>arc(x+u*(a-q),y+v*(b-q),q,q,k*Math.PI/2,(k+1)*Math.PI/2,n));
+  const rt=(l,w,x=0,y=0)=>l.map(([X,Y])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w)]);
+  const on=(q,z,h,c)=>ext(q,F+z,h,c), P1=Math.PI;
+  const body=()=>ext(sof(.86,.82,.2),0,F,BODY);
+  // an eye: white, iris, pupil and a small light. l = where it looks, lid = how far the lid hangs (0–1), tilt = the lid's slope
+  const eye=(x,y,R,c,{l=[0,0],q=.64,b=1,lid=0,tilt=0,low=0}={})=>{const o=[on(oval(x,y,R,R*b),.03,.05,WH),on(oval(x+l[0],y+l[1],R*q),.1,.03,IR[c]),on(oval(x+l[0],y+l[1],R*q*.54),.14,.02,DK),on(oval(x+l[0]-R*q*.34,y+l[1]+R*q*.4,R*q*.27,R*q*.27,14),.17,.02,WH)];
+    if(lid){const a=Math.asin(1-2*lid);o.push(on(rt(arc(x,y,R*1.07,R*b*1.07,a,P1-a,20),tilt,x,y),.2,.04,LID))}
+    if(low){const a=Math.asin(1-2*low);o.push(on(arc(x,y,R*1.07,R*b*1.07,P1+a,2*P1-a,20),.2,.04,LID))}return o};
+  // the same eye shut: a lid with a line where it closes
+  const band=(x,y,a,b,w,t0,t1)=>[...arc(x,y,a,b,t0,t1),...arc(x,y,a-w,b-w,t1,t0)];
+  const shut=(x,y,R,b=1)=>[on(oval(x,y,R,R*b),.03,.05,LID),on(band(x,y+R*.12,R*.74,R*b*.62,R*.17,P1*1.06,P1*1.94),.1,.03,DK)];
+  const D=(x,y,a,b)=>[[x-a,y],[x+a,y],...arc(x,y,a,b,2*P1,P1,18).slice(1,-1)]; // an open smile: flat on top
+  const tooth=(x,y,w,h)=>[[x-w,y],[x+w,y],[x+w*.8,y-h],[x-w*.8,y-h]];
+  const face={
+    peek:s=>[...(s?shut(0,.15,.6):eye(0,.15,.6,'o',{l:[.03,-.02],q:.64})),
+      ...(s?[on(band(0,-.56,.17,.1,.07,P1,2*P1),.03,.04,PALE)]:[on(D(0,-.52,.32,.22),.03,.03,MO),on(tooth(.12,-.52,.07,.12),.08,.03,WH)])],
+    nibble:s=>{const y=s?-.36:-.27, h=s?.2:.45, w=.74;return [...[-1,1].flatMap(k=>s?shut(k*.32,.46,.26):eye(k*.32,.5,.27,'t',{l:[-k*.03,-.04],q:.66})),on(sof(w,h,s?.14:.22,0,y),.03,.05,s?WH:MO),
+      ...(s?[on([-3,-2,-1,0,1,2,3].map((k,n)=>[k*w/3.2,y+(n%2?.12:-.05)]).concat([3,2,1,0,-1,-2,-3].map((k,n)=>[k*w/3.2,y+(n%2?.05:-.12)])),.1,.03,DK)]
+        :[...[-1.5,-.5,.5,1.5].map(k=>on([[k*.35-.17,y+h-(Math.abs(k)>1&&k<0?.07:0)],[k*.35+.17,y+h-(Math.abs(k)>1&&k>0?.07:0)],[k*.35,y+h-.36]],.1,.04,WH)),...[-1,0,1].map(k=>on([[k*.35-.16,y-h],[k*.35+.16,y-h],[k*.35,y-h+.28]],.1,.04,WH))])]},
+    hop:s=>[...[-1,1].flatMap(k=>[lat([[.44,.0],[.44,F+.02]],30,BODY,{ax:'z',at:[k*.5,.56,0]}),...(s?shut(k*.5,.56,.36):eye(k*.5,.56,.36,'g',{l:[k*.01,.1],q:.64}))]),
+      ...(s?[on(band(0,-.28,.2,.13,.07,P1,2*P1),.03,.04,PALE)]:[on(oval(0,-.34,.19,.22),.03,.03,MO)])],
+    fuss:s=>[...[-1,1].flatMap(k=>s?shut(k*.37,.12,.31):eye(k*.37,.12,.31,'b',{l:[.05,-.02],q:.62,lid:k<0?.36:0})),
+      on(rt(sof(.32,.085,.08,-.4,.56),s?.1:-.1,-.4,.56),.03,.05,LID),on(rt(sof(.3,.085,.08,.42,s?.56:.66),s?-.1:-.34,.42,s?.56:.66),.03,.05,LID),
+      ...[-1,1].map(k=>on([[k*.05,-.52],[k*.5,-.3],[k*.54,-.52],[k*.5,-.76]],.08,.09,BOW)),on(sof(.13,.15,.06,0,-.53),.14,.12,BOW)],
+    sly:s=>[...[-1,1].flatMap(k=>s?shut(k*.36,.3,.32):eye(k*.36,.3,.32,'r',{l:[.08,-.06],b:1.1,q:.6,lid:.32,tilt:k*.42})),
+      ...(s?[on(D(0,-.32,.24,.24),.03,.03,MO)]:(()=>{const q=[...arc(0,-.08,.72,.66,P1*1.07,P1*1.93,18),...arc(0,.0,.72,.34,P1*1.86,P1*1.14,18)];return [on(q,.03,.05,WH),...[-.36,-.12,.12,.36].map(x=>{const a=-.08-.66*Math.sqrt(1-x*x/.72/.72),b=-.34*Math.sqrt(1-x*x/.72/.72);return on([[x-.018,a],[x+.018,a],[x+.018,b],[x-.018,b]],.085,.01,DK)})]})())],
+    snooze:s=>[...[-1,1].flatMap(k=>s?shut(k*.41,.18,.37):eye(k*.41,.18,.37,'l',{l:[0,-.12],q:.62,lid:.36})),
+      ...(s?[on(oval(-.1,-.46,.15,.19),.03,.03,MO),lat([...Array(9).keys()].map(k=>{const a=(k/8-.5)*P1;return [Math.max(.001,.25*Math.cos(a)),.25*Math.sin(a)]}),18,['#ffffff','#a8def5','#4f9cc4'],{at:[.34,-.42,F+.16]})]:[on(band(0,-.42,.22,.13,.07,P1,2*P1),.03,.04,PALE)])]};
+  for(const k in face){OBJ[k]=()=>[body(),...face[k](0)];OBJ[k+'_']=()=>[body(),...face[k](1)];POSE[k]=POSE[k+'_']=k==='sly'?[.24,-.34,-.13]:[.24,-.34,0]}
+  // gems: a cut stone, always pink and always pointed below, so it's never a coin
+  const cut=(x,y,z,k,a=0)=>{const l=lat([[.001,-1],[.84,.2],[.84,.32],[.5,.7]],8,PINK,{ph:P1/8+a});return {...l,v:l.v.map(p=>[p[0]*k+x,p[1]*k+y,p[2]*k+z])}};
+  const lean=(p,w,x,y)=>({...p,v:p.v.map(([X,Y,Z])=>[x+(X-x)*Math.cos(w)-(Y-y)*Math.sin(w),y+(X-x)*Math.sin(w)+(Y-y)*Math.cos(w),Z])});
+  OBJ.gem=()=>[cut(0,0,0,1)];POSE.gem=[.42,-.2,0];
+  // the heart of a second chance
+  OBJ.second=()=>[ext([...Array(40).keys()].map(k=>{const t=k/40*2*Math.PI;return [.062*16*Math.sin(t)**3,.062*(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))+.12]}),-.24,.48,BOW)];POSE.second=[.2,-.42,0];
+  OBJ.gems=()=>[lean(cut(-.62,-.32,.1,.62),.7,-.62,-.32),lean(cut(.62,-.34,.05,.6),-.75,.62,-.34),cut(0,.12,-.15,.82),lean(cut(.02,-.52,.62,.46),1.5,.02,-.52)];POSE.gems=[.42,-.2,0];
+  // the bag
+  OBJ.bag=()=>[ext(sof(.84,.66,.26,0,-.24),0,.4,LEA),ext([...arc(0,.02,.84,.4,0,P1,20),[-.84,-.18],...arc(0,-.18,.84,.36,P1,2*P1,20),[.84,-.18]],.05,.42,TAN),ext(band(0,.36,.36,.4,.12,-.1,P1+.1),0,.1,LEA),bx(0,-.5,.5,.15,.17,.05,'b'),bx(0,-.5,.56,.06,.07,.03,DK),...[-1,1].map(k=>bx(k*.52,.1,.48,.07,.2,.03,LEA))];POSE.bag=[.3,-.42,0];
+  // the Workshop: a bench with a gem in the clamp, a hammer on the wall behind it
+  OBJ.bench=()=>{const k=.4,b=[body(),...face.blink(0)].map(p=>({...p,v:p.v.map(q=>[q[0]*k-.5,q[1]*k+.24,q[2]*k+.1])}));return [bx(0,-.2,0,1.12,.11,.62,TAN),...[[-.9,-.45],[.9,-.45],[-.9,.45],[.9,.45]].map(([x,z])=>bx(x,-.66,z,.11,.36,.11,LEA)),bx(0,-.74,0,.9,.05,.42,LEA),...b,cut(.42,.38,.05,.5)]};POSE.bench=[.42,-.45,0];
+  // signs for the walls: lit, or (k + '_') still a carving in plain stone
+  const SG={gold:C=>[[-.3,-.16],[.3,-.16],[0,.24]].map(([x,y])=>lat([[.27,.13],[.27,.2],[.2,.24]],20,C(GEMS[2]),{ax:'z',at:[x,y,0]})),
+    more:C=>[ext([[-.15,-.45],[.15,-.45],[.15,-.15],[.45,-.15],[.45,.15],[.15,.15],[.15,.45],[-.15,.45],[-.15,.15],[-.45,.15],[-.45,-.15],[-.15,-.15]],.18,.07,C(GEMS[3]))],
+    crack:C=>[ext([[-.62,-.4],[-.1,-.4],[-.22,-.05],[.0,.05],[-.12,.4],[-.62,.4]],.18,.07,C(GEMS[1])),ext([[.02,-.4],[.62,-.4],[.62,.4],[.02,.4],[.16,.0],[-.08,-.1]],.18,.07,C(GEMS[1]))],
+    spot:C=>[ext([[-.16,.2],[.16,.2],[.62,-.45],[-.62,-.45]],.15,.04,C(GEMS[2])),ext([[-.3,.16],[.3,.16],[.2,.46],[-.2,.46]],.2,.08,C(MATS.a))],
+    bat:C=>[bx(-.04,0,.14,.62,.32,.03,C(MATS.a)),bx(.64,0,.16,.07,.14,.05,C(MATS.a)),...[0,1,2].map(j=>bx(-.44+j*.4,0,.2,.15,.21,.05,C(GEMS[3])))],
+    match:C=>[-1,1].map(q=>lat([[.27,.13],[.27,.2],[.2,.24]],20,C(GEMS[1]),{ax:'z',at:[q*.37,0,0]})).concat(bx(0,0,.16,.12,.07,.04,C(CREAM)))};
+  const ST=['#8f8279','#6d6158','#3f362f'];
+  for(const k in SG)for(const e of ['','_']){OBJ['s_'+k+e]=()=>[bx(0,0,-.08,.98,.78,.1,e?ST:['#8d7fa8','#5a4c74','#3a2f52']),bx(0,0,.03,.9,.7,.04,e?['#7c7067','#5c5149','#352d27']:MATS.b),bx(0,0,.07,.8,.6,.03,e?ST:['#3a2c4a','#241a38','#120a1c']),...SG[k](e?()=>['#a4978d','#7f736a','#4a4039']:c=>c.slice(0,3))];POSE['s_'+k+e]=[.16,-.4,0]}
+};
+// ---- THE GAME'S OWN PICTURES
+const Q=new URLSearchParams(location.search), $=k=>document.getElementById(k), js=(src,text)=>new Promise((ok,no)=>{const s=document.createElement('script');if(text)s.textContent=text;else{s.src=src;s.onload=ok;s.onerror=no}document.head.append(s);if(text)ok()});
+const FR=['sly','nibble','hop','fuss','peek','snooze'];const PAPERS=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'];
+const RIMC='#ffe9c9';document.documentElement.classList.toggle('light',new URLSearchParams(location.search).has('light'));if(document.documentElement.classList.contains('light'))PAPERS[0]='#eedfca';
+let ROOM=null;
+async function loadArt(cv,o){
+  let t=await (await fetch('../dev/items.js')).text();const at='const pics={};';if(!t.includes(at))throw Error('dev/items.js has changed: no place for the new pictures');
+  t=t.replace(at,()=>`(${ART})();${at}`).replace('const n=240,','const n=window.FINE?.test(k)?320:240,').replace('EW=n*.024','EW=n*(window.FINE?.test(k)?.018:.024)').replace('o.width=o.height=144','o.width=o.height=window.FINE?.test(k)?216:144').replace('w,w,0,0,144,144)','w,w,0,0,o.width,o.width)').replace('return pics[id]=o.toDataURL()','window.RIM?.(k,o);return pics[id]=o.toDataURL()');
+  if(!t.includes('RIM'))throw Error('dev/items.js has changed: no place for the stroke');
+  window.FINE=/^(sly|nibble|hop|fuss|peek|snooze|gems|bag|bench|second)_?$/;
+  // the friends are black, so they get a pale stroke round the whole figure or they vanish into a dark page
+  window.RIM=(k,o)=>{if(!FR.includes(k.replace('_','')))return;const n=o.width, w=n*.03, copy=c=>{const q=document.createElement('canvas');q.width=q.height=n;const t=q.getContext('2d');t.drawImage(o,w*1.4,w*1.4,n-w*2.8,n-w*2.8);if(c){t.globalCompositeOperation='source-in';t.fillStyle=c;t.fillRect(0,0,n,n)}return q}, a=copy(), b=copy(RIMC), t=o.getContext('2d');
+    t.clearRect(0,0,n,n);for(let q=0;q<32;q++)t.drawImage(b,w*Math.cos(q*Math.PI/16),w*Math.sin(q*Math.PI/16));t.drawImage(a,0,0)};
+  await js('',t);await js('../dev/room.js');
+  try{await Promise.race([Promise.all([document.fonts.load('700 20px Skranji'),document.fonts.load('700 20px "DM Sans"')]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
+  ROOM=makeRoom(cv,o);ROOM.setLook(true,PAPERS[0])}
+// ---- THE PAGE
+const SMALL=Q.has('small');document.documentElement.classList.toggle('small',SMALL);$('sz').textContent=SMALL?'Show the frames at full size':'Show the frames on a small phone, 320 × 568';
+const LIGHT=Q.has('light'), url=(a,b)=>'?'+[a&&'small',b&&'light'].filter(Boolean).join('&');$('sz').href=url(!SMALL,LIGHT);$('lm').href=url(SMALL,!LIGHT);$('lm').textContent=LIGHT?'Dark mode':'Light mode';
+const FRAMES=[['1. Home','Gems sit top right, and the Workshop has a card of its own.'],['2. The Workshop','Four shelves. The bag holds up to five, and more than one of a thing.'],['3. Before a run','Pick who comes along, what’s in the bag, where you start and how hard it is.'],['4. In play','Tap your friend, then a tray. Eyes shut: done for this level.'],
+  ['5. The shop in a run','A tray upgrade you got with gems turns up here, for gold.'],['6. The end of a run','You lost, and you still take something home.'],['7. The Challenges','One act on one life. Five steps in each, a rule harder every time.']];
+$('row').innerHTML=FRAMES.map(([t,p],i)=>`<section id="f${i+1}" aria-labelledby="h${i+1}"><h2 id="h${i+1}" tabindex="-1">${t}</h2><p>${p}</p><div class="ph"><div class="sc" id="s${i+1}"></div><div class="toast" id="t${i+1}" role="status"></div></div></section>`).join('');
+const sv=(d,w=2.4)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I={back:sv('<path d="M15 5l-7 7l7 7"/>'),minus:sv('<path d="M6 12h12"/>'),plus:sv('<path d="M6 12h12M12 6v12"/>'),menu:sv('<path d="M4 6h16M4 12h16M4 18h16"/>',2),tick:sv('<path d="M5 13l4.500 4.500L19 7"/>',3.4),lock:sv('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',2.2),
+  l:sv('<path d="M4 5v5h5M4.600 10a8 8 0 1 1-.3 5"/>',2),r:sv('<path d="M20 5v5h-5M19.400 10a8 8 0 1 0 .3 5"/>',2),re:sv('<path d="M19.950 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')};
+const GOLD='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.500" fill="#ffcf3f" stroke="#6b4206" stroke-width="1.800"/><circle cx="12" cy="12" r="5.200" fill="#ffdf6b" stroke="#c98a12" stroke-width="1.800"/></svg>', au=n=>`<span class="gold">${GOLD}${n}</span>`;
+// pictures come in one at a time, so the page is there at once. t: = a special tray, c: = a coin, r: = a room
+const got={}, pic=(k,c='')=>`<img alt="" class="${c}" data-p="${k}"${got[k]?` src="${got[k]}"`:''}>`;
+const make=k=>k[1]!==':'?ROOM.object(k):k[0]==='t'?ROOM.picture(k.slice(2),true):k[0]==='c'?ROOM.coin(+k.slice(2)):roomPic(k.slice(2));
+let filling=0;function fill(){if(!ROOM||filling)return;const l=[...document.querySelectorAll('img[data-p]:not([src])')];if(!l.length){document.title='Tenfold: between runs';return}const t0=performance.now();do{const k=l[0].dataset.p;try{got[k]||=make(k)}catch(e){console.error(k,e);got[k]='data:,'}for(const i of l.filter(i=>i.dataset.p===k)){i.src=got[k];l.splice(l.indexOf(i),1)}}while(l.length&&performance.now()-t0<60);filling=1;later.port2.postMessage(0)}
+const later=new MessageChannel();later.port1.onmessage=()=>{filling=0;fill()}; // not a timer: those crawl in a page you can't see
+const pile=(...q)=>q.flatMap(([v,n])=>Array(n).fill(v)), z9=x=>Array(9).fill(x);
+const PICS={home:{set:0,ench:['','gold','','','','forge','','',''],slots:[pile([3,4],[1,3]),pile([2,5]),pile([1,2]),pile([4,5]),[],pile([1,7]),pile([2,2]),pile([3,3]),pile([5,3],[3,2])]},
+  a0:{set:0},a1:{set:1},a2:{set:3},end:{set:5}};
+function roomPic(k){const p=PICS[k];return ROOM.snap({...VIEW0(),slots:PICS.home.slots.map(s=>s.slice()),...p,base:p.set,paper:PAPERS[p.set],full:1,clear:1},k==='home'||k==='end'?360:200,k==='home'||k==='end'?300:190,true)}
+const VIEW0=()=>({cols:3,rows:3,cap:10,gone:[],slots:z9([]),ench:z9(''),hz:z9(null),ice:z9(0),fire:z9(null),rb:z9(0),tt:[],open:z9(true),down:[],held:-1,up:0,pick:null,hall:0,bare:false,nudge:-1,keys:[],set:0,base:0,paper:PAPERS[0]});
+// ---- small parts
+const gemN=(go=1,cls='')=>go?`<button class="gems ${cls}" data-a="go:2" aria-label="${G.gems} gems. Open the Workshop">${pic('gem')}<b class="gn">${shown}</b></button>`:`<div class="gems ${cls}" role="img" aria-label="${G.gems} gems">${pic('gem')}<b class="gn">${shown}</b></div>`;
+const price=n=>`<i class="pr${n>G.gems?' far':''}">${pic('gem')}${n}</i>`, dots=(n,of=3)=>`<span class="dots" aria-hidden="true">${Array.from({length:of},(_,k)=>`<i${k<n?' class="f"':''}></i>`).join('')}</span>`;
+const hd=(t,to,right='')=>`<div class="hd"><button class="bk" data-a="go:${to}" aria-label="Back">${I.back}</button><h3>${t}</h3>${right}</div>`;
+const say=(n,t)=>{const e=$('t'+n);e.textContent=t;e.classList.add('on');clearTimeout(e.t);e.t=setTimeout(()=>e.classList.remove('on'),2600)};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let shown=G.gems, tick=0; // the number of gems on the counters: it runs to the new number
+function count(){clearInterval(tick);tick=setInterval(()=>{const d=G.gems-shown;if(!d){clearInterval(tick);return}shown+=calm?d:Math.sign(d)*Math.max(1,Math.round(Math.abs(d)/7));document.querySelectorAll('.gn').forEach(e=>e.textContent=shown)},40)}
+const TIMES=['','Once a level.','Twice a level.','Three times a level.'];
+// ---- 1 Home
+let tab='play';
+const cheapest=()=>[...FR.filter(k=>!G.fr[k]).map(k=>[FRIENDS[k][3],FRIENDS[k][0],k]),...Object.keys(ITEMS).filter(k=>!G.it[k]).map(k=>[ITEMS[k][2],ITEMS[k][0],k]),...(G.slots<5?[[SLOTP[G.slots],'A bigger bag','bag']]:[]),...Object.keys(SIGNS).filter(k=>!G.sg[k]).map(k=>[SIGNS[k][2],SIGNS[k][0]+' sign','s_'+k])].sort((a,b)=>a[0]-b[0]);
+function d1(){const can=cheapest().filter(x=>x[0]<=G.gems&&FR.includes(x[2])).at(-1), y=$('s1').querySelector('.feed')?.scrollTop||0;
+  $('s1').innerHTML=`<div class="feed">${tab==='play'?`<div class="tt"><h3>Tenfold</h3>${gemN()}</div>
+   <article class="fd">${pic('r:home','rm')}<div class="ft"><span class="lb">The Ruins · Chapter 2, level 3</span><div class="lrow"><button class="big" data-a="go:4">Continue</button><button class="big alt" data-a="go:3">New run</button></div></div></article>
+   <article class="fd ws"><div class="shelf">${FR.map(k=>pic(k,G.fr[k]?'':'off')).join('')}</div><div class="ft"><h3>Workshop</h3><p>${can?`You have enough gems for ${can[1]}.`:'Friends, items, trays and signs.'}</p><button class="big" data-a="go:2" aria-label="Open the Workshop">Open</button></div></article>
+   <article class="fd">${pic('r:end','rm')}<div class="ft"><h3>Endless</h3><p>One life, and a rule harder every chapter. Your best: 6 chapters.</p><button class="big" data-a="go:3">Go down</button></div></article>`
+   :tab==='rec'?`<div class="hd"><h3>Records</h3>${gemN()}</div><div class="recs">${[['records','2,140','Best score'],['c:7','7','Highest coin'],['map','6 of 14','Furthest chapter'],['gem','214','Gems found'],['nibble',`${Object.keys(G.fr).length} of 6`,'Friends'],['goal',G.clr.reduce((a,b)=>a+b)+' of 15','Challenge steps']].map(([p,b,t])=>`<div class="rec">${pic(p)}<div><b>${b}</b><span>${t}</span></div></div>`).join('')}</div>`
+   :`<div class="hd"><h3>Guide</h3>${gemN()}</div>${[['gems','Gems','You get them for levels and bosses. You keep them when you lose.'],['sly','Friends','One comes along on a run. Tap it, then a tray. Eyes shut: it’s done for this level.'],['bag','Bag','You start every run with what’s in it.'],['t:gold','Tray upgrades','Get one with gems. Then the shop in a run sells it, for gold.'],['s_gold','Signs','They help while you see their wall. Each one you wake stays awake.']].map(([p,b,t])=>`<article class="gc">${pic(p)}<div><h3>${b}</h3><p>${t}</p></div></article>`).join('')}`}</div>
+   <div class="fade"></div><nav class="tabs" aria-label="Home">${[['play','home','Play'],['rec','records','Records'],['guide','guide','Guide']].map(([k,p,t])=>`<button data-a="tab:${k}"${tab===k?' aria-current="page"':''}>${pic(p)}${t}</button>`).join('')}</nav>`;$('s1').querySelector('.feed').scrollTop=y}
+// ---- 2 the Workshop. at = the thing picked on each shelf
+const SHELF=[['fr','Friends','sly'],['it','Bag','bag'],['tr','Trays','t:gold'],['sg','Walls','s_gold']], at={fr:'hop',it:'sort',tr:'gold',sg:'crack'};let shelf='fr', fresh='';
+const full=()=>G.bag.length>=G.slots, cnt=k=>G.bag.filter(x=>x===k).length;
+const awake=()=>Object.keys(SIGNS).filter(k=>G.sg[k]), hung=()=>awake().slice(0,4); // the signs in this chapter
+const slots=(sel,go)=>[0,1,2,3,4].map(n=>n<G.slots?G.bag[n]?`<button class="sl${sel===G.bag[n]?' on':''}" data-a="${go}:${go==='see'?G.bag[n]:n}" aria-label="${ITEMS[G.bag[n]][0]}${go==='turn'?'. Tap for another item':''}">${pic(G.bag[n])}</button>`:go==='turn'?`<button class="sl em" data-a="turn:${n}" aria-label="Empty slot. Tap for an item">${I.plus.replace('<svg','<svg width="20"')}</button>`:'<i class="sl em" role="img" aria-label="Empty slot"></i>':n===G.slots?`<button class="sl em${sel==='slot'?' on':''}" data-a="${go==='see'?'see:slot':'more'}" aria-label="Slot ${n+1}, ${SLOTP[n]} gems">${price(SLOTP[n])}</button>`:`<i class="sl em no" role="img" aria-label="Slot ${n+1}, not yet">${I.lock}</i>`).join('');
+const buyB=(a,n,t)=>`<button class="act buy${n>G.gems?' no':''}" data-a="${a}" aria-label="${t}, ${n} gems">${t}${pic('gem')}${n}</button>`, doB=(a,t)=>`<button class="act" data-a="${a}">${t}</button>`;
+function tile(k,p,name,own,state,tick){return `<button class="tl${own?'':' lk'}${at[shelf]===k?' on':''}${fresh===k?' new':''}" data-a="see:${k}" aria-pressed="${at[shelf]===k}">${pic(p,'p')}<strong>${name}</strong><span class="ss">${state}</span>${tick?`<i class="tk">${I.tick}</i>`:''}</button>`}
+function d2(){const s=shelf, k=at[s];let g='', p='', c='';
+  if(s==='fr'){g=FR.map(k=>tile(k,k,FRIENDS[k][0],G.fr[k],G.fr[k]?G.who===k?'Comes along':'Yours':price(FRIENDS[k][3]),G.who===k)).join('');
+    const f=FRIENDS[k];p=k==='lv'?(G.lv<3?`<div class="nm"><b>${TIMES[G.lv+1].slice(0,-1)}</b></div><p>All your friends work ${TIMES[G.lv+1].toLowerCase()}</p><div class="bt">${buyB('buy:lv',LVP[G.lv],'Get it')}</div>`:'<div class="nm"><b>Three times a level</b></div><p>That’s as often as they go.</p>')
+      :`<div class="nm"><b>${f[0]}</b></div><p>${f[1]} ${TIMES[G.lv]}</p><div class="bt">${!G.fr[k]?buyB('buy:fr:'+k,f[3],'Get '+f[0]):G.who===k?'':doB('who:'+k,'Take along')}</div>`;
+    c=`<span class="lb">Every friend, uses a level</span>`+[1,2,3].map(n=>n<=G.lv?`<i class="sl us" role="img" aria-label="${n}">${n}</i>`:n===G.lv+1?`<button class="sl em${k==='lv'?' on':''}" data-a="see:lv" aria-label="${TIMES[n]} ${LVP[n-1]} gems">${price(LVP[n-1])}</button>`:'<i class="sl em" role="img" aria-label="Not yet">3</i>').join('')}
+  if(s==='it'){g=Object.keys(ITEMS).map(k=>tile(k,k,ITEMS[k][0],G.it[k],G.it[k]?cnt(k)?`${cnt(k)} in the bag`:'Yours':price(ITEMS[k][2]),0)).join('');
+    p=k==='slot'?(G.slots<5?`<div class="nm"><b>${['','','Third','Fourth','Fifth'][G.slots]||'Second'} slot</b></div><p>Take ${G.slots+1} items along instead of ${G.slots}.</p><div class="bt">${buyB('buy:slot',SLOTP[G.slots],'Get it')}</div>`:'<div class="nm"><b>Five slots</b></div><p>That’s as big as the bag gets.</p>')
+      :`<div class="nm"><b>${ITEMS[k][0]}</b></div><p>${ITEMS[k][1]}${ONE[k]?' Only one in a bag.':''}</p><div class="bt">${!G.it[k]?buyB('buy:it:'+k,ITEMS[k][2],'Get it'):(cnt(k)?doB('out:'+k,cnt(k)>1?'Take one out':'Take out'):'')+(cnt(k)&&ONE[k]?'':full()?cnt(k)?'':'<button class="act no" data-a="fullb">The bag is full</button>':doB('bag:'+k,cnt(k)?'One more':'Put in the bag'))}</div>`;
+    c=slots(k,'see')}
+  if(s==='tr'){g=Object.keys(TRAYS).map(k=>{const l=G.tr[k]||1, m=TRAYS[k].length-2;return tile(k,'t:'+k,TRAYS[k][0],1,dots(l-1,m)+`<span class="sr">${l-1} of ${m} upgrades</span>`)}).join('');
+    const t=TRAYS[k], l=G.tr[k]||1, up=t[l+1];p=`<div class="nm"><b>${t[0]}</b>${dots(l-1,t.length-2)}</div><p>${t[1]}</p>${l>1?`<p>In your shops: ${t[l]}.</p>`:''}${up?`<p class="nx">Upgrade: ${up}.</p>`:''}<div class="bt">${up?buyB('buy:tr:'+k,TRAYP[l],'Get it'):''}</div>`;
+    c='<span class="lb">What you get here is for sale in a run, for gold.</span>'}
+  if(s==='sg'){g=Object.keys(SIGNS).map(k=>tile(k,'s_'+k+(G.sg[k]?'':'_'),SIGNS[k][0],1,G.sg[k]?'Awake':price(SIGNS[k][2]),G.sg[k])).join('');
+    p=`<div class="nm"><b>${SIGNS[k][0]}</b></div><p>${SIGNS[k][1]} It works while you see its wall.</p><div class="bt">${G.sg[k]?'':buyB('buy:sg:'+k,SIGNS[k][2],'Wake it')}</div>`;
+    c='<span class="lb">Awake is awake: every chapter hangs up to four of yours, one on each wall.</span>'}
+  $('s2').innerHTML=hd('Workshop',1,gemN(0,fresh?'pop':''))+`<div class="st" role="tablist">${SHELF.map(([q,t,i])=>`<button role="tab" aria-selected="${q===s}" data-a="shelf:${q}">${pic(i)}${t}</button>`).join('')}</div><div class="gr">${g}</div><div class="pn" aria-live="polite">${p}</div><div class="cr">${c}</div>`}
+const low=t=>t[0].toLowerCase()+t.slice(1);
+// ---- 3 before a run
+function d3(){const f=FRIENDS[G.who], [a,b,c]=PAY[G.act];if(G.ch>openTo())G.ch=openTo();
+  $('s3').className='sc bf';$('s3').innerHTML=hd('New run',1,gemN())+`<div class="wh"><div class="a">${pic(G.who)}<div aria-live="polite"><span class="lb">Comes along</span><h4>${f[0]}</h4><p>${f[1]} ${TIMES[G.lv]}</p></div></div>
+    <div class="fs">${FR.map(k=>`<button class="fb${G.who===k?' on':''}" data-a="who3:${k}" aria-pressed="${G.who===k}" aria-label="${FRIENDS[k][0]}${G.fr[k]?'':', not yours yet'}">${pic(k,G.fr[k]?'':'off')}</button>`).join('')}</div></div>
+   <div class="ln"><span class="lb">In your bag</span>${slots('','turn')}</div>
+   <div><span class="lb">Where you start</span><div class="as">${ACTS.map(([t,r,s],n)=>`<button class="at${G.act===n?' on':''}${n<G.acts?'':' lk'}" data-a="act:${n}" aria-pressed="${G.act===n}">${pic('r:a'+n,'r')}${n<G.acts?'':pic('lock','pd')}<b>${t}</b><span>${r}</span></button>`).join('')}</div></div>
+   <div><span class="lb">Challenge</span><div class="cp"><button class="ar" data-a="ch:-1" aria-label="Easier" aria-disabled="${!G.ch}">${I.minus}</button><button class="cn" data-a="go:7" aria-label="${G.ch?'Step '+G.ch+', ':''}${CHAL[G.ch][0]}. See them all"><b>${G.ch?G.ch+' · ':''}${CHAL[G.ch][0]}</b><span>${G.ch?'This act, on one life':CHAL[0][1]}</span></button><button class="ar" data-a="ch:1" aria-label="Harder" aria-disabled="${G.ch>=openTo()}">${I.plus}</button></div></div>
+   <button class="big" data-a="down">Go down<small>${G.ch>G.clr[G.act]?`${STEP} gems if you clear this step`:`${a} gem a level, ${b} a boss, ${c} for the act`}</small></button>`}
+// ---- 4 in play: the real room, with the game's own pictures of what happens
+const BOARD=()=>({slots:[pile([3,4],[1,3]),pile([1,2],[2,9].map((x,i)=>i?1:x)),pile([4,2],[2,1],[4,1],[3,2]),pile([4,5]),pile([1,9]),pile([5,2],[2,1]),pile([2,4],[5,1]),[],pile([3,5],[2,2])],ench:['','gold','','','','','forge','',''],
+  hz:z9(null).map((_,i)=>i===5?{t:'gate',n:1,v:3,lv:4,d:0,next:4}:i===7?{t:'sticky',n:1,v:3,lv:5,d:0,next:5}:null)});
+let B=BOARD(), deals=8, armed=null, first=-1, used=[], hint='', charge=null, coming=null; // charge: how often the friend can still go this level. coming: the next deal, once you've seen it
+const topRun=s=>{let n=0;while(n<s.length&&s[s.length-1-n]===s.at(-1))n++;return n};
+const view4=()=>({...VIEW0(),slots:B.slots.map(s=>s.slice()),ench:B.ench.slice(),hz:B.hz.map(h=>h&&{...h}),caps:z9(10),gly:[0,2,1,3].map(n=>hung()[n]||''),glyN:3,glyPick:-1,clear:1});
+const lvl=()=>G.lv, ready=()=>(charge??lvl())>0;
+const OK={peek:()=>true,sly:i=>B.slots[i].length>0,nibble:i=>B.slots[i].length>0,hop:i=>B.slots[i].length>0,fuss:i=>new Set(B.slots[i]).size>1,snooze:i=>!!B.hz[i]&&B.hz[i].t!=='off',hammer:i=>B.slots[i].length>0,up:i=>B.slots[i].length>0,sort:i=>new Set(B.slots[i]).size>1,swap:()=>true,off:i=>!!B.hz[i]&&B.hz[i].t!=='off',all:()=>true};
+const NO={fuss:'That tray is sorted already',sort:'That tray is sorted already',snooze:'No obstacle there',off:'No obstacle there'};
+const sorted=s=>{const c={};s.forEach(v=>c[v]=(c[v]||0)+1);return s.slice().sort((a,b)=>c[a]-c[b]||a-b)};
+function act(k,i,j){const s=B.slots, n=topRun(s[i]||[]), v=s[i]?.at(-1);let a=null, after=null;
+  if(k==='sly'){const x=s[i].pop(), y=s[j].pop();s[i].push(y);s[j].push(x);after=()=>{ROOM.moved(i,j,1);ROOM.moved(j,i,1)}}
+  else if(k==='nibble'){const p=s[i].length-1;s[i].pop();after=()=>{ROOM.left([[i,p,v]]);ROOM.shake(i)}}
+  else if(k==='hop'){s[i][s[i].length-1]++;after=()=>ROOM.bits(i,['#ffe27a','#fff6c9','#6be08a'])}
+  else if(k==='up'){a='up';s[i]=s[i].map((c,p)=>p>=s[i].length-n?c+1:c)}
+  else if(k==='fuss'||k==='sort'){a='sort';s[i]=sorted(s[i])}
+  else if(k==='snooze'||k==='off'){a='off';B.hz[i]={t:'off',lv:1,was:B.hz[i]}}
+  else if(k==='hammer'){a='hammer';s[i]=s[i].slice(0,-n)}
+  if(a)ROOM.act(a,i,j);ROOM.show(view4(),[],{},'pop');after?.()}
+function tap(i){if(i<0||!ROOM)return;if(!armed){hint=ready()?`Tap ${FRIENDS[G.who][0]} first, then a tray`:restHint();return d4()}
+  const two=armed==='sly';if(!OK[armed](i)){hint=NO[armed]||'That tray is empty';return d4()}
+  if(two&&first<0){first=i;hint='Now tap the other tray';ROOM.show({...view4(),held:i,up:1},[],{},'pop');return d4()}
+  if(two&&first===i){first=-1;hint=hintOf(armed);ROOM.show(view4(),[],{},'pop');return d4()}
+  const k=armed, j=first;armed=null;first=-1;act(k,two?j:i,two?i:undefined);
+  if(FRIENDS[k])went(k);else{used.push(k);hint=''}d4()}
+const went=k=>{charge=(charge??lvl())-1;if(k!=='peek')hint=charge?`${FRIENDS[k][0]} can go ${charge===1?'once':'twice'} more this level`:restHint();$('fr').classList.add('did')};
+const hintOf=k=>FRIENDS[k]?.[2]||{hammer:'Tap a tray to smash its top coins',up:'Tap a tray: its top coins go up by one',sort:'Tap a tray to sort it',off:'Tap an obstacle to turn it off'}[k];
+const restHint=()=>`${FRIENDS[G.who][0]} is done until the next level`;
+const roll=()=>[0,1,2,3].map(()=>[1+Math.floor(Math.random()*5),1+Math.floor(Math.random()*2)]);
+function peek(){coming||=roll();const n={};coming.forEach(([v,c])=>n[v]=(n[v]||0)+c);hint='Next deal: '+Object.entries(n).map(([v,c])=>`${c} × ${v}`).join(', ');went('peek');d4()}
+function allSort(){B.slots=B.slots.map(sorted);used.push('all');hint='';ROOM.show(view4(),[],{},'pop');d4()}
+function arm(k){if(armed===k){armed=null;first=-1;hint='';ROOM.show(view4(),[],{},'pop');return d4()}if(FRIENDS[k]&&!ready()){hint=restHint();return d4()}
+  if(k==='peek')return peek();if(k==='all')return allSort();if(k==='second'){hint='It works by itself when you’re stuck';return d4()}
+  if(!B.slots.some((_,i)=>OK[k](i)))fill4();armed=k;first=-1;hint=hintOf(k);d4()}
+function fill4(){B=BOARD();ROOM?.show(view4(),[],Object.fromEntries(B.slots.map((s,i)=>[i,s.length])),'in')}
+function fresh4(){armed=null;first=-1;charge=null;coming=null;used=[];hint='';deals=8;if(ROOM)fill4();d4()}
+function deal(){armed=null;first=-1;hint='';const next=coming||roll();coming=null;if(--deals<0)return fresh4();B.hz=B.hz.map(h=>h?.t==='off'?h.was:h);const add={};
+  for(const i of [0,1,2,3,4,5,6,7,8].sort(()=>Math.random()-.5).filter(i=>B.slots[i].length<8).slice(0,4)){const [v,n]=next.pop();B.slots[i].push(...Array(n).fill(v));add[i]=n}
+  if(!Object.keys(add).length)return fresh4();ROOM.show(view4(),[],add,'in');d4()}
+function b4(){const oc=[...Array(8).keys()].map(k=>{const a=Math.PI/8+k*Math.PI/4;return `${(18+16*Math.cos(a)).toFixed(1)},${(18+16*Math.sin(a)).toFixed(1)}`}).join(' '), o=`<svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="${oc}" fill="#2a1733" stroke="#a96ae8" stroke-width="2.200"/><text x="18" y="24.500" text-anchor="middle" font-family="Skranji" font-weight="700" font-size="18" fill="#c795ff">5</text></svg>`;
+  $('s4').innerHTML=`<div class="ph1"><button class="mn" data-a="menu" aria-label="Menu">${I.menu}</button><div class="g4" role="img" aria-label="Make four 5s. Two are done">${pic('c:5')}${pic('c:5')}${o}${o}</div>${au(18)}</div><div class="nd" role="img" aria-label="Chapter 2, level 3"><i class="p"></i><i class="p"></i><i class="n"></i><i></i></div>
+   <div class="stage"><canvas id="room" aria-hidden="true"></canvas><div class="sr" id="trs">${z9(0).map((_,i)=>`<button data-a="tray:${i}" data-tr="${i}"></button>`).join('')}</div><div id="hint" role="status"></div></div>
+   <div class="tr"><button class="mn" data-a="rot:1" aria-label="Turn the room left">${I.l}</button><div id="its"></div><button class="mn" data-a="rot:-1" aria-label="Turn the room right">${I.r}</button></div>
+   <div class="foot"><button id="fr" data-a="friend"></button><div class="dl"><span id="dls"></span><button class="big" data-a="deal">Deal</button></div></div>
+   <div class="sheet" id="mn4" role="dialog" aria-label="Menu"><div><h3>Menu</h3><button class="big alt" data-a="menu">Keep playing</button><button class="big alt" data-a="go:1">Home</button><button class="big alt" data-a="go:6">End this run</button></div></div>`;
+  $('trs').addEventListener('focusin',e=>ROOM?.focus(+e.target.dataset.tr));$('trs').addEventListener('focusout',()=>ROOM?.focus(-1));$('fr').addEventListener('animationend',()=>$('fr').classList.remove('did'))}
+function d4(){const f=$('fr'), k=G.who, rd=ready();f.classList.toggle('on',armed===k);f.classList.toggle('rs',!rd);f.classList.toggle('rdy',rd&&armed!==k);
+  f.innerHTML=pic(rd?k:k+'_')+dots(charge??lvl(),lvl());f.setAttribute('aria-label',`${FRIENDS[k][0]}. ${rd?armed===k?'Pick a tray':'Ready':restHint()}`);
+  $('its').innerHTML=[...new Set(G.bag)].map(k=>[k,cnt(k)-used.filter(x=>x===k).length]).filter(x=>x[1]>0).map(([k,n])=>`<button class="it${armed===k?' on':''}" data-a="item:${k}" aria-label="${ITEMS[k][0]}${n>1?', '+n:''}">${pic(k)}${n>1?`<b>${n}</b>`:''}</button>`).join('');
+  $('dls').innerHTML=`<b>${deals}</b>${deals===1?'deal':'deals'}`;$('hint').textContent=hint;
+  $('trs').querySelectorAll('button').forEach((b,i)=>b.textContent=`Tray ${i+1}: ${B.slots[i].length?B.slots[i].length+' coins, '+B.slots[i].at(-1)+' on top':'empty'}`);fill()}
+// ---- 5 the shop
+let gold=23, pick5=4, sold=[], rolls=0, own5={it:null,tr:null,ch:null,lv:0};
+const upg=()=>Object.keys(TRAYS).find(k=>(G.tr[k]||1)>1)||null;
+const OFFERS=()=>{const u=upg();return [rolls%2?['c','piggy','Piggy bank','Charm','Finishing a level pays 1 gold for every 5 you hold.',11]:['c','chain','Chain','Charm','Between deals, each merge pays 1 gold more than the last.',12],['x','c:2005','Twin coin','Special coin','A merge with it makes 3 coins, not 2.',6],['i','sort','Sort','Item','Groups a tray’s coins by number.',8],['i','off','Off switch','Item','Turns a tray’s obstacle off for 3 deals.',9],
+  u?['u','t:'+u,TRAYS[u][0],'Tray upgrade',`Every ${TRAYS[u][0]}, for the whole run: ${TRAYS[u][2]}.`,14]:['i','hammer','Smash','Item','Removes a tray’s top coins.',4],['t','t:safe','Safe','Special tray','Deals never land here. Stays until the boss is cleared.',8]]};
+function d5(){const l=OFFERS(), o=l[pick5];
+  $('s5').innerHTML=`<div class="cd"><div class="sh"><h3>Shop</h3>${au(gold)}</div><div class="ofs">${l.map((x,n)=>`<button class="of${n===pick5?' on':''}${sold.includes(n)?' sold':x[5]>gold?' no':''}" data-a="of:${n}" aria-pressed="${n===pick5}" aria-label="${x[2]}${x[0]==='u'?', upgrade':''}, ${x[3]}, ${sold.includes(n)?'sold':x[5]+' gold'}">${pic(x[1])}${x[0]==='u'?'<b class="lv">Upgrade</b>':''}<strong>${x[2]}</strong><em>${sold.includes(n)?'Sold':GOLD+x[5]}</em></button>`).join('')}</div>
+   <div class="dt" aria-live="polite"><div><strong>${o[2]}${''}</strong><small>${o[3]}</small><p>${o[4]}</p></div>${sold.includes(pick5)?'':`<button class="act buy${o[5]>gold?' no':''}" data-a="buy5">${o[5]>gold?`Need ${o[5]}`:'Buy'}</button>`}</div>
+   <div class="ow">${[['Items',[...G.bag,own5.it],5,''],['Trays',[own5.tr],2,''],['Charms',[own5.ch],3,'r']].map(([t,a,n,c])=>`<div><small>${t}</small>${Array.from({length:n},(_,q)=>`<i class="${c}">${a.filter(Boolean)[q]?pic(a.filter(Boolean)[q]):''}</i>`).join('')}</div>`).join('')}</div>
+   <div class="rw"><button class="big alt" data-a="roll" aria-label="New offers for 2 gold">${au(2).replace(GOLD,I.re.replace('<svg','<svg style="width:20px;height:20px"')+GOLD)}</button><button class="big" data-a="go:4">Done</button></div></div>`}
+// ---- 6 the end of a run
+const tally=()=>{const [a,b]=PAY[RUN.act], l=RUN.levels*a, q=RUN.bosses*b, x=RUN.first*FIRST;return [[`${RUN.levels} levels`,l],[`${RUN.bosses} bosses`,q],['First time past the Ice Cave',x]]};
+let upTo=1;
+function d6(){const t=tally(), sum=t.reduce((a,x)=>a+x[1],0), nx=[...cheapest(),[LVP[2],'Friends, three times a level','sly']].find(x=>x[0]>G.gems), run=n=>`<span data-n="${n}">+${Math.round(n*upTo)}</span>`;
+  $('s6').innerHTML=`<div class="eh"><h3>Out of deals</h3><p>You got to chapter ${RUN.ch}, level ${RUN.lv}: ${RUN.at}.</p></div>
+   <div class="way" role="img" aria-label="Chapter ${RUN.ch} of 14">${[[1,5],[6,10],[11,14]].map(([a,b],n)=>`<div>${Array.from({length:b-a+1},(_,k)=>`<i class="${a+k<RUN.ch?'f':a+k===RUN.ch?'n':''}"></i>`).join('')}</div>`).join('')}${ACTS.map(a=>`<span>${a[0]}</span>`).join('')}</div>
+   <div class="tal">${pic('gems')}${t.map(([n,v])=>`<div>${n}<span class="gems">${run(v)}${pic('gem')}</span></div>`).join('')}<div class="sum">Gems from this run<span class="gems">${run(sum)}${pic('gem')}</span></div></div>
+   ${nx?`<div class="nx1">${pic(nx[2],G.fr[nx[2]]?'':'')}<div><b>${nx[1]}<span>${G.gems} of ${nx[0]}</span></b><div class="br" role="img" aria-label="${G.gems} of ${nx[0]} gems"><i style="width:${Math.min(100,G.gems/nx[0]*100)}%"></i></div></div></div>`:`<div class="nx1">${pic('gem')}<div><b>You have ${G.gems} gems</b></div></div>`}
+   <div class="two"><button class="big alt" data-a="go:2">Workshop</button><button class="big" data-a="go:3">Again</button></div>`}
+function runUp(){if(calm||upTo<1)return;const t0=performance.now(), go=t=>{upTo=Math.min(1,(t-t0)/1100);$('s6').querySelectorAll('[data-n]').forEach(e=>e.textContent='+'+Math.round(e.dataset.n*upTo));if(upTo<1)requestAnimationFrame(go)};upTo=0;requestAnimationFrame(go)}
+// ---- 7 the Challenges
+function d7(){$('s7').innerHTML=hd('Challenges',3)+`<div class="as">${ACTS.map(([t,r,s],n)=>`<button class="at${G.act===n?' on':''}${n<G.acts?'':' lk'}" data-a="act:${n}" aria-pressed="${G.act===n}">${pic('r:a'+n,'r')}${n<G.acts?'':pic('lock','pd')}<b>${t}</b><span class="pp">${dots(G.clr[n],5)}<span class="sr">${G.clr[n]} of 5 steps</span></span></button>`).join('')}</div>
+  <ul class="ls">${CHAL.map(([n,t],k)=>`<li><button class="ch${k===G.ch?' sel':k&&k<G.ch?' in':''}${k===1&&G.ch>1?' f1':''}${k>openTo()?' lk':''}" data-a="chal:${k}" aria-pressed="${k===G.ch}"${k>openTo()?' aria-disabled="true"':''}><i class="n" style="font-style:normal">${k||''}</i><span><b>${n}</b><span class="t">${t}</span></span><span class="x">${k>openTo()?I.lock:!k?'':k<=G.clr[G.act]?`<span class="ok">${I.tick}</span>`:`+${STEP}${pic('gem')}`}</span></button></li>`).join('')}</ul>`}
+// ---- taps
+const DRAW=[d1,d2,d3,d4,d5,d6,d7];
+function draw(){const a=document.activeElement?.dataset?.a, f=document.activeElement?.closest?.('.sc');DRAW.forEach(d=>d());if(a&&f&&!document.body.contains(document.activeElement)||document.activeElement===document.body&&a)f?.querySelector(`[data-a="${CSS.escape(a)}"]`)?.focus({preventScroll:true});fill()}
+const goTo=n=>{$('mn4').classList.remove('on');const e=$('f'+n);e.scrollIntoView({behavior:calm?'auto':'smooth',block:innerWidth<760?'nearest':'center',inline:'center'});$('h'+n).focus({preventScroll:true});if(+n===6)setTimeout(runUp,350)};
+const pay=n=>{if(n>G.gems){say(2,`${n-G.gems} more gem${n-G.gems>1?'s':''} to go`);return false}G.gems-=n;count();return true};
+const DO={go:n=>goTo(n),tab:k=>{tab=k;$('s1').querySelector('.feed').scrollTop=0},shelf:k=>{shelf=k;fresh=''},see:k=>{at[shelf]=k;fresh=''},
+  buy:(s,k)=>{fresh='';if(s==='fr'){if(!pay(FRIENDS[k][3]))return;G.fr[k]=1}
+    else if(s==='lv'){if(!pay(LVP[G.lv]))return;G.lv++;fresh4()}
+    else if(s==='it'){if(!pay(ITEMS[k][2]))return;G.it[k]=1;if(!full())G.bag.push(k)}
+    else if(s==='slot'){if(!pay(SLOTP[G.slots]))return;G.slots++}
+    else if(s==='tr'){const l=G.tr[k]||1;if(!pay(TRAYP[l]))return;G.tr[k]=l+1;sold=sold.filter(n=>n!==4)}
+    else{if(!pay(SIGNS[k][2]))return;G.sg[k]=1;ROOM&&ROOM.show(view4(),[],{},'pop')}
+    fresh=k||'slot'},
+  who:k=>{G.who=k;fresh4()},who3:k=>{if(!G.fr[k])return say(3,`${FRIENDS[k][0]} is in the Workshop, for ${FRIENDS[k][3]} gems`);G.who=k;fresh4()},
+  bag:k=>{if(!full()&&!(ONE[k]&&cnt(k)))G.bag.push(k);used=[]},out:k=>{G.bag.splice(G.bag.lastIndexOf(k),1);used=[]},fullb:()=>say(2,'Tap an item below to take it out first'),
+  turn:n=>{n=+n;const cur=G.bag[n], l=Object.keys(ITEMS).filter(k=>G.it[k]&&(k===cur||!(ONE[k]&&cnt(k))));const nx=l[(l.indexOf(cur)+1)%l.length];if(nx===cur)return say(3,'More items are in the Workshop');G.bag[Math.min(n,G.bag.length)]=nx;used=[]},
+  more:()=>{shelf='it';at.it='slot';fresh='';goTo(2)},
+  act:n=>{if(+n>=G.acts)return ['3','7'].forEach(q=>say(q,`Clear act ${n} once to start here`));G.act=+n;G.ch=Math.min(G.ch,openTo())},ch:d=>{const n=G.ch+ +d;if(n<0)return;if(n>5)return;if(n>openTo())return say(3,`Clear step ${openTo()} first`);G.ch=n},
+  chal:k=>{if(+k>openTo())return say(7,`Clear step ${k-1} first`);G.ch=+k},down:()=>{fresh4();goTo(4)},
+  menu:()=>$('mn4').classList.toggle('on'),friend:()=>arm(G.who),item:k=>arm(k),tray:i=>tap(+i),deal,rot:k=>ROOM?.turn(+k),
+  of:n=>{pick5=+n},roll:()=>{if(gold<2)return say(5,'Not enough gold');gold-=2;rolls++;sold=[]},
+  buy5:()=>{const o=OFFERS()[pick5];if(o[5]>gold)return say(5,`You need ${o[5]} gold`);if(o[0]==='i'&&(own5.it||G.bag.length>4)||o[0]==='t'&&own5.tr||o[0]==='c'&&own5.ch)return say(5,'No room for another one');gold-=o[5];sold.push(pick5);if(o[0]==='i')own5.it=o[1];if(o[0]==='t')own5.tr=o[1];if(o[0]==='c')own5.ch=o[1];if(o[0]==='u')say(5,`Every ${o[2]} is better now, until this run ends`)}};
+$('row').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const [k,...a]=b.dataset.a.split(':');DO[k](...a);draw()});
+$('row').addEventListener('keydown',e=>{if(e.key==='Escape')$('mn4').classList.remove('on')});
+b4();
+if(Q.has('art')){$('row').hidden=true;$('row').style.display='none';$('sz').hidden=true;$('art').hidden=false}
+else draw();
+let seen4=false;new IntersectionObserver(l=>{const v=l.at(-1).isIntersecting;if(v!==seen4){seen4=v;ROOM?.go()}}).observe($('s4'));
+document.addEventListener('visibilitychange',()=>ROOM?.go());
+loadArt($('room'),{clear:true,V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:topRun,still:calm,wake:()=>seen4&&!document.hidden,tap:i=>tap(i),ask:()=>false,door(){},seen(){},map(){},
+  glyph:w=>{const k=view4().gly[w];if(!k||armed)return false;hint=`${SIGNS[k][0]}: ${low(SIGNS[k][1])}`;d4();return true}}).then(()=>{
+  if(Q.has('art')){const l=[...FR.flatMap(k=>[k,k+'_']),'gem','gems','bag','bench',...Object.keys(SIGNS).flatMap(k=>['s_'+k,'s_'+k+'_'])];$('art').innerHTML=l.map(k=>`<div>${pic(k,'b')}${pic(k,'s')}${pic(k,'s')}</div>`).join('');fill();return}
+  fill4();draw()}).catch(e=>{console.error(e);say(1,'The pictures didn’t load. Open this page through the preview server.')});
+</script></body></html>
