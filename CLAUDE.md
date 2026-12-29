@@ -42,6 +42,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - **Progress between runs** ([notes/meta-progression.md](notes/meta-progression.md), screens in `sketches/meta.html`): gems, friends and the bag are built on dev. Only Walls are still a plan: show nothing for them.
 - **Every mode has its own save and settings** (`keyFor()`, `cfgOf()`): go to one with `playMode(m, begin)`, back with `goHome()`. Behind Home the campaign is always the game that's loaded.
 - **Chapters** (start a new game at any of the 14; `chapKit()` = the cash and items you get there): only a Dev tool. Not on live (Matt, Dec 28): it would unlock the acts and pay gems; New run starts at the acts you've opened.
+- **Pools** (dev, a try; Dev tools → Pools, on by default; `POOLS`, `poolDraw()`): every new game draws its bosses and each level 3's obstacle from its act's pool (`BPOOL`, `OBFROM`), in `S.pl`; a `CHAPS` row is then only the depth. Easy ones first, an act's last boss is the hardest it drew, no boss twice. `BRANK` = how hard each boss is, measured with `fights.js`. **After a loss: two new doors and another obstacle** (`campRetry(1)`, `poolAgain()`); Restart chapter keeps what was drawn. A game without `S.pl` (live, older saves) has the fixed order until its next chapter. First game ever: the Vault first. If Matt likes it: on live too, and Random run off Home.
 - 14 chapters of 4 levels, then endless. A level: make a number of coins of one value. Level 3 brings the chapter's obstacle, level 4 is the boss with a deal limit. `CHAPS` is the table; **read a chapter through `chap()`, never `CHAPS[k]`**, because doors change the bosses.
 - **Level 1** (the small four-tray board) comes once: after that a new game, a retry and Restart chapter begin at level 2 (`did1`, `campStart(1)`). Dev's Jump to chapter 1, level 1 still shows it.
 - **Special coins explain themselves** (Matt, Dec 28): picking up a pile with one shows the coin and what it does under the board (`coinSays()`; two at most); a tap on the block's side says it too. A new coin kind needs a `SHOP` text.
@@ -124,6 +125,7 @@ Plain words for someone who has never played a game like this: short sentences, 
 ## Checks
 - `node tools/sim/custom.js --runs 200`: random levels, catches crashes.
 - `node tools/sim/campaign.js --runs 24 --only 5,6`: balance of a few chapters. Add `--head` to see levels that start nearly done. All 14 take about two minutes; run chapters in parts, at the same time. Differences of a few points are luck at 24 runs.
+- `node tools/sim/pools.js`: the rule of the pools. `campaign.js` plays with them; `POOLS=0` before it: the fixed order (live). `node tools/sim/fights.js`: how hard every boss is, the fight only.
 - `node tools/sim/revive.js`: the rule of the revive. `campaign.js` plays without it unless you add `--revive`.
 - `node tools/sim/shoptrays.js`: the rule of the shop's special trays. `campaign.js --trays-bought any` lets the bot buy them.
 - `node tools/sim/spikes.js`: the rule of the spikes and the Thorn.

@@ -32,6 +32,7 @@ function runJob(j) {
   G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
   G.setLife(+(process.env.HZLIFE ?? 4)); // 4 = every level its own layout (the default on dev). HZLIFE=0: 6 merges (live), 1: some deals, 2: the level, 3: until the boss
   G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
+  G.setPools(+(process.env.POOLS ?? 1)); // bosses and obstacles drawn from the act's pools (the default on dev). POOLS=0: the fixed order (live)
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
@@ -40,7 +41,7 @@ function runJob(j) {
     delete G.S.drs; delete G.S.dr; G.S.ck = null; G.S.ck = JSON.stringify(G.S); // retry = this chapter's start
     G.S.level = (j.from - 1) * G.CHL + 1; // endChap already dealt the opening board: back to the checkpoint
     G.campRetry(); place(G);
-    if (j.boss) { const p = G.wayOf().slice(), n = p.indexOf(j.boss, j.from); if (n >= 0) p[n] = p[j.from - 1]; p[j.from - 1] = j.boss; G.S.pt = p; if (j.trays) { G.S.open = j.trays; } G.S.ck = JSON.stringify(G.S); }
+    if (j.boss) { const p = G.wayOf().slice(), n = p.indexOf(j.boss, j.from); if (n >= 0) p[n] = p[j.from - 1]; p[j.from - 1] = j.boss; G.S.pt = p; if (G.S.pl) G.S.pl = G.S.pl.map((x, k) => x && { ...x, b: p[k] }); if (j.trays) { G.S.open = j.trays; } G.S.ck = JSON.stringify(G.S); }
   }
   const bot = BOTS[j.bot](j.s), recs = [], r = { bought: [], choices: 0, wide: 0 };
   const newRec = () => ({ ch: G.chIdx(G.S.level), att: 1, lost: [], forced: 0, deals: [], beat: 0, fills: [], cash: 0, items: 0, open: 0, xd: 0, all: 0, l3: null });
@@ -52,7 +53,7 @@ function runJob(j) {
     let n = j.door === 'easy' ? (h[0] === h[1] ? any : h[0] < h[1] ? 0 : 1) : j.door === 'hard' ? (h[0] === h[1] ? any : h[0] > h[1] ? 0 : 1)
       : t >= 0 && j.door === 'tray' ? t : t >= 0 && j.door === 'prize' ? 1 - t : any;
     if (cur.dn != null) n = j.same ? cur.dn : 1 - cur.dn; cur.dn = n;
-    cur.ds = d[n]; G.takeDoor(n); if (new Set(G.wayOf()).size < 11 || G.bossOf(G.S.level + 3) !== cur.ds.b) throw Error('path'); };
+    cur.ds = d[n]; G.takeDoor(n); if (!G.S.pl && new Set(G.wayOf()).size < 11 || G.bossOf(G.S.level + 3) !== cur.ds.b) throw Error('path'); };
   let hs = null, cur = newRec(), acts = 0, since = 0; // since = moves since the last deal: after 60 the bot deals (it can shuffle forever)
   for (;;) {
     settle(G);
@@ -73,7 +74,7 @@ function runJob(j) {
       cur.l3 = null;
       cur.lost.push(G.lvIn(S.level) + 1);
       if (++cur.att > (j.boss ? 0 : MAXRETRY) + 1) { cur.att--; cur.forced = 1; G.campRetry(); if (process.env.OLDFORCE) G.campForce(); else { G.S.level = G.chIdx(G.S.level) * G.CHL + G.CHL; G.endChap([], true); G.S.over = false; } place(G); recs.push(cur); cur = newRec(); }
-      else { G.campRetry(); place(G); }
+      else { G.campRetry(1); place(G); }
       acts = 0; since = 0; continue;
     }
     const nOb = G.lvIn(S.level) === 2 ? S.hz.filter(h => h && !h.b).length + S.ice.filter(x => x > 0).length : -1; // obstacles that can break, on level 3

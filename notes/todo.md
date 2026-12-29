@@ -4,7 +4,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
 - [x] **Shipped to live** (Dec 28): everything but the cheats and the glyphs. Then: speed and battery on a real phone, playing offline.
-- [ ] *Claude:* **chapters 4 and 13 are too hard**: the bot clears 30% and 20% on the first try (40 runs each), nearly all lost at the boss (the Mason, the Weaver); 7 and 8 are at 40%. In 4 it runs out of gold (17 of 40).
+- [ ] **Pools**, dev (Matt, Dec 28): every game draws other bosses and obstacles, easy ones first, and a loss brings two new doors. New run to see it. Then note: does it feel like another run? Is act 1 too gentle now (bot about 80%)? Is a new boss after a loss a relief, or do you want your revenge? Then: live, and Random run off Home.
+- [ ] *Claude:* (solved by the pools on dev, still so on live) **chapters 4 and 13 are too hard**: the bot clears 30% and 20% on the first try (40 runs each), nearly all lost at the boss (the Mason, the Weaver); 7 and 8 are at 40%. In 4 it runs out of gold (17 of 40).
 - [ ] **Play the new difficulty**, dev. Then note:
   - Which boss is still too hard or too easy? Is the first level after a boss a level again?
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
