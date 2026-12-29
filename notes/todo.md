@@ -4,6 +4,10 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
 - [x] **Shipped to live** (Dec 28): everything but the cheats and the glyphs. Then: speed and battery on a real phone, playing offline.
+- [ ] **Casual**, dev (Matt, Dec 29, after Liz's feedback): on Home, right under the campaign. What it is: [casual.md](casual.md). Then note, best with Liz playing:
+  - Do the bosses belong, or are they in the way? Do you miss the special trays?
+  - Hammers: about three a chapter. Too many, too few? Is the bar clear?
+  - Is losing a chapter still annoying? Is the best score reason enough to go on?
 - [ ] **Sticky that comes loose, extra coins for gold, bigger gold prizes, the Map in the menu**, dev (Matt, Dec 29). Then note: is Sticky still a threat, or too soft at three merges? Is 5 gold for extra coins a treat, or something you play for? Is a gold prize ever your pick now?
   - *Claude:* the bot clears 72% on the first try now, the target is about half. After playing: tighten acts 2 and 3 (fewer deals at the boss, or more coins to make).
 - [ ] **Three prizes after a boss**, dev (Matt, Dec 29): take one of three. Then note: is it a real choice, or always the new tray? Is the extra stop worth it? Is act 1 too gentle now? Then: live, or trophies you can't buy on the harder bosses (*Claude's* idea).
@@ -23,7 +27,6 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?
 - [ ] **Use the eyes for something** (Matt loves them, Dec 28): one-eyed, two-eyed and sleepy faces on a black block, row 1 in `sketches/objects-numbers.png`, code in `sketches/objects.py` (`peek`). Not for Even and Odd.
 - [ ] **Low is parked** (Matt, Dec 28): it depends on the chapter's numbers and works on few levels. Old saves and the builder still have it, with its old post.
-- [ ] **Free play**, once the campaign feels right: some obstacles, maybe no full bosses.
 - [ ] **Special trays in the shop**, dev (Dec 28): two in every shop, 8 or 12 gold, yours until the boss is beaten. Then note:
   - Do you buy them, or do items and saving for the boss always win?
   - Is choosing where it goes fun, or one more thing to do?
@@ -31,7 +34,6 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is 10 gold the right price? Do you save gold for it, or still spend it in the shop?
   - Are three empty trays enough to get going again, or too much?
 - [ ] **Hammers that drop from the sky** (Matt, Dec 28), next in line, not built: a deal now and then also drops a free Smash on the board. How you pick it up is open. [casual.md](casual.md)
-- [ ] **A more casual game** (Liz, Dec 28): hardly any shop, hammers for sale during a level. Notes only: [casual.md](casual.md). May be the same thing as Free play.
 - [ ] **Home as a feed**, dev (Dec 28): cards to scroll, a floating bar with Play, Records, Guide. Then note:
   - **Records**: the right numbers? Is the Map easy to find on the campaign's card?
   - Right cards, right order? Adventure, Bag and Sandbox are only under Dev tools.
@@ -210,7 +212,16 @@ The most design work, and what makes builds happen by themselves.
 - **Disc look, sketch only** (Dec 27): nine trays as wedges of a circle, coins as blocks you can count (laid out like dice), obstacles bend the lines, special trays colour them. On a circle each tray has two neighbours, so Row only and Column only become one rule, and there are no corners or middle for bosses. Playable: [../sketches/disc.html](../sketches/disc.html).
 - **Hand-made puzzle maps:** make a batch in the level builder and see which are the most fun and the hardest. Good ones can become bosses or chapters.
 
+## Later (Matt, Dec 29)
+- **Puzzle: merge out every coin on every tray.** Maybe with trays that lock you out.
+- **Ouroboros:** every round a tray's top coin moves to the bottom. Could replace today's Snake or be a tray of its own.
+- **Walk to the next level:** an animation from one level into the next.
+- **Scenery that changes with the obstacles:** a small kit of unique visual signs to mix and match.
+
 ## Parked
+- **The dark side** (Matt, Dec 29; Liz likes it): flip the board for a bonus round with extra points.
+  - A pipe, like in Mario, sends coins to the other side. They pile up there, and you have to deal with them once you flip.
+  - Heights, like Q*bert: back row highest, middle one step up, front flat. Height could give a tray a power or a rule (coins can't go uphill), and turning the room changes what's high. Could be a boss or a kind of puzzle. Worth more brainstorming.
 - Polish: sound, haptics, phone speed.
 - Wired trays and the smaller builder rules, more puzzle chapters, bag builder additions, daily challenge.
 - Circuit board theme, Small town.

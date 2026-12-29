@@ -141,11 +141,11 @@ const spk=h=>h?.t==='spikes', hbOf=h=>!h||spk(h)||FLAT[h.t]&&!h.trap?0:HB;
 const lift0=(h,n)=>h.trap?TB-HB:({plinth:TB-HB,narrow:(CAP-6)*T,shrink:h.n*T,lode:.14,decay:.16,disp:.36,plate:pu??PLATEUP(h),seesaw:pu??SEEUP(h)})[h.t]||0;
 // The Lift (Dec 28 2026, Matt): two trays with a chain between them. The coins on one press its plate down, and when it's down (h.k of h.of coins) the other one
 // comes up out of its pit (the page says so: VW.down). h.to = the way to the other one. pu = how high the plate being drawn stands, on its way there
-// The Seesaw (redrawn Dec 29 2026): one plank across both trays, on a trestle where they meet, a round seat under each pile. The end with more coins is down (h.k = 1)
+// The Seesaw (redrawn Dec 29 2026): one plank across both trays, on a trestle where they meet, a wedge under each pile. The end with more coins is down (h.k = 1)
 // and open, the light end (-1) is up in the air: it doesn't sink into a pit like other shut trays (aloft()), it only goes into the shade
 const PANS={plate:1,seesaw:1}, SEEMID=.42, SEEUP=h=>SEEMID-.13*(h.k||0), SEAT=.1; // the low end touches the ground
 // this tray's half of it. up = how high its pile stands, so both halves meet in the middle at every moment of the tilt
-function plank(x,y,z,to,up){
+function plank(x,y,z,to,up,n){
   const [a,b]=to,e=GAP/2,far=-.49,hw=.3,th=.075,sl=(SEEMID-up)/e,top=s=>up-SEAT+sl*s,at=(s,t,v)=>P(x+a*s-b*t,y+b*s+a*t,z+v),see=(u,v)=>u*d[0]+v*d[1]>.001,lt=(u,v)=>Math.max(0,Math.min(1,((u*r[0]+v*r[1])/.7071+1)/2)),tone=(K,u,v)=>mix(K[2],K[1],lt(u,v));
   poly([at(far,-hw,0),at(e,-hw,0),at(e,hw,0),at(far,hw,0)],'rgba(14,6,20,.5)',0); // its shadow
   const m=top(e)-th,b0=e-.27,tw=hw-.05;if(see(-a,-b))poly([at(b0,-tw,0),at(b0,tw,0),at(e,tw,m),at(e,-tw,m)],tone(STEEL,-a,-b),1.4);
@@ -154,9 +154,10 @@ function plank(x,y,z,to,up){
   if(see(-a,-b))poly([at(far,-hw,top(far)-th),at(far,hw,top(far)-th),at(far,hw,top(far)),at(far,-hw,top(far))],tone(BEAM,-a,-b),1.5);
   poly([at(far,-hw,top(far)),at(e,-hw,top(e)),at(e,hw,top(e)),at(far,hw,top(far))],BEAM[0],1.6);
   for(const t of [-.1,.1]){const p=at(far,t,top(far)),q=at(e,t,top(e));g.beginPath();g.moveTo(...p);g.lineTo(...q);ink(.8)} // three boards
-  // the seat: level on top, cut to the slope below
-  const q=.41,A0=Math.atan2(d[1],d[0]),l=[];for(let j=0;j<=16;j++){const w=A0-Math.PI/2+j*Math.PI/16,X=q*Math.cos(w),Y=q*Math.sin(w);l.push([X,Y,Math.min(up,top(X*a+Y*b))])}
-  poly([...l.map(([X,Y,v])=>P(x+X,y+Y,z+v)),...l.reverse().map(([X,Y])=>P(x+X,y+Y,z+up))],STEEL[1],1.4);floorPlane(x,y,z+up,f=>f.dot(0,0,q,STEEL[0],1.4))}
+  // empty: a ring painted on the boards. Coins: a wooden wedge under them keeps the pile level
+  if(!n){const c=q=>{for(let j=0;j<24;j++){const w=j*Math.PI/12,p=at(q*Math.cos(w),q*Math.sin(w),top(q*Math.cos(w)));g[j?'lineTo':'moveTo'](...p)}g.closePath()};shape(()=>c(.25),BEAM[1],1.4);return}
+  const q=.37,A0=Math.atan2(d[1],d[0]),l=[];for(let j=0;j<=16;j++){const w=A0-Math.PI/2+j*Math.PI/16,X=q*Math.cos(w),Y=q*Math.sin(w);l.push([X,Y,Math.min(up,top(X*a+Y*b))])}
+  poly([...l.map(([X,Y,v])=>P(x+X,y+Y,z+v)),...l.reverse().map(([X,Y])=>P(x+X,y+Y,z+up))],BEAM[2],1.4)}
 let pu=null;const PLATEUP=h=>.2-.17*Math.min(1,(h.k||0)/(h.of||6)), STEEL=['#cfc4da','#a497b4','#6f6282'], BEAM=['#d9955c','#b06c40','#74422f'];
 // the chain on top: two short pieces that go over the edge to the other tray, left and right of the piles
 function chainTop(h,x,y,z){if(!h.to)return;const [a,b]=h.to;floorPlane(x,y,z,f=>{for(const s of [-1,1])for(let j=0;j<2;j++){const q=ES-.05-j*.12,X=a*q-b*s*.44,Y=b*q+a*s*.44,w=j%2?.028:.05,l=.075;
@@ -221,10 +222,10 @@ const lampText=(f,v,x,y,s)=>f.text(String(v),x,y,v>9?s*.8:s,'#fff',4.5);
 function lamps(h,e,x,y,z){floorPlane(x,y,z,f=>f.rect(-.5,-.5,1,1,ironOf(h.t)[1],1.6,!e&&temple&&SG>3?'#8a78a8':0));
   FOUR().forEach(([a,b])=>{const v=lampNo(h,a<0&&b<0?1:a<0?2:b<0?0:1),K=gemOf(v),X=x+a*.395,Y=y+b*.395;stud(X,Y,z,.14,.03,[suitOf(h.t)?.lip[0]||'#5d4a78',ironOf(h.t)[2]],1.4);stud(X,Y,z+.03,.108,.025,[K[1],K[2]],1);plane([X,Y,z+.055],[r[0],r[1],0],[-d[0],-d[1],0],f=>lampText(f,v,0,0,.2))})}
 // the obstacles that lie flat on the block (FLAT)
-function lies(h,e,x,y,z){
+function lies(h,e,x,y,z,n){
   if(h.t==='lift'||h.t==='plate'){const I=ironOf('lift');floorPlane(x,y,z,f=>f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&temple&&SG>3?'#8a78a8':0));
     if(h.t==='lift'){floorPlane(x,y,z,f=>{f.rect(-.43,-.43,.86,.86,I[0],1.3);f.dot(0,0,.45,I[2],1.3)});FOUR().forEach(([a,b])=>stud(x+a*.42,y+b*.42,z,.055,.035,[STEEL[0],STEEL[2]],1.1));chainTop(h,x,y,z)}
-    else{chainTop(h,x,y,z);slab(x,y,.41,.41,z,z+lift0(h),STEEL,null,f=>f.dot(0,0,.39,STEEL[1],1.1))}}if(h.t==='seesaw'){const I=ironOf('seesaw');floorPlane(x,y,z,f=>f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&temple&&SG>3?'#8a78a8':0));plank(x,y,z,h.to||[1,0],lift0(h))}
+    else{chainTop(h,x,y,z);slab(x,y,.41,.41,z,z+lift0(h),STEEL,null,f=>f.dot(0,0,.39,STEEL[1],1.1))}}if(h.t==='seesaw'){const I=ironOf('seesaw');floorPlane(x,y,z,f=>f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&temple&&SG>3?'#8a78a8':0));plank(x,y,z,h.to||[1,0],lift0(h),n)}
   if(h.t==='cuffs'){const I=ironOf('cuffs');floorPlane(x,y,z,f=>{f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&temple&&SG>3?'#8a78a8':0);f.dot(0,0,.52,I[2],1.2)});chainTop(h,x,y,z); // a steel ring round the foot of the pile
     for(let j=0;j<=5;j++)floorPlane(x,y,z+j*.012,f=>{f.path(()=>g.arc(0,0,.465,0,7),0,S1*.075+(j?0:2.6),j?STEEL[2]:INK)});floorPlane(x,y,z+.066,f=>{f.path(()=>g.arc(0,0,.465,0,7),0,S1*.075,STEEL[0]);for(const q of [.43,.5])f.path(()=>g.arc(0,0,q,0,7),0,1.2,INK)})}
   if(h.t==='even'||h.t==='odd')lamps(h,e,x,y,z);if(h.t==='gate')beat(x,y,z,ES-.09,gu??(h.n?1:0));if(h.t==='narrow'||h.t==='shrink')BL.iron(x,y,z);
@@ -240,7 +241,7 @@ const loud=h=>!h||h.trap||h.t==='plinth'||h.t==='mirror'; // the Mirror leaves t
 function stand(e,h,x,y,z,n){
   if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
   if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
-  if(FLAT[h.t])lies(h,e,x,y,z);else{slab(x,y,.46,.46,z,z+HB,IRON,h.b||h.next!==undefined?null:pips(h.lv));z+=HB}const up=lift0(h,n);
+  if(FLAT[h.t])lies(h,e,x,y,z,n);else{slab(x,y,.46,.46,z,z+HB,IRON,h.b||h.next!==undefined?null:pips(h.lv));z+=HB}const up=lift0(h,n);
   if(h.t==='narrow'||h.t==='shrink')drum(x,y,z,up);
   if(h.t==='lode')shoe(x,y,z,.14,IRON,h.n?C.red:C.white);
   if(h.t==='decay')rotten(x,y,z);if(h.t==='disp')hopper(x,y,z);
@@ -523,10 +524,11 @@ const BL=(()=>{
     // the Lift and its plate: a wheel on each block with one chain round both. The plate's side counts its coins in a row of lamps; the lift's points up
     lift(k,M,h0,e){hoist(k,M,h0,e,f=>f.path(pg([[m-.2,.93],[m,1.12],[m+.2,.93],[m+.08,.93],[m+.08,.84],[m-.08,.84],[m-.08,.93]]),h0.n?tip():su('lip','#7b688f','#4a3b5c'),1.3))},
     plate(k,M,h0,e){hoist(k,M,h0,e,f=>{const n=h0.of||6;for(let j=0;j<n;j++){const x=m+(j-(n-1)/2)*Math.min(.15,.7/(n-1)),on=j<(h0.k||0);f.path(()=>g.roundRect(x-.05,.86,.1,.24,.03),on?tip():'#120a1a',1.3,on?tip():'#8a78a8')}})},
-    // the Seesaw: the trestle under its plank, half on each block. The far ends and the backs stay the tray's own
-    seesaw(k,M,h0,e){const t=nt(k)[1],to=h0.to?h0.to[0]*t[0]+h0.to[1]*t[1]:0,s=Math.sign(Math.round(to*2)),j=s>0?w:0;M.side(k);if(!s)return;
-      clip(k,whole,()=>{raise(k,pg([[j-.46*s,0],[j-.1*s,h],[j+.1*s,h],[j+.1*s,0]]),.07,c(STEEL[1],STEEL[2]),c(STEEL[0],STEEL[1]),1.8);
-        F(k,-.07,f=>{f.path(pg([[j-.27*s,.16],[j-.07*s,.92],[j+.02*s,.92],[j+.02*s,.16]]),su('mid','#43335a','#271b36'),1.5)})})},
+    // the Seesaw: its rule on every side, two piles of coins: the high one is bright (that end is down, you can use it), the low one dark. Equal = both bright. On the long side they stand
+    // as the real ones do (Matt, Dec 29 2026: half a trestle said nothing, least of all on the short ends; a little seesaw was too fine to read, a weight looked like a folder)
+    seesaw(k,M,h0,e){const t=nt(k)[1],to=h0.to?Math.round(h0.to[0]*t[0]+h0.to[1]*t[1]):0,k0=h0.k||0,s=k0?(to?-to*k0:-1):0,box=()=>g.roundRect(.06,.08,w-.12,h-.16,.1);bare(k,M,e); // s = where the high pile is: -1 left, 1 right
+      raise(k,box,.05,su('deep','#241833','#140d1d'),su('mid','#43335a','#271b36'),1.7);if(dim(e))F(k,-.05,f=>f.path(box,0,1.6,EDGE));
+      for(const v of [-1,1]){const low=s&&v!==s,n=!s?3:low?2:4;for(let j=0;j<n;j++)raise(k,()=>g.roundRect(m+v*.235-.195,.2+j*.225,.39,.225,.06),.05,low?su('deep','#241833','#140d1d'):c('#a996bd','#75648a'),low?su('lip','#7b688f','#4a3b5c'):tip(),1.2)}},
     // the Handcuffs: a cuff on each side, one chain between them. Its middle lights up when this tray is full
     cuffs(k,M,h0,e){const y=.62,q=.3,t=nt(k)[1],to=h0.to?h0.to[0]*t[0]+h0.to[1]*t[1]:0,box=()=>g.roundRect(.1,.1,w-.2,h-.2,.1);bare(k,M,e);
       raise(k,box,.05,su('deep','#241833','#140d1d'),su('mid','#43335a','#271b36'),1.7);if(dim(e))F(k,-.05,f=>f.path(box,0,1.6,EDGE));
@@ -637,7 +639,7 @@ const TEMPLE={
   stand(e,h,x,y,z,n){
     if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
-    if(FLAT[h.t])lies(h,e,x,y,z);else{slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
+    if(FLAT[h.t])lies(h,e,x,y,z,n);else{slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);blanks(x,y,z,up);skulls(x,y,z,up,true)}
     if(h.t==='lode'){shoe(x,y,z,.14,ironOf('lode'),h.n?TC.red:TC.white);if(h.n){const [X,Y]=P(x,y,z+.1);glow(X,Y,S1*.8,'255,40,50',.32+.12*Math.sin(tm*4))}}
     if(h.t==='decay'){rotten(x,y,z);for(let k=0;k<5;k++){const a=k*1.3+.4,u=still.matches?.4:(tm*.7+k*.23)%1,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z+.1-u*.12);shape(()=>g.rect(X,Y,3,3),`rgba(232,215,190,${1-u})`,0)}}

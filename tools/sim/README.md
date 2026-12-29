@@ -19,6 +19,7 @@ node tools/sim/campaign.js --runs 36 --budget 500 --only 5,6   # just those chap
 node tools/sim/campaign.js --endless 2           # two endless chapters after the 14
 node tools/sim/campaign.js --door tray           # how it picks a door: any (default), easy, hard, tray, prize, one (no choice)
 node tools/sim/campaign.js --ways 9:twins,conductor/4:fire   # one attempt at a chapter with that boss
+node tools/sim/casual.js --runs 16 --procs 6     # Casual: its rules, then how far a bot gets and how many hammers it earns (--rules: only the rules)
 node tools/sim/level1.js                         # exhaustive check of the fixed first level
 ```
 `node tools/sim/custom.js --runs 400` plays random level-builder levels to catch crashes and illegal boards (`--from 401` starts at another seed, to run parts at once).
