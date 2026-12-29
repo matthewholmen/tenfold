@@ -33,10 +33,11 @@ function runJob(j) {
   G.setLife(+(process.env.HZLIFE ?? 4)); // 4 = every level its own layout (the default on dev). HZLIFE=0: 6 merges (live), 1: some deals, 2: the level, 3: until the boss
   G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
   G.setPools(+(process.env.POOLS ?? 1)); // bosses and obstacles drawn from the act's pools (the default on dev). POOLS=0: the fixed order (live)
+  G.setPrize3(+(process.env.PRIZE3 ?? 1)); // three prizes after a boss (the default on dev). PRIZE3=0: one prize a door (live)
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
-    for (let c = 1; c < j.from; c++) { G.S.level = (c - 1) * G.CHL + G.CHL; G.endChap([], true); place(G); }
+    for (let c = 1; c < j.from; c++) { G.S.level = (c - 1) * G.CHL + G.CHL; G.endChap([], true); G.skipPrize(); place(G); }
     if (j.kit) { G.S.cash = Math.min(60, 10 * (j.from - 1)); Object.assign(G.S.items, { hammer: 1, up: 1 }, j.from > 5 ? { sort: 1, swap: 1 } : {}); G.S.shop ||= null; } // what a player has by then (chapKit() in the page)
     delete G.S.drs; delete G.S.dr; G.S.ck = null; G.S.ck = JSON.stringify(G.S); // retry = this chapter's start
     G.S.level = (j.from - 1) * G.CHL + 1; // endChap already dealt the opening board: back to the checkpoint
@@ -58,7 +59,7 @@ function runJob(j) {
   for (;;) {
     settle(G);
     const S = G.S;
-    if (S.shop) { door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); if (TRAYS) S.shop.offers.forEach((k, n) => { if (G.trayKey(k) && (TRAYS === 'any' || TRAYS.split(',').includes(G.trayKey(k)))) if (G.doBuy(n)) cur.bt = (cur.bt || 0) + 1; }); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); for (const k of S.tb.slice()) { const o = G.open().filter(G.canPlace); if (!o.length) break; const t = JSON.stringify(G.S), i = o.reduce((a, b) => S.slots[b].length < S.slots[a].length ? b : a); G.doPlace(k, i); if (G.isOver()) G.S = JSON.parse(t); } continue; } // between chapters: leaving the shop deals the next board
+    if (S.shop) { if (S.prz) { const l = S.prz.l, w = process.env.PRIZE || 'tray', t = l.indexOf('groove'); cur.pz = l.join(); G.takePrize(t >= 0 && w === 'tray' ? t : w === 'gold' && l.some(x => typeof x === 'number') ? l.findIndex(x => typeof x === 'number') : drnd() * l.length | 0); place(G); } door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); if (TRAYS) S.shop.offers.forEach((k, n) => { if (G.trayKey(k) && (TRAYS === 'any' || TRAYS.split(',').includes(G.trayKey(k)))) if (G.doBuy(n)) cur.bt = (cur.bt || 0) + 1; }); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); for (const k of S.tb.slice()) { const o = G.open().filter(G.canPlace); if (!o.length) break; const t = JSON.stringify(G.S), i = o.reduce((a, b) => S.slots[b].length < S.slots[a].length ? b : a); G.doPlace(k, i); if (G.isOver()) G.S = JSON.parse(t); } continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     if (!canDeal(G)) { useBattery(G); settle(G); if (!canDeal(G) && G.isOver(1)) { feedAny(G); settle(G); } if (G.S.shop) continue; }
     let lost = G.isOver(), a = null;

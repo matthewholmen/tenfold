@@ -967,7 +967,7 @@ function drawAll(now){
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
       coinOf(f.c,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])} // dealt coins grow out of the air instead of being there at once
-  IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();looseBolts(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
+  prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();looseBolts(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
   if(creep){creeping(now);go()}
   bits=bits.filter(b=>now-b.t<650);for(const b of bits){const u=(now-b.t)/650;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);g.globalAlpha=1-u*u;for(let k=0;k<11;k++){const w=k*.571+b.i,m=S1*(.3+.75*Math.sqrt(u)),q=S1*(.05+.02*(k%3));g.save();g.translate(X+Math.cos(w)*m,Y+Math.sin(w)*m*.6-S1*1.1*u*(1-u)+S1*.35*u*u);g.rotate(w+u*4);g.beginPath();g.rect(-q,-q*.7,q*2,q*1.4);g.fillStyle=b.c[k%b.c.length];g.fill();ink(1);g.restore()}g.globalAlpha=1}}
 function tick(now){
@@ -994,7 +994,7 @@ const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
   const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+.72*KZ),130);BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
-function turn(k){if(VW.two)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
+function turn(k){if(VW.two||VW.prizes)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
 const tellView=()=>a.seen?.(((Math.round((turnTo??ang)/(Math.PI/2)-.5)%4)+4)%4); // which way you look, 0–3: you see walls v+2 and v+3
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom
 function pick(px,py){
@@ -1014,8 +1014,8 @@ let asked=null;
 const sideAt=(px,py)=>{aim();return VW.door!=null?-1:cells().slice().sort((a,b)=>depth(...pos(b))-depth(...pos(a))).find(i=>BL.hit(...pos(i),px,py,rise(i)))??-1};
 let pt=null;
 cv.addEventListener('pointerdown',e=>{pt={x:e.clientX,y:e.clientY,a:turnTo??ang,on:false};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!pt||VW.two)return;const dx=e.clientX-pt.x;if(!pt.on&&Math.abs(dx)>10)pt.on=true;if(pt.on){turnTo=null;ang=pt.a-dx/(S1*Math.min(4,(NX+NY)/2))*1.25;go()}});
-const up=e=>{if(!pt)return;const p=pt;pt=null;if(!p.on){if(e.type==='pointerup'&&VW.door!=null){const b=cv.getBoundingClientRect(),l=doorWalls().map((_,j)=>[doorAt(j),j]).filter(q=>q[0]).map(([q,j])=>[Math.hypot((e.clientX-b.left-q[0])/.8,e.clientY-b.top-q[1]),j]).sort((x,y)=>x[0]-y[0]);if(!l.length)faceDoor();else if(l[0][0]<S1*1.1)a.door(l[0][1])}
+cv.addEventListener('pointermove',e=>{if(!pt||VW.two||VW.prizes)return;const dx=e.clientX-pt.x;if(!pt.on&&Math.abs(dx)>10)pt.on=true;if(pt.on){turnTo=null;ang=pt.a-dx/(S1*Math.min(4,(NX+NY)/2))*1.25;go()}});
+const up=e=>{if(!pt)return;const p=pt;pt=null;if(!p.on){if(e.type==='pointerup'&&VW.prizes){const b=cv.getBoundingClientRect(),j=prizeUnder(e.clientX-b.left,e.clientY-b.top);if(j>=0)a.prize(j);return}if(e.type==='pointerup'&&VW.door!=null){const b=cv.getBoundingClientRect(),l=doorWalls().map((_,j)=>[doorAt(j),j]).filter(q=>q[0]).map(([q,j])=>[Math.hypot((e.clientX-b.left-q[0])/.8,e.clientY-b.top-q[1]),j]).sort((x,y)=>x[0]-y[0]);if(!l.length)faceDoor();else if(l[0][0]<S1*1.1)a.door(l[0][1])}
     else if(e.type==='pointerup'){const b=cv.getBoundingClientRect();const X=e.clientX-b.left,Y=e.clientY-b.top,i=sideAt(X,Y),w=glyphAt(X,Y);if(w>=0&&a.glyph(w))return;if(i>=0&&a.ask(i)){asked={i,t:performance.now()};go()}else a.tap(pick(X,Y)[0])}return}
   const q=Math.PI/2,b=p.a/q-.5,m=ang/q-.5-b;turnTo=(Math.round(b)+(Math.abs(m)>.18?Math.sign(m)*Math.max(1,Math.round(Math.abs(m))):0)+.5)*q;tellView();go()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -1198,6 +1198,29 @@ const doorBack=(k,a=ang)=>SIDES[k][0]*Math.cos(a)+SIDES[k][1]*Math.sin(a)<-.05; 
 const imgs={}, image=u=>{let i=imgs[u];if(!i){i=imgs[u]=new Image;i.onload=()=>go();i.src=u}return i.complete&&i.naturalWidth?i:null};
 function put(u,X,Y,q){const i=u&&image(u);if(!i)return;const m=q/Math.max(i.naturalWidth,i.naturalHeight),w=i.naturalWidth*m,h=i.naturalHeight*m;g.drawImage(i,X-w/2,Y-h/2,w,h)}
 function doorway(){if(VW.door==null)return;doorWalls().forEach((k,j)=>{if(doorBack(k))oneDoor(k,VW.two?.[j],VW.on===j,VW.two&&VW.on>=0&&VW.on!==j)})}
+// ---- after a boss, before the doors: three prizes on trays of its empty room (VW.prizes = their pictures, VW.pon = the one picked). They're pictures of solid
+// things and the room can't turn meanwhile, so they stand as solid as the rest. They drop in one by one, the picked one hangs higher, the one you take
+// goes up and away while the others sink into their trays
+let prT=0,prAt=null,prGone=null,prUp=[0,0,0];
+// the open trays they stand on, left to right as you see the room: as far apart and as level as it goes
+function prizeSpots(n){
+  const a0=turnTo??ang,c=Math.cos(a0),s=Math.sin(a0),l=cells().filter(i=>VW.open[i]).map(i=>{const [x,y]=pos(i);return {i,x:x*s-y*c,y:x*c+y*s}}),sx=Math.sign((P(...pos(l[0].i),0)[0]-P(...pos(l.at(-1).i),0)[0])*(l[0].x-l.at(-1).x))||1;
+  l.forEach(q=>{q.x*=sx});l.sort((p,q)=>p.x-q.x);let best=null,top=-1e9;
+  const go2=(k,had)=>{if(had.length===n){let v=9;for(let j=1;j<n;j++)v=Math.min(v,had[j].x-had[j-1].x);v=(n>1?v:0)*2-Math.max(...had.map(q=>q.y))+Math.min(...had.map(q=>q.y))-Math.abs(had.reduce((m,q)=>m+q.x,0))*.1;if(v>top){top=v;best=had.map(q=>q.i)}return}
+    for(let j=k;j<l.length;j++)go2(j+1,[...had,l[j]])};go2(0,[]);return best||[]}
+const prizeZ=(j,now)=>{const u=still.matches?1:Math.max(0,Math.min(1,(now-prT-120-j*140)/320));return {u,z:.42+(1-u*u)*2.2+prUp[j]*.3+(still.matches?0:.03*Math.sin(now/520+j*2))}};
+function prizes(items,now){
+  if(!VW.prizes){prAt=null;prGone=null;return}
+  if(!prAt){prT=now;prUp=[0,0,0];prAt=prizeSpots(VW.prizes.length)}
+  VW.prizes.forEach((u,j)=>{const i=prAt[j];if(i==null)return;const w=VW.pon===j?1:0;prUp[j]+=(w-prUp[j])*(still.matches?1:.25);
+    const [x,y]=pos(i),q=prizeZ(j,now),e=prGone?Math.min(1,(now-prGone.t)/prGone.ms):0,me=prGone?.j===j;if(!q.u)return;
+    items.push([depth(x,y)+.02,()=>{const z0=zOf(i),[X,Y]=P(x,y,z0),k=me?1+.35*Math.sin(Math.PI*Math.min(1,e*1.3)):1-e,al=me?1-Math.max(0,e-.6)/.4:1;
+      if(w&&!prGone)glow(X,Y,S1*.75,'255,214,110',.55);
+      g.globalAlpha=.4*q.u*(1-e);g.beginPath();g.ellipse(X,Y,S1*.3,S1*.3*KY,0,0,7);g.fillStyle='#140822';g.fill();
+      g.globalAlpha=al*(VW.pon>=0&&!w&&!prGone?.75:1);const [X1,Y1]=P(x,y,z0+q.z*(me?1:1-e)+(me?e*e*1.6:0));put(u,X1,Y1,S1*(.86+.12*prUp[j])*Math.max(.01,k));g.globalAlpha=1}])});
+  go()}
+function prizeUnder(px,py){aim();if(!prAt)return -1;const l=prAt.map((i,j)=>{const [X,Y]=P(...pos(i),zOf(i)+.35);return [Math.hypot(px-X,(py-Y)*.8),j]}).sort((p,q)=>p[0]-q[0]);return l[0]?.[0]<S1*.75?l[0][1]:-1}
+const prizeTaken=j=>{prGone={j,t:performance.now(),ms:520};go();return 520};
 function oneDoor(k,sign,on,off){
   const [h,m]=half(k),n=m*2,c=temple?BEYOND[VW.door]:'255,206,84',s=SIDES[k],t=[-s[1],s[0]],flat=temple&&SG>2,z=on?1.35:off?.45:1;
   if(!walls)ofWall(k,f=>temple?hang(k,f,n):DECOR[artOf(k)](f,n));
@@ -1232,6 +1255,7 @@ return {
     const now=performance.now(),old=VW,jump=!old.slots.length||old.bare!==v.bare||kind==='in'&&v.slots.every((s,i)=>(add[i]||0)>=s.length);
     if(!old.slots.length)keep=[];for(const i of keep)for(const k of ['slots','ench','hz','ice','fire','rb','tt'])v[k][i]=old[k][i];
     if(v.door!=null){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null);v.open=v.open.map(()=>false)} // at the door the room is empty, so nothing stands in front of it
+    if(v.prizes){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null)} // plain trays under the prizes
     if(temple&&!still.matches&&old.slots.length&&old.set!==v.set&&(old.set>6||v.set>6)&&cv.width&&a.wake()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);creep={c,t:now,out:v.set<7,line:SETS[v.set]?.line}}
     if(v.hz.some(h=>h?.t==='plinth')&&(jump||!old.hz.some(h=>h?.trap||h?.t==='plinth')))tback=backs();
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&(kind==='mg'||v.wear))for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
@@ -1271,6 +1295,7 @@ return {
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room;delete kept.room;
       TC.honey.splice(0,4,...GOO().slice(0,4));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
+  prizeTaken,
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   
