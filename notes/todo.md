@@ -8,6 +8,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
   - Menu → Dev tools → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
+- [ ] **The Lift**, dev: `/dev/?build#try11`, and from chapter 5 on. Then note: is 6 coins right, or 5? Is it clear which tray works which? Is a deal landing on the shut tray fair?
 - [ ] **The Magnet slurps** (Matt, Dec 28), not built: when a deal matches its top coin, show the coins being pulled in, before, during or after they fall. When it can't match, nothing: coins just drop, so you see the difference.
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?
 - [ ] **One picture per side**, dev (Dec 27): obstacles and special trays as one system. Then note: do you still know which special tray it is when only its colour is left? Is one arrow on the rail enough for Fences?

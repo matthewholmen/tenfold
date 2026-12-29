@@ -148,7 +148,7 @@ function trayPanel(){
     +head('Obstacle')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
-    +(t.h.t==='spikes'?seg(p+'.h.v','Group',[[1,'A: up first'],[0,'B: down first']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
+    +(t.h.t==='spikes'?seg(p+'.h.v','Group',[[1,'A: up first'],[0,'B: down first']],0):t.h.t==='lift'?seg(p+'.h.v','Chained to',[[0,'One side'],[1,'Other side']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
   h+=lockPanel(i);
   h+=head('Ice and fire')+num(p+'.i','Ice',0,9,{say:v=>v?plural(v,'merge'):'None'})+(c.length?onoff(p+'.f','Top coins on fire',0,'They burn at the next deal'):'');
   h+=head(`Coins, bottom to top (${c.length} of ${L.cap})`)+`<div class="cs">${c.map((x,n)=>`<button data-ci="${n}" class="${n===ci?'on':''}" aria-label="Coin ${n+1}">${coinPic(x)}</button>`).join('')}${c.length<L.cap?'<button data-act="addc" class="add" aria-label="Add a coin">+</button>':''}</div>`;
@@ -338,7 +338,12 @@ const TRIES=[
   {name:'Spikes A and B',cols:3,rows:3,lim:7,stop:1,brk:4,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:90,first:2},items:{off:1},trays:[
     {},{h:{t:'spikes',v:1,k:0}},{},
     {h:{t:'spikes',v:0,k:0}},{},{h:{t:'spikes',v:0,k:0}},
-    {},{h:{t:'spikes',v:1,k:0}},{}]}];
+    {},{h:{t:'spikes',v:1,k:0}},{}]},
+  // the Lift (Dec 28 2026): the front corner is shut until the tray next to it holds 6 coins
+  {name:'The Lift',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
+    {},{},{},
+    {},{},{},
+    {},{},{c:[5,5,5,5],h:{t:'lift',v:1,k:0}}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
