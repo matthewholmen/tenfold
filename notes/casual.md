@@ -19,7 +19,7 @@
 ## What Liz said later (Matt's notes, Dec 29)
 - Points and personal records matter; gold, currency and unlocks don't.
 - Just wants to beat the obstacles. Liked the bee.
-- Likes flipping the board as a "dark side", a bonus round for extra points. **Parked** (Matt), see [todo.md](todo.md).
+- Likes flipping the board as a "dark side", a bonus round for extra points. Worked out since: [dark-side.md](dark-side.md).
 
 ## Matt's idea
 - **Free powers drop from the sky** when you deal, and land on the board.
