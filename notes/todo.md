@@ -3,7 +3,8 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
-- [ ] **Ship to live** (Matt, Dec 28): everything but the cheats and the glyphs. Preview: `/dev/?live`. Left: Matt plays it on his phone (speed, battery), more bot runs on chapters 4, 7, 8 and 13 (17–33% at 12 runs), `tools/ship.sh`, a look at the live page.
+- [x] **Shipped to live** (Dec 28): everything but the cheats and the glyphs. Then: speed and battery on a real phone, playing offline.
+- [ ] *Claude:* **chapters 4 and 13 are too hard**: the bot clears 30% and 20% on the first try (40 runs each), nearly all lost at the boss (the Mason, the Weaver); 7 and 8 are at 40%. In 4 it runs out of gold (17 of 40).
 - [ ] **Play the new difficulty**, dev. Then note:
   - Which boss is still too hard or too easy? Is the first level after a boss a level again?
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
