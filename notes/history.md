@@ -523,3 +523,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 - Dec 28 2026: Dev tools → Open all is now Unlock all and also gives you everything in the Workshop (Matt: try all the items without messing around with gems, but keep the gems). Off by default; what he bought is put aside and comes back.
 
 - Dec 28 2026: the other 13 boss rooms done the same way (Matt: board, walls and colorful obstacles in all, backgrounds after). The Furnace had no room at all and got one. Tried and dropped: gold mirrors in the Mirror Hall (looked like the Mint), gold bars with slanted ends (looked like woven planks).
+
+- Dec 28 2026: every boss got its own light or weather in the grain (Matt likes the grain, but it wasn't distinct enough: sixteen rooms had the same rolling light in another color). What tells them apart is the movement; a boss has a third, brighter color. First version was too loud in the Furnace, Briar, Checkpoint and Moon Room, and light ran behind the rule text; now that strip stays calm (at least 9:1). Costs 3–9 ms a picture on a phone slowed down four times, about 11 pictures a second.

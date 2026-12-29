@@ -2703,7 +2703,7 @@ const $=id=>document.getElementById(id);
 const board=$('board');
 const au=n=>`<au-coin role="img" aria-label="gold"></au-coin>\u2060${n}`; // an amount of gold: the small coin and the number. In sentences it's "3 gold"
 // ---- The turning room (Dec 26 2026, dev/room.js): the campaign's board, drawn on a canvas. Everything below still runs on the flat SVG board, unseen, and tells ROOM what to show
-const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches, HAZE=window.makeBackdrop?.($('room'),CALM); // the picture behind the page
+const CALM=matchMedia('(prefers-reduced-motion:reduce)').matches, HAZE=window.makeBackdrop?.($('room'),CALM,$('hint')); // the picture behind the page
 const ROOM=window.makeRoom?.($('room'),{clear:!!HAZE,merged:()=>HAZE?.hit(),V,K,key:isKey,hidden,extra:x=>{if(!C.bag||hidden(x)||!V(x))return null;const q=vb(V(x));return q.m||q.e||q.g?[...(q.m?[['m',q.m]]:[]),...(q.e?[['e']]:[]),...(q.g?[['g']]:[])]:null},opp:i=>opp(i),traps:k=>TRAPART[k],run:s=>runLen(s),still:matchMedia('(prefers-reduced-motion:reduce)').matches,wake:()=>!document.hidden&&!titleOn(),
   door:j=>S.drs?pickDoor(j):goDoor(),ask(i){if(window.GAME?.tapRoom||S.pick.length||armed)return false;if(!(busy||S.over||shopOn||newsOn()||atDoor()))says(traySays(i));return true},seen:v=>turned(v),glyph(k){const g=glyphs()?.[k];if(!g||busy||S.over||shopOn||newsOn()||atDoor())return false;
     if(PRICES[keys()?.[k]?.t]&&!keys()[k].on)return askPrice(k);
