@@ -8,6 +8,7 @@ let g=cv.getContext('2d');const still={matches:a.still};
 // what's on screen: a copy of the game's state from its last render, so a merge or a boss sweep can play out before the new board shows
 let VW={slots:[],ench:[],hz:[],ice:[],fire:[],rb:[],tt:[],open:[],down:[],held:-1,up:0,pick:null,hall:0,set:1,paper:'#120a20',bare:false,nudge:-1,keys:[]};
 const S=()=>VW, G={opp:a.opp,isOpen:i=>VW.open[i],tierOf:()=>[VW.hall]};
+let apart=false; // drawing a small picture (aside), not the room itself
 let WK=null,calm=false,WL=false,WSKIP=-1; // the move to the next level (THE ROOM NEXT DOOR); WL: only the walls are being drawn, without wall WSKIP
 let walls=true,hk=1; // hk: how tall piles are drawn; only aside() changes it, for a picture
 let fly=[],pop={},shake={},feed={},squash={},bits=[],burst=[],sink=Array(64).fill(0),lifts=Array(64).fill(0),ups=[],ft=[],turnTo=null,raf=0,last=0,nap=0,temple=false,focus=-1;
@@ -611,10 +612,9 @@ const TEMPLE={
     const [F,Wl]=hall(),low1=-.2;
     plainSides();
     // walls: broken along the top, with torches
-    const fires=[];
-    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;
+    const fires=[], paint=()=>SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;
       const t=[-s[1],s[0]],[h,w]=half(k),n=w*2,lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),at=(u,z,o=0)=>P(s[0]*(h+o)+t[0]*(u-w),s[1]*(h+o)+t[1]*(u-w),z),
-        H=[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>glyTop(k,j,z-.35)),sg=n/6,e=[];
+        H=[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>SCN.level(k,j,glyTop(k,j,z-.35))),sg=n/6,e=[];
       H.forEach((z,j)=>{e.push([j*sg,z],[(j+1)*sg,z])});
       H.forEach((z,j)=>poly([at(j*sg,z),at((j+1)*sg,z),at((j+1)*sg,z,.16),at(j*sg,z,.16)],mix(Wl[1],Wl[0],.6+.4*lit)));
       const Q=[at(0,0),at(n,0),...e.reverse().map(a=>at(...a))];poly(Q,mix(Wl[2],Wl[1],lit),0);
@@ -622,8 +622,12 @@ const TEMPLE={
         for(let row=0;row<7;row++){const z=row*.33,o=row%2*.25;for(let j=0;j<n*2+1;j++){const a=Math.max(0,j*.5-o),b=Math.min(n,j*.5+.5-o),v=rnd(k*50+row*7+j);if(b<=a||z+.33>H[Math.min(5,Math.floor((a+b)/2/sg))])continue;
           if(v>.72)f.rect(a,z,b-a,.33,mix(Wl[2],Wl[1],Math.min(1,lit+.25)),.6);else if(v<.16)f.rect(a,z,b-a,.33,mix(Wl[2],INK,.25),.6);else f.rect(a,z,b-a,.33,0,.6)}}
         if(n>1.8&&!VW.gly?.[k])MURAL[artOf(k)]?.(f,n)});
-      poly(Q,'rgba(20,10,38,.42)'); // the walls step back so the gems stand out
-      if(k===1||k===2){const a=k===1?n-.3:.3;vine([at(a,H[Math.floor(a/sg)]),at(a-.08,1.45),at(a+.07,1.25),at(a-.05,1.1),at(a+.03,.85)])}
+      SCN.wall(k,n,lit,H,Q);poly(Q,'rgba(20,10,38,.42)');SCN.edge(k,n,lit,H); // the walls step back so the gems stand out
+      if(!SCN.on()&&(k===1||k===2)){const a=k===1?n-.3:.3;vine([at(a,H[Math.floor(a/sg)]),at(a-.08,1.45),at(a+.07,1.25),at(a-.05,1.1),at(a+.03,.85)])}});
+    // the walls are a kept picture, drawn twelve times a second like the other rooms'; the torches burn over it. Not in a small picture (apart)
+    if(walls){if(apart)paint();else keep('walls1',.08,[ang,WL,WSKIP,NX,NY,VW.gly?.map(e=>e?1:0),BD,SCN.key()].join(';'),paint)}
+    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;
+      const t=[-s[1],s[0]],[h,w]=half(k),n=w*2,at=(u,z)=>P(s[0]*h+t[0]*(u-w),s[1]*h+t[1]*(u-w),z);
       for(const u of [.42,n-.42]){const m=Math.max(0,Math.min(1,.5+3*(t[0]*d[0]+t[1]*d[1])*Math.sign(u-w)));if(m>.05)fires.push(()=>{ // only the torch nearer you, none behind the back pile
         const [X,Y]=P(s[0]*(h-.12)+t[0]*(u-w),s[1]*(h-.12)+t[1]*(u-w),1.42),[A,B]=at(u,1.18);shape(()=>{g.moveTo(A,B);g.lineTo(X,Y)},0,6);shape(()=>{g.moveTo(X-S1*.1,Y-S1*.05);g.lineTo(X+S1*.1,Y-S1*.05);g.lineTo(X+S1*.045,Y+S1*.07);g.lineTo(X-S1*.045,Y+S1*.07);g.closePath()},'#e9a32a');flame(X,Y-S1*.04,S1*.1*m,k*3+u)})}});
     fires.forEach(f=>f());
@@ -1004,7 +1008,7 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();if(!nextDoor(now))A.room();dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();SCN.begin(now);if(!nextDoor(now)){A.room();if(!walls&&temple&&SCN.on())keep('stumps',1e9,[ang,BD,NX,NY,SCN.key()].join(';'),SCN.stumps)}dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):WK&&!VW.open[i]?0:VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   fenceRun(items);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
@@ -1066,8 +1070,8 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 new ResizeObserver(size).observe(cv);
 document.fonts?.load('700 20px Skranji').then(go).catch(()=>{});
 // draw something else with the same code: fn gets a clean set-up, then everything goes back
-function aside(ctx,fn){tone(null);const re=reach;reach=[];const oz=[ooze,runs,tar,lit];const h0=hs.splice(0),g0=gt.splice(0);ooze={};runs={};tar=lit=null;const bd=BD;BD=.62;const old=[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP],gr=[NX,NY,STR];g=ctx;hk=1;fly=[];bits=[];burst=[];sink=Array(64).fill(0);pop={};shake={};squash={};feed={};lifts=Array(64).fill(0);ft=[];g.lineJoin=g.lineCap='round';
-  try{fn()}finally{reach=re;hs.splice(0,99,...h0);gt.splice(0,99,...g0);BD=bd;[ooze,runs,tar,lit]=oz;[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP]=old;grid(...gr);aim()}}
+function aside(ctx,fn){const ap=apart,sc=SCN.hold([null,1]);apart=true;tone(null);const re=reach;reach=[];const oz=[ooze,runs,tar,lit];const h0=hs.splice(0),g0=gt.splice(0);ooze={};runs={};tar=lit=null;const bd=BD;BD=.62;const old=[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP],gr=[NX,NY,STR];g=ctx;hk=1;fly=[];bits=[];burst=[];sink=Array(64).fill(0);pop={};shake={};squash={};feed={};lifts=Array(64).fill(0);ft=[];g.lineJoin=g.lineCap='round';
+  try{fn()}finally{apart=ap;SCN.hold(sc);reach=re;hs.splice(0,99,...h0);gt.splice(0,99,...g0);BD=bd;[ooze,runs,tar,lit]=oz;[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP]=old;grid(...gr);aim()}}
 // the picture melts into the page at the top and bottom; a merge bursts into light
 // a boss's room takes over (or lets go) from the far corner outwards: outside the growing circle you still see the old picture
 let creep=null;
@@ -1178,7 +1182,7 @@ function bricks(f,n,k,hi,lo){for(let row=0;row<7;row++){const z=row*.33,o=row%2*
 const BR=window.makeBossRooms?.({P,SIDES,half,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,glow,wg,cog,mix,bricks,pulse,nx:()=>NX,vars:()=>({g,s:S1,ox,oy,W,H,tm,t:T0(),BG,d})})||{ROOMS:{}};
 for(const k in BR.ROOMS){SETS[k]=BR.ROOMS[k];SKIN[k]=BR.ROOMS[k].skin}
 // the wall tops of the ruined, rough and smooth rooms, six heights along each wall
-const tops=k=>[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>{const w=z-.35;return glyTop(k,j,ST.top||(SG===4?1.98:SG===3?1.92:w*ST.H))});
+const tops=k=>[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>{const w=z-.35;return SCN.level(k,j,glyTop(k,j,ST.top||(SG===4?1.98:SG===3?1.92:w*ST.H)))});
 // what hangs on wall k
 const hang=(k,f,n)=>{if(n>1.8&&!VW.gly?.[k])WALLS[artOf(k)]?.[HUNG](f,n/2)};
 const ofWall=(k,fn)=>{const [h,w]=half(k),n=w*2,s=SIDES[k],t=[-s[1],s[0]];WP=(u,z)=>P(s[0]*h+t[0]*(u-w),s[1]*h+t[1]*(u-w),z);plane([s[0]*h-t[0]*w,s[1]*h-t[1]*w,0],[t[0],t[1],0],[0,0,1],f=>fn(f,n));WP=null};
@@ -1207,9 +1211,9 @@ function room2(){
     const topc=mix(Wl[1],Wl[0],.6+.4*lit);for(let j=0;j<e.length-1;j++)if(e[j][0]!==e[j+1][0]){const [A1,B1]=[e[j],e[j+1]];poly([at(...A1),at(...B1),at(...B1,.16),at(...A1,.16)],topc)}
     const Q=[at(0,0),at(n,0),...e.slice().reverse().map(q=>at(...q))];poly(Q,mix(Wl[2],Wl[1],lit),0);
     g.save();g.beginPath();Q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();
-    ofWall(k,f=>{SKIN[SG](f,n,k)});poly(Q,`rgba(10,6,20,${(1-lit)*.26})`,0);g.restore();
-    poly(Q);if(!ST.bare)ofWall(k,f=>hang(k,f,n));if(SG>6){g.save();g.beginPath();Q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();ofWall(k,f=>ST.over(f,n,k));g.restore()}if(ST.veil)poly(Q,ST.veil,0);if(SG>6)ofWall(k,f=>ST.eaves(f,n,k,HH));
-    if(SG===0||SG>6){const u=k%2?n-.36:.36;const z=HH[Math.floor(u/sg)];if(SG===0)vine([at(u,z),at(u-.1,z-.3),at(u+.08,z-.55),at(u-.04,z-.8),at(u+.04,z-1.1)]);if(k%2===0&&!ST.dim)lights.push(()=>{const v=n-.42,[X,Y]=P(s[0]*(h-.12)+t[0]*(v-w),s[1]*(h-.12)+t[1]*(v-w),1.3),[A1,B1]=at(v,1.06);shape(()=>{g.moveTo(A1,B1);g.lineTo(X,Y)},0,6);shape(()=>{g.moveTo(X-S1*.1,Y-S1*.05);g.lineTo(X+S1*.1,Y-S1*.05);g.lineTo(X+S1*.045,Y+S1*.07);g.lineTo(X-S1*.045,Y+S1*.07);g.closePath()},'#a5752f');flame(X,Y-S1*.04,S1*.09,k*3)})}
+    ofWall(k,f=>{SKIN[SG](f,n,k)});SCN.wall(k,n,lit,HH,Q);poly(Q,`rgba(10,6,20,${(1-lit)*.26})`,0);g.restore();
+    poly(Q);if(!ST.bare)ofWall(k,f=>hang(k,f,n));if(SG>6){g.save();g.beginPath();Q.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.clip();ofWall(k,f=>ST.over(f,n,k));g.restore()}if(ST.veil)poly(Q,ST.veil,0);SCN.edge(k,n,lit,HH);if(SG>6)ofWall(k,f=>ST.eaves(f,n,k,HH));
+    if(SG===0||SG>6){const u=k%2?n-.36:.36;const z=HH[Math.floor(u/sg)];if(SG===0&&!SCN.on())vine([at(u,z),at(u-.1,z-.3),at(u+.08,z-.55),at(u-.04,z-.8),at(u+.04,z-1.1)]);if(k%2===0&&!ST.dim)lights.push(()=>{const v=n-.42,[X,Y]=P(s[0]*(h-.12)+t[0]*(v-w),s[1]*(h-.12)+t[1]*(v-w),1.3),[A1,B1]=at(v,1.06);shape(()=>{g.moveTo(A1,B1);g.lineTo(X,Y)},0,6);shape(()=>{g.moveTo(X-S1*.1,Y-S1*.05);g.lineTo(X+S1*.1,Y-S1*.05);g.lineTo(X+S1*.045,Y+S1*.07);g.lineTo(X-S1*.045,Y+S1*.07);g.closePath()},'#a5752f');flame(X,Y-S1*.04,S1*.09,k*3)})}
     if(SG===2){ofWall(k,f=>{for(const [x,q,e1] of [[.2,.55,.05],[.4,.32,.1],[n-.2,.62,-.06],[n-.42,.36,-.1]]){shard(f,x,0,.09,q,e1,CY[(k+(x<1?0:1))%2]);wg(x,q*.5,.4,(k+(x<1?0:1))%2?'170,110,255':'60,230,230',.35)}for(const [x,y] of [[.34,1.12],[n-.4,1.3]]){f.path(()=>{g.moveTo(x-.12,y);g.quadraticCurveTo(x,y+.16,x+.12,y);g.closePath()},'#ff86c8',1.2);wg(x,y,.3,'255,120,200',.45)}})}
     if(SG===3)ofWall(k,f=>{for(const x of [.62,n-.62]){f.rect(x-.05,.5,.1,.9,'#ffe0a0',1.6);wg(x,.95,.55,'255,175,60',.4+.12*pulse(3,x+k));for(const y of [.46,1.36])f.rect(x-.08,y,.16,.08,'#8a5a24',1.2)}});
     if(SG===4)ofWall(k,f=>{for(const x of [.06,n-.06]){f.rect(x-.03,.05,.06,1.85,'#dff8ff',0);wg(x,1,.7,'90,190,255',.3)}ln(f,pathOf(e.map(([u,z])=>[u,z-.02])),2.4,'#5fe6ff')})});
@@ -1227,7 +1231,7 @@ const kept={};
 function keep(id,every,key,draw){const m=g.getTransform().a,k=kept[id]||={c:document.createElement('canvas')},w=Math.round(W*m),h=Math.round(H*m);key=[SG,W,H,ox,oy,S1,m,key].join();
   if(key!==k.key||tm<k.t||tm-k.t>every){if(k.c.width!==w||k.c.height!==h){k.c.width=w;k.c.height=h}const to=g;g=k.c.getContext('2d');g.setTransform(m,0,0,m,0,0);g.lineJoin=g.lineCap='round';g.clearRect(0,0,W,H);try{draw()}finally{g=to}k.key=key;k.t=tm}
   g.drawImage(k.c,0,0,W,H)}
-const scene=()=>keep('room',.08,[ang,walls,WL,WSKIP,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD].join(';'),room2);
+const scene=()=>keep('room',.08,[ang,walls,WL,WSKIP,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD,SCN.key()].join(';'),room2);
 // base: the room a boss's room was before (its walls keep what hung on them)
 const setRoom=(k,paper,base)=>{BG=paper;SG=SETS[k]===undefined?1:k;ST=SETS[SG];HUNG=SG>6?base||0:SG;tone(SG>6?ST:undefined)};
 const tone=m=>{if(m===toned)return;toned=m;for(const k in TC0)TC[k].splice(0,9,...(m?.tc?.[k]||TC0[k]));JADE.splice(0,9,...(m?.jade||JADE0));FIRE=m?.fire||FIRE0};
@@ -1282,15 +1286,95 @@ function oneDoor(k,sign,on,off){
 const doorAt=(j=0)=>{aim();const k=doorWalls()[j];return VW.door!=null&&k!=null&&doorBack(k)?P(...SIDES[k].map(v=>v*half(k)[0]),.7):null};
 function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const k of [0,1,-1,2])if(doorWalls().every(w=>doorBack(w,(b+k+.5)*q))){turnTo=(b+k+.5)*q;tellView();go();return}}
 // ==== END OF THE WAY DOWN
+// ==== THE WALLS WEAR (Dec 29 2026; the sketch: sketches/scenery-wear.html). Every level its own vines, cracks, missing and loose bricks, broken top, rubble, moss and boards.
+// Every obstacle brings its own mix (MIXES), the level its own dice. VW.scn = {l: the kinds of obstacle the level began with, n: the dice}; without it (level 1, other
+// modes) the walls keep their few old vines, a boss's room brings its own and the Other Side has no walls. The middle of a wall stays free for the painting or the sign.
+// On a level change the wear slides along with the room next door; anywhere else the old mends and the new grows (state)
+const MUCH=1.35; // how much of it: Matt picked "Some" (0.55 a little, 2.1 a lot)
+const SCN=(()=>{
+  const PI=Math.PI, mix=(a,b,t)=>{const A=rgb(a),B=rgb(b);return '#'+A.map((v,i)=>Math.max(0,Math.min(255,Math.round(v+(B[i]-v)*t))).toString(16).padStart(2,'0')).join('')};
+  // v vines · c cracks · h holes · l loose bricks · t broken top · r rubble · m moss and damp · b boards; 0–3 of each
+  const MIXES={ice:{c:3,l:1,t:1},wall:{b:2,h:1,r:1},sticky:{m:3,v:1},narrow:{l:3,c:1},gate:{h:3,t:1},mirror:{c:2,v:1},decay:{t:3,r:3,h:1,c:1},disp:{h:2,r:2},even:{l:2,m:1},odd:{l:2,v:1,r:1},low:{t:3,r:2},fd:{v:3,m:1},spikes:{c:2,h:2,t:1},seesaw:{t:2,l:1,r:2},cuffs:{v:2,b:1}}, PLAINMIX={c:1,l:1,v:1};
+  const dice=s=>{let i=0;return ()=>rnd(s*3.17+i++*1.93+.5)};
+  // how a room's walls are built, and what grows on them
+  const KIND=()=>SG===3?'plate':SG===4?'panel':SG===2?'rock':'brick';
+  const PLANT={0:['#3f8a3a','#6dbb45','#4d9a3c'],1:['#3a7d3c','#5aa548','#3f8a3a'],2:['#2b8a86','#55cfc0','#c77bd6'],3:['#a5672c',null,'#c98a33'],4:['#35539c',null,'#8feaff']};
+  const plant=()=>PLANT[SG]||PLANT[1], stone=()=>temple&&SG!==1?ST.F[1]:HALL[1];
+  let from=null,to=null,t0=-9e9,cur=[null,1];const MS=900;
+  const same=(a,b)=>(a?.l||[]).join()+a?.n===(b?.l||[]).join()+b?.n, it=()=>SG<5&&VW.door==null&&VW.scn?.l?.length?VW.scn:null;
+  function state(now){const s=it();if(!same(s,to)){from=to;to=s;t0=still.matches?-9e9:now}
+    const u=Math.min(1,(now-t0)/MS),e=q=>q*q*(3-2*q);return u<.35?[from,1-e(u/.35)]:[to,e((u-.35)/.65)]} // the old wear mends, then the new comes: vines grow, stones drop
+  const plans={};
+  // what's on wall k in this level. Uneven on purpose: one wall can be full and the next nearly bare
+  function plan(s,k,n){const id=[s.l,s.n,k,n,SG,!!VW.gly?.[k]].join();if(plans[id])return plans[id];
+    const D=dice(s.n*37+k*11+s.l.join('').length),sum={};for(const t of s.l)for(const q in MIXES[t]||PLAINMIX)sum[q]=Math.min(3,(sum[q]||0)+(MIXES[t]||PLAINMIX)[q]);
+    const bias=[.8,1.5,.95,1.35][(k+Math.floor(s.n))%4],cnt=q=>{const a=(sum[q]||0)*MUCH*bias*(.7+.7*D());return Math.max(sum[q]>1&&MUCH>.9?1:0,Math.round(a))},used=[[n*.32,.98,n*.68,2.4]];
+    const torch=[...(SG===1?[.42]:[]),...(SG===1||SG===0&&k%2===0?[n-.42]:[])];if(SG===0&&k%2===0||SG===1)used.push([n-.54,1.1,n-.3,1.7]);if(SG===1)used.push([.3,1.1,.54,1.7]);
+    const free=(a,b,c,d2)=>!used.some(q=>a<q[2]&&c>q[0]&&b<q[3]&&d2>q[1]), take=(...q)=>{used.push(q);return q}, side=()=>D()<.5?D()*n*.3:n-D()*n*.3;
+    const p={v:[],c:[],h:[],l:[],r:[],m:[],b:[],t:[]}, cw=KIND()==='plate'||KIND()==='panel'?n/6:.5, cell=(row,j)=>[j*cw-(cw===.5?row%2*.25:0),row*.33];
+    const T=Math.min(3.4,cnt('t')),big=D()<.5; // the break is deepest at one end
+    p.t=[0,1,2,3,4,5].map(j=>{if(j===2||j===3)return 0;const out=big===(j<2),edge=j===0||j===5;return -T*(out?edge?.36:.24:.05)*(.7+.5*D())+.1*(D()-.4)});
+    for(let i=cnt('h');i>0;i--)for(let go=0;go<60;go++){const row=D()<.7?3+Math.floor(D()*1.6):1+Math.floor(D()*2),j=Math.floor(side()/cw),l=[cell(row,j)];if(D()<.8)l.push(cell(row,j+1));const up=D()<.5?1:-1;if(D()<.85)l.push(cell(row+up,j+(cw===.5&&row%2?0:D()<.5?1:0)));if(D()<.5)l.push(cell(row-up,j));
+      const x0=Math.min(...l.map(c=>c[0])),x1=Math.max(...l.map(c=>c[0]))+cw,y0=Math.min(...l.map(c=>c[1])),y1=Math.max(...l.map(c=>c[1]))+.33;if(x0<.04||x1>n-.04||!free(x0,y0,x1,y1))continue;take(x0-.05,y0-.05,x1+.05,y1+.05);p.h.push({l,w:cw,box:[x0,y0,x1,y1],s:D()*99});break}
+    for(const h of p.h)if((sum.b||0)>0&&p.b.length<cnt('b')+1)p.b.push({box:h.box,a:(D()-.5)*.5,s:D()});
+    for(let i=cnt('l')*2;i>0;i--)for(let go=0;go<8;go++){const [x,y]=cell(1+Math.floor(D()*4),Math.floor(side()/cw));if(x<.02||x+cw>n-.02||!free(x,y,x+cw,y+.33))continue;take(x,y,x+cw,y+.33);p.l.push({x,y,w:cw,o:.05+.11*D(),a:(D()-.5)*.22,q:D()});break}
+    for(let i=cnt('c');i>0;i--){let x=side(),y=D()<.75?1.95:.1;const dn=y>1?-1:1,l=[[x,y]],br=[],m=5+Math.floor(D()*4);let dx=(D()-.5)*.16;for(let j=0;j<m;j++){dx=dx*.4+(D()-.5)*.26;x=Math.max(.05,Math.min(n-.05,x+dx));if(x>n*.3&&x<n*.5)x=n*.3;if(x<n*.7&&x>=n*.5)x=n*.7;y+=dn*(.1+.14*D());l.push([x,y]);if(j&&D()<.5){const e=D()<.5?-1:1;br.push([j+1,[x+e*(.08+.1*D()),y+dn*.07],[x+e*(.14+.16*D()),y+dn*(.12+.12*D())]])}}p.c.push({l,br,w:.035+.04*D()})}
+    for(let i=cnt('v');i>0;i--){const x=Math.max(.12,Math.min(n-.12,side())),m=2+Math.floor(D()*2.6);for(let j=0;j<m;j++){const len=(.3+1.2*D()*D()+.35*D())*(j?.8:1.15),l=[];let X=x+(j?(D()-.5)*.7:0);X=Math.max(.05,Math.min(n-.05,X));for(const q of torch)if(Math.abs(X-q)<.2)X=q+(X<q?-.2:.2);const st=Math.max(4,Math.ceil(len/.15));for(let q=0;q<=st;q++)l.push([X+Math.sin(q*1.1+D()*2)*.045+(D()-.5)*.03,q/st*len]);p.v.push({l,w:.7+.6*D(),s:D()*50})}}
+    for(let i=cnt('m')*2;i>0;i--)p.m.push({x:side(),w:.12+.32*D(),h:.25+.75*D(),s:D()*99});
+    const heaps=cnt('r');for(let i=0;i<heaps;i++){const x=side(),m=2+Math.floor(D()*4.5),low=D()<.2;for(let j=0;j<m;j++){const big=j?.05+.08*D()*D():.12+.09*D();p.r.push({x:x+(j?(D()-.5)*(.35+.5*D()):0),low,q:big,o:.01+.09*D(),brick:D()<.35,a:(D()-.5)*1.5,up:j>1&&D()<.3?.1:0,s:D()*99,d:D()})}}
+    p.r.sort((a,b)=>b.o-a.o||a.up-b.up);return plans[id]=p}
+  const planOf=(k,n)=>{const [s,u]=cur;return s?.l?.length?[plan(s,k,n),u]:[null,0]};
+  const quad=(x,y,w,h)=>()=>g.rect(x,y,w,h), poly2=l=>()=>{l.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()};
+  const on=(k,o,fn)=>{const s=SIDES[k],t=[-s[1],s[0]],[h,w]=half(k);plane([s[0]*(h+o)-t[0]*w,s[1]*(h+o)-t[1]*w,0],[t[0],t[1],0],[0,0,1],fn)};
+  // a flat shape made solid, from o1 (far) to o0 (near)
+  const solid2=(k,path,o0,o1,front,top,lw=1.2)=>{const N=Math.max(2,Math.ceil((o1-o0)/.018));for(let j=N;j>=0;j--)on(k,o0+(o1-o0)*j/N,f=>f.path(path,INK,lw*2));for(let j=N;j>0;j--)on(k,o0+(o1-o0)*j/N,f=>f.path(path,top,0));on(k,o0,f=>f.path(path,front,lw*.7))};
+  const cols=lit=>{const [a1,b1,c1]=stone();return {front:mix(c1,b1,.3+.6*lit),top:mix(b1,a1,.55+.4*lit),lo:mix(c1,INK,.55),hi:mix(b1,a1,.7)}};
+  // an odd lump: never round, never the same
+  const lump=(x,y,q,a,s)=>{const m=5+Math.floor(rnd(s)*2),fl=.55+.35*rnd(s+1);const l=[];for(let j=0;j<m;j++){const w=a+j/m*PI*2+(rnd(s+j*3)-.5)*.55,R2=q*(.72+.45*rnd(s+j*7+2));l.push([x+Math.cos(w)*R2*1.15,Math.max(0,q*fl*.75+Math.sin(w)*R2*fl)])}return l.map(([p,z])=>[p,y+z])};
+  const tilted=(x,y,w,h,a)=>{const c=Math.cos(a),s=Math.sin(a),l=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q])=>[x+p*c-q*s,p*s+q*c]),m=Math.min(...l.map(p=>p[1]));return l.map(([p,z])=>[p,y+z-m])};
+  function stones(k,l,zAt,u,C){for(const r of l){const drop=(1-u)*(1-u)*.9,q=r.q,z=zAt(r)+r.up+drop,f=mix(C.front,r.d<.5?C.lo:C.hi,.22*r.d+.04),L1=r.brick?tilted(r.x,z,q*1.15,q*.55,r.a*.55):lump(r.x,z,q,r.a,r.s);g.save();g.globalAlpha*=Math.min(1,u*3);solid2(k,poly2(L1),r.o,r.o+q*(r.brick?.7:.95),f,C.top,1.1);g.restore()}}
+  // on the wall, behind the shade that sets it back: called from inside the wall's own drawing
+  function wall(k,n,lit,HH,Q){const [p,u]=planOf(k,n);if(!p||u<.02)return;const C=cols(lit),kind=KIND();g.save();g.beginPath();Q.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.clip();const a0=g.globalAlpha;
+    for(const m of p.m)on(k,0,f=>{const z=HH[Math.max(0,Math.min(5,Math.floor(m.x/(n/6))))]+.02,h=m.h*u,w=m.w;g.globalAlpha=a0*.5;f.path(()=>{g.moveTo(m.x-w,z);for(let j=0;j<5;j++){const x=m.x-w+w*2*j/5,d1=h*(.35+.65*rnd(m.s+j)),q=w*2/5;g.lineTo(x+q*.12,z-d1*.85);g.quadraticCurveTo(x+q*.4,z-d1*1.1,x+q*.62,z-d1*.8);g.lineTo(x+q,z-h*.15)}g.closePath()},SG===3?'#5e3620':SG===4?'#0a0f20':SG===2?'#123c40':'#33452e',0);g.globalAlpha=a0});
+    for(const h of p.h){g.save();g.globalAlpha=a0*u;const pts=h.l.map(([x,y])=>kind==='rock'?poly2([[x+.02,y+.08],[x+h.w*.3,y-.04],[x+h.w*.8,y+.03],[x+h.w+.03,y+.2],[x+h.w*.65,y+.37],[x+.1,y+.32]].map(([a,b],j)=>[a+(rnd(h.s+j)-.5)*.08,b])):quad(x,y,h.w,.33)),all=()=>pts.forEach(q=>q());
+      on(k,0,f=>{for(const q of pts)f.path(q,INK,3.2);for(const q of pts)f.path(q,C.hi,0);f.path(all,0,0);g.clip()});on(k,.15,f=>{f.path(all,mix(C.lo,INK,.6),1);if(kind==='plate')for(const y of [.12,.24])f.path(()=>{g.moveTo(h.box[0],h.box[1]+y);g.lineTo(h.box[2],h.box[1]+y+.05)},0,2.6,'#a5672c');if(kind==='panel')for(let j=0;j<3;j++)f.path(()=>{const x=h.box[0]+.12+j*.2;g.moveTo(x,h.box[1]);g.quadraticCurveTo(x+.12,h.box[1]+.2,x-.02,h.box[3])},0,1.6,j%2?'#5f8bff':'#35539c')});g.restore()}
+    for(const l of p.l){const c=l.w/2,pts=[[-c,-.165],[c,-.165],[c,.165],[-c,.165]].map(([x,y])=>[l.x+c+x*Math.cos(l.a)-y*Math.sin(l.a),l.y+.165+x*Math.sin(l.a)+y*Math.cos(l.a)]);solid2(k,poly2(pts),-l.o*u-.002,0,mix(C.front,l.q<.5?C.lo:C.hi,.1+.22*l.q),C.top,1)}
+    for(const c of p.c)on(k,0,f=>{const m=c.l.length-1,L1=c.l.map((q,j)=>[q,c.w*(1-j/m)*u]).slice(0,Math.max(2,Math.ceil(u*m)+1)),wedge=(a,b)=>()=>{L1.forEach(([q,w],j)=>g[j?'lineTo':'moveTo'](q[0]-w*a,q[1]));L1.slice().reverse().forEach(([q,w])=>g.lineTo(q[0]+w*b,q[1]));g.closePath()};
+      g.globalAlpha=a0*.7;f.path(wedge(.4,1.7),C.hi,0);g.globalAlpha=a0;f.path(wedge(1,1),INK,1.1);for(const [j,...q] of c.br)if(j<L1.length)f.path(()=>{g.moveTo(...c.l[j]);q.forEach(e=>g.lineTo(...e))},0,1.1)});
+    for(const b of p.b){const [x0,y0,x1,y1]=b.box,cx=(x0+x1)/2,wd=(x1-x0)/2+.13;for(const e of [0,1]){const cy=y0+(y1-y0)*(e?.74:.26),a=(e?-.6:1)*b.a+(e?.05:-.04),c=Math.cos(a),s=Math.sin(a),W2=wd*u*(e?.92:1.05),pts=[[-W2,-.07],[W2,-.055],[W2,.065],[W2-.05,.075],[-W2+.03,.07]].map(([x,y])=>[cx+x*c-y*s,cy+x*s+y*c]);solid2(k,poly2(pts),-.05,-.005,kind==='brick'||kind==='rock'?mix('#80604a',C.front,.3):mix(C.front,C.hi,.5),kind==='brick'||kind==='rock'?mix('#b08a66',C.top,.3):C.top,1);on(k,-.05,f=>{for(const x of [-W2+.09,W2-.09])f.dot(cx+x*c,cy+x*s,.016,INK,0)})}}
+    g.restore()}
+  // over the wall's edge: rubble on top, moss, and what hangs down
+  function edge2(k,n,lit,HH){const [p,u]=planOf(k,n);if(!p||u<.02)return;const C=cols(lit),z=x=>HH[Math.max(0,Math.min(5,Math.floor(x/(n/6))))];
+    stones(k,p.r.filter(r=>!r.low),r=>z(r.x),u,C);stones(k,p.r.filter(r=>r.low).map(r=>({...r,o:-.02-r.q*.95,q:r.q*.8})),()=>0,u,C);
+    tufts(k,p.m,z,u);strands(k,p.v,z,u)}
+  function tufts(k,l,z,u){if(SG<3)for(const m of l){const x=m.x,c=plant();for(let j=0;j<4;j++){const X=x+(j-1.5)*m.w*.45,Z=z(X);on(k,.06,f=>f.path(()=>{const q=(.05+.05*rnd(m.s+j))*u;g.moveTo(X-q*1.5,Z);g.quadraticCurveTo(X-q*1.2,Z+q,X,Z+q*.9);g.quadraticCurveTo(X+q*1.3,Z+q,X+q*1.5,Z);g.quadraticCurveTo(X+q,Z-q*1.4,X,Z-q*.6);g.quadraticCurveTo(X-q,Z-q*1.5,X-q*1.5,Z);g.closePath()},j%2?c[0]:mix(c[0],INK,.2),1))}}}
+  function strands(k,l,z,u,max=9){const s=SIDES[k],t=[-s[1],s[0]],[h,w]=half(k),at=(x,Z,o=-.02)=>P(s[0]*(h+o)+t[0]*(x-w),s[1]*(h+o)+t[1]*(x-w),Z),c=plant(),q=S1*.034;
+    for(const v of l){const z0=z(v.l[0][0]),f=Math.min(1,max/(v.l.at(-1)[1]||1)),pts=[at(v.l[0][0],z0,.13),at(v.l[0][0],z0+.03,.02),...v.l.slice(1,Math.max(2,Math.ceil(u*v.l.length))).map(([x,y])=>at(x,z0-y*f))];
+      for(const [m,col] of [[q*v.w+2.4*LWS(),INK],[q*v.w,v.s%2<1?c[0]:mix(c[0],INK,.22)]])shape(()=>{g.moveTo(...pts[0]);for(let j=1;j<pts.length-1;j++)g.quadraticCurveTo(...pts[j],(pts[j][0]+pts[j+1][0])/2,(pts[j][1]+pts[j+1][1])/2);g.lineTo(...pts.at(-1))},0,m,col);
+      if(c[1])pts.forEach((p1,j)=>{if(j<1)return;const e=S1*(.085+.05*rnd(v.s+j)),d1=j%2?.55:2.6;leaf(p1[0],p1[1],e,d1+(rnd(v.s+j*3)-.5)*.8,rnd(v.s+j*5)<.5?c[1]:c[2]);if(rnd(v.s+j*9)<.3)leaf(p1[0],p1[1],e*.8,PI-d1+(rnd(v.s+j)-.5),c[2])});
+      else{const [X,Y]=pts.at(-1);if(SG===4){glow(X,Y,S1*.18,'120,220,255',.6);shape(()=>g.arc(X,Y,S1*.025,0,7),c[2],.8)}else shape(()=>g.rect(X-S1*.03,Y-S1*.02,S1*.06,S1*.08),c[2],1)}}}
+  // the walls hidden: what's left of them, a few low courses, stones and green along the back edge
+  function stumps(){for(const k of [0,1,2,3]){const s=SIDES[k],c=s[0]*d[0]+s[1]*d[1];if(c>=-.001)continue;const n=half(k)[1]*2,[p,u]=planOf(k,n);if(!p||u<.02)continue;const lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),C=cols(lit),q=cur[0].n*7+k*5,H=j=>Math.max(0,Math.min(3,Math.round([1.3,1,.4,-.3,-.3,.4,1,1.3][j]+rnd(q+(j>>1))*2-.6+(rnd(q+j*3)-.5)*.8)));
+    g.save();g.globalAlpha=Math.min(1,-c*4)*u;const m=8,bw=n/m,hs2=[];for(let j=0;j<m;j++)hs2.push(H(j));
+    for(let row=0;row<3;row++)for(let j=0;j<m;j++){if(hs2[j]<=row)continue;const x=j*bw+(row%2?.05:0),v=rnd(q+row*9+j);solid2(k,quad(x,row*.19,bw-(row%2&&j===m-1?.05:0),.19),.02,.17,mix(C.front,v<.3?C.lo:C.hi,.2*v),C.top,1)}
+    const z=x=>hs2[Math.max(0,Math.min(m-1,Math.floor(x/bw)))]*.19;stones(k,p.r,r=>z(r.x),u,C);tufts(k,p.m.filter(m=>z(m.x)>.1),z,u);strands(k,p.v.filter(v=>z(v.l[0][0])>.1),z,u,.5);g.restore()}}
+  const on2=()=>!!cur[0]?.l?.length;
+  // first in every frame: which wear is there, and how far along. hold(c) = draw with another one for a while (a small picture, the room next door), gives back what was there
+  function begin(now){if(WK)return;cur=state(now);if(now-t0<MS+60)go()}
+  const hold=c=>{const was=cur;cur=c;return was}, jump=()=>{from=to=it();t0=-9e9;cur=[to,1]};
+  const level=(k,j,z)=>{const [p,u]=planOf(k,half(k)[1]*2);return p?z+(Math.max(.92,(j===2||j===3?z:Math.min(z,2.02))+p.t[j])-z)*u:z};
+  const key=()=>on2()?[cur[0].l,cur[0].n,Math.round(cur[1]*30)].join():'';
+  return {begin,hold,jump,on:on2,wall,edge:edge2,stumps,level,key}})();
+// ==== END OF THE WALLS WEAR
 // ==== THE ROOM NEXT DOOR: from one level into the next (Dec 29 2026; the sketch: sketches/level-walk.html). The wall on the right sinks and the next level's room slides in
 // under the coins, which hop up and come down again on the same trays. WK = {t, ms, k, a, b}: k = that wall, a, b = the state before and after, both without obstacles. Any show() ends it
 const soft=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)}, NONE=v=>({...v,hz:v.hz.map(()=>null),ice:v.ice.map(()=>0),fire:v.fire.map(()=>null),down:v.down.map(()=>false),held:-1,run:-1});
 // a kept picture of one part of a room: its walls (without wall skip) with what's on them, only the signs (hidden walls), or its floor with special trays, padlocks and pools of honey
 function layer(id,v,part,skip=-1){
-  const o=[VW,walls,WL,WSKIP],dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';WSKIP=skip;walls=WL;dress();
-  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench].join(';'),()=>{if(part!=='signs')A.room();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
+  const o=[VW,walls,WL,WSKIP],sc=SCN.hold([v.scn,1]),dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';WSKIP=skip;walls=WL;dress();
+  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench].join(';'),()=>{if(part!=='signs')A.room();else if(v.set<5)SCN.stumps();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
     dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b)))){if(!v.open[i])A.lock(i,performance.now());else if(v.ench[i])A.stand(v.ench[i],null,...pos(i),0,0);if(v.pool?.[i])BL.top(...pos(i),0,1)}})}
-  finally{[VW,walls,WL,WSKIP]=o;dress()}}
+  finally{[VW,walls,WL,WSKIP]=o;SCN.hold(sc);dress()}}
 // everything above the two back edges of the board: what's lower is behind the board
 function behindBoard(){const l=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(a*NX*GAP/2,b*NY*GAP/2,0)),L=l.reduce((a,b)=>b[0]<a[0]?b:a),R1=l.reduce((a,b)=>b[0]>a[0]?b:a),B=l.reduce((a,b)=>b[1]<a[1]?b:a);
   g.beginPath();for(const p of [[-W,-H*2],[W*2,-H*2],[W*2,R1[1]],R1,B,L,[-W,L[1]]])g.lineTo(...p);g.closePath();g.clip()}
@@ -1306,7 +1390,7 @@ function nextDoor(now){ // draws floors and walls while it lasts
 // the Beekeeper's bees stay behind
 function fadeBees(now){const u=1-soft((now-WK.t)/WK.ms,0,.25);if(u<=0){hum=[];return}g.save();g.globalAlpha=u;buzz(now);g.restore()}
 // it's over, or you play on: the new room stands there at once. Its obstacles come with the show() that follows
-function nextEnd(){if(!WK)return;VW={...WK.b,slots:VW.slots};WK=null;calm=true;for(const k in kept)if(k.startsWith('next'))delete kept[k];if(W&&H)draw(performance.now())}
+function nextEnd(){if(!WK)return;VW={...WK.b,slots:VW.slots};WK=null;calm=true;SG=VW.set;SCN.jump();for(const k in kept)if(k.startsWith('next'))delete kept[k];if(W&&H)draw(performance.now())}
 // ==== END OF THE ROOM NEXT DOOR
 const pics={};
 // the items as solid objects and what they do in the room: items.js. It draws with what's handed over here
