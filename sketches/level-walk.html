@@ -1,0 +1,126 @@
+<!DOCTYPE html><html lang="en" class="temple"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Walk to the next level</title>
+<!-- Three ways to get from one level into the next (Dec 29 2026), in the game's own room. Finish the level and watch; a tap skips it.
+     ?way=ride|door|wave|today · ?step=0–3 where you start · ?at=0.5 stands still halfway through the move (to look at it).
+     dev/room.js is read as text and gets a few lines put in (the script "add" below): those are what would go into the game. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>
+:root{--paper:#3c2745;--ink:#fdeecb;--sun:#f7b52c;--line:#0b0514;--card:#46304f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}html{background:var(--paper);transition:background-color .9s}
+#backdrop{position:fixed;top:0;left:0;z-index:-1;image-rendering:pixelated;pointer-events:none}
+body{color:var(--ink);font:500 15px/1.25 "DM Sans",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+main{height:100dvh;max-width:430px;margin:0 auto;padding:12px 10px 12px;display:flex;flex-direction:column;gap:8px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+header{display:flex;justify-content:space-between;align-items:center;font-family:Skranji,sans-serif;font-size:18px}
+#dots{display:flex;gap:6px}#dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink);opacity:.55}#dots i.on{background:var(--sun);border-color:var(--sun);opacity:1}#dots i.done{background:var(--ink)}#dots i:last-child{border-radius:3px}
+#goal{text-align:center;font-weight:700;transition:opacity .2s}
+.stage{flex:1;min-height:0;position:relative;margin:0 -10px}
+#room{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+#word{position:absolute;top:2px;left:0;right:0;text-align:center;font:700 34px Skranji,sans-serif;color:var(--sun);text-shadow:0 2px 0 var(--line),0 0 6px var(--line);opacity:0;pointer-events:none}
+#hint{margin:0;min-height:38px;text-align:center;font-size:14px}
+#ways{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#ways button{height:44px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);font-size:13px;font-weight:700}#ways [aria-pressed=true]{outline:2px solid var(--sun);outline-offset:-2px}
+#go{height:50px;border-radius:12px;background:var(--sun);color:#2a1208;font-weight:800;font-size:18px;border:1.5px solid var(--line)}
+</style>
+<main><header><span id="chap"></span><span id="dots"><i></i><i></i><i></i><i></i></span></header><div id="goal"></div>
+<div class="stage"><canvas id="room" aria-label="The room"></canvas><div id="word" role="status"></div></div>
+<p id="hint"></p><div id="ways"></div><button id="go">Finish the level</button></main>
+<script src="../dev/bossrooms.js"></script><script src="../dev/items.js"></script><script src="../dev/backdrop.js"></script>
+<script type="text/plain" id="add">
+// ---- the walk to the next level. WK = {kind: 'ride'|'door', t, ms, a, b: the two rooms without obstacles}
+let WK=null,calm=false,WL=false,WSKIP=-1; // It stands at its end until the page calls walkEnd(). calm: the next picture comes without fading; WL: only the walls are drawn; WSKIP: a wall that's left out
+const FLOORS=2.75, stood=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)};
+// a kept picture of one part of a room: its walls, or its floor with the special trays
+function layer(id,v,part,skip=-1){
+  const o=[VW,walls,WL,WSKIP];VW=v;WL=part==='walls';WSKIP=skip;walls=WL;const dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};dress();
+  try{keep('walk'+id,1e9,[ang,BD,part,skip,v.set,v.ench].join(';'),()=>{A.room();if(!WL){dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))))if(v.ench[i])A.stand(v.ench[i],null,...pos(i),0,0)}})}
+  finally{[VW,walls,WL,WSKIP]=o;dress()}}
+// everything above the two back edges of the board: what's lower is behind the board
+function behindBoard(){const l=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(a*NX*GAP/2,b*NY*GAP/2,0)),L=l.reduce((a,b)=>b[0]<a[0]?b:a),R1=l.reduce((a,b)=>b[0]>a[0]?b:a),B=l.reduce((a,b)=>b[1]<a[1]?b:a);
+  g.beginPath();for(const p of [[-W,-H*2],[W*2,-H*2],[W*2,R1[1]],R1,B,L,[-W,L[1]]])g.lineTo(...p);g.closePath();g.clip()}
+const moved=(x,y,f)=>{g.save();g.translate(x,y);f();g.restore()};
+function walkRoom(now){
+  if(!WK)return false;const u=Math.min(1,WK.hold??(now-WK.t)/WK.ms);
+  const {a:from,b:to,kind}=WK;go();
+  if(kind==='ride'){ // the board goes down a floor with everything on it: the walls go up past it, the next floor's come up from behind it
+    const e=stood(u,0,1),h=FLOORS*S1*KZ,bob=S1*(.07*Math.sin(Math.PI*Math.min(1,u/.3))-.05*Math.sin(Math.PI*Math.max(0,(u-.8)/.2)));g.translate(0,bob);
+    g.save();behindBoard();g.globalAlpha=1-stood(u,.5,.92);moved(0,-e*h,()=>layer('a',from,'walls'));g.globalAlpha=1;moved(0,(1-e)*h,()=>layer('b',to,'walls'));g.restore();
+    layer('c',from,'floor');if(from.set!==to.set){g.globalAlpha=stood(u,.3,.8);layer('d',to,'floor');g.globalAlpha=1}
+  }else{ // the room next door: the wall between them sinks, the floors slide by under the coins
+    const k=[0,1,2,3].find(k=>depth(...SIDES[k])<0&&SIDES[k][0]*r[0]+SIDES[k][1]*r[1]>0),len=NX*GAP+.3,A0=P(0,0,0),B0=P(SIDES[k][0]*len,SIDES[k][1]*len,0),X=B0[0]-A0[0],Y=B0[1]-A0[1],e=stood(u,.12,.92),other=[0,1,2,3].find(q=>q!==k&&depth(...SIDES[q])<0);
+    g.globalAlpha=stood(u,.1,.4);moved(X*(1-e),Y*(1-e),()=>{layer('b',to,'walls');layer('d',to,'floor')});
+    g.globalAlpha=1-stood(u,.5,.85);moved(-X*e,-Y*e,()=>{layer('a',from,'walls',k);g.save();behindBoard();g.translate(0,stood(u,0,.35)*2.4*S1*KZ);layer('w',from,'walls',other);g.restore();layer('c',from,'floor')});g.globalAlpha=1;
+    for(const i of cells())if(VW.slots[i]?.length){const w=.05*(depth(...pos(i))/2+.7);ft[i]=footOf(i)+.5*stood(u,w,.2+w)*(1-stood(u,.8+w,.93+w))}
+  }
+  return true}
+</script>
+<script>(async()=>{
+const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,AT=Q.has('at')?+Q.get('at'):null;
+let src=await(await fetch('../dev/room.js',{cache:'no-store'})).text();
+const swap=(a,b,n=1)=>{if(src.split(a).length!==n+1)throw Error('dev/room.js has changed: '+a);src=src.split(a).join(b)};
+swap('cells=()=>NX===STR','cells=()=>WL?[]:NX===STR');
+swap('if(!walls||c>=-.001)return;','if(!walls||c>=-.001||k===WSKIP)return;',3);
+swap("keep('room',.08,[ang,walls,","keep('room',.08,[ang,walls,WL,WSKIP,");
+swap('A.back();A.room();dressedSides(now)','A.back();if(!walkRoom(now))A.room();dressedSides(now)');
+swap('k.what!==what&&k.geo===geo&&!still.matches){','k.what!==what&&k.geo===geo&&!still.matches&&!WK&&!calm){');swap('kept.sides.what=what;','calm=false;kept.sides.what=what;');swap('old.set!==v.set&&(old.set>6','old.set!==v.set&&!WK&&(old.set>6');
+swap('// ==== END OF THE WAY DOWN',$('add').textContent.replace('const moved=','const shifted=').replaceAll('moved(','shifted(')+'\n// ==== END OF THE WAY DOWN');
+swap('  prizeTaken,\n','  prizeTaken,walk(kind,ms,a,b,hold){creep=null;WK={kind,ms,a,b,t:performance.now(),hold};go()},walkEnd(){if(!WK)return;WK=null;calm=true;for(const k in kept)if(k.startsWith("walk"))delete kept[k];go()},get walking(){return !!WK},\n');
+(0,eval)(src);
+try{await document.fonts.load('700 20px Skranji')}catch(e){}
+
+// ---- the four stops: two levels, the boss, and the next chapter in another room
+const F=(t,o)=>({t,b:0,lv:0,d:0,...o});
+const STOPS=[
+ {chap:'Chapter 3',lv:1,goal:'Make 2 coins of 6',set:0,paper:'#3c2745',hz:{1:F('gate',{n:0}),5:F('wall')},ench:{3:'gold',7:'magnet'}},
+ {chap:'Chapter 3',lv:2,goal:'Make 3 coins of 6',set:0,paper:'#3c2745',hz:{0:F('narrow'),4:F('even'),8:F('lane')},ench:{3:'gold',7:'magnet'}},
+ {chap:'The Brickyard',lv:3,goal:'Make 2 coins of 7',set:10,base:0,paper:'#2c1515',mood:'mason',boss:'mason',hz:{2:F('wall',{b:1}),4:F('wall',{b:1}),6:F('wall',{b:1})},ench:{3:'gold',7:'magnet'}},
+ {chap:'Chapter 4',lv:0,goal:'Make 2 coins of 5',set:1,paper:'#120a20',swept:1,hz:{1:F('odd'),6:F('gate',{n:0})},ench:{0:'safe',8:'forge',5:'under'}}];
+const WAYS={ride:['Ride down','The board is a lift: it goes down one floor and your coins ride along.'],door:['Next door','The wall sinks and the next room slides in under your coins.'],wave:['Wave','You stay where you are. The trays dip one by one and come up changed.'],today:['Today','How it is now, to compare.']};
+const deal=()=>[[1,1,3,3,3],[4,4,2],[5,5,5,5],[2,2,2,2,1],[],[3,3,5],[4,4,4],[1,1,1,2,2,2],[5,4,4]].map(s=>s.slice());
+let at=(+Q.get("step")||0)%4,way=WAYS[Q.get('way')]?Q.get('way'):'ride',slots=deal(),sel=-1,jobs=[],ends=null;
+const nine=(o,z)=>Array.from({length:9},(_,i)=>o?.[i]??z);
+const ROOM=makeRoom($('room'),{clear:true,V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:i=>i,traps:()=>null,run:i=>{const s=slots[i];let n=0;while(n<s.length&&s[s.length-1-n]===s.at(-1))n++;return n},still,wake:()=>!document.hidden,tap,door(){},ask:()=>false,view(){},glyph:()=>false,prize(){},seen(){}});
+document.documentElement.dataset.look='dark';
+const view=(q,o={})=>({slots:slots.map(s=>s.slice()),ench:nine(q.ench,''),hz:nine(q.hz,null).map(h=>h&&{...h}),ice:nine(0,0),fire:nine(0,null),rb:nine(0,0),tt:nine(0,0),caps:nine(0,10),open:nine(0,true),down:nine(0,false),gone:[],held:sel,up:sel<0?0:runOf(sel),pick:null,hall:0,set:q.set,base:q.base??q.set,paper:q.paper,boss:q.boss||'',bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...o});
+const runOf=i=>{const s=slots[i];let n=0;while(n<s.length&&s[s.length-1-n]===s.at(-1))n++;return n};
+const page=q=>{document.documentElement.style.setProperty('--paper',q.paper);document.documentElement.dataset.room=q.base??q.set;document.documentElement.dataset.mood=q.mood||''};
+const head=q=>{$('chap').textContent=q.chap;$('goal').textContent=q.goal;[...$('dots').children].forEach((d,i)=>d.className=i===q.lv?'on':i<q.lv?'done':'')};
+const show=(q,o,add={},kind='')=>ROOM.show(view(q,o),[],add,kind);
+page(STOPS[at]);makeBackdrop?.($('room'),still,$('hint'));ROOM.setLook(true,STOPS[at].paper);head(STOPS[at]);show(STOPS[at]);
+
+// ---- waiting never blocks play: later() keeps what's still to come, skip() goes straight to the end of it
+const later=(f,ms)=>jobs.push(setTimeout(f,ms));
+function skip(){if(!ends)return;jobs.forEach(clearTimeout);jobs=[];ROOM.walkEnd();$('room').getAnimations().forEach(a=>a.cancel());const f=ends;ends=null;f()}
+function word(t){if(still)return;$('word').textContent=t;$('word').animate([{opacity:0,transform:'scale(.8)'},{opacity:1,transform:'none',offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:1000})}
+const NEAR=[0,1,3,2,4,6,5,7,8]; // from the back of the room to the front
+function finish(){
+  if(ends)return skip();
+  const a=STOPS[at],b=STOPS[at=(at+1)%4],old=slots;sel=-1;if(b.swept)slots=deal().map(()=>[]);else if(at===0)slots=deal();
+  const next=b.swept?deal().map((s,i)=>i%2?[]:s):slots, add=b.swept?Object.fromEntries(next.map((s,i)=>[i,s.length])):{};
+  ends=()=>{slots=next;page(b);head(b);show(b,{},add,b.swept?'in':'')};
+  if(still)return skip();
+  const kept=slots;slots=old;show(a);word(a.boss?'You cleared it':'Level done');
+  const off=()=>{const l=[];if(b.swept)old.forEach((s,i)=>s.forEach((c,j)=>l.push([i,j,c])));for(const i in a.hz)ROOM.bits(+i,['#1c0d24','#4a3a5c']);slots=kept;show({...a,hz:{}});if(l.length)ROOM.left(l)};
+  const done=ms=>later(()=>{jobs=[];const f=ends;ends=null;if(f)f()},ms);
+  const W0=350+(b.swept?1350:0); // the word is still up when it starts, so it costs hardly more time than today
+  if(way==='today'){later(off,b.swept?350:900);if(b.swept){ // through the door, as it is
+      const c=$('room');later(()=>c.animate([{transform:'none',opacity:1},{transform:'scale(3.2)',opacity:1,offset:.7},{transform:'scale(5.5)',opacity:0}],{duration:850,easing:'cubic-bezier(.5,0,.75,.5)'}),1300);later(()=>c.animate([{transform:'scale(.88)',opacity:0},{transform:'none',opacity:1}],{duration:550}),2150);done(2150)}else done(900);return}
+  if(way==='wave'){ // each tray sinks, changes and comes up again, from the back to the front
+    const hz=nine(a.hz,null),ench=nine(a.ench,''),down=nine(0,false),put=()=>show(a.set===b.set?a:b,{hz:hz.map(h=>h&&{...h}),ench:ench.slice(),down:down.slice()});
+    if(b.swept)later(off,350);
+    later(()=>{if(b.swept)hz.fill(null);if(a.set!==b.set)page(b)},W0);
+    NEAR.forEach((i,n)=>{later(()=>{down[i]=true;put()},W0+n*50);later(()=>{hz[i]=b.hz[i]||null;ench[i]=b.ench[i]||'';down[i]=false;put()},W0+n*50+230)});done(W0+8*50+230+220);return}
+  const ms=way==='ride'?950:1050,A0=()=>view({...a,hz:{}}),B0=()=>view({...b,hz:{}});
+  later(off,350);
+  later(()=>{show({...a,hz:{},ench:{}});ROOM.walk(way,ms,A0(),B0(),AT??undefined);if(AT!==null){jobs.forEach(clearTimeout);jobs=[]}},W0);
+  later(()=>{page(b);head(b);show({...b,hz:{},ench:{}})},W0+ms*.5);
+  later(()=>ROOM.quake(.2),W0+ms*(way==='ride'?.93:.97));later(()=>{ROOM.walkEnd();show({...b,hz:{}})},W0+ms);done(W0+ms+60)}
+function tap(i){if(ends)skip();if(i<0)return;
+  if(sel<0){if(slots[i].length)sel=i;return show(STOPS[at])}
+  const f=sel,n=Math.min(runOf(f),10-slots[i].length);sel=-1;
+  if(i===f||!n||slots[i].length&&slots[i].at(-1)!==slots[f].at(-1)){if(i!==f&&slots[i].length)sel=i;return show(STOPS[at])}
+  slots[i].push(...slots[f].splice(-n));show(STOPS[at]);ROOM.moved(f,i,n)}
+function pickWay(w){skip();way=w;$('hint').textContent=WAYS[w][1];[...$('ways').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.w===w))}
+$('ways').innerHTML=Object.keys(WAYS).map(w=>`<button data-w="${w}">${WAYS[w][0]}</button>`).join('');
+$('ways').onclick=e=>{const b=e.target.closest('button');if(b)pickWay(b.dataset.w)};$('go').onclick=finish;pickWay(way);
+window.WALK={finish,skip,ROOM,get state(){return {at,busy:!!ends,walking:ROOM.walking,slots}}};document.title='Walk to the next level';if(AT!==null)finish();
+})()</script></html>
