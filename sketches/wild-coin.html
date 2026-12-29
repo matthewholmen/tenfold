@@ -1,0 +1,37 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Wild coin</title>
+<!-- Designs for the Wild coin, drawn by the game's own room.js with its row 9 of DRESS swapped. Open through the preview server: /sketches/wild-coin.html ?set=0–5 the room · ?ang=0.3 turned -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>body{margin:0;padding:14px;color:#fdeecb;font:600 14px system-ui}td,th{padding:2px 8px;text-align:center}img{display:block}</style><table id="t"></table>
+<script>
+const q=new URLSearchParams(location.search),set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set];document.body.style.background=PAPER;
+// helpers every design may use. SP = the coins' own colours in the order of the rainbow
+const HELP=`const SP=[0,2,3,1,4],SP8=[0,8,2,3,5,1,4,6];
+// a star cut like a stone: every point has a light and a dark half
+const starCut=(m,cols,e=.5,w=1.5)=>{const p=k=>{const a=-Math.PI/2+k*Math.PI/5,l=k%2?m*e:m;return [Math.cos(a)*l,Math.sin(a)*l]};
+  shape(()=>{for(let k=0;k<10;k++)g.lineTo(...p(k));g.closePath()},cols(0)[0],w*2);
+  for(let k=0;k<5;k++)for(const s of [-1,1])shape(()=>{g.moveTo(0,0);g.lineTo(...p(k*2));g.lineTo(...p((k*2+s+10)%10));g.closePath()},cols(k)[s>0?1:0],0)};
+`;
+const W=JSON.stringify, STAR="pinned(...P(x,y,z+T),()=>";
+const D={
+ 'In the game':null,
+ 'Opal, one round of 8':{opal:'[0,8,2,3,5,1,4,6]'},'Opal, 10 steps':{opal:'[0,2,3,1,4,0,2,3,1,4]'},
+ 'A Cut star on white':{K:['#fffaf0','#e6dcf0','#9d8fbd','#ffffff'],c:`each(10,(t,k)=>sidePiece(x,y,z,t-.315,t+.315,.36,.64,q,GEMS[SP[k%5]][0],0));if(top)${STAR}starCut(R*S1*.66*q,k=>GEMS[SP[k]]))`},
+ 'B Cut star on night':{K:['#4a3a7c','#392a68','#1f1542','#8d7bd0'],c:`each(10,(t,k)=>sidePiece(x,y,z,t-.315,t+.315,.36,.64,q,GEMS[SP[k%5]][0],0));if(top)${STAR}starCut(R*S1*.66*q,k=>GEMS[SP[k]]))`},
+ 'C Colour wheel':{K:GEMS=>0,k:7,c:`each(8,(t,k)=>sidePiece(x,y,z,t-Math.PI/8,t+Math.PI/8,0,1,q,GEMS[SP8[k]][1],.9));if(top){each(8,(t,k)=>shape(()=>{g.moveTo(...P(x,y,z+T));g.lineTo(...rimAt(x,y,t-Math.PI/8,q,z+T));g.lineTo(...rimAt(x,y,t+Math.PI/8,q,z+T));g.closePath()},GEMS[SP8[k]][0],.9));${STAR}starCut(R*S1*.5*q,()=>['#ffffff','#ddd3ee']))}`},
+ 'D Opal':{K:['#fffaf0','#e6dcf0','#9d8fbd','#ffffff'],c:`each(32,(t,k)=>sidePiece(x,y,z,t-.1,t+.1,.03,.97,q,mix(GEMS[SP8[k>>2]][0],GEMS[SP8[((k>>2)+1)%8]][0],(k%4)/4),0));if(top){const [X,Y]=P(x,y,z+T),G=g.createConicGradient(0,0,0);SP8.concat(SP8[0]).forEach((c,i)=>G.addColorStop(i/8,GEMS[c][0]));g.save();g.beginPath();rimPiece(x,y,z+T,0,Math.PI*2,0,.97*q)();g.clip();pinned(X,Y,()=>{g.fillStyle=G;g.globalAlpha=.8;g.fillRect(-S1,-S1,S1*2,S1*2)});g.restore();${STAR}starCut(R*S1*.6*q,()=>['#ffffff','#ddd3ee']))}`},
+ 'E White star, thin colours':{K:['#5a4a8e','#46377a','#271b50','#a595e6'],c:`each(8,(t,k)=>sidePiece(x,y,z,t-.39,t+.39,.3,.7,q,GEMS[SP8[k]][0],0));if(top){each(8,(t,k)=>shape(rimPiece(x,y,z+T,t-.36,t+.36,.8*q,.92*q),GEMS[SP8[k]][0],0));${STAR}starCut(R*S1*.56*q,()=>['#ffffff','#d3c8ec']))}`},
+ 'F White star cut in white':{K:['#fffaf0','#e6dcf0','#9d8fbd','#ffffff'],c:`each(8,(t,k)=>sidePiece(x,y,z,t-.39,t+.39,.3,.7,q,GEMS[SP8[k]][0],0));if(top){each(8,(t,k)=>shape(rimPiece(x,y,z+T,t-.36,t+.36,.79*q,.93*q),GEMS[SP8[k]][0],0));${STAR}starCut(R*S1*.5*q,()=>['#ffd95a','#e59a1c']))}`},
+};
+(async()=>{
+ try{await document.fonts.load('700 20px Skranji')}catch(e){}
+ const src=await(await fetch('../dev/room.js')).text(), rows=[];
+ for(const [name,v] of Object.entries(D)){
+  let s=src;if(v?.opal)s=s.replace(/OPAL=\[[\d,]+\]/,'OPAL='+v.opal);else if(v){const a=s.indexOf('  9(x,y,z,q,top){'),b=s.indexOf('\n// Ghost: pale');s=s.slice(0,a)+`  9(x,y,z,q,top){${v.c}}};`+s.slice(b);s=s.replace(":v.k==='wild'?WILDK:GEMS[7]):GEMS[(v-1)",`:${Array.isArray(v.K)?W(v.K):'GEMS[7]'}):GEMS[(v-1)`).replace('const DRESS={',HELP+'const DRESS={')}
+  (0,eval)(s);
+  const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0;position:absolute';
+  const ROOM=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});ROOM.setLook(true,PAPER);
+  const N=9,f=x=>Array(N).fill(x), sl=[[1,1,9000],[3,3],[8,8,8],[2,9000,9000,4],[4,4,9000,9000],[6],[7,7,1002],[2,2,9000],[5,5,5]];
+  const pic=(o,w,h)=>`<img width=${w} height=${h} src="${ROOM.snap({slots:sl,ench:f(''),hz:f(null),ice:f(0),fire:f(null),rb:f(0),tt:f(0),open:f(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:Math.PI/4+(+(q.get('ang')||0))*Math.PI/2,...o},w,h,true)}">`;
+  rows.push(`<td><b>${name}</b><img width=130 src="${ROOM.coin(9000)}" style="margin:auto">${pic({},280,300)}</td>`)}
+ t.innerHTML='<tr>'+rows.slice(0,4).join('')+'</tr><tr>'+rows.slice(4).join('')+'</tr>';document.title='ready'})();
+</script>

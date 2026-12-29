@@ -235,7 +235,7 @@ const hopper=(x,y,z)=>slab(x,y,.45,.45,z,z+.36,ironOf('disp'),(f,w,q)=>f.rect(.0
 // An obstacle quiets the tray under it: the tray keeps its colour, but the marks on its top go (hush = how far, 0–1), so only one thing on it is a picture
 let hush=0;const hs=[]; // hs[i] = that of tray i, on its way
 const marks=f=>{if(hush>.98)return;g.save();g.globalAlpha*=1-hush;f();g.restore()};
-const loud=h=>!h||h.trap||h.t==='plinth';
+const loud=h=>!h||h.trap||h.t==='plinth'||h.t==='mirror'; // the Mirror leaves the top alone
 // draws the base; returns how high the coins start
 function stand(e,h,x,y,z,n){
   if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
@@ -338,7 +338,7 @@ function cap(x,y,z1,q,K){const pt=(a,m,z)=>P(x+Math.cos(a)*q*m,y+Math.sin(a)*q*m
     poly([pt(a,.97,z1),pt(b,.97,z1),pt(b,.72,z1),pt(a,.72,z1)],l>0?mix(K[0],K[3],Math.min(1,l*1.1)):mix(K[0],K[1],Math.min(1,-l*1.5)),0)}
   shape(()=>{OCT.forEach((a,i)=>{const p=pt(a,.72,z1);i?g.lineTo(...p):g.moveTo(...p)});g.closePath()},K[0],.7)}
 const big=(t,X,Y,s,sy=1)=>{g.save();g.translate(X,Y);g.scale(1,sy);g.font=`700 ${s}px Skranji,"DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=Math.max(2.4,s*.2);g.strokeText(t,0,0);g.fillStyle='#fff';g.fillText(t,0,0);g.restore()};
-const gemOf=v=>typeof v==='object'?v.k==='key'?KEYK:(v.k==='hid'?boss()&&ST.hid||['#8f86a3','#675d7d','#3f3654','#c9c0dc']:v.k==='mimic'?MIMK:GEMS[7]):GEMS[(v-1)%GEMS.length];
+const gemOf=v=>typeof v==='object'?v.k==='key'?KEYK:(v.k==='hid'?boss()&&ST.hid||['#8f86a3','#675d7d','#3f3654','#c9c0dc']:v.k==='mimic'?MIMK:v.k==='wild'?WILDK:GEMS[7]):GEMS[(v-1)%GEMS.length];
 const eyes=(X,Y,w,q,c)=>{for(const s of [-1,1]){glow(X+s*w,Y,q*4,c==='#ffd34a'?'255,200,60':c==='#ff3b2f'?'255,60,40':'70,240,255',.5);shape(()=>g.ellipse(X+s*w,Y,q,q*.75,s*.25,0,7),c,1)}};
 
 const KEYK=['#54473d','#36302b','#1a1613','#a08a5c'];
@@ -394,7 +394,7 @@ function skirt(e,i,z=0){if(!z&&e!=='spikes')return BL.side(...pos(i),e,null,edge
 // The drawings are GAP wide and HH high; BD is how deep the blocks really are, less on a short screen (size()).
 const FULL=1.25; // a full block, about a cube: what a phone with room for it shows, and the title screen and the sketches
 let BD=.8;
-const FLAT={even:1,odd:1,gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1,lift:1,plate:1,seesaw:1,cuffs:1}; // these lie flat on the tray; the others stand on a black slab
+const FLAT={even:1,odd:1,gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1,lift:1,plate:1,seesaw:1,cuffs:1,mirror:1}; // these lie flat on the tray; the others stand on a black slab. The Mirror is only its glass, so the tray's top stays in sight (Matt, Dec 29)
 const BL=(()=>{
   const JADE0=['#7fe07a','#45b058','#1f6b45'],E=GAP/2,HH=1.32,w=GAP,h=HH,m=w/2;let X0=0,Y0=0,LT=1,KS=[];
   const up=e=>VW.trup?.[e]||0; // a special tray bought up in the shop (the run's upgrades)
@@ -646,8 +646,8 @@ const TEMPLE={
   around(i,h,x,y,z){
     const l=[];if(!h)return l;const t=h.t;if(t==='spikes')return spikes(i,h,x,y,z);
     if(t==='wall'||t==='lane')for(const s of [-1,1]){const a=t==='wall';if(i<0||!inRun(i,a))l.push([a?x:x+s*.47,a?y+s*.47:y,()=>BL.fence(x,y,s,a,z)])}
-    if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45;
-      l.push([X,Y,()=>{g.globalAlpha=.42;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,TC.glass);g.globalAlpha=1;slab(X,Y,a?.03:.46,a?.46:.03,z,z+1.35,null,(f,w,q)=>{if(w<.5)return;f.rect(.04,.04,w-.08,q-.08,0,5.5);f.rect(.04,.04,w-.08,q-.08,0,3,suitOf('mirror')?.lip[0]||PALE);for(let k=0;k<2;k++){const u=still.matches?.4+k*.3:(tm*.25+k*.5)%1;f.path(()=>g.ellipse(w/2,q/2,.36*u,.58*u,0,0,7),0,1.8,`rgba(225,255,250,${1-u})`)}})}])}
+    if(t==='mirror'){const o=i<0?-1:G.opp(i),[ox2,oy2]=o<0?[x+1,y]:pos(o),a=Math.abs(ox2-x)>.5,s=Math.sign(a?ox2-x:oy2-y)||1,X=a?x+s*.45:x,Y=a?y:y+s*.45,H=1.35,u0=Math.max(0,Math.min(1,.5+(depth(X,Y)-depth(x,y))*2.2)); // u0: 1 = it stands between you and its coins, then it's nearly clear (Matt, Dec 29: tall, but more see-through)
+      l.push([X,Y,()=>{g.globalAlpha=.42-.32*u0;slab(X,Y,a?.03:.46,a?.46:.03,z,z+H,TC.glass);g.globalAlpha=1-.75*u0;slab(X,Y,a?.03:.46,a?.46:.03,z,z+H,null,(f,w,q)=>{if(w<.5)return;f.rect(.04,.04,w-.08,q-.08,0,5.5);f.rect(.04,.04,w-.08,q-.08,0,3,suitOf('mirror')?.lip[0]||PALE);for(let k=0;k<2;k++){const u=still.matches?.4+k*.3:(tm*.25+k*.5)%1;f.path(()=>g.ellipse(w/2,q/2,.36*u,.58*u,0,0,7),0,1.8,`rgba(225,255,250,${1-u})`)}});g.globalAlpha=1}])}
     return l},
   sign(h,x,y,z,top){const s=h.t==='even'?'2 4 6':h.t==='odd'?'1 3 5':`1–${h.v}`,bx=x-d[0]*.62,by=y-d[1]*.62,Z=Math.max(z+.4,top-.08),[X,Y]=P(bx,by,Z),[,Y0]=P(bx,by,z-HB),w=S1*(s.length>3?.74:.5),q=S1*.29,dk=h.t==='odd';
     g.lineCap='butt';shape(()=>{g.moveTo(X,Y0);g.lineTo(X,Y)},0,8,INK);shape(()=>{g.moveTo(X,Y0);g.lineTo(X,Y)},0,4.5,'#6a5488');g.lineCap='round';
@@ -700,6 +700,14 @@ const seen1=t=>Math.cos(t-ang), each=(n,f)=>{for(let k=0;k<n;k++)f(k*Math.PI*2/n
 const ringOf=(x,y,z,q,c,m0=.76,w=1.2)=>shape(()=>{rimPiece(x,y,z,0,Math.PI*2,m0*q,q)()},c,0)||shape(()=>{for(const m of [m0,1]){turnsOf(0,Math.PI*2).forEach((t,k)=>g[k?'lineTo':'moveTo'](...rimAt(x,y,t,m*q,z)));g.closePath()}},0,w);
 const band=(x,y,z,v0,v1,q,c,w)=>sidePiece(x,y,z,ang-Math.PI/2,ang+Math.PI/2,v0,v1,q,c,w);
 const MIMK=['#46557a','#2c3857','#161d31','#8fa3cf'], LEAF='#a4ec4e';
+const WILDK=['#fffaf0','#e6dcf0','#9d8fbd','#ffffff']; // the Wild coin under its colours
+// Opal: the coins' own colours flowing into each other, OPN steps round the coin (a list that goes round twice is a tighter flow)
+const OPAL=[0,2,3,5,1,4,0,2,3,5,1,4], OPN=72,
+  OPC=[...Array(OPN).keys()].map(k=>{const u=k/OPN*OPAL.length,i=Math.floor(u);const A1=rgb(GEMS[OPAL[i]][0]),B1=rgb(GEMS[OPAL[(i+1)%OPAL.length]][0]);return `rgb(${A1.map((v,n)=>Math.round((v+(B1[n]-v)*(u-i))*.86+36))})`});
+// a star lying round 0,0, cut like a stone: every point has a lit and a dark half
+const cutStar=m=>{const p=k=>{const w=-Math.PI/2+k*Math.PI/5,l=k%2?m*.5:m;return [Math.cos(w)*l,Math.sin(w)*l]};
+  shape(()=>{for(let k=0;k<10;k++)g.lineTo(...p(k));g.closePath()},INK,Math.max(2,m*.12));
+  for(let k=0;k<5;k++)for(const e of [1,9])shape(()=>{g.moveTo(0,0);g.lineTo(...p(k*2));g.lineTo(...p((k*2+e)%10));g.closePath()},e===1?'#ddd3ee':'#ffffff',0)};
 const DRESS={
   // Lucky: a gold coin round its own colour, with gold bars down the side
   1(x,y,z,q,top){each(12,t=>sidePiece(x,y,z,t-.17,t+.17,.04,.96,q,seen1(t)>.3&&Math.sin(t-ang)<.5?'#ffd640':'#e0a51c'));
@@ -719,8 +727,12 @@ const DRESS={
     if(top){const w=S1*.135*q,X=0,Y=0;pinned(...P(x,y,z+T),()=>{for(const s of [-1,1]){shape(()=>g.ellipse(X+s*w,Y,w*.82,w*.8,0,0,7),'#ffe14d',1.3);shape(()=>g.ellipse(X+s*w*.9,Y+w*.12,w*.26,w*.52,0,0,7),'#1a0c14',0)}shape(()=>{for(const s of [-1,1]){g.moveTo(X+s*w*1.9,Y-w*1.05);g.lineTo(X+s*w*.35,Y-w*.62)}},0,2.6,MIMK[3])})}},
   // Copper: a copper rim, and copper along the bottom
   8(x,y,z,q,top){band(x,y,z,.02,.5,q*1.02,'#c8703a',1);if(top){ringOf(x,y,z+T,q,'#c8703a');each(12,t=>shape(rimPiece(x,y,z+T,t-.09,t+.09,.82*q,.94*q),'#7a3a18',0))}},
-  // Wild: every colour there is
-  9(x,y,z,q,top){const c=k=>(temple?GEMS:PAL)[k][temple?1:0];each(8,(t,k)=>sidePiece(x,y,z,t-.33,t+.33,.08,.92,q,c(k)));if(top){each(8,(t,k)=>shape(rimPiece(x,y,z+T,t-Math.PI/8,t+Math.PI/8,.74*q,q),c(k),.9));const m=S1*.26*q;pinned(...P(x,y,z+T),()=>shape(()=>{for(let k=0;k<10;k++){const w=-Math.PI/2+k*Math.PI/5,e=k%2?m*.46:m;g.lineTo(Math.cos(w)*e,Math.sin(w)*e)}g.closePath()},'#ffd034',1.6))}}};
+  // Wild: an opal, every colour flowing into the next over its top and side, with a white cut star
+  9(x,y,z,q,top){const w=Math.PI*2/OPN;each(OPN,(t,k)=>{if(seen1(t+w/2)>-.1)sidePiece(x,y,z,t,t+w*1.4,.03,.97,q,OPC[k],0)});
+    each(8,t=>{const l=Math.sin(t-ang);if(seen1(t)>.01)sidePiece(x,y,z,t-Math.PI/8,t+Math.PI/8,.03,.97,q,`rgba(40,14,60,${(.09-.08*l).toFixed(3)})`,0)});
+    if(top){each(OPN,(t,k)=>shape(rimPiece(x,y,z+T,t,t+w*1.4,0,.97*q),OPC[k],0));
+      each(8,t=>{const l=(Math.sin(t-ang)-Math.cos(t-ang))*.5;shape(rimPiece(x,y,z+T,t-Math.PI/8,t+Math.PI/8,.72*q,.97*q),l>0?`rgba(255,255,255,${(l*.6).toFixed(3)})`:`rgba(60,20,80,${(-l*.3).toFixed(3)})`,0)});
+      pinned(...P(x,y,z+T),()=>cutStar(R*S1*.6*q))}}};
 // Ghost: pale, with a dot for each deal it has left
 DRESS[11]=DRESS[12]=DRESS[13]=(x,y,z,q,top,k)=>{band(x,y,z,0,1,q,'rgba(240,248,255,.62)',0);if(top)shape(rimPiece(x,y,z+T,0,Math.PI*2,.74*q,q),'rgba(240,248,255,.8)',0);
   for(const t of top?[Math.PI/4]:[0,1,2,3].map(n=>n*Math.PI/2))for(let j=0;j<k-10;j++){const w=t+(j-(k-11)/2)*(top?.42:.2);if(!top&&seen1(w)<.1)continue;const [X,Y]=top?rimAt(x,y,w,.87*q,z+T):rimAt(x,y,w,q,z+T/2);shape(()=>g.ellipse(X,Y,S1*.034,S1*.028,0,0,7),'#3a4a78',.6)}};

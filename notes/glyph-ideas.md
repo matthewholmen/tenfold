@@ -21,3 +21,7 @@ Free hands, Heavy hands, Vault, Seal, Lucky number, and the Watcher (a boss made
 
 ## Look at first
 - Chapters 4 and 13 seem too hard with sleeping signs, measured on few games with a bot that never plays towards a condition.
+
+## On the wall, in a script of their own (Dec 29 2026, sketch only)
+Matt: the signs look like signs; put them on the wall in place of the decoration, in something like an ancient language. `sketches/glyph-scripts.html` draws four scripts in the game's own rooms (its options are at the top of the file): Rings, Wedges, Faces, Thread. Claude's pick: Thread. Every script has one rule that tells help from limit, in Thread: a line with a loose end helps, a line closed on itself holds you back. Asleep = the groove only, awake = light in it, red = it's holding a full pile back now. With the walls hidden the same lines would hang in the air, as in the last room.
+Matt: Thread is the right level of wayfinding, and it looks old. Two riffs, four signs each, not chosen yet: Seal (the line fills its whole square, as wide as the stone between) and Curl (the same line, round). `glyph-scripts.html?lang=thread,seal,curl&keys=gold,match,odd,heavy`.
