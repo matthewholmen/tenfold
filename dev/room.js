@@ -795,10 +795,14 @@ function buzz(now){let busy=false;for(const [n,b] of hum.entries()){const t=stil
 // tar[i] = {l: how many coins it covers (it creeps up over new ones), c: how far it has closed over the top one, a: under 1 it's letting go, p: with a puddle}.
 // In small pictures (tar = null) it's simply all there
 let tar={},tarNew=true;
-const LETGO=430, stuck=h=>h?.t==='sticky'&&h.n||h?.trap&&h.g, tarry=h=>h?.t==='sticky'||h?.trap&&h.g;
+const LETGO=430, TARWAIT=140, stuck=h=>h?.t==='sticky'&&h.n||h?.trap&&h.g, tarry=h=>h?.t==='sticky'||h?.trap&&h.g;
 const landed=i=>VW.slots[i].length-fly.filter(f=>f.b===i).length;
 function tars(dt,ease){let more=false;for(const i of ALL){const h=VW.hz[i],on=VW.open[i]&&ooze[i]==null&&tarry(h);let t=tar[i];if(!VW.slots[i]||!on&&!t)continue;const n=landed(i);
-    if(on){const w=stuck(h)?n:0;if(!t)t=tar[i]={l:tarNew?w:0,c:tarNew?1:0};t.a=1.3;t.p=h.t==='sticky';if(runs[i]!=null||still.matches){t.l=w;t.c=1}else{t.l=Math.min(t.l,w);if(t.l<w){t.l=ease(t.l,w,110,.15);t.c=0;more=true}else if(t.c<1&&w){t.c=ease(t.c,1,80,.02);more=true}}}
+    if(on){const w=stuck(h)?n:0;if(!t)t=tar[i]={l:tarNew?w:0,c:tarNew?1:0};t.a=1.3;t.p=h.t==='sticky';if(runs[i]!=null||still.matches){t.l=w;t.c=1}
+      else if(!stuck(h)){t.q=0;t.l=Math.min(t.l,n);if(t.l>0){t.c=ease(t.c,0,50,.02);t.l=ease(t.l,0,130,.1);more=true}} // loose: it slides back down
+      else if(fly.some(f=>f.b===i)){t.q=TARWAIT;t.l=Math.min(t.l,w);more=true} // coins on their way: it waits till the last one is down (Matt, Dec 29)
+      else if(t.q>0){t.q-=dt;more=true}
+      else{t.l=Math.min(t.l,w);if(t.l<w){t.l=ease(t.l,w,150,.15);t.c=0;more=true}else if(t.c<1&&w){t.c=ease(t.c,1,80,.02);more=true}}}
     else{t.a=Math.min(t.a,ooze[i]!=null?1:9)-dt/LETGO;t.p=t.p&&ooze[i]==null;t.l=Math.min(t.l,n);if(t.a<=0||still.matches||tarNew||!VW.open[i])delete tar[i];more=true}}
   tarNew=false;return more}
 const dripsOf={};
