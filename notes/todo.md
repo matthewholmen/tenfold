@@ -219,9 +219,7 @@ The most design work, and what makes builds happen by themselves.
 - **Scenery that changes with the obstacles:** a small kit of unique visual signs to mix and match.
 
 ## Parked
-- **The dark side** (Matt, Dec 29; Liz likes it): flip the board for a bonus round with extra points.
-  - A pipe, like in Mario, sends coins to the other side. They pile up there, and you have to deal with them once you flip.
-  - Heights, like Q*bert: back row highest, middle one step up, front flat. Height could give a tray a power or a rule (coins can't go uphill), and turning the room changes what's high. Could be a boss or a kind of puzzle. Worth more brainstorming.
+- **The dark side** (Matt, Dec 29, after seeing the sketch: "something to it", but not now; Liz likes it): a bonus round on the other side of the board, a pipe that fills it, hills like Q*bert. Worked out, not in the game: [dark-side.md](dark-side.md), playable in `sketches/dark-side.html`. *Claude:* start with the round in Casual, after a boss.
 - Polish: sound, haptics, phone speed.
 - Wired trays and the smaller builder rules, more puzzle chapters, bag builder additions, daily challenge.
 - Circuit board theme, Small town.

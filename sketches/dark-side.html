@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The dark side</title>
+<!-- Playable sketch of three ideas (Matt, Dec 29 2026): the bonus round, the pipe, the hills. Rules and why: notes/dark-side.md. Not part of the game.
+     It draws with the game's own room.js, plus a pipe patched in below. ?t=pipe or ?t=hills opens that tab, ?s=3 a certain board -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#17111c;color:#fdeecb;font:600 15px/1.3 "DM Sans",system-ui;display:grid;place-items:center;user-select:none;-webkit-user-select:none}
+#ph{width:min(100vw,390px);height:min(100vh,763px);display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:6px;padding:10px 14px 14px;background:var(--bg);overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:2px solid #ffcf4b;outline-offset:2px}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#ffffff12;border-radius:12px;padding:4px}#tabs button{min-height:36px;border-radius:9px}#tabs .on{background:#fdeecb;color:#2a1c30}
+#hd{display:flex;justify-content:space-between;align-items:center;min-height:52px}#hd b{font-size:26px;font-variant-numeric:tabular-nums;display:block;line-height:1.1}#hd small{opacity:.75}#hd div:last-child{text-align:right}
+#tens{display:flex;gap:5px}#tens i{width:15px;height:15px;border-radius:50%;border:2px solid #fdeecb66}#tens i.on{background:#ffcf4b;border-color:#ffcf4b}
+#say{min-height:40px;text-align:center;text-wrap:balance}#st{perspective:900px;min-height:0}#fl{height:100%}canvas#cv{width:100%;height:100%;display:block;touch-action:none}
+#bar{display:grid;grid-template-columns:auto 1fr;gap:8px}#bar button{min-height:52px;border-radius:14px;padding:0 16px;background:#ffffff1c}#go{background:#ffcf4b!important;color:#2a1c30;font-size:18px;font-weight:800}#go[disabled]{opacity:.35}</style>
+<div id="ph"><div id="tabs"><button data-t="dark">Bonus round</button><button data-t="pipe">The pipe</button><button data-t="hills">The hills</button></div>
+<div id="hd"><div><b id="sc">0</b><small id="scl">points</small></div><div id="tens"></div><div><b id="mv"></b><small id="mvl">moves left</small></div></div>
+<div id="say" aria-live="polite"></div><div id="st"><div id="fl"><canvas id="cv"></canvas></div></div><div id="bar"><button id="re">Again</button><button id="go"></button></div></div>
+<script>
+const $=k=>document.getElementById(k),Q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches,N9=[0,1,2,3,4,5,6,7,8],PIPE=4,PIPEMAX=20,DEALS=6,UP=.42;
+let ROOM,tab=Q.get('t')||'dark',seed=+(Q.get('s')||1),B,sel=-1,mode,left,pts,tens,all,view=0,hs=N9.map(()=>0),sent={},nsent=0,deals=0,busy=0,over=0,msg='';
+const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const runOf=s=>{let n=0;while(n<s.length&&s[s.length-1-n]===s.at(-1))n++;return n};
+// the hills: the three trays at the back stand high, the three in the middle one step up, the front three low, as you look at them
+const spin=(i,v)=>{let c=i%3,r=i/3|0;while(v--)[c,r]=[r,2-c];return r*3+c},hill=(i,v)=>[2,2,1,2,1,0,1,0,0][spin(i,v)];
+const can=(b,f,t,v,m)=>{if(f===t||f<0||t<0||!b[f].length)return 0;if(m==='top'){if(t===PIPE)return Math.min(runOf(b[f]),PIPEMAX-nsent);if(f===PIPE)return 0}
+  if(m==='hills'&&hill(t,v)>hill(f,v))return 0;if(b[t].length&&b[t].at(-1)!==b[f].at(-1))return 0;return Math.min(runOf(b[f]),10-b[t].length)};
+// ---- a board for the round: ten of every number, in groups of one to four; only boards a simple bot clears in time (the hills aren't checked, that takes too long: the sim's bot cleared all 60 of them)
+function mix(nums,empty,rnd){const gr=[];for(const v of nums){let l=10;while(l){const n=Math.min(l,1+(rnd()*4|0));gr.push(Array(n).fill(v));l-=n}}
+  for(let i=gr.length-1;i>0;i--){const j=rnd()*(i+1)|0;[gr[i],gr[j]]=[gr[j],gr[i]]}
+  const b=N9.map(()=>[]),use=[...N9].sort(()=>rnd()-.5).slice(empty);for(const x of gr){const t=use.filter(i=>b[i].length+x.length<=10).sort((p,q)=>b[p].length-b[q].length)[0];if(t==null)return null;b[t].push(...x)}return b.some(s=>runOf(s)===10)?null:b}
+function solve(b0,m,max){let b=b0,v=0,got=0;const path=solve.path=[];const goal=b0.flat().length/10,seen=new Set();
+  const acts=(b,v)=>{const o=[];for(const f of N9)for(const t of N9){const n=can(b,f,t,v,m);if(n&&!(n===b[f].length&&!b[t].length))o.push([f,t,n])}if(m==='hills')o.push([-1,(v+1)%4],[-1,(v+3)%4]);return o};
+  const go=(b,[f,t,n],v)=>{if(f<0)return[b,0,t];const c=b.map(x=>x.slice());c[t].push(...c[f].splice(-n));let g=0;for(const x of c)if(runOf(x)===10){x.length=0;g++}return[c,g,v]};
+  const val=b=>b.reduce((a,x)=>{if(!x.length)return a+30;let k=0;for(let p=1;p<x.length;p++)k+=x[p]!==x[p-1];const r=runOf(x);return a+r*r-10*k+(k?0:12)},0);
+  const best=(b,d,v)=>{let z=val(b);if(d)for(const [,c,g,w] of acts(b,v).map(a=>{const [c,g,w]=go(b,a,v);return[val(c)+60*g,c,g,w]}).sort((x,y)=>y[0]-x[0]).slice(0,8))z=Math.max(z,60*g+best(c,d-1,w)-1);return z};
+  for(let k=1;k<=max;k++){const l=acts(b,v).map(a=>{const [c,g,w]=go(b,a,v);return{a,c,g,w,z:seen.has(w+String(c))?-1e6:60*g+best(c,1,w)}}).sort((x,y)=>y.z-x.z)[0];if(!l)return 0;path.push(l.a);b=l.c;v=l.w;got+=l.g;seen.add(v+String(b));if(got===goal)return k}return 0}
+function board(nums,m){const per=m==='hills'?5:4,max=nums.length*per,empty=nums.length>6?1:2;let any=null;for(let q=0;q<60;q++){const b=mix(nums,empty,rng(seed*977+q*31+nums.length));if(!b)continue;any=b;if(m==='hills'||solve(b,m,max-2))return b}return any}
+// ---- drawing
+const state=(o={})=>{const e=x=>N9.map(()=>x),dark=mode!=='top';return{slots:B.map(s=>s.slice()),ench:e(''),hz:e(null),ice:e(0),fire:e(null),rb:e(0),tt:e(0),open:e(true),down:sel>=0?N9.filter(i=>i!==sel&&!can(B,sel,i,view,mode)&&!(mode==='top'&&i===PIPE)):[],gone:[],held:sel,up:sel>=0?runOf(B[sel]):0,
+  pick:null,hall:0,set:dark?5:0,base:dark?5:0,paper:dark?'#020208':'#3c2745',bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,clear:0,...(mode==='hills'?{step:hs.map(h=>h*UP)}:{}),...(mode==='top'?{pipe:PIPE}:{}),...o}};
+const draw=(add={},kind='in',keep=[])=>{ROOM.show(state(),keep,add,kind);head()};
+function head(){$('sc').textContent=pts.toLocaleString('en');$('mv').textContent=mode==='top'?`${nsent}/${PIPEMAX}`:left;$('mvl').textContent=mode==='top'?'in the pipe':'moves left';$('scl').textContent=mode==='top'?`${DEALS-deals} deals left`:'points';if(mode==='top')$('sc').textContent=Object.keys(sent).length||'–',$('scl').textContent='numbers sent';
+  $('tens').innerHTML=mode==='top'?'':Array.from({length:all},(_,k)=>`<i class="${k<tens?'on':''}"></i>`).join('');$('say').textContent=msg;const g=$('go');g.hidden=false;
+  g.textContent=mode==='top'?deals<DEALS?`Deal (${DEALS-deals} left)`:'Flip the board':over?'Next board':'Finish';document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-pressed',b.dataset.t===tab)});
+  $('ph').style.setProperty('--bg',mode==='top'?'#3c2745':'#020208')}
+// ---- the three
+const RULE={dark:'Ten of a number leave the board. Clear it in as few moves as you can.',hills:'Coins never go uphill. The back is always high, and a turn costs a move.',top:'Send coins down the pipe. Every number you send waits below as ten coins.'};
+function round(nums,m){mode=m;over=0;sel=-1;tens=0;pts=0;all=nums.length;left=all*(m==='hills'?5:4);B=board(nums,m);hs=N9.map(i=>m==='hills'?hill(i,view):0);msg=RULE[m]}
+function start(){sel=-1;pts=0;sent={};nsent=0;deals=0;over=0;busy=0;
+  if(tab==='pipe'){mode='top';B=N9.map(()=>[]);all=tens=0;msg=RULE.top;R0=rng(seed*13+5);drop(3);clean();draw(Object.fromEntries(B.map((s,i)=>[i,s.length])));return}
+  round([1,2,3,4,5],tab);draw(Object.fromEntries(B.map((s,i)=>[i,s.length])))}
+let R0;function drop(k=1){const add={};while(k--)for(const i of N9){if(i===PIPE||R0()<.3)continue;const n=Math.min(10-B[i].length,1+(R0()*3|0)),v=1+(R0()*5|0);if(n<1||runOf(B[i])+n>9&&B[i].at(-1)===v)continue;B[i].push(...Array(n).fill(v));add[i]=(add[i]||0)+n}return add}
+function clean(){const m=N9.filter(i=>B[i].length===10&&runOf(B[i])===10);return m}
+function merges(){const m=clean();if(!m.length)return end();busy=1;setTimeout(()=>{busy=0;for(const i of m){const v=B[i][0];ROOM.squash(i,0,260);
+    if(mode==='top')B[i]=[v+1,v+1];else{const c=B[i].map((c,k)=>[i,k,c]);ROOM.left(c);B[i]=[];tens++;pts+=100*tens;msg=`${100*tens} points`}}
+  draw(mode==='top'?Object.fromEntries(m.map(i=>[i,2])):{},'mg');end()},still?0:330)}
+function end(){if(mode==='top'||over)return;if(tens===all){over=1;const b=left*50;pts+=500+b;msg=`All clear: 500 points${b?`, and ${b} for ${left} moves left`:''}`}else if(left<=0){over=1;msg=`Out of moves. ${tens} of ${all} cleared, and you keep the points.`}head()}
+function tap(i){if(busy||over)return;if(i<0){sel=-1;return draw()}
+  if(sel<0){if(B[i].length){sel=i;draw()}return}if(sel===i){sel=-1;return draw()}
+  const n=can(B,sel,i,view,mode);if(!n){if(mode==='hills'&&hill(i,view)>hill(sel,view)){msg='That’s uphill. Turn the room to make it downhill.';ROOM.shake(i)}else if(i===PIPE&&mode==='top'){msg='The pipe is full.'}else if(B[i].length)sel=i;return draw()}
+  const f=sel;sel=-1;const c=B[f].splice(-n);
+  if(mode==='top'&&i===PIPE){nsent+=n;sent[c[0]]=(sent[c[0]]||0)+n;const k=Object.keys(sent).length;msg=`${k} ${k===1?'number waits':'numbers wait'} below.${k>5?' That’s getting crowded.':''}`;
+    B[PIPE]=c;draw();ROOM.moved(f,PIPE,n);busy=1;setTimeout(()=>{busy=0;B[PIPE]=[];draw()},still?0:330);return}
+  B[i].push(...c);if(mode!=='top')left--;draw();ROOM.moved(f,i,n);merges()}
+// a turn: a quarter is a move, and the hills follow
+let anim=0;function seen(v){if(v===view)return;const q=Math.min((v-view+4)%4,(view-v+4)%4);view=v;if(!ROOM||mode!=='hills')return;sel=-1;if(!over){left-=q;msg='';end()}
+  const a=hs.slice(),t0=performance.now();cancelAnimationFrame(anim);const go=t=>{const u=still?1:Math.min(1,Math.max(0,t-t0)/380),e=u*u*(3-2*u);hs=N9.map(i=>a[i]+(hill(i,view)-a[i])*e);draw();if(u<1)anim=requestAnimationFrame(go)};go(t0)}
+function flip(){busy=1;const f=$('fl'),nums=Object.keys(sent).map(Number);for(let v=1;nums.length<4;v++)if(!nums.includes(v))nums.push(v);
+  const swap=()=>{round(nums.sort((a,b)=>a-b),'dark');draw();busy=0};if(still||!f.animate)return swap();
+  f.animate([{transform:'none'},{transform:'rotateX(90deg)'}],{duration:330,easing:'ease-in'}).onfinish=()=>{swap();f.animate([{transform:'rotateX(-90deg)'},{transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.9,.3,1.1)'})}}
+$('go').onclick=()=>{if(busy)return;if(mode==='top'){if(deals>=DEALS)return flip();deals++;sel=-1;msg='';const a=drop();draw(a);busy=1;setTimeout(()=>{busy=0;merges()},still?0:420);return}if(over){seed++;start()}else{left=0;end();draw()}};
+$('re').onclick=()=>{if(!busy)start()};$('tabs').onclick=e=>{const t=e.target.dataset.t;if(t&&!busy){tab=t;start()}};
+onkeydown=e=>{if(e.key==='ArrowLeft')ROOM.turn(-1);if(e.key==='ArrowRight')ROOM.turn(1)};
+// ---- the game's room, with a pipe: a steel mouth in the floor, and the night on the other side in it
+const PIPEJS=`function pipeAt(i){edge(i);const [x,y]=pos(i),h=.34,ring=(r,z,f,w)=>{const [X,Y]=P(x,y,z);shape(()=>g.ellipse(X,Y,r*S1,r*S1*KY,0,0,7),f,w)},tube=(r,a,b,f)=>{const [X,Y]=P(x,y,a),[,Y2]=P(x,y,b);shape(()=>{g.moveTo(X-r*S1,Y2);g.lineTo(X-r*S1,Y);g.ellipse(X,Y,r*S1,r*S1*KY,0,Math.PI,0,true);g.lineTo(X+r*S1,Y2);g.closePath()},f,1.6)};
+  const F=floorOf();slate(x,y,0,F[0],()=>{});const [X]=P(x,y,0),G2=(r,l)=>{const q=g.createLinearGradient(X-r*S1,0,X+r*S1,0);l.forEach((c,k)=>q.addColorStop(k/(l.length-1),c));return q};
+  tube(.4,0,h,G2(.4,['#5b6f8c','#c9d8ea','#8ca0bd','#4a5b77']));tube(.48,h-.13,h,G2(.48,['#6b809e','#e6f0fb','#9db1cd','#53657f']));ring(.48,h,'#dbe7f5',1.6);ring(.38,h,'#05050f',1.4);
+  const [X1,Y1]=P(x,y,h);g.save();g.beginPath();g.ellipse(X1,Y1,.37*S1,.37*S1*KY,0,0,7);g.clip();for(let k=0;k<9;k++){const a=k*2.4,r=.33*Math.sqrt((k+.5)/9)*S1;g.fillStyle=k%4?'#fdeecb':'#ffcf4b';g.globalAlpha=.55+.45*Math.sin(k*3+(still.matches?0:tm*2));g.beginPath();g.arc(X1+Math.cos(a)*r,Y1+Math.sin(a)*r*KY,k%3?1.1:1.8,0,7);g.fill()}g.restore()}\n`;
+onload=async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+  let src=await(await fetch('../dev/room.js')).text();const put=(a,b)=>{if(src.split(a).length!==2)throw Error('room.js changed: '+a);src=src.replace(a,()=>b)};
+  put('()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now)','()=>VW.gone?.[i]?VW.edit&&hole(i):VW.pipe===i?pipeAt(i):VW.open[i]?pile(i,now)');put('let asked=null;','let asked=null;'+PIPEJS);
+  (0,eval)(src);
+  ROOM=makeRoom($('cv'),{V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:runOf,still,wake:()=>!document.hidden,tap,door(){},prize(){},ask:()=>false,seen,glyph:()=>false});
+  ROOM.setLook(true,'#020208');start();ROOM.size();new ResizeObserver(()=>ROOM.size()).observe($('st'));window.T={get s(){return{B,left,pts,tens,view,mode,nsent,sent,hs,sel,over}},solve,tap,ROOM};document.title='The dark side'};
+</script></html>
