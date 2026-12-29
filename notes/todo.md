@@ -3,6 +3,7 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
+- [ ] **Ship to live** (Matt, Dec 28): everything but the cheats and the glyphs. Preview: `/dev/?live`. Left: Matt plays it on his phone (speed, battery), more bot runs on chapters 4, 7, 8 and 13 (17–33% at 12 runs), `tools/ship.sh`, a look at the live page.
 - [ ] **Play the new difficulty**, dev. Then note:
   - Which boss is still too hard or too easy? Is the first level after a boss a level again?
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
@@ -40,7 +41,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Light mode** for the rooms, parked (Matt, Dec 28: looks good, not a priority). A first look: `sketches/meta.html?light`; what it takes is in [meta-progression.md](meta-progression.md).
 - [ ] **Sticky as gold honey everywhere**, not only at the Beekeeper's (Matt, Dec 28, not now).
 - [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
-- [ ] **Wall glyphs** on dev (Dec 27), off by default: Menu → Dev tools → Wall glyphs → Bonuses or All. Then note:
+- [ ] **Wall glyphs** on dev only (Dec 27), all on since Dec 28; Menu → Dev tools → Wall glyphs switches them. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?
   - Is it clear why a full pile waits?
