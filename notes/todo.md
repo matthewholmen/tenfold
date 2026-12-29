@@ -215,7 +215,7 @@ The most design work, and what makes builds happen by themselves.
 ## Later (Matt, Dec 29)
 - **Puzzle: merge out every coin on every tray.** Maybe with trays that lock you out.
 - **Ouroboros:** every round a tray's top coin moves to the bottom. Could replace today's Snake or be a tray of its own.
-- **Walk to the next level:** an animation from one level into the next.
+- [x] **Walk to the next level:** built on dev as Ride down, Dec 29 (`sketches/level-walk.html`).
 - **Scenery that changes with the obstacles:** a small kit of unique visual signs to mix and match.
 
 ## Parked
