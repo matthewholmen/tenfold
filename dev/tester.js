@@ -56,18 +56,24 @@ function see(st){
   if(st.over&&!c.over){c.over=1;log(st.win?'Won':'Lost',c,{d:st.why||''})}
   keep()}
 
-function ask(){
+function ask(pics){
   if(me)return;
   const e=document.createElement('div'), t=document.getElementById('title');e.className='modal bset on';e.id='tstr';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-labelledby','tstrh');
-  e.innerHTML=`<style>#tstr{z-index:60}#tstr form{justify-content:center;gap:14px;max-width:360px}#tstr h2{margin:0;font-size:30px;line-height:1.1}#tstr p{margin:0;font-size:16px;line-height:1.4;color:var(--mute)}
-#tstr input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700}#tstr input:focus{outline:3px solid var(--sun)}
-#tstr .big{width:100%;height:56px;flex:none}#tstr .big:disabled{opacity:.45}#tstrn{height:44px;border:0;background:none;color:var(--mute);font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
-<form class="bsc"><h2 id="tstrh">Hi! What’s your name?</h2><p>You’re one of the first to try Tenfold. Thanks for helping! Matt will see your name, how you play, for how long, and on what kind of device. Nothing else.</p>
-<input id="tstri" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-label="Your name"><button class="big deal" disabled>Play</button><button type="button" id="tstrn">Play without sharing</button></form>`;
+  const [face,bite]=pics||[]; // Nibble, and Nibble with its mouth shut: it chews on every letter
+  e.innerHTML=`<style>#tstr{z-index:60;text-align:center}#tstr form{align-items:center;justify-content:center;gap:0;max-width:352px;text-align:center}
+#tstrp{position:relative;width:124px;height:124px;flex:none;animation:tstrin .6s cubic-bezier(.3,1.5,.5,1) both}#tstrp .ico{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#tstrp .ico+.ico,#tstrp.bite .ico{visibility:hidden}#tstrp.bite .ico+.ico{visibility:visible}
+@keyframes tstrin{from{transform:translateY(-24px) scale(.9)}}
+#tstr h1{margin:0;font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}#tstr h2{margin:20px 0 10px;font-size:24px;line-height:1.1}#tstr p{margin:14px 0 0;font-size:14px;line-height:1.4;color:var(--mute);text-wrap:balance}
+#tstr input{width:100%;height:56px;flex:none;box-sizing:border-box;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700;text-align:center}#tstr input:focus{outline:3px solid var(--sun)}
+#tstr .big{width:100%;height:56px;flex:none;margin:12px 0 0}#tstr .big:disabled{opacity:.45}#tstrn{height:44px;flex:none;margin-top:4px;border:0;background:none;color:var(--mute);font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (max-height:620px){#tstrp{width:96px;height:96px}#tstr h1{font-size:44px}#tstr h2{margin:14px 0 8px;font-size:22px}#tstr p{margin-top:12px}#tstr input,#tstr .big{height:52px}}</style>
+<form class="bsc"><div id="tstrp" aria-hidden="true">${face||''}${bite||''}</div><h1>${NAME}</h1><h2 id="tstrh">What’s your name?</h2>
+<input id="tstri" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-labelledby="tstrh"><button class="big deal" disabled>Play</button>
+<p>You’re one of the first to try it. Thanks for helping! Matt will see your name, how you play, for how long, and on what kind of device. Nothing else.</p><button type="button" id="tstrn">Play without sharing</button></form>`;
   document.body.append(e);t.inert=true;
   const i=e.querySelector('input'), go=e.querySelector('.big'), shut=()=>{e.remove();t.inert=false;document.getElementById('tgo2')?.focus({preventScroll:true})};
   e.addEventListener('keydown',x=>x.stopPropagation()); // letters are trays' keys in the game
-  i.oninput=()=>go.disabled=!i.value.trim();
+  let chew=0;i.oninput=()=>{go.disabled=!i.value.trim();const p=e.querySelector('#tstrp').classList;p.add('bite');clearTimeout(chew);chew=setTimeout(()=>p.remove('bite'),110)};
   e.querySelector('form').onsubmit=x=>{x.preventDefault();const name=i.value.trim().slice(0,24);if(!name)return;
     me={id:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),name,group:q?.[1]||'',n:0,visits:0,cur:{}};i.blur();shut();open()};
   e.querySelector('#tstrn').onclick=()=>{put(KEY,{no:1});window.TESTER=null;shut()};

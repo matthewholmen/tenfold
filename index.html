@@ -5129,7 +5129,7 @@ function start(d){
     saveCfg();C=cfgOf('campaign');saveCfg();applyCfg()}
   const g=valid(d?.S)?reorder(d.S):(x=>x&&reorder(x))(load());
   if(g){S=norm(g);if(!('goal' in S))S.goal=newGoal();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])))}else newGame();
-  setupTitle();window.TESTER?.ask();
+  setupTitle();window.TESTER?.ask([ico('nibble'),ico('nibble_')]);
   {const m=DEV&&/[?&]clearout(?:=(\d+))?/.exec(location.search);if(m)playMode('puzzle',()=>puzGo(PZL.findIndex(P=>P.id==='o'+Math.min(5,Math.max(1,+m[1]||1)))))} // /dev/?clearout=3: straight to that board
 }
 const h=window.claude?.hot;
