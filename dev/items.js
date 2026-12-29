@@ -167,9 +167,10 @@ const FRIEND=/^(sly|nibble|hop|fuss|peek|snooze)_?$/;
   const face={
     peek:s=>[...(s?shut(0,.15,.6):eye(0,.15,.6,'o',{l:[.03,-.02],q:.64})),
       ...(s?[on(band(0,-.56,.17,.1,.07,P1,2*P1),.03,.04,PALE)]:[on(D(0,-.52,.32,.22),.03,.03,MO),on(tooth(.12,-.52,.07,.12),.08,.03,WH)])],
-    nibble:s=>{const y=s?-.36:-.27, h=s?.2:.45, w=.74;return [...[-1,1].flatMap(k=>s?shut(k*.32,.46,.26):eye(k*.32,.5,.27,'t',{l:[-k*.03,-.04],q:.66})),on(sof(w,h,s?.14:.22,0,y),.03,.05,s?WH:MO),
+    // the teeth are set into the mouth: their tops follow its edge, so nothing red shows above them
+    nibble:s=>{const y=s?-.36:-.27, h=s?.2:.45, w=.74;return [...[-1,1].flatMap(k=>s?shut(k*.32,.46,.26):eye(k*.32,.5,.27,'t',{l:[-k*.03,-.04],q:.66})),on(sof(w,h,s?.14:.22,0,y),s?.03:-.03,.05,s?WH:MO),
       ...(s?[on([-3,-2,-1,0,1,2,3].map((k,n)=>[k*w/3.2,y+(n%2?.12:-.05)]).concat([3,2,1,0,-1,-2,-3].map((k,n)=>[k*w/3.2,y+(n%2?.05:-.12)])),.1,.03,DK)]
-        :[...[-1.5,-.5,.5,1.5].map(k=>on([[k*.35-.17,y+h-(Math.abs(k)>1&&k<0?.07:0)],[k*.35+.17,y+h-(Math.abs(k)>1&&k>0?.07:0)],[k*.35,y+h-.36]],.1,.04,WH)),...[-1,0,1].map(k=>on([[k*.35-.16,y-h],[k*.35+.16,y-h],[k*.35,y-h+.28]],.1,.04,WH))])]},
+        :[...[-1.5,-.5,.5,1.5].map(k=>on([...[...Array(9).keys()].map(n=>{const x=k*.35-.17+n*.0425,e=Math.max(0,Math.abs(x)-(w-.22));return [x,y+h-.22+Math.sqrt(.0484-e*e)]}),[k*.35,y+h-.36]],0,.04,WH)),...[-1,0,1].map(k=>on([[k*.35-.16,y-h],[k*.35+.16,y-h],[k*.35,y-h+.28]],0,.04,WH))])]},
     hop:s=>[...[-1,1].flatMap(k=>[lat([[.44,.0],[.44,F+.02]],30,BODY,{ax:'z',at:[k*.5,.56,0]}),...(s?shut(k*.5,.56,.36):eye(k*.5,.56,.36,'g',{l:[k*.01,.1],q:.64}))]),
       ...(s?[on(band(0,-.28,.2,.13,.07,P1,2*P1),.03,.04,PALE)]:[on(oval(0,-.34,.19,.22),.03,.03,MO)])],
     fuss:s=>[...[-1,1].flatMap(k=>s?shut(k*.37,.12,.31):eye(k*.37,.12,.31,'b',{l:[.05,-.02],q:.62,lid:k<0?.36:0})),
