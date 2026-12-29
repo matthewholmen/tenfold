@@ -185,7 +185,7 @@ A tray with a switch on its side, once a level. No tray does that today; the nea
 | no | Magnet trap | Built | Take coins out and the next deal drops matching ones there. | More of a help than a trap. |
 | maybe | Shrink | Built | Holds 2 fewer coins each level. | Close to Narrow. |
 | **yes** | Low only | Built | Only low numbers can go in. | You parked it on Dec 28. |
-| **yes** | **Lift** (Matt's idea, Dec 28) | Built | A tray is shut until the one it's chained to holds 6 coins. | The simple version of the plate. |
+| no | **Lift** (Matt's idea, Dec 28) | Out since Dec 29: the Seesaw took its place | A tray is shut until the one it's chained to holds 6 coins. | The simple version of the plate. |
 | **yes** | **Seesaw** | Built | Two trays: only the one with more coins is open. | Dec 28, after the Lift. |
 | **yes** | **Handcuffs** | Built | Two trays: neither merges until both are full. | Dec 28, after the Lift. |
 | maybe | Plates, scales, number lock | Built | Trays that open when another tray is right. | In the level builder and Temple. Better as special rooms. |

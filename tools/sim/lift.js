@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The Lift: shut until the tray it's chained to holds 6 coins, deals land on it all the same, both free once it breaks, and in the campaign it lies
+// The Lift, out of the campaign since Dec 29 2026 (the Seesaw took its place), but saves and levels from before still have it. Shut until the tray it's chained to holds 6 coins, deals land on it all the same, both free once it breaks, and in the campaign it lies
 // on two neighbouring trays on one side of the board, with nothing else on its plate.   node tools/sim/lift.js
 const { loadRules } = require('./load.js'), { legalMoves } = require('./play.js'), A = require('assert');
 const camp = (ch, seed = 1) => { const G = loadRules({ seed }); G.C = { ...G.modeCfg('campaign'), cfgv: 3 }; G.shapeCfg(); G.setNew(1); G.campJump(ch - 1, 0, 60, {}); while (G.S.pick.length) G.openGroove(G.locked()[0]); delete G.S.drs; if (G.S.shop) G.campGo(); return G; };
@@ -19,8 +19,8 @@ let hit = 0; for (let s = 1; s < 40; s++) { G = camp(8, s); clean(G); G.S.hz[8] 
 // the Off switch and the Pickaxe, on the lift or on its plate
 for (const at of [7, 8]) { G = board([[], [], [], [], [], [], [], [2], [1]]); G.S.items.off = 1; A(G.doItem('off', at)); A(!G.liftNeeds(8) && G.S.off[8] && !G.S.off[7]); A(G.warded(7), 'its plate stays free while it is off'); for (let d = 0; d < 3; d++) { G.S.slots = G.S.slots.map(() => []); G.doDeal(); } A.equal(G.S.hz[8]?.t, 'lift');
   G = board([[], [], [], [], [], [], [], [2], [1]]); G.S.items.axe = 1; A(G.doItem('axe', at)); A(!G.S.hz[8] && G.pourCount(8, 0)); }
-// in the campaign: from chapter 5 on
-A(G.taught(4).includes('lift') && !G.taught(3).includes('lift'));
+// it never turns up by itself any more
+for (let k = 0; k < 14; k++) A(!G.taught(k).includes('lift')); A(!G.OBFROM.lift);
 let seen = 0; for (let s = 1; s <= 150; s++) { G = camp(5 + s % 8, s); G.S.hz = G.S.hz.map(() => null); G.dropObs('lift'); const i = G.S.hz.findIndex(h => h?.t === 'lift'); if (i < 0) continue; seen++; const p = G.S.hz[i].p;
   A(G.liftMates(i).includes(p) && G.isOpen(p) && !G.S.hz[p] && !G.frozen(p) && !['safe', 'keep'].includes(G.S.ench[p]));
   for (let q = 0; q < 6; q++) G.dropObs(['ice', 'sticky', 'narrow', 'gate', 'even', 'mirror'][q]); A(!G.S.hz[p] && !G.frozen(p), 'something landed on the plate');

@@ -875,7 +875,7 @@ const HAZ={gate:['GATE','After each deal, your first move must go into or out of
   seesaw:['SEESAW','Two trays on a seesaw. You can only use the one with more coins, or both if they’re equal.'],
   cuffs:['HANDCUFFS','Two trays chained together. Neither one merges until both are full.']};
 const LINK={lift:1,seesaw:1,cuffs:1}; // obstacles on two trays: h.p = the other one
-const HAZKEYS=Object.keys(HAZ);
+const HAZKEYS=Object.keys(HAZ).filter(k=>k!=='lift'); // the Lift left (Matt, Dec 29 2026: the Seesaw works better): only saves and levels from before still have it
 // Traps (Dec 27 2026, Matt; notes/traps.md): a tray that looks normal until it goes off. They live in S.hz like obstacles, but hidden (no h.s) until the first
 // time: nothing wears them down, no item finds them, and the room only shows a clue on the back of the tray. After that they're obstacles with a sign.
 const TRAPS={tdown:['DOWNGRADE','The first merge here goes one number down.'],
@@ -1059,9 +1059,9 @@ function newTrays(k){
 const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
   lucky:1,wild:2,mimic:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
 // The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = the first chapter each is sold in.
-// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Lift, Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
+// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
 let NEWP=0;
-const NEWCH={copper:1,down:2,forecast:2,gambler:2,lead:3,rewind:3,lean:4,short:4}, ALSO={low:3,lift:5,seesaw:6,cuffs:8}, SHORTMAX=2;
+const NEWCH={copper:1,down:2,forecast:2,gambler:2,lead:3,rewind:3,lean:4,short:4}, ALSO={low:3,seesaw:6,cuffs:8}, SHORTMAX=2;
 const NEWROW={10:{b:'thorn',o:['spikes','spikes'],mk:MK},13:{o:['trap']}}, OLDROW=Object.fromEntries(Object.keys(NEWROW).map(k=>[k,{...CHAPS[k]}]));
 function setNew(v){NEWP=v?1:0;
   for(const k in NEWCH)if(v)SHOPCH[k]=NEWCH[k];else delete SHOPCH[k];
@@ -1089,7 +1089,7 @@ let POOLS=0;
 const BRANK=['rot','miser','turnstile','fire','twins','trick','frost','thorn','conductor','bees','vise','toll','checker','jester','mason','weaver'];
 const BPOOL=[['miser','turnstile','twins','fire','rot','frost','bees','thorn'],['trick','conductor','frost','thorn','bees','vise','toll','checker','rot','twins'],['vise','toll','checker','jester','mason','weaver','bees','conductor']];
 const BFIRST=['miser','turnstile','twins','fire'], POOLLIM=[7,9,11]; // BFIRST = for chapter 1. POOLLIM = the boss's deals, per act
-const OBFROM={even:2,odd:2,ice:2,mirror:2,low:3,decay:3,lift:4,gate:6,sticky:6,fd:6,spikes:7,cuffs:7,wall:11,lane:11,narrow:11,disp:11,seesaw:12,trap:13}, OBTWO={spikes:['spikes','spikes']}, OBMILD=['mirror','decay','lane'];
+const OBFROM={even:2,odd:2,ice:2,mirror:2,low:3,decay:3,gate:6,sticky:6,seesaw:6,fd:6,spikes:7,cuffs:7,wall:11,lane:11,narrow:11,disp:11,trap:13}, OBTWO={spikes:['spikes','spikes']}, OBMILD=['mirror','decay','lane'];
 const poolHard=b=>{const n=BRANK.indexOf(b);return n<5?0:n<10?1:2};
 const mixUp=a=>a.map(x=>[rng(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
 // the third level's obstacle: a kind of this act, not one of `not`. Fences come either way; the mild ones only turn up beside others
@@ -3662,7 +3662,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-bt]');if(t
 // Every picture in the game with its name, on one page: /dev/?sheet, or Dev tools → Illustrations
 function openSheet(){
   const c=(pic,n,t='')=>`<figure>${pic}<figcaption><b>${n}</b>${t?`<span>${t}</span>`:''}</figcaption></figure>`, sec=(t,l,k='')=>`<h2>${t}</h2><div class="${k}">${l.join('')}</div>`, img=v=>`<img class="ico" alt="" src="${ROOM.coin(v)}">`;
-  const O=[...HAZKEYS.map(k=>[k,HAZ[k][0]]),['plate','Lift, the other tray'],['ice','Ice']];
+  const O=[...HAZKEYS.map(k=>[k,HAZ[k][0]]),['ice','Ice']];
   $('sheet').innerHTML='<button id="sheetx" class="big ghost">Close</button><h1>Illustrations</h1>'
     +sec('Basics',[['merge','Merge'],['goal','Make the coins'],['deal','Deals'],['boss','Bosses'],['turn','Turn the room'],['look','What a tray does'],['shop','Gold and the shop'],['full','Running out of room'],['lock','Not met yet']].map(([k,n])=>c(ico(k),n)))
     +sec('Bosses',Object.keys(BOSS).map(k=>c(ico(k),BOSS[k][0],BOSS[k][1])))

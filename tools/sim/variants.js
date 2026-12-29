@@ -27,7 +27,7 @@ module.exports = {
     ] },
   // stress tests for the keepers: only the new grooves / only the new hazards, as often as possible
   newench: { cfg: { mode: 'sandbox', haz: 0 }, patches: [["const enchPool=()=>Object.keys(ENCH).filter(k=>k!=='bank'||C.shop);", "const enchPool=()=>['bank','spring','forge','safe','echo'];"]] },
-  newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ);", "const HAZKEYS=['narrow','lane','mirror'];"]] },
+  newhaz: { cfg: { mode: 'sandbox', haz: 100 }, patches: [["const HAZKEYS=Object.keys(HAZ).filter(k=>k!=='lift');", "const HAZKEYS=['narrow','lane','mirror'];"]] },
   // the Dispenser (Dec 20 2026): Adventure without it, and with one as the first curse of every hazard level
   nodisp: { cfg: ADV, patches: [["'even','odd','low','disp'];", "'even','odd','low'];"]] },
   moredisp: { cfg: ADV, patches: [["addHaz(msg,r,ks[n])}", "addHaz(msg,r,n?ks[n]:'disp')}"]] },

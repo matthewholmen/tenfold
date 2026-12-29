@@ -14,8 +14,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Sticky now lands stuck, also on a mixed pile: fair?
 - [ ] **Every level its own layout of obstacles**, dev (Dec 28). Then note: one in act 1 and two after that, too few? Do two of a kind facing each other feel designed? Do you miss breaking them? The older rules are under Dev tools → Obstacles last.
   - *Claude:* make the Mirror a special tray: as an obstacle it does nothing (numbers at the end of [history.md](history.md)).
-- [ ] **The Lift**, dev: `/dev/?build#try11`, and from chapter 5 on. Then note: is 6 coins right, or 5? Is it clear which tray works which? Is a deal landing on the shut tray fair?
-- [ ] **Seesaw and Handcuffs**, dev: `/dev/?build#try12` and `#try13`, and from chapter 6 and 8 on. Then note: is it clear why the light end is out of reach? Does the raised pile hide too much behind it? Are the Handcuffs too slow?
+- [ ] **Seesaw and Handcuffs**, dev: `/dev/?build#try11` and `#try12`, and in the campaign from chapter 6 and 7 on. The Lift is out; the Seesaw is a real plank now (Dec 29). Then note: does the plank make it clear why the light end is out of reach? Does the raised pile hide too much behind it? Is the Seesaw too hard for chapter 6? Are the Handcuffs too slow?
   - *Claude, not built:* two special trays that work as a pair: Twins (a merge in one adds a coin to the other), Tunnel (coins go straight between the two, past fences or a Gate).
 - [ ] **The Magnet slurps** (Matt, Dec 28), not built: when a deal matches its top coin, show the coins being pulled in, before, during or after they fall. When it can't match, nothing: coins just drop, so you see the difference.
 - [ ] **Moving special trays and the new Underneath**, dev. Then note: do you notice them without being distracted? Is it clear that coins go in under the pile?

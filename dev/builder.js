@@ -339,12 +339,7 @@ const TRIES=[
     {},{h:{t:'spikes',v:1,k:0}},{},
     {h:{t:'spikes',v:0,k:0}},{},{h:{t:'spikes',v:0,k:0}},
     {},{h:{t:'spikes',v:1,k:0}},{}]},
-  // the Lift (Dec 28 2026): the front corner is shut until the tray next to it holds 6 coins
-  {name:'The Lift',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
-    {},{},{},
-    {},{},{},
-    {},{},{c:[5,5,5,5],h:{t:'lift',v:1,k:0}}]},
-  // two more pairs (Dec 28 2026): the end of the Seesaw with fewer coins is out of reach; cuffed trays only merge once both are full
+  // two pairs (Dec 28 2026): the end of the Seesaw with fewer coins is out of reach; cuffed trays only merge once both are full
   {name:'The Seesaw',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
     {},{},{},
     {},{},{},
