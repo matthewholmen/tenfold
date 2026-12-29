@@ -62,7 +62,7 @@ function ask(){
   e.innerHTML=`<style>#tstr{z-index:60}#tstr form{justify-content:center;gap:14px;max-width:360px}#tstr h2{margin:0;font-size:30px;line-height:1.1}#tstr p{margin:0;font-size:16px;line-height:1.4;color:var(--mute)}
 #tstr input{width:100%;height:56px;box-sizing:border-box;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700}#tstr input:focus{outline:3px solid var(--sun)}
 #tstr .big{width:100%;height:56px;flex:none}#tstr .big:disabled{opacity:.45}#tstrn{height:44px;border:0;background:none;color:var(--mute);font-family:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
-<form class="bsc"><h2 id="tstrh">Hi! What’s your name?</h2><p>You’re one of the first to try Tenfold. Matt will see your name, how you play, for how long, and on what kind of device. Nothing else.</p>
+<form class="bsc"><h2 id="tstrh">Hi! What’s your name?</h2><p>You’re one of the first to try Tenfold. Thanks for helping! Matt will see your name, how you play, for how long, and on what kind of device. Nothing else.</p>
 <input id="tstri" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-label="Your name"><button class="big deal" disabled>Play</button><button type="button" id="tstrn">Play without sharing</button></form>`;
   document.body.append(e);t.inert=true;
   const i=e.querySelector('input'), go=e.querySelector('.big'), shut=()=>{e.remove();t.inert=false;document.getElementById('tgo2')?.focus({preventScroll:true})};
