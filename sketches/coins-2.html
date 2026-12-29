@@ -1,0 +1,64 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Four coins, new versions</title>
+<!-- New versions of Twin, Copper, Seed and Lead beside today's, drawn by the game's own room.js with extra rows in DRESS (21–29). The game doesn't have them. /sketches/coins-2.html ?ang=0.3 turned · ?dark both rooms dark · ?only=Twin -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>body{margin:0;padding:12px;background:#3c2745;color:#fdeecb;font:600 14px system-ui}h2{font:700 22px Skranji;margin:14px 0 4px}.g{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}td,th{padding:2px 3px;text-align:center;vertical-align:bottom}img{display:block;margin:auto}</style><div id="o"></div>
+<script id="new" type="text/plain">
+{
+const NIGHT='#2b2266',NIGHT2='#3d3190',GOLDS='#ffd640',at0=(x,y,t,m)=>[x+Math.cos(t)*rr(t,m),y+Math.sin(t)*rr(t,m)];
+// a five-pointed star lying on the rim, its point outwards; and one on the side
+const rimStar=(x,y,z,t,m,s,c=GOLDS,w=1.1)=>{const [a,b]=at0(x,y,t,m);shape(()=>{for(let k=0;k<10;k++){const u=t+k*Math.PI/5,e=k%2?s*.48:s;g.lineTo(...P(a+Math.cos(u)*e,b+Math.sin(u)*e,z+T))}g.closePath()},c,w)};
+const sideStar=(x,y,z,t,q,s,v=.5,c=GOLDS)=>{const e=seen1(t);if(e<.2)return;const [X,Y]=rimAt(x,y,t,q,z+T*v);shape(()=>{for(let k=0;k<10;k++){const u=-Math.PI/2+k*Math.PI/5,l=S1*(k%2?s*.48:s);g.lineTo(X+Math.cos(u)*l*e,Y+Math.sin(u)*l)}g.closePath()},c,0)};
+const dot0=(x,y,z,t,m,s,c,w=0)=>{const [a,b]=at0(x,y,t,m);shape(()=>{for(let k=0;k<14;k++){const u=k*Math.PI/7;g.lineTo(...P(a+Math.cos(u)*s,b+Math.sin(u)*s,z+T))}g.closePath()},c,w)};
+// a leaf lying at a,b (room), pointing along t, with a light and a dark half
+const bigLeaf=(a,b,z,t,s,c)=>{const p=(u,v)=>P(a+Math.cos(t)*u*s-Math.sin(t)*v*s,b+Math.sin(t)*u*s+Math.cos(t)*v*s,z),half=k=>()=>{g.moveTo(...p(-1,0));g.quadraticCurveTo(...p(-.1,k*1.05),...p(1,0));g.closePath()};
+  shape(half(1),c[0],1.2);shape(half(-1),c[1],1.2)};
+const nightRim=(x,y,z,q,m)=>{ringOf(x,y,z+T,q,NIGHT,m);each(8,t=>{const l=(Math.sin(t-ang)-Math.cos(t-ang))*.5;if(l>.1)shape(rimPiece(x,y,z+T,t-Math.PI/8,t+Math.PI/8,m*q,q),mix(NIGHT,'#5a4cc4',l),.6)})};
+const THIRD=[0,1,2].map(k=>k*Math.PI*2/3+Math.PI/4), GREENS=['#2f9d5c','#1c7044'], PAT='#58a894', PATD='#3c8c7c', COP='#f0904a', COPD='#a9562a';
+Object.assign(DRESS,{
+  // Twin A: a night rim with three gold stars
+  21(x,y,z,q,top){band(x,y,z,.2,1,q,NIGHT,.8);each(8,t=>sideStar(x,y,z,t,q,.06,.6));if(top){nightRim(x,y,z,q,.71);THIRD.forEach(t=>rimStar(x,y,z,t,.865*q,.092))}},
+  // Twin B: the same with a gold edge, three stars together
+  22(x,y,z,q,top){band(x,y,z,.2,1,q,NIGHT,.8);band(x,y,z,.2,.36,q,GOLDS,.6);each(8,t=>sideStar(x,y,z,t,q,.05,.68));if(top){nightRim(x,y,z,q,.7);shape(()=>{rimPiece(x,y,z+T,0,Math.PI*2,.94*q,q)()},GOLDS,.8);
+    each(4,t=>[-.27,0,.27].forEach((o,k)=>rimStar(x,y,z,t+Math.PI/4+o,.83*q,k===1?.066:.042,GOLDS,.7)))}},
+  // Twin C: half night, half day
+  23(x,y,z,q,top){const h=Math.PI;for(const [s,c] of [[0,NIGHT],[1,'#fff0c9']])for(let k=0;k<4;k++)sidePiece(x,y,z,s*h+k*h/4+Math.PI/4,s*h+(k+1)*h/4+Math.PI/4,.2,1,q,c,.5);
+    for(let k=0;k<4;k++)sideStar(x,y,z,k*h/4+h/8+Math.PI/4,q,.055,.6);
+    if(top){shape(rimPiece(x,y,z+T,Math.PI/4,Math.PI*5/4,.72*q,q),NIGHT,1.1);shape(rimPiece(x,y,z+T,Math.PI*5/4,Math.PI*9/4,.72*q,q),'#fff0c9',1.1);
+      [.2,.5,.8].forEach(u=>rimStar(x,y,z,Math.PI/4+u*h,.86*q,.07,GOLDS,.8));[.2,.5,.8].forEach(u=>dot0(x,y,z,Math.PI*5/4+u*h,.86*q,.045,'#ffb02e',.9))}},
+  // Copper A: gone green, with bright worn edges
+  24(x,y,z,q,top){band(x,y,z,.2,1,q,PAT,.8);band(x,y,z,.84,1,q,COP,0);band(x,y,z,.2,.34,q,COP,0);if(top){ringOf(x,y,z+T,q,PAT,.7);ringOf(x,y,z+T,q,COP,.91,.9);ringOf(x,y,z+T,q*.78,COP,.9,.9)}},
+  // Copper B: bright copper with green patches
+  25(x,y,z,q,top){band(x,y,z,.2,1,q,COP,.8);each(5,(t,k)=>sidePiece(x,y,z,t+.2,t+.2+[.7,.4,.8,.5,.6][k],.2,[.75,.5,.85,.6,.7][k],q,PAT,0));if(top){ringOf(x,y,z+T,q,COP,.72);
+    each(5,(t,k)=>shape(rimPiece(x,y,z+T,t+.15,t+.2+[.7,.4,.8,.5,.6][k],[.8,.74,.78,.84,.74][k]*q,[.98,.9,.98,.98,.93][k]*q),PAT,.7))}},
+  // Seed A: four pairs of big dark leaves and a sprout
+  26(x,y,z,q,top){each(4,t=>{const u=t+Math.PI/4;if(seen1(u)<.1)return;const [X,Y]=rimAt(x,y,u,q*1.01,z+T*.95),e=seen1(u);for(const s of [-1,1])shape(()=>{g.moveTo(X,Y);g.quadraticCurveTo(X+s*S1*.12*e,Y-S1*.01,X+s*S1*.13*e,Y+S1*.1);g.quadraticCurveTo(X+s*S1*.02,Y+S1*.1,X,Y)},GREENS[s>0?0:1],1)});
+    if(top){each(4,t=>{for(const s of [-1,1]){const [a,b]=at0(x,y,t+Math.PI/4+s*.27,.87*q);bigLeaf(a,b,z+T,t+Math.PI/4+s*(Math.PI/2+.25),.115,GREENS)}});sprout(x,y,z,q)}},
+  // Seed B: a ring of earth with a sprout
+  27(x,y,z,q,top){band(x,y,z,.2,1,q,'#74482f',.8);each(8,(t,k)=>{if(seen1(t+.2)>.15){const [X,Y]=rimAt(x,y,t+.2,q,z+T*(k%2?.45:.75));shape(()=>g.arc(X,Y,S1*.014,0,7),'#a97a55',0)}});if(top){ringOf(x,y,z+T,q,'#74482f',.72);each(8,(t,k)=>k%2&&dot0(x,y,z,t+.1,.86*q,.018,'#a97a55'));
+    each(4,t=>{for(const s of [-1,1]){const [a,b]=at0(x,y,t+Math.PI/4+s*.21,.86*q);bigLeaf(a,b,z+T,t+Math.PI/4+s*(Math.PI/2+.2),.095,['#a4ec4e','#5fbf3a'])}});sprout(x,y,z,q)}},
+  // Lead A: held in two heavy steel jaws, one big bolt each
+  28(x,y,z,q,top){for(const k of [0,1]){const t=Math.PI/4+k*Math.PI+Math.PI/2;for(const [a0,a1] of [[-1.05,-.39],[-.39,.39],[.39,1.05]])sidePiece(x,y,z,t+a0,t+a1,0,1,q*1.05,'#8f9bb0',.9);
+    if(top){shape(rimPiece(x,y,z+T,t-1.05,t+1.05,.7*q,1.05*q),'#b9c3d3',1.3);dot0(x,y,z,t,.87*q,.055,'#5a6478',1);dot0(x,y,z,t,.87*q,.026,'#dfe6f0',0)}}},
+  // Lead B: two steel rings on top of each other, two big bolts
+  29(x,y,z,q,top){band(x,y,z,0,.46,q*1.05,'#8f9bb0',1);band(x,y,z,.54,1,q*1.05,'#aeb8c9',1);if(top){ringOf(x,y,z+T,q*1.05,'#b9c3d3',.7);for(const k of [0,1]){const t=Math.PI*3/4+k*Math.PI;dot0(x,y,z,t,.88*q,.06,'#5a6478',1);dot0(x,y,z,t,.88*q,.028,'#dfe6f0',0)}}}
+});
+// a sprout at the back of the coin: a stalk with two leaves
+function sprout(x,y,z,q){const a=x-D0[0]*.33*q,b=y-D0[1]*.33*q,[X,Y]=P(a,b,z+T),h=S1*.1;for(const [w,c] of [[S1*.05,INK],[S1*.022,'#8be04a']])shape(()=>{g.moveTo(X,Y);g.lineTo(X,Y-h)},0,w,c);
+  for(const s of [-1,1])shape(()=>{g.moveTo(X,Y-h);g.quadraticCurveTo(X+s*S1*.03,Y-h-S1*.1,X+s*S1*.14,Y-h-S1*.07);g.quadraticCurveTo(X+s*S1*.1,Y-h+S1*.03,X,Y-h)},s>0?'#a4ec4e':'#6fcf3c',1.2)}
+}
+</script><script>
+const q=new URLSearchParams(location.search),PAP=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'],A=Math.PI/4+(+(q.get('ang')||0))*Math.PI/2;
+const G=[['Twin','A merge with it makes 3 coins.',[[2,'Now'],[21,'A Three stars'],[22,'B Gold edge'],[23,'C Night and day']],[4,8,11]],['Copper','Pays 1 gold the first time you move it.',[[8,'Now'],[24,'A Gone green'],[25,'B Green patches']],[4,12,6]],
+ ['Seed','Goes up by one at each deal.',[[5,'Now'],[26,'A Big leaves'],[27,'B In the earth']],[4,10,12]],['Lead','Counts as 2, never moves.',[[6,'Now'],[28,'A Two jaws'],[29,'B Two rings']],[4,8,1]]];
+(async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+ let s=await(await fetch('../dev/room.js')).text();const m='\n// a coin as it lies there, dress and all';if(!s.includes(m))throw Error('room.js changed');s=s.replace(m,()=>'\n'+document.getElementById('new').textContent+m);(0,eval)(s);
+ const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0;position:absolute';
+ const ROOM=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});
+ const f=x=>Array(9).fill(x),room=(x,sl)=>{ROOM.setLook(true,PAP[x]);return `<img width=290 height=312 src="${ROOM.snap({slots:sl,ench:f(''),hz:f(null),ice:f(0),fire:f(null),rb:f(0),tt:f(0),open:f(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set:x,paper:PAP[x],bare:true,nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:A},290,312,true)}">`};
+ ROOM.setLook(true,PAP[0]);
+ o.innerHTML=G.filter(x=>!q.get('only')||q.get('only')===x[0]).map(([n,txt,vs,ns])=>{ROOM.setLook(true,PAP[0]);const l=vs.slice(-3),tr=(k,i,w)=>w([2,2,5][i],k*1000+ns[i]);
+  // straight rows in the room: one version a row, its three numbers along it
+  const lay=w=>l.flatMap(([k])=>ns.map((_,i)=>w(k*1000+ns[i])));
+  return `<h2>${n}</h2>${txt}<div class="g"><table><tr>${vs.map(v=>`<th>${v[1]}</th>`).join('')}</tr>${ns.map(v=>`<tr>${vs.map(([k])=>`<td><img width=${v===ns[0]?104:92} src="${ROOM.coin(k*1000+v)}"></td>`).join('')}</tr>`).join('')}</table>`
+   +room(q.has('dark')?4:0,lay(c=>[2,2,c]))+room(q.has('dark')?3:4,lay(c=>[3,3,c,5,5]))+'</div>'}).join('');document.title='ready'})();
+</script>

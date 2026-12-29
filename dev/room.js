@@ -699,7 +699,7 @@ function sidePiece(x,y,z,t0,t1,v0,v1,m,c,w=.9){const q=wrap((t0+t1)/2-ang),h=(t1
 const seen1=t=>Math.cos(t-ang), each=(n,f)=>{for(let k=0;k<n;k++)f(k*Math.PI*2/n,k)};
 const ringOf=(x,y,z,q,c,m0=.76,w=1.2)=>shape(()=>{rimPiece(x,y,z,0,Math.PI*2,m0*q,q)()},c,0)||shape(()=>{for(const m of [m0,1]){turnsOf(0,Math.PI*2).forEach((t,k)=>g[k?'lineTo':'moveTo'](...rimAt(x,y,t,m*q,z)));g.closePath()}},0,w);
 const band=(x,y,z,v0,v1,q,c,w)=>sidePiece(x,y,z,ang-Math.PI/2,ang+Math.PI/2,v0,v1,q,c,w);
-const MIMK=['#46557a','#2c3857','#161d31','#8fa3cf'], LEAF='#a4ec4e';
+const MIMK=['#46557a','#2c3857','#161d31','#8fa3cf'];
 const WILDK=['#fffaf0','#e6dcf0','#9d8fbd','#ffffff']; // the Wild coin under its colours
 // Opal: the coins' own colours flowing into each other, OPN steps round the coin (a list that goes round twice is a tighter flow)
 const OPAL=[0,2,3,5,1,4,0,2,3,5,1,4], OPN=72,
@@ -708,25 +708,42 @@ const OPAL=[0,2,3,5,1,4,0,2,3,5,1,4], OPN=72,
 const cutStar=m=>{const p=k=>{const w=-Math.PI/2+k*Math.PI/5,l=k%2?m*.5:m;return [Math.cos(w)*l,Math.sin(w)*l]};
   shape(()=>{for(let k=0;k<10;k++)g.lineTo(...p(k));g.closePath()},INK,Math.max(2,m*.12));
   for(let k=0;k<5;k++)for(const e of [1,9])shape(()=>{g.moveTo(0,0);g.lineTo(...p(k*2));g.lineTo(...p((k*2+e)%10));g.closePath()},e===1?'#ddd3ee':'#ffffff',0)};
+const at0=(x,y,t,m)=>[x+Math.cos(t)*rr(t,m),y+Math.sin(t)*rr(t,m)];
+// METAL: how bright polished metal is in direction t, seen from here: two sharp glints and a soft one. It belongs to the view, so it slides over the coin when the room turns
+const ramps=new Map(),ramp=(M,u)=>{let l=ramps.get(M);if(!l)ramps.set(M,l=[...Array(48).keys()].map(k=>{const v=k/48*(M.length-1),i=Math.floor(v);return mix(M[i],M[i+1],v-i)}));return l[Math.max(0,Math.min(47,Math.floor(u*48)))]};
+const shine=t=>{const w=t-ang,p=(a,n)=>Math.pow(Math.max(0,Math.cos(w-a)),n);return .3+.75*p(2.3,14)+.62*p(-.85,14)+.28*p(.75,5)+.2*p(-2.4,6)};
+const NW=64,WW=Math.PI*2/NW;
+const metalSide=(x,y,z,q,M,v0=.02,v1=.98,t0=0,t1=Math.PI*2)=>{for(let t=t0;t<t1-.001;t+=WW){const c=seen1(t+WW/2);if(c<-.1)continue;const w=wrap(t+WW/2-ang),f=Math.round(w/(Math.PI/4)); // each face its own tone, with one streak
+  sidePiece(x,y,z,t,Math.min(t1,t+WW*1.35),v0,v1,q,ramp(M,.38+.16*Math.sin(w)+.6*Math.pow(Math.max(0,Math.cos(w-.5)),40)+.35*Math.pow(Math.max(0,Math.cos(w+.75)),50)),0)}};
+const metalTop=(x,y,z,q,M,m0=.71,t0=0,t1=Math.PI*2,m1=1)=>{for(let t=t0;t<t1-.001;t+=WW)shape(rimPiece(x,y,z+T,t,Math.min(t1,t+WW*1.35),m0*q,m1*q),ramp(M,shine(t+WW/2)),0)};
+const lip=(x,y,z,q,m,w=1.2)=>shape(()=>{turnsOf(0,Math.PI*2).forEach((t,k)=>g[k?'lineTo':'moveTo'](...rimAt(x,y,t,m*q,z+T)));g.closePath()},0,w);
+const blob=(x,y,z,t,m,s,c,w=0)=>{const [a,b]=at0(x,y,t,m);shape(()=>{for(let k=0;k<12;k++){const u=k*Math.PI/6;g.lineTo(...P(a+Math.cos(u)*s,b+Math.sin(u)*s,z+T))}g.closePath()},c,w)};
+const COPM=['#7a2f1c','#c25a34','#f08a5c','#ffd9bf','#ffffff'],GOLM=['#a8650c','#eda81c','#ffd23e','#fff0a0','#ffffff'],STEM=['#4f5a70','#8492aa','#b7c3d6','#eef4ff','#ffffff'];
+// things that hang over the edge: from the rim on top down the side, w wide (radians), v = how far down
+const drape=(x,y,z,q,t,w,v,c,c2)=>{const pt=(o,u)=>rimAt(x,y,t+o*w,q*1.03,z+T*(1-u)),up=(o,m)=>rimAt(x,y,t+o*w,q*m,z+T),e=seen1(t);
+  if(e>.12)shape(()=>{g.moveTo(...pt(-1,0));g.quadraticCurveTo(...pt(-1,v*.9),...pt(0,v));g.quadraticCurveTo(...pt(1,v*.9),...pt(1,0));g.closePath()},c2,1.2);
+  return ()=>shape(()=>{g.moveTo(...up(-1,1.03));g.quadraticCurveTo(...up(-.9,.72),...up(0,.66));g.quadraticCurveTo(...up(.9,.72),...up(1,1.03));g.lineTo(...up(0,1.035));g.closePath()},c,1.2)};
+const hot=(x,y,z,a=.5)=>{const [X,Y]=P(x,y,z+T*.5);glow(X,Y,S1*.43,'255,120,30',a*1.2)};
 const DRESS={
-  // Lucky: a gold coin round its own colour, with gold bars down the side
-  1(x,y,z,q,top){each(12,t=>sidePiece(x,y,z,t-.17,t+.17,.04,.96,q,seen1(t)>.3&&Math.sin(t-ang)<.5?'#ffd640':'#e0a51c'));
-    if(top){ringOf(x,y,z+T,q,'#ffcf33');each(24,t=>{const A1=rimAt(x,y,t,.86*q,z+T),B1=rimAt(x,y,t,q,z+T);shape(()=>{g.moveTo(...A1);g.lineTo(...B1)},0,1,'#8a5a08')})}},
-  // Twin: two thin coins in one, with white between them
-  2(x,y,z,q,top){band(x,y,z,.33,.67,q*1.05,'#ffffff',1);if(top){ringOf(x,y,z+T,q,'#ffffff',.89,1.3);ringOf(x,y,z+T,q*.86,'#ffffff',.87,1.3)}},
+  // Lucky: polished gold with a milled edge
+  1(x,y,z,q,top){metalSide(x,y,z,q*1.02,GOLM);each(28,t=>{if(seen1(t)>.1){const a=rimAt(x,y,t,q*1.02,z+T*.1),b=rimAt(x,y,t,q*1.02,z+T*.9);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.1,'rgba(130,72,0,.75)')}});if(top){metalTop(x,y,z,q,GOLM,.71,0,Math.PI*2,1.02);lip(x,y,z,q,1.02);lip(x,y,z,q,.71)}},
+  // Twin: hot metal, straight from the Forge (which does the same): white-hot at the bottom, cooling to dark iron at the top
+  2(x,y,z,q,top){const H=['#fff3b8','#ffd24a','#ff9a2e','#f0561e','#8e2a1c'];H.forEach((c,k)=>band(x,y,z,.03+k*.19,.03+(k+1)*.19+.01,q*1.02,c,0));
+    if(top){for(const [m0,m1,c] of [[.86,1,'#8e2a1c'],[.77,.87,'#f0561e'],[.71,.78,'#ffb63a']])shape(rimPiece(x,y,z+T,0,Math.PI*2,m0*q,m1*q),c,0);lip(x,y,z,q,1);hot(x,y,z,.3)}},
   // Bomb: black, with a burning fuse
   4(x,y,z,q,top){each(8,t=>sidePiece(x,y,z,t-.27,t+.27,.03,.97,q,'#241b2e'));if(top){ringOf(x,y,z+T,q,'#241b2e');each(8,(t,k)=>k%2&&shape(rimPiece(x,y,z+T,t-.2,t+.2,.8*q,.96*q),'#ff6a2c',.8));
     const fx=x+(R0[0]*.3-D0[0]*.2)*q,fy=y+(R0[1]*.3-D0[1]*.2)*q,[X,Y]=P(fx,fy,z+T),[X1,Y1]=P(fx+R0[0]*.09,fy+R0[1]*.09,z+T+.23);for(const [w,c] of [[S1*.06,INK],[S1*.03,'#f3e3b8']])shape(()=>{g.moveTo(X,Y);g.quadraticCurveTo(X,Y-S1*.13,X1,Y1)},0,w,c);star(X1,Y1,S1*.1,'#ff9a2e');star(X1,Y1,S1*.06,'#fff6c9')}},
-  // Seed: leaves all round, and they stick out
-  5(x,y,z,q,top){each(8,t=>{const c=seen1(t+.39);if(c<-.05)return;const [X,Y]=rimAt(x,y,t+.39,q*1.02,z+T*.62),e=Math.sin(t+.39-ang);leaf(X,Y,S1*.082,e>0?.75-.55*e:Math.PI-.75-.55*e,LEAF)});
-    if(top)each(8,t=>{const [X,Y]=rimAt(x,y,t,.84*q,z+T),[X1,Y1]=rimAt(x,y,t+.55,.95*q,z+T);leaf(X,Y,Math.hypot(X1-X,Y1-Y)/1.3,Math.atan2(Y1-Y,X1-X),LEAF)})},
-  // Lead: clamped in steel, with bolts
-  6(x,y,z,q,top){each(4,t=>{sidePiece(x,y,z,t-.42,t+.42,.02,.98,q,'#aeb6c4');if(seen1(t)>.2){const [X,Y]=rimAt(x,y,t,q,z+T/2);shape(()=>g.arc(X,Y,S1*.025,0,7),'#4d5566',0)}});if(top){ringOf(x,y,z+T,q,'#aeb6c4');each(8,t=>{const [X,Y]=rimAt(x,y,t,.88*q,z+T);shape(()=>g.ellipse(X,Y,S1*.026,S1*.02,0,0,7),'#4d5566',0)})}},
+  // Seed: four thick leaves folded over the edge, beside the number
+  5(x,y,z,q,top){const l=[0,1,2,3].map(k=>k*Math.PI/2).map(t=>[t,drape(x,y,z,q,t,.5,1.3,'#b4f25a','#74cf3e')]);if(top)l.forEach(([t,f])=>{f();const a=rimAt(x,y,t,.73*q,z+T),b=rimAt(x,y,t,1.02*q,z+T);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.3,'#3f8a2a')});
+    l.forEach(([t])=>{if(seen1(t)>.2){const a=rimAt(x,y,t,q*1.03,z+T),b=rimAt(x,y,t,q*1.03,z+T*.2);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.3,'#2f6e22')}})},
+  // Lead: two steel jaws with a big bolt each: it counts as 2 and doesn't move
+  6(x,y,z,q,top){for(const k of [0,1]){const t=Math.PI/4+k*Math.PI+Math.PI/2,a=t-1.05,b=t+1.05;metalSide(x,y,z,q*1.05,STEM,0,1,a,b);sidePiece(x,y,z,a,b,0,1,q*1.05,0,1);
+    if(top){metalTop(x,y,z,q,STEM,.7,a,b,1.05);shape(rimPiece(x,y,z+T,a,b,.7*q,1.05*q),0,1.3);blob(x,y,z,t,.87*q,.06,'#39435a',1);blob(x-R0[0]*.008+D0[0]*-.01,y-R0[1]*.008+D0[1]*-.01,z,t,.87*q,.036,'#c9d4e6')}}},
   // Mimic: a mouth full of teeth all round and two eyes looking at you. Once it's moved it's an ordinary coin
   7(x,y,z,q,top){band(x,y,z,.1,.92,q,'#8c1330',.8);each(20,t=>{const h=Math.PI/20;if(seen1(t)<.08)return;shape(()=>{g.moveTo(...rimAt(x,y,t-h,q,z+T*.95));g.lineTo(...rimAt(x,y,t+h,q,z+T*.95));g.lineTo(...rimAt(x,y,t,q,z+T*.12));g.closePath()},'#ffffff',.7)});
     if(top){const w=S1*.135*q,X=0,Y=0;pinned(...P(x,y,z+T),()=>{for(const s of [-1,1]){shape(()=>g.ellipse(X+s*w,Y,w*.82,w*.8,0,0,7),'#ffe14d',1.3);shape(()=>g.ellipse(X+s*w*.9,Y+w*.12,w*.26,w*.52,0,0,7),'#1a0c14',0)}shape(()=>{for(const s of [-1,1]){g.moveTo(X+s*w*1.9,Y-w*1.05);g.lineTo(X+s*w*.35,Y-w*.62)}},0,2.6,MIMK[3])})}},
-  // Copper: a copper rim, and copper along the bottom
-  8(x,y,z,q,top){band(x,y,z,.02,.5,q*1.02,'#c8703a',1);if(top){ringOf(x,y,z+T,q,'#c8703a');each(12,t=>shape(rimPiece(x,y,z+T,t-.09,t+.09,.82*q,.94*q),'#7a3a18',0))}},
+  // Copper: one piece of polished copper
+  8(x,y,z,q,top){metalSide(x,y,z,q*1.02,COPM);if(top){metalTop(x,y,z,q,COPM,.71,0,Math.PI*2,1.02);lip(x,y,z,q,1.02);lip(x,y,z,q,.71)}},
   // Wild: an opal, every colour flowing into the next over its top and side, with a white cut star
   9(x,y,z,q,top){const w=Math.PI*2/OPN;each(OPN,(t,k)=>{if(seen1(t+w/2)>-.1)sidePiece(x,y,z,t,t+w*1.4,.03,.97,q,OPC[k],0)});
     each(8,t=>{const l=Math.sin(t-ang);if(seen1(t)>.01)sidePiece(x,y,z,t-Math.PI/8,t+Math.PI/8,.03,.97,q,`rgba(40,14,60,${(.09-.08*l).toFixed(3)})`,0)});

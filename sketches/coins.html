@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Special coins</title>
+<!-- Every special coin as the game draws it: big, on a pile, inside a pile, in a row of piles. /sketches/coins.html ?set=0–5 the room · ?ang=0.3 turned · ?v=4 the number on them -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>body{margin:0;padding:12px;color:#fdeecb;font:600 14px system-ui}td,th{padding:2px 5px;text-align:center}img{display:block;margin:auto}</style><table id="t"></table><div id="r" style="display:flex"></div>
+<script src="../dev/room.js"></script><script>
+const q=new URLSearchParams(location.search),PAP=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'],set=+(q.get('set')||0),v=+(q.get('v')||4),A=Math.PI/4+(+(q.get('ang')||0))*Math.PI/2;document.body.style.background=PAP[set];
+const L=[['Plain',v],['Wild',9000],['Lucky',1000+v],['Twin',2000+v],['Seed',5000+v],['Lead',6000+v],['Mimic',7000],['Copper',8000+v],['Bomb',4000+v],['Ghost',13000+v],['Face-down',-1]];
+onload=async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+ const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0;position:absolute';
+ const ROOM=makeRoom(cv,{V:c=>c<0?0:c%1000,K:c=>c<0?0:c/1000|0,key:()=>false,hidden:c=>c<0,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});ROOM.setLook(true,PAP[set]);
+ const snap=(sl,w,h,o)=>{const n=sl.length,f=x=>Array(n).fill(x);return `<img width=${w} height=${h} src="${ROOM.snap({slots:sl,ench:f(''),hz:f(null),ice:f(0),fire:f(null),rb:f(0),tt:f(0),open:f(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAP[set],bare:true,nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:A,...o},w,h,true)}">`};
+ const S=L.slice(1,8), row=(n,f)=>`<tr><th>${n}</th>${S.map(f).map(x=>`<td>${x}</td>`).join('')}</tr>`, num=(c,n)=>c%1000?c-v+n:c, pic=c=>`<img width=118 src="${ROOM.coin(c)}">`;
+ t.innerHTML='<tr><th></th>'+S.map(l=>`<th>${l[0]}</th>`).join('')+'</tr>'+row('On a '+v,l=>pic(l[1]))+row('Its worst<br>number',l=>pic(num(l[1],{Lucky:3,Twin:8,Seed:10,Lead:8,Copper:12}[l[0]]||4)))+row('Same, plain',l=>pic({Wild:8,Lucky:3,Twin:8,Seed:10,Lead:8,Copper:12}[l[0]]||11));
+ const room=(x,f,cap)=>{ROOM.setLook(true,PAP[x]);return `<div style="text-align:center;margin-right:8px">${cap}`+snap([9000,1000+v,2000+v,5000+v,6000+v,7000,8000+v,4000+v,v].map(f),420,450,{set:x,paper:PAP[x]})+'</div>'};
+ r.innerHTML=room(0,c=>[2,2,c],'On top')+room(0,c=>[1,1,c,5,5],'Inside a pile')+room(4,c=>[1,1,c,5,5],'Inside, dark room');document.title='ready'};
+</script>

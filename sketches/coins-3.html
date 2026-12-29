@@ -1,0 +1,68 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Special coins in real materials</title>
+<!-- Second round (Matt: no outlines, try materials): Twin as hot metal, shiny Copper, Lead and Lucky, a chunkier Seed, drawn by the game's own room.js with extra rows in DRESS (21–29). The game doesn't have them. /sketches/coins-3.html ?ang=0.3 turned · ?dark both rooms dark · ?only=Twin -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<style>body{margin:0;padding:12px;background:#3c2745;color:#fdeecb;font:600 14px system-ui}h2{font:700 22px Skranji;margin:14px 0 4px}.g{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px}td,th{padding:2px 3px;text-align:center;vertical-align:bottom}img{display:block;margin:auto}</style><div id="o"></div>
+<script id="new" type="text/plain">
+{
+const at0=(x,y,t,m)=>[x+Math.cos(t)*rr(t,m),y+Math.sin(t)*rr(t,m)];
+// METAL: how bright polished metal is in direction t, seen from here: two sharp glints and a soft one. It belongs to the view, so it slides over the coin when the room turns
+const ramp=(M,u)=>{u=Math.max(0,Math.min(.999,u))*(M.length-1);const i=Math.floor(u);return mix(M[i],M[i+1],u-i)};
+const shine=t=>{const w=t-ang,p=(a,n)=>Math.pow(Math.max(0,Math.cos(w-a)),n);return .3+.75*p(2.3,14)+.62*p(-.85,14)+.28*p(.75,5)+.2*p(-2.4,6)};
+const NW=64,WW=Math.PI*2/NW;
+const metalSide=(x,y,z,q,M,v0=.02,v1=.98,t0=0,t1=Math.PI*2)=>{for(let t=t0;t<t1-.001;t+=WW){const c=seen1(t+WW/2);if(c<-.1)continue;const w=wrap(t+WW/2-ang),f=Math.round(w/(Math.PI/4)); // each face its own tone, with one streak
+  sidePiece(x,y,z,t,Math.min(t1,t+WW*1.35),v0,v1,q,ramp(M,.38+.16*Math.sin(w)+.6*Math.pow(Math.max(0,Math.cos(w-.5)),40)+.35*Math.pow(Math.max(0,Math.cos(w+.75)),50)),0)}};
+const metalTop=(x,y,z,q,M,m0=.71,t0=0,t1=Math.PI*2,m1=1)=>{for(let t=t0;t<t1-.001;t+=WW)shape(rimPiece(x,y,z+T,t,Math.min(t1,t+WW*1.35),m0*q,m1*q),ramp(M,shine(t+WW/2)),0)};
+const lip=(x,y,z,q,m,w=1.2)=>shape(()=>{turnsOf(0,Math.PI*2).forEach((t,k)=>g[k?'lineTo':'moveTo'](...rimAt(x,y,t,m*q,z+T)));g.closePath()},0,w);
+const blob=(x,y,z,t,m,s,c,w=0)=>{const [a,b]=at0(x,y,t,m);shape(()=>{for(let k=0;k<12;k++){const u=k*Math.PI/6;g.lineTo(...P(a+Math.cos(u)*s,b+Math.sin(u)*s,z+T))}g.closePath()},c,w)};
+const COPM=['#7a2f1c','#c25a34','#f08a5c','#ffd9bf','#ffffff'],GOLM=['#a8650c','#eda81c','#ffd23e','#fff0a0','#ffffff'],STEM=['#4f5a70','#8492aa','#b7c3d6','#eef4ff','#ffffff'];
+// things that hang over the edge: from the rim on top down the side, w wide (radians), v = how far down
+const drape=(x,y,z,q,t,w,v,c,c2)=>{const pt=(o,u)=>rimAt(x,y,t+o*w,q*1.03,z+T*(1-u)),up=(o,m)=>rimAt(x,y,t+o*w,q*m,z+T),e=seen1(t);
+  if(e>.12)shape(()=>{g.moveTo(...pt(-1,0));g.quadraticCurveTo(...pt(-1,v*.9),...pt(0,v));g.quadraticCurveTo(...pt(1,v*.9),...pt(1,0));g.closePath()},c2,1.2);
+  return ()=>shape(()=>{g.moveTo(...up(-1,1.03));g.quadraticCurveTo(...up(-.9,.72),...up(0,.66));g.quadraticCurveTo(...up(.9,.72),...up(1,1.03));g.lineTo(...up(0,1.035));g.closePath()},c,1.2)};
+const hot=(x,y,z,a=.5)=>{const [X,Y]=P(x,y,z+T*.5);glow(X,Y,S1*.62,'255,120,30',a)};
+Object.assign(DRESS,{
+  // Twin A: hot metal, straight from the Forge: white-hot at the bottom, cooling to dark iron at the top
+  21(x,y,z,q,top){const H=['#fff3b8','#ffd24a','#ff9a2e','#f0561e','#8e2a1c'];H.forEach((c,k)=>band(x,y,z,.03+k*.19,.03+(k+1)*.19+.01,q*1.02,c,0));
+    if(top){shape(rimPiece(x,y,z+T,0,Math.PI*2,0,1.0*q),0,0);const N=16;for(let k=0;k<NW;k++){const t=k*WW;for(const [m0,m1,c] of [[.86,1,'#8e2a1c'],[.77,.87,'#f0561e'],[.71,.78,'#ffb63a']])shape(rimPiece(x,y,z+T,t,t+WW*1.3,m0*q,m1*q),c,0)}lip(x,y,z,q,1);hot(x,y,z,.3)}},
+  // Twin B: a black crust with the fire showing through the cracks
+  22(x,y,z,q,top){band(x,y,z,.02,.98,q*1.02,'#ff8a1e',0);band(x,y,z,.3,.62,q*1.02,'#ffd95a',0);each(8,(t,k)=>{const o=[.05,-.06,.03,-.02,.07,-.05,.02,-.03][k];sidePiece(x,y,z,t-.33+o,t+.31+o,.52,1,q*1.03,'#3a2028',.5);sidePiece(x,y,z,t+.06-o,t+.66-o,0,.36,q*1.03,'#3a2028',.5)});
+    if(top){for(let k=0;k<NW;k++)shape(rimPiece(x,y,z+T,k*WW,(k+1.3)*WW,.71*q,q),k%8<4?'#ffb02e':'#ff8a1e',0);each(8,(t,k)=>{const o=[.05,-.06,.03,-.02,.07,-.05,.02,-.03][k];shape(rimPiece(x,y,z+T,t-.31+o,t+.3+o,.76*q,q),k%2?'#3a2028':'#4a2a30',.6)});lip(x,y,z,q,.71);hot(x,y,z,.26)}},
+  // Twin C: molten metal poured over it, running down the side
+  23(x,y,z,q,top){const L=[[0,.36,.95],[.8,.3,.55],[1.55,.38,.85],[2.4,.32,.6],[3.15,.38,.98],[4,.3,.5],[4.7,.38,.9],[5.5,.33,.62]];band(x,y,z,.62,1,q*1.03,'#ff8f24',0);L.forEach(([t,w,v])=>{const e=seen1(t);if(e<.1)return;const pt=(o,u)=>rimAt(x,y,t+o*w,q*1.04,z+T*(1-u));shape(()=>{g.moveTo(...pt(-1,.3));g.quadraticCurveTo(...pt(-.75,v*1.05),...pt(0,v));g.quadraticCurveTo(...pt(.75,v*1.05),...pt(1,.3))},'#ff8f24',0);
+      shape(()=>{const [X,Y]=pt(-.15,v*.66);g.ellipse(X,Y,S1*.026*e,S1*.03,0,0,7)},'#fff0a8',0)});
+    if(top){for(let k=0;k<NW;k++)shape(rimPiece(x,y,z+T,k*WW,(k+1.3)*WW,.71*q,1.03*q),ramp(['#ff7a1a','#ff9a2e','#ffc640','#fff3b8'],shine(k*WW)),0);lip(x,y,z,q,1.03);lip(x,y,z,q,.71);hot(x,y,z,.3)}},
+  // Copper A: polished
+  24(x,y,z,q,top){metalSide(x,y,z,q*1.02,COPM);if(top){metalTop(x,y,z,q,COPM,.71,0,Math.PI*2,1.02);lip(x,y,z,q,1.02);lip(x,y,z,q,.71)}},
+  // Copper B: hammered: the same metal, beaten by hand
+  25(x,y,z,q,top){metalSide(x,y,z,q*1.02,COPM.slice(0,4));each(14,(t,k)=>{const e=seen1(t);if(e<.15)return;const [X,Y]=rimAt(x,y,t,q*1.02,z+T*(k%2?.68:.34));shape(()=>g.ellipse(X,Y,S1*.05*e,S1*.033,0,0,7),'#a4472a',0);shape(()=>g.ellipse(X+S1*.008,Y+S1*.012,S1*.036*e,S1*.02,0,0,7),'#ffb48c',0)});
+    if(top){metalTop(x,y,z,q,COPM.slice(0,4),.71,0,Math.PI*2,1.02);each(16,(t,k)=>{const m=(k%2?.8:.92)*q;blob(x,y,z,t,m,.046,'#a4472a');blob(x-R0[0]*.007-D0[0]*-.009,y-R0[1]*.007-D0[1]*-.009,z,t,m,.03,'#ffc09c')});lip(x,y,z,q,1.02);lip(x,y,z,q,.71)}},
+  // Seed A: four chunky leaves folded over the edge, nothing else
+  26(x,y,z,q,top){const l=[0,1,2,3].map(k=>k*Math.PI/2).map(t=>[t,drape(x,y,z,q,t,.5,1.3,'#b4f25a','#74cf3e')]);if(top)l.forEach(([t,f])=>{f();const a=rimAt(x,y,t,.73*q,z+T),b=rimAt(x,y,t,1.02*q,z+T);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.3,'#3f8a2a')});
+    l.forEach(([t])=>{if(seen1(t)>.2){const a=rimAt(x,y,t,q*1.03,z+T),b=rimAt(x,y,t,q*1.03,z+T*.2);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.3,'#2f6e22')}})},
+  // Seed B: moss, one thick soft layer that hangs over the edge
+  27(x,y,z,q,top){const G1=['#2f8a3e','#246e34'],n=11;each(n,(t,k)=>{const w=.36,v=[.7,1,.62,.88,.75,1.02,.6,.92,.7,.98,.66][k],e=seen1(t);if(e<-.15)return;const pt=(o,u)=>rimAt(x,y,t+o*w,q*1.05,z+T*(1-u));shape(()=>{g.moveTo(...pt(-1,0));g.quadraticCurveTo(...pt(-.9,v),...pt(0,v));g.quadraticCurveTo(...pt(.9,v),...pt(1,0))},G1[1],1.1)});
+    each(n,(t,k)=>{const e=seen1(t);if(e<.1)return;const [X,Y]=rimAt(x,y,t,q*1.05,z+T*.68);shape(()=>g.ellipse(X,Y,S1*.045*e,S1*.022,0,0,7),'#58b84a',0)});
+    if(top){for(let k=0;k<NW;k++)shape(rimPiece(x,y,z+T,k*WW,(k+1.3)*WW,.72*q,1.05*q),'#3c9c46',0);each(16,(t,k)=>blob(x,y,z,t+.1,(k%2?.82:.95)*q,.034+.012*rnd(k),k%3?'#5fc24e':'#8fe05a'));lip(x,y,z,q,1.05);lip(x,y,z,q,.72)}},
+  // Lead: the two jaws, in heavy polished steel
+  28(x,y,z,q,top){for(const k of [0,1]){const t=Math.PI/4+k*Math.PI+Math.PI/2,a=t-1.05,b=t+1.05;metalSide(x,y,z,q*1.05,STEM,0,1,a,b);sidePiece(x,y,z,a,b,0,1,q*1.05,0,1);
+    if(top){metalTop(x,y,z,q,STEM,.7,a,b,1.05);shape(rimPiece(x,y,z+T,a,b,.7*q,1.05*q),0,1.3);blob(x,y,z,t,.87*q,.06,'#39435a',1);blob(x-R0[0]*.008+D0[0]*-.01,y-R0[1]*.008+D0[1]*-.01,z,t,.87*q,.036,'#c9d4e6')}}},
+  // Lucky: polished gold with a milled edge, like a real coin
+  29(x,y,z,q,top){metalSide(x,y,z,q*1.02,GOLM);each(28,t=>{if(seen1(t)>.1){const a=rimAt(x,y,t,q*1.02,z+T*.1),b=rimAt(x,y,t,q*1.02,z+T*.9);shape(()=>{g.moveTo(...a);g.lineTo(...b)},0,1.1,'rgba(130,72,0,.75)')}});if(top){metalTop(x,y,z,q,GOLM,.71,0,Math.PI*2,1.02);lip(x,y,z,q,1.02);lip(x,y,z,q,.71)}}
+});
+}
+</script><script>
+const q=new URLSearchParams(location.search),PAP=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'],A=Math.PI/4+(+(q.get('ang')||0))*Math.PI/2;
+const G=[['Twin','A merge with it makes 3 coins, like the Forge.',[[2,'Now'],[21,'A Hot metal'],[22,'B Crust'],[23,'C Molten']],[4,3,9]],['Copper','Pays 1 gold the first time you move it.',[[8,'Now'],[24,'A Polished'],[25,'B Hammered']],[4,12,9]],
+ ['Seed','Goes up by one at each deal.',[[5,'Now'],[26,'A Chunky leaves'],[27,'B Moss']],[4,10,12]],['Lead and Lucky','The same shine on the other two metals.',[[6,'Lead now'],[28,'Lead'],[1,'Lucky now'],[29,'Lucky']],[4,8,3]]];
+(async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+ let s=await(await fetch('../dev/room.js')).text();const m='\n// a coin as it lies there, dress and all';if(!s.includes(m))throw Error('room.js changed');s=s.replace(m,()=>'\n'+document.getElementById('new').textContent+m);(0,eval)(s);
+ const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0;position:absolute';
+ const ROOM=makeRoom(cv,{V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});
+ const f=x=>Array(9).fill(x),room=(x,sl)=>{ROOM.setLook(true,PAP[x]);return `<img width=290 height=312 src="${ROOM.snap({slots:sl,ench:f(''),hz:f(null),ice:f(0),fire:f(null),rb:f(0),tt:f(0),open:f(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set:x,paper:PAP[x],bare:true,nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:A},290,312,true)}">`};
+ ROOM.setLook(true,PAP[0]);
+ o.innerHTML=G.filter(x=>!q.get('only')||q.get('only')===x[0]).map(([n,txt,vs,ns])=>{ROOM.setLook(true,PAP[0]);const l=vs.slice(-3),tr=(k,i,w)=>w([2,2,5][i],k*1000+ns[i]);
+  // straight rows in the room: one version a row, its three numbers along it
+  const lay=w=>l.flatMap(([k])=>ns.map((_,i)=>w(k*1000+ns[i])));
+  return `<h2>${n}</h2>${txt}<div class="g"><table><tr>${vs.map(v=>`<th>${v[1]}</th>`).join('')}</tr>${ns.map(v=>`<tr>${vs.map(([k])=>`<td><img width=${v===ns[0]?104:92} src="${ROOM.coin(k*1000+v)}"></td>`).join('')}</tr>`).join('')}</table>`
+   +room(q.has('dark')?4:0,lay(c=>[2,2,c]))+room(q.has('dark')?3:0,lay(c=>[2,2,2,c,5,5]))+'</div>'}).join('');document.title='ready'})();
+</script>
