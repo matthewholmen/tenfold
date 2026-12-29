@@ -30,6 +30,7 @@ function runJob(j) {
   if (!process.env.OLDPIECES) G.setNew(1); // the pieces of notes/pieces.md, on by default on dev; OLDPIECES=1: without them
   if (j.row) { const [r, mk, lim] = j.row.split('/'); Object.assign(G.CHAPS[j.from - 1], { r: r.split('-').map(Number), mk: mk.split('').map(Number), lim: +lim }); }
   G.setMovesCost(COST ? 1 : 0); G.noise = () => G.priced() ? (p => 8 * p + (p > G.S.cash ? 400 : 0))(G.dealCost()) : 0; // the bot sees the price
+  G.setLife(+(process.env.HZLIFE ?? 4)); // 4 = every level its own layout (the default on dev). HZLIFE=0: 6 merges (live), 1: some deals, 2: the level, 3: until the boss
   G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
@@ -84,7 +85,9 @@ function runJob(j) {
     if (isDeal && G.canXd() && S.dealsLv >= before.par && !process.env.NOXD && G.doXd()) { cur.xd++; before.par++; } // out of deals in a boss fight: buy one more
     if (isDeal) cur.fills.push(fill(G));
     since = isDeal ? 0 : since + 1;
+    const hz0 = G.S.hz.map(h => h && h.t);
     apply(G, a);
+    if (G.lvIn(before.level) < 3) { const o = cur.ob ||= [0, 0, 0]; if (isDeal) o[0]++; G.S.hz.forEach((h, i) => { if (h && (!h.b || h.x) && !G.isTrap(h)) { if (isDeal) o[1]++; if (h.t !== hz0[i]) o[2]++; } }); }
     if (G.S.level !== before.level) {
       (cur.hs ||= [])[G.lvIn(before.level)] = { p: hs.p, n: hs.n, m: G.S.merges - hs.m0, mv: hs.mv, d: before.deals + (isDeal ? 1 : 0) };
       cur.deals[G.lvIn(before.level)] = before.deals + (isDeal ? 1 : 0);
@@ -115,8 +118,8 @@ if (process.env.CAMPW) {
     else jobs.push({ s, from: 1, to, bot, door, same });
   }
   jobs.forEach(j => j.deadline = deadline);
-  let live = 6, errs = 0, total = jobs.length;
-  for (let w = 0; w < 6; w++) {
+  let live = +arg('procs', 6), errs = 0, total = jobs.length;
+  for (let w = live; w > 0; w--) {
     const c = fork(__filename, [], { env: { ...process.env, CAMPW: '1', ONCE: MAXRETRY ? '' : '1', NOCOST: COST ? '' : '1', REV: REV ? '1' : '', TRAYS } });
     c.on('message', m => {
       if (m !== 'r') { if (m.err) { if (!errs++) console.error(m.err); } else all.push(...m.recs); }
@@ -125,6 +128,7 @@ if (process.env.CAMPW) {
     c.on('exit', () => { if (!--live) report(); });
   }
   function report() {
+    { const [d, n, k] = [0, 1, 2].map(q => all.reduce((a, r) => a + (r.ob?.[q] || 0), 0)); if (d) console.log(`obstacles that dropped in: ${(n / d).toFixed(2)} on the board at a deal, one came every ${(d / k).toFixed(1)} deals and lay there for ${(n / k).toFixed(1)}; cleared ${Math.round(100 * all.filter(r => !r.forced).length / all.length)}% of ${all.length}`); }
     if (arg('try')) { const by = {}; for (const r of all) (by[r.key] ||= []).push(r); // one line per variant
       console.log(`${all.length} attempts, ${jobs.length} not started, ${Math.round((Date.now() - t0) / 1000)} s${errs ? `, ${errs} CRASHED` : ''}\nvariant               cleared  lost on L1/L2/L3/boss (broke)   merges per level`);
       for (const k of arg('try').split(',')) { const l = by[k] || [], m = x => { const a = l.map(r => r.hs?.[x]?.m).filter(y => y != null).sort((p, q) => p - q); return a.length ? a[a.length >> 1] : '-'; };
