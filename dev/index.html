@@ -1355,6 +1355,7 @@ function arrive(msg,r,was){
   if(st==='haz')placeObs(msg,r);
   else if(st==='boss'){S.nz=S.nm=0;bossStart(msg)}
   layRoom(msg,r,was); // not for a boss
+  wearIn();
 }
 // cash for a finished level: $1 per deal left, and the Piggy bank's interest (no deals on level 1, so nothing to pay there)
 function payLevel(msg,l0,p0){
@@ -1433,7 +1434,12 @@ function levelPoints(l0,p0,beat){if(p0&&l0>1)points(2,10*goalV()*Math.max(0,p0-S
 // (Dec 27 2026: with 8 trays or more, an obstacle you know already lies there, so the level after a boss isn't a rest)
 function openDeal(){const d=addCoins(S), a=addCoins(S);for(const i in a)d[i]=(d[i]||0)+a[i];
   if(life()===4)layRoom([]);
-  else if(staged()&&S.open>7){const l=taught(chIdx(S.level)).filter(t=>t!=='fd'&&t!=='trap');if(l.length){dropObs(pick(l));landed=null}}return d}
+  else if(staged()&&S.open>7){const l=taught(chIdx(S.level)).filter(t=>t!=='fd'&&t!=='trap');if(l.length){dropObs(pick(l));landed=null}}wearIn();return d}
+// the walls wear by the obstacles a level begins with (THE WALLS WEAR in room.js): S.wr = {l: their kinds, n: dice for where it all goes, from where they lie}. It stays
+// for the whole level, also when an obstacle breaks. Traps are left out: the walls mustn't tell. Not for a boss, its room has its own walls
+function wearIn(){S.wr=null;if(!C.camp||C.lvl||bossOf(S.level))return;const l=[];let n=S.level*7;
+  S.hz.forEach((h,i)=>{if(!h||isTrap(h)||h.t==='used')return;const t=h.t==='lane'?'wall':h.t;if(!l.includes(t))l.push(t);n+=(i+1)*(t.length+t.charCodeAt(0)%7)});
+  S.ice.forEach((x,i)=>{if(x>0){if(!l.includes('ice'))l.push('ice');n+=(i+1)*5}});if(S.fd)l.push('fd');if(l.length)S.wr={l,n:n%97}}
 // leaving the shop between chapters: the next chapter starts
 function campGo(){swapBag();if(S.prz){takePrize(0);while(S.pick.length)openGroove(locked()[0])}if(S.drs)takeDoor(0);S.shop=null;delete S.dr;fillPile();return {add:openDeal(),msg:[]}}
 // Campaign's level-ups: the goal is met, so go up a level (several, if one merge made enough)
@@ -1938,7 +1944,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;st.nm||=0;st.sh||=0;st.nh||=0;st.nf||=0;st.up||={};st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;st.wr??=null;st.nm||=0;st.sh||=0;st.nh||=0;st.nf||=0;st.up||={};st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -2908,7 +2914,7 @@ function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const j=isOpen(i)&&!S.off[i]?linkOver(i):-1;return j<0?h:hz(j)!=='lift'?{t:hz(j),b:1,lv:0,d:0,...pr(hz(j),j)}:{t:'plate',b:1,lv:0,d:0,n:liftNeeds(j)?0:1,k:LIFTN-liftNeeds(j),of:LIFTN,to:go(j)}}
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {trup:S.up,wear:HZLIFE,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {trup:S.up,wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,run:sel>=0&&sel!==TR&&!armed&&['wall','lane'].includes(hz(sel))?sel:-1,up:h<0?0:armed==='fr'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,prizes:atPrize()?S.prz.l.map(w=>picOf(prizeIco(w))):null,pon:psel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -4712,7 +4718,7 @@ function endStart(pre,n,cash,msg){ // after a merge (n merges, cash they paid): 
     if(S.ice[i]>pre.ice[i]||boss&&pre.ice[i]&&!S.ice[i]&&!msg.includes('Thawed'))if(!(i in ending.ice))ending.ice[i]=pre.ice[i]});
   ending.up=(ending.up||0)+S.cash-pre.cash-cash; // paid for the level, not for the merge: it comes with the next one
 }
-const FIELDS=['fu','bg','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','prz','eb','nh','nf'];
+const FIELDS=['fu','bg','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','fd','fz','open','pick','ench','items','tb','drs','dr','dw','prz','eb','nh','nf','wr'];
 function lookOf(e){
   if(e.boss)return {...e.look,mk:e.count?GHOST:1e9};
   const o={...S};for(const k of FIELDS)o[k]=e.look[k];
@@ -4729,7 +4735,16 @@ function endDrop(){ending=null;$('vic').className='';vicT?.stop()}
 // the merges are done. The last coin lands in the goal, the goal shines and so do the coins that met it
 function finish(){
   const e=ending;gFrom=null;
-  hold(()=>{if(e.boss)return bossWin(e);cheer();word('Level done');hold(()=>endDone(e),900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
+  hold(()=>{if(e.boss)return bossWin(e);cheer();word('Level done');goOn(e,350,900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
+// The room next door slides in for the next level (Matt, Dec 29 2026: ROOM.next in room.js), while the word is still up, so it costs hardly more time than the wait it
+// replaces. wait = ms before it, or = ms to wait when it can't: reduced motion, the small first board, a prize, a door or a tray to place first
+const WALK=1050;
+function goOn(e,wait,or){
+  const ok=!still&&roomOn()&&inTemple()&&clean()&&!C.lvl&&!e.win&&!S.over&&!S.dr&&!S.prz&&!S.pick.length;
+  hold(()=>{const a=ok&&!lags.length?inLook(()=>roomView(null)):null;if(!a)return endDone(e);
+    const was=[room,mood], at=placeOf(), m=MOOD[bossOf(S.level)]?bossOf(S.level):'';[room,mood]=[at,m];const b=roomView(null);[room,mood]=was;
+    if(!ROOM.next(a,b,WALK))return hold(()=>endDone(e),Math.max(0,or-wait));
+    hold(()=>{if(at!==room||m!==mood){room=at;mood=m;paintLook()}hold(()=>endDone(e),WALK/2)},WALK/2)},ok?wait:or)} // the page's colours change halfway
 function cheer(){ // the goal's gems hop one after another, and the trays that hold the coins
   $('cgoal').classList.add('full');
   inLook(()=>{const v=goalV();open().forEach(i=>{if(S.slots[i].some(x=>V(x)===v)&&roomOn()){ROOM.squash(i,0,260);ROOM.bits(i,ROOM.tint(v).filter((_,k)=>k!==1).concat('#fff3d6'))}})})}
@@ -4751,7 +4766,7 @@ function bossWin(e){
     clearTimeout(t);e.pass=null;if(S!==S0||ending!==e)return;box.className='';busy=false;
     if(!e.clear)return endDone(e);
     const l=[];e.look.slots.forEach((s,i)=>s.forEach((c,j)=>l.push([i,j,c])));e.look.slots=e.look.slots.map(()=>[]);e.look.fr=e.look.fr.map(()=>0);
-    render();if(roomOn())ROOM.left(l);hold(()=>endDone(e),still||!roomOn()?60:ROOM.landing(-1)+60)};
+    render();if(roomOn())ROOM.left(l);const w=still||!roomOn()?60:ROOM.landing(-1)+60;goOn(e,w,w)};
   e.pass=pass;
   if(e.win){vicT=null;box.lastChild.innerHTML='';t=setTimeout(pass,1500);return} // the campaign is won: its card has the score
   const gr=GM?.[gemSlot(C.chal?'c':C.endl?'e':'')]?.ch, gems=C.camp&&!C.run&&!C.cas&&gr?.k===k?[{t:`Gems ${gemPic()}`,n:gr.n,c:'gem',pre:'+'}]:[];

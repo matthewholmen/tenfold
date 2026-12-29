@@ -10,6 +10,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is losing a chapter still annoying? Is the best score reason enough to go on?
 - [ ] **Sticky that comes loose, extra coins for gold, bigger gold prizes, the Map in the menu**, dev (Matt, Dec 29). Then note: is Sticky still a threat, or too soft at three merges? Is 5 gold for extra coins a treat, or something you play for? Is a gold prize ever your pick now?
   - *Claude:* the bot clears 72% on the first try now, the target is about half. After playing: tighten acts 2 and 3 (fewer deals at the boss, or more coins to make).
+- [ ] **Walls that wear**, dev (Matt, Dec 29): vines, cracks, holes and rubble, another mix for each obstacle. Then note: do you notice that a level looks new? Too much or too little, also with the walls hidden? Which kind of wear do you like best?
+  - *Claude, not built:* something like it for the Other Side (Endless), which has no walls.
 - [ ] **Three prizes after a boss**, dev (Matt, Dec 29): take one of three. Then note: is it a real choice, or always the new tray? Is the extra stop worth it? Is act 1 too gentle now? Then: live, or trophies you can't buy on the harder bosses (*Claude's* idea).
 - [ ] **Pools**, dev (Matt, Dec 28): every game draws other bosses and obstacles, easy ones first, and a loss brings two new doors. New run to see it. Then note: does it feel like another run? Is act 1 too gentle now (bot about 80%)? Is a new boss after a loss a relief, or do you want your revenge? Then: live, and Random run off Home.
 - [ ] *Claude:* (solved by the pools on dev, still so on live) **chapters 4 and 13 are too hard**: the bot clears 30% and 20% on the first try (40 runs each), nearly all lost at the boss (the Mason, the Weaver); 7 and 8 are at 40%. In 4 it runs out of gold (17 of 40).
@@ -215,7 +217,7 @@ The most design work, and what makes builds happen by themselves.
 ## Later (Matt, Dec 29)
 - **Puzzle: merge out every coin on every tray.** Maybe with trays that lock you out.
 - **Ouroboros:** every round a tray's top coin moves to the bottom. Could replace today's Snake or be a tray of its own.
-- **Walk to the next level:** an animation from one level into the next.
+- [x] **Walk to the next level:** built on dev as Next door, Dec 29 (`sketches/level-walk.html`).
 - **Scenery that changes with the obstacles:** a small kit of unique visual signs to mix and match.
 
 ## Parked
