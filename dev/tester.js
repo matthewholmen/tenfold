@@ -2,7 +2,7 @@
 // Without that link nothing here runs and nothing is sent. ?test=family = the same with a group. window.TESTER is there only while someone takes part.
 // It only watches: index.html tells it the state after every save (see), and moves, deals and the Guide as they happen.
 (()=>{
-const SHEET=''; // the web app link of tools/tester-sheet.gs. Empty = live never asks; dev does, and keeps the rows until there is a link
+const SHEET='https://script.google.com/macros/s/AKfycbxZpr1F4O78TfqAA7yonj5RP1Yw-SJaEuWMxzIj0cHQ1bShRClR1-DG20oFPBT4yHX-4Q/exec'; // the web app link of tools/tester-sheet.gs. Empty = live never asks; dev does, and keeps the rows until there is a link
 const LOCAL=/^(localhost|127\.0\.0\.1)$/.test(location.hostname), KEY=PFX+'test', GAP=6e5, IDLE=6e4, MAX=2000, PART=60;
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const link=SHEET||LOCAL&&get('testsheet')||'', q=/[?&]test(?:=([\w-]{1,20}))?(?:&|$)/.exec(location.search);

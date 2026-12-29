@@ -2,7 +2,7 @@
 
 One link for everyone: `https://matthewholmen.github.io/tenfold/?test`. It asks for a name once, then every step of their game becomes a row in Matt's Google Sheet. `?test=family` does the same and fills in the group. The normal link never asks and sends nothing.
 
-**Now:** on dev. Still to do: the sheet's link in `SHEET` (top of `dev/tester.js`), one real test, then ship. Live never asks while `SHEET` is empty.
+**Now:** live since Dec 29 2026, connected to Matt's sheet (`SHEET`, top of `dev/tester.js`). To stop the test: empty `SHEET` and ship. Don't change the game while friends are testing, or the numbers don't compare.
 
 ## Set up the sheet (once, on a computer)
 1. Go to https://sheets.new and name the sheet Tenfold test.
@@ -24,7 +24,7 @@ Changed the script later? Deploy → Manage deployments → pencil → New versi
 - Another browser, or the one inside a chat app, has saves of its own: the same person asks for a name again and gets a second row.
 - The sheet's link is in public code. It can only add rows, never read; at worst someone adds rubbish. Then deploy again and swap the link.
 - Try it as a new player: `/dev/?live&test`. Ask for the name again: Dev tools → Test link.
-- Checked with a stand-in that ran the real script on a fake sheet, not yet with Google itself.
+- Checked with Google itself: rows arrive in about ten seconds. The rows of "Test (Claude)" can go.
 
 ## Questions to text them after a day or two
 - What were you trying to do in the first minute?
