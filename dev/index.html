@@ -818,8 +818,10 @@ const ENCH={gold:['MINT ×2','#fad830','Merges here give double XP.'],magnet:['M
   fill:['FILL\u00a0UP','#b5dc9e','Every deal fills this tray to the top.'],
   keep:['STAYS\u00a0COVERED','#f2b8c6','Deals skip it while it has coins. Empty, it gets dealt to.'],
   under:['UNDERNEATH','#9fd0ee','Deals slide in under the pile, so the top coins stay on top.'],
-  queue:['BOTTOM\u00a0FIRST','#f5c98a','Coins go in on top, but come out from the bottom.']};
-const BASIC=['fill','keep','under','queue'], oldEnch=()=>Object.keys(ENCH).filter(k=>!BASIC.includes(k));
+  queue:['BOTTOM\u00a0FIRST','#f5c98a','Coins go in on top, but come out from the bottom.'],
+  // Dec 29 2026 (Matt), a try, level builder only: see rollAll()
+  ring:['OUROBOROS','#e8b04a','At every deal the matching coins on top go to the bottom.']};
+const BASIC=['fill','keep','under','queue','ring'], oldEnch=()=>Object.keys(ENCH).filter(k=>!BASIC.includes(k));
 const enchPool=()=>C.run?[]:C.camp?Object.keys(CENCH).filter(k=>CENCH[k]<=chIdx(S.level)+1):oldEnch().filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop (Campaign: the kinds taught so far, never Bank)
 // at most one of each kind on the board, trays won but not placed yet included (Dec 22 2026, Matt); '' = none left, so a plain tray
 const enchLeft=()=>enchPool().filter(k=>!S.ench.includes(k)&&!S.pick.includes(k));
@@ -2428,9 +2430,15 @@ function doMove(f,t,n){trapped=[];
   res.add=add; // coins that appeared somewhere other than the pour (for the UI to animate)
   return res;
 }
+// Ouroboros: at every deal, before the new coins land, the matching coins on top go to the bottom of the pile, in the same order. A pile you couldn't take
+// coins from (ice, stuck coins, raised spikes, a lock, a Lead coin on top) stays as it is. It never makes a merge: a pile of one number has nothing to turn.
+// rolled[i] = how many coins went round, for the page
+let rolled={};
+const rolls=i=>S.ench[i]==='ring'&&!frozen(i)&&hz(i)!=='disp'&&!noSource(i)&&!shutWhy(i);
+function rollAll(l){rolled={};for(const i of l){const s=S.slots[i], n=lift(s);if(n<s.length&&n){s.unshift(...s.splice(-n));rolled[i]=n}}}
 // what happens at every deal before coins drop (Hold too): ghosts fade, seeds grow, gate, mirror and lodestone reset
 function dealTick(){
-  S.streak=0;S.cu=0;S.fz=-1;burnUp();
+  S.streak=0;S.cu=0;S.fz=-1;const go=open().filter(rolls);burnUp(); // go: as you saw them, before the spikes change over
   for(const i of open()){
     const s=S.slots[i], h=S.hz[i];
     for(let p=s.length-1;p>=0;p--){const g=GH(s[p]);if(g===1)s.splice(p,1);else if(g)s[p]+=s[p]<0?1000:-1000}
@@ -2438,6 +2446,7 @@ function dealTick(){
     if(h){h.n=h.t==='shrink'||h.t==='sticky'&&s.length?h.n:h.t==='gate'?1:h.t==='spikes'?1-h.n:0}
     for(const w of [S.off[i]?.h,S.th?.[i]])if(w?.t==='spikes')w.n=1-w.n; // switched off or under a special tray they keep time
   }
+  rollAll(go);
   if(bossOf(S.level))bossSet(S.dealsLv+1);
   if(C.lvl)lvlLay(S.dealsLv+1);
 }
@@ -2863,7 +2872,8 @@ function lockMarks(){const m={};if(!C.lvl)return m;const T=C.lvl.trays;
 function showRoom(add={},kind='in',edit=null){
   const on=roomOn(), R=S.slots.map((_,i)=>i);document.querySelector('main').classList.toggle('room',on);if(!on)return;
   const at=placeOf(), m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook();} // a new chapter can be a new room: the page changes with it
-  ROOM.show(roomView(edit),R.filter(i=>lags.some(l=>i in l.st)),add,kind)}
+  const rl=rolled;rolled={}; // piles the Ouroboros has just turned
+  ROOM.show({...roomView(edit),rolled:rl},R.filter(i=>lags.some(l=>i in l.st)),add,kind)}
 const viewOf=()=>{const k=C.lvl.look.room%PLAINROOM;return {...roomView(null),set:k,paper:PAPERS[k]}}; // for a small picture of a level
 // the puzzles' trays: the exit, plates and what they open, scales, steps (the lowest number a tray takes) and, for Echo and Snake, where their coins would go
 function puzView(){
@@ -3514,6 +3524,7 @@ const ICO={
   fill:'<path d="M3.500 11h17l-2.500 9.500H6z" fill="#b5dc9e"/><path d="M8.500 3.500 12 7l3.500-3.500M9 15.500l3 2.500 3-2.500"/>',
   keep:'<path d="M8 11V7.500a4 4 0 0 1 8 0V11"/><rect x="4.500" y="11" width="15" height="9.500" rx="2" fill="#f2b8c6"/><path d="M12 14.500v2.500"/>',
   under:'<rect x="9" y="4" width="11.500" height="7" rx="2" fill="#fffaf2"/><rect x="9" y="13" width="11.500" height="7" rx="2" fill="#9fd0ee"/><path d="M2.500 16.500H6M4.500 14l2 2.500-2 2.500"/>',
+  ring:'<path d="M9.500 4.500a8 8 0 1 0 6 .4" stroke-width="3.400"/><path d="M10.500 2l5 .5 1.500 3-3.500 2-4-1.500z" fill="#9ed285"/>',
   queue:'<rect x="9" y="4" width="11.500" height="7" rx="2" fill="#fffaf2"/><rect x="9" y="13" width="11.500" height="7" rx="2" fill="#f5c98a"/><path d="M6.500 16.500H2.500M4.500 14l-2 2.500 2 2.500"/>',
   narrow:'<rect x="2.5" y="7.5" width="19" height="9" rx="1.5" fill="#fffaf2"/><rect x="14" y="7.5" width="7.5" height="9" rx="1.5" fill="'+INK+'"/><path d="M14 5v14"/>',
   lane:'<rect x="8" y="2.5" width="8" height="19" rx="2.5" fill="'+INK+'"/><path d="M9.8 9 12 6.8 14.2 9M9.8 15 12 17.2 14.2 15" stroke="#fffaf2"/>',
@@ -4619,7 +4630,7 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
     giveUp=0;$('toast').classList.remove('on');if(sc)return secondChance();S.broke=1;S.over=true;render();save();return}
   if(dc)payFx(dc);
   rw=JSON.stringify(S);undo=null;
-  const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=doDeal();
+  const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=doDeal(), turn=Object.keys(rolled).length;
   if(kept>=0&&!add[kept]&&!frozen(kept)&&kt&&top(leave(kept))===kt&&!noSource(kept)&&!shutWhy(kept))sel=kept;
   render(add);save();nah(add);for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)teach('frz',S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} trays froze`:'A tray froze');
   for(const {i,h} of hzGone){soon(()=>shatter(i,[INK]));if(!landed&&!back.length)toast(`${hzName(h.t)} gone`)}hzGone=[];
@@ -4628,7 +4639,7 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
   if(C.run&&worn.length)toast(`${worn.map(k=>hzNameOf(ENCH[k][0])).join(' and ')} tray${worn.length>1?'s':''} used up`);
   const bn=Object.keys(burnt);if(bn.length){bn.forEach(i=>ash(+i,burnt[i]));const q=bn.reduce((t,i)=>t+burnt[i].cs.length,0);burnt={};toast(`${q} coin${q>1?'s':''} burned up`)}
   {const l=trapped;trapped=[];trapFx(l)}
-  if(!autoMerge(650))checkOver();
+  if(!autoMerge(turn&&!still?Math.max(650,allDown()+40):650))checkOver();
 }
 function checkOver(){if(C.puz)return puzCheck();
   if(C.lvl){const r=S.over?'':lvlEnd();if(!r||r==='room'&&S.items.rewind>0&&rw)return; // a custom level is over: a beat to see why, then the card

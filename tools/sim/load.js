@@ -52,6 +52,7 @@ function loadRules({ seed = 1, cfg = {}, patches = [] } = {}) {
 return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join(',')}, // a name missing from an older page is just undefined
   get S(){return S}, set S(v){S=v},
   get C(){return C}, set C(v){C=v},
+  get rolled(){return typeof rolled==='undefined'?{}:rolled},
   get CAP(){return CAP}, get N(){return N}, get ORDER(){return ORDER},
   takeGems:()=>typeof gemDue==='undefined'?[]:gemDue.splice(0), // the levels finished since the last call
   setNew(v){if(typeof setNew!=='undefined')setNew(v)},
