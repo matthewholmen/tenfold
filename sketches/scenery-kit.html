@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scenery that follows the obstacles</title>
+<meta name="claude:search" content="A design sketch for the coin puzzle Tenfold: stone shapes along the walls of a small turning room that change with the obstacles of each level. Switch level, room and walls, swipe to turn the room, and see the whole kit of fifteen shapes. Drawn as a small isometric temple with numbered coins.">
+<!-- A sketch: one shape per obstacle, mixed into the room each level. Drawn by the game's own dev/room.js, with scenery-kit.js put inside it. Open through the preview server.
+     ?room=0–4 · ?level=0–3 · ?walls=off · ?gly=off · ?still -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+*{box-sizing:border-box}html{--paper:#3c2745}body{margin:0;background:var(--paper);color:#fdeecb;font:500 16px/1.4 "DM Sans",system-ui;-webkit-text-size-adjust:100%}
+#backdrop{position:fixed;left:0;top:0;z-index:-1;pointer-events:none;image-rendering:pixelated}html{background:var(--paper)}main{position:relative;max-width:980px;margin:auto;padding:16px}h1,h2{font-family:Skranji,"DM Sans",sans-serif;line-height:1.15;margin:0;font-weight:700}h1{font-size:24px}h2{font-size:20px;margin-top:40px}p{margin:6px 0 0;max-width:62ch}
+#live{max-width:430px;margin:12px auto 0}#cv{display:block;width:100%;height:min(112vw,470px);touch-action:pan-y;cursor:grab}
+.seg{display:flex;gap:6px;margin-top:8px}.seg button{flex:1;min-width:0;min-height:44px;padding:4px;border:1.5px solid #fdeecb55;border-radius:10px;background:#0000;color:inherit;font:600 14px/1.15 "DM Sans",system-ui;cursor:pointer}.seg button[aria-pressed=true]{background:#fdeecb;color:#2a1636;border-color:#fdeecb}button:focus-visible{outline:3px solid #ffe27a;outline-offset:2px}
+#say{min-height:2.8em;text-align:center;margin:4px auto 0}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding:10px;border-radius:14px}.three figure{margin:0;text-align:center;font-size:14px;line-height:1.25}.three img{display:block;width:100%;height:auto}
+#kit{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:12px}#kit figure{margin:0;padding:6px 4px 8px;border-radius:12px;background:#0003;text-align:center;font-size:14px;line-height:1.2}#kit img{display:block;width:72px;height:72px;margin:auto}
+@media(max-width:560px){.three{grid-template-columns:1fr 1fr}.three figure:first-child{grid-column:1/-1}.three figure:first-child img{width:70%;margin:auto}}
+</style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<main><h1>The room follows the obstacles</h1><p>Each obstacle has one stone shape. A level's shapes stand along the walls, and change when the obstacles do.</p>
+<div id="live"><canvas id="cv" role="img" aria-label="The room. Swipe to turn it."></canvas><p id="say" aria-live="polite"></p>
+<div class="seg" id="bl" role="group" aria-label="Level"></div><div class="seg" id="br" role="group" aria-label="Room"></div><div class="seg" id="bw" role="group" aria-label="More"></div></div>
+<h2>Same coins, three levels</h2><div id="sets"></div>
+<h2>The kit</h2><p>Always the room's own stone. Black stays for the obstacles themselves.</p><div id="kit"></div></main>
+<script src="../dev/bossrooms.js"></script><script src="../dev/backdrop.js"></script>
+<script>
+const q=new URLSearchParams(location.search),$=i=>document.getElementById(i),PAP=['#3c2745','#120a20','#071a24','#0e151c','#04060e'],ROOMN=['Ruins','Temple','Deep','Machine','Core'];
+const NAME={ice:'Ice',wall:'Fences',sticky:'Sticky',narrow:'Narrow',gate:'Gate',mirror:'Mirror',decay:'Decay',disp:'Dispenser',even:'Even only',odd:'Odd only',low:'Low only',fd:'Face-down coins',spikes:'Spikes',seesaw:'Seesaw',cuffs:'Handcuffs'};
+// per room three levels as the game would lay them out: tray → obstacle (a pair: with the way to its other tray)
+const LV=[[{1:'ice'},{5:'low'},{3:'odd',5:'even'}],[{1:'gate',5:'ice'},{3:'sticky',1:'odd'},{1:'spikes',7:'spikes'}],[{5:'sticky'},{1:'gate',3:'mirror'},{3:'cuffs',0:'cuffs'}],[{1:'wall',5:'disp'},{7:'narrow',3:'gate'},{1:'spikes',5:'ice',3:'sticky'}],[{3:'seesaw',0:'seesaw'},{1:'disp',5:'low'},{5:'wall',3:'narrow',7:'decay'}]];
+const COINS=[[[2,2,5,5,5],[4,4],[1,1,3,3],[5,5,2],[3,3,3],[4,4,4,1],[],[2,2,2],[1,1,4]],[[6,6,4,4,4],[7,7],[5,5,8,8],[4,6],[8,8,8],[5,5,5,7],[],[7,7,4],[6,6,8]]];
+const ENCH=['gold','','','','safe','','','forge',''],GLY=['gold','even','more','odd'];
+let room=+(q.get('room')||0),level=+(q.get('level')||0),wallsOn=q.get('walls')!=='off',gly=q.get('gly')!=='off',L;
+const view=(rm,lv,o={})=>{const h=lv<3?LV[rm][lv]:{},n9=v=>Array(9).fill(v),ks=[...new Set(Object.values(h))],pal=COINS[rm?1:0];
+ const hz=n9(null).map((_,i)=>{const t=h[i];if(!t||t==='ice')return null;const j=[...Array(9).keys()].find(j=>j!==i&&h[j]===t),to=j===undefined?null:[j%3-i%3,(j/3|0)-(i/3|0)];return {t,n:t==='seesaw'||t==='gate'?1:t==='cuffs'?0:1,v:rm?7:4,lv:0,d:0,b:1,k:t==='seesaw'?(i>j?1:-1):0,of:6,...(to?{to}:{})}});
+ return {slots:pal.map(s=>s.slice()),ench:ENCH.slice(),hz,ice:n9(0).map((_,i)=>h[i]==='ice'?3:0),fire:n9(null),rb:n9(0),tt:n9(0),open:n9(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set:rm,base:rm,paper:PAP[rm],bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...(gly?{gly:GLY,glyUp:n9(true)}:{}),scn:{l:ks},...o}};
+const words=l=>l.length?l.map((k,i)=>i?NAME[k].toLowerCase():NAME[k]).join(' and ').replace(/ and (?=.* and )/,', '):'';
+(async()=>{
+ const get=async u=>{const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw Error(u);return r.text()};let [s,kit]=window.ROOMSRC||await Promise.all([get('../dev/room.js'),get('scenery-kit.js')]);
+ const put=(a,b)=>{if(s.split(a).length!==2)throw Error('room.js changed: '+a);s=s.replace(a,()=>b)}; // the hooks the game would get
+ put('function drawAll(now){',kit+'\nfunction drawAll(now){');put('A.back();A.room();dressedSides(now);','A.back();A.room();SCN.crown(now);dressedSides(now);');
+ put('up=v.only||HIGH','up=v.only||HIGH+.25');put('walls=!v.only','walls=!v.only&&!v.nowalls');put('A.back(),A.room();dressedNow()','A.back(),A.room(),SCN.crown(0);dressedNow()');put('const tops=k=>[','const tops=k=>topsRaw(k).map((z,j)=>SCN.level(k,j,z)),topsRaw=k=>[');put('.map((z,j)=>glyTop(k,j,z-.35)),sg=n/6,e=[]','.map((z,j)=>SCN.level(k,j,glyTop(k,j,z-.35))),sg=n/6,e=[]');put('  coin:coinPic,object:','  piece:SCN.pic,coin:coinPic,object:');
+ const e=document.createElement('script');e.textContent=s;document.head.append(e);
+ try{await Promise.all([document.fonts.load('700 20px Skranji'),document.fonts.load('700 20px "DM Sans"')])}catch(x){}
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches||q.has('still'),lend={V:c=>c%1000,K:c=>c/1000|0,key:()=>false,hidden:()=>false,extra:()=>null,opp:i=>8-i,traps:()=>null,run:()=>1,still:rm,wake:()=>true,tap(){},door(){},ask(){},view(){},glyph(){}};
+ L=makeRoom($('cv'),{...lend,clear:true});const c2=document.createElement('canvas');c2.style.cssText='position:absolute;width:10px;height:10px;opacity:0';document.body.append(c2);const B=makeRoom(c2,{...lend,still:true});
+ const D=document.documentElement;const paint=()=>{D.style.setProperty('--paper',PAP[room]);D.dataset.room=room};paint();makeBackdrop($('cv'),rm,$('say'));document.body.style.background='none';
+ const stills=()=>{$('sets').innerHTML=[0,1,3,4].map(r=>{B.setLook(true,PAP[r]);return `<div class="three" style="background:${PAP[r]}">`+[0,1,2].map(l=>`<figure><img alt="${ROOMN[r]}, level ${l+1}" width="560" height="620" src="${B.snap(view(r,l,{nowalls:!wallsOn,full:1,clear:1,snap:1}),280,290,true)}">${l+1}. ${words([...new Set(Object.values(LV[r][l]))])}</figure>`).join('')+'</div>'}).join('');
+  $('kit').innerHTML=Object.keys(NAME).map(k=>`<figure><img alt="" src="${B.piece(k,room)}">${NAME[k]}</figure>`).join('')};
+ const show=()=>{L.show(view(room,level),[],{});const l=view(room,level).scn.l;$('say').textContent=l.length?words(l):'No obstacles: bare walls. A boss brings its own room.'};
+ const seg=(id,names,cur,set)=>{const d=()=>{$(id).innerHTML='';names.forEach(([v,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.setAttribute('aria-pressed',cur()===v);b.onclick=()=>{set(v);d();$(id).children[names.findIndex(x=>x[0]===v)].focus({preventScroll:true})};$(id).append(b)})};d()};
+ seg('bl',[[0,'Level 1'],[1,'Level 2'],[2,'Level 3'],[3,'None']],()=>level,v=>{level=v;show()});
+ seg('br',ROOMN.map((n,i)=>[i,n]),()=>room,v=>{room=v;paint();L.setLook(true,PAP[v]);show();stills()});
+ seg('bw',[[true,'Walls on'],[false,'Walls off']],()=>wallsOn,v=>{wallsOn=v;L.walls=v;show();stills()});
+ L.setLook(true,PAP[room]);L.walls=wallsOn;show();L.size();stills();
+ let x0=null;$('cv').onpointerdown=e=>{x0=e.clientX};addEventListener('pointerup',e=>{if(x0===null)return;const m=e.clientX-x0;x0=null;if(Math.abs(m)>24)L.turn(m>0?1:-1)});
+ new ResizeObserver(()=>L.size()).observe($('cv'));window.READY=1
+})().catch(e=>{$('say').textContent='Could not draw the room: '+e.message;console.error(e)});
+</script></html>
