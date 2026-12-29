@@ -347,7 +347,12 @@ const TRIES=[
   {name:'The Handcuffs',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
     {},{},{},
     {},{},{},
-    {},{c:[4,4,4,4,4,4]},{c:[5,5,5,5,5,5,5],h:{t:'cuffs',v:1,k:0}}]}];
+    {},{c:[4,4,4,4,4,4]},{c:[5,5,5,5,5,5,5],h:{t:'cuffs',v:1,k:0}}]},
+  // Ouroboros (Dec 29 2026): at every deal the matching coins on top go to the bottom. Three of them, already mixed, so the first deal shows it
+  {name:'Ouroboros',cols:3,rows:3,lim:8,stop:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:0},trays:[
+    {c:[1,1]},{e:'ring',c:[4,4,4,2,2]},{c:[3,3,3]},
+    {},{},{e:'ring',c:[1,1,1,5,5]},
+    {c:[4,4,4]},{e:'ring',c:[2,2,2,3,3,1]},{}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];

@@ -29,6 +29,7 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | [temple.md](temple.md) | Dec 24: puzzle rooms with a key, linked trays and traps; five rooms built on dev |
 | [traps.md](traps.md) | Dec 27: a list of traps, trays that look normal but do harm; nothing built |
 | [glass-look.md](glass-look.md) | Dec 27: the glass look, concept only: coins as coloured glass, obstacles black, special trays metal |
+| [ouroboros.md](ouroboros.md) | Dec 29: Ouroboros, concept only: a snake tray whose top coins go to the bottom at every deal; built in the level builder on its own branch, with what the bots say |
 | [builder-ideas.md](builder-ideas.md) | Dec 22 rule ideas for the level builder: timer, movement rules, vending machine settings (built), wired trays (not built) |
 | [mechanics.md](mechanics.md) | Dec 20 ideas: Average, Shake, row shuffle, random merges, plucking, mixing, small stacks; do coins need numbers? Plus a separate thought experiment (six looks, other games), not for merging into the game |
 | [tray-legibility.md](tray-legibility.md) | Dec 22 study: every tray and overlap, one sign per tray, one rule per tray, slanted and straight-on views. Mock-ups in sketches/legibility.html |
