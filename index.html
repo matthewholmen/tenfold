@@ -29,6 +29,11 @@ const DESK=!PHONE&&!BUILD&&!/[?&]sheet\b/.test(location.search)&&!window.claude&
 let wide=false;try{wide=localStorage.getItem(PFX+'desk')==='wide'}catch(e){}
 const deskTo=v=>{try{localStorage.setItem(PFX+'desk',v)}catch(e){}location.reload()};
 if(PHONE)document.documentElement.classList.add('phone');else if(DESK)document.documentElement.classList.add('desk')
+// nothing of the page shows until it's drawn and has its letters (Matt, Dec 29 2026: no half-built Home): shown() at the end takes the class away. If the
+// game never gets that far, it goes 3 seconds after everything has loaded
+document.documentElement.classList.add('booting');
+const unveil=()=>{const c=document.documentElement.classList;if(!c.contains('booting'))return;c.replace('booting','bootin');setTimeout(()=>c.remove('bootin'),400)};
+addEventListener('load',()=>setTimeout(unveil,3000));
 // light or dark: '' = like the phone, else what the menu says. Set here, before the first paint
 const DARKMQ=matchMedia('(prefers-color-scheme:dark)');let look='';try{look=localStorage.getItem(PFX+'look')||''}catch(e){}
 // the turning room (every mode since Dec 26 2026): rlook 'plain' = the plain room. skin = the temple's colours are on
@@ -186,6 +191,8 @@ body:has(#vic.on) .hint{visibility:hidden}
 
 .hint{text-align:center;margin:-4px 0 0}
 /* iOS 26+ blurs the top of home-screen apps unless a solid fixed element sits at the very top (notes in CLAUDE.md, Live artifact). Everything starts 14px+ below the safe area, so it covers nothing */
+html.booting body{opacity:0}html.booting #tstrp{animation-play-state:paused!important}html.bootin body{animation:bootin .3s ease-out}@keyframes bootin{from{opacity:0}}
+html.booting::after{content:"";position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#ffb84a;opacity:0;animation:bootdot 1s 1s ease-in-out infinite alternate}@keyframes bootdot{from{opacity:.15;transform:scale(.7)}to{opacity:.8}} /* only when it takes longer than a second */
 #topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:var(--paper);pointer-events:none}
 #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
 #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
@@ -5373,7 +5380,14 @@ function setupTitle(){
     else{const {k:t,n}=a.dataset;tabTo('guide');bookTab=t;bookAt=+n;drawBook()}};
   tabTo('play');$('tgo2').focus({preventScroll:true});if(DEV&&/[?&]sheet\b/.test(location.search))openSheet()}
 h?.snapshot?.(()=>({S}));
-h?.ready?h.ready(start):start(h?.data??{});
+// the page may be seen: the letters are in (or have had 1.5 seconds) and the first picture is drawn
+async function shown(){
+  const l=document.getElementById('skr'), wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const letters=async()=>{if(l&&!l.sheet)await new Promise(r=>{l.addEventListener('load',r);l.addEventListener('error',r)});await Promise.all(['700 20px Skranji','700 20px "DM Sans"'].map(f=>document.fonts.load(f)))};
+  try{await Promise.race([letters(),wait(1500)]);await Promise.race([new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))),wait(200)])}catch(e){}
+  unveil()}
+const begin=d=>{try{start(d)}finally{shown()}};
+h?.ready?h.ready(begin):begin(h?.data??{});
 }
 // Offline copy (sw.js); not inside a Claude artifact
 if(!window.claude&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
