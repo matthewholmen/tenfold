@@ -88,7 +88,7 @@ function check() {
   const cfg = { mode: 'puzzle', cols: 3, rows: 2, cap: 10, start: 6, bund: 0, frz: 0, ench: 1, items: 0, goals: 0, shop: 1, par: 0, charms: 0, haz: 0, unlock: 0, puz: 1 };
   let bad = 0; const G = loadRules({ cfg });
   G.PZL.forEach((P, n) => {
-    if (P.ch === 'Temple') return; // its own rules: temple.js
+    if (P.ch === 'Temple' || P.ch === 'Clear out') return; // their own rules: temple.js, clearout.js
     if (!P.boards) return;
     P.boards.forEach(() => {
       G.puzStart(n); const S = G.S, t = Date.now(), m = G.puzSolve(S.pz.par), f = FIND[P.id];

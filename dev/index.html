@@ -2213,6 +2213,8 @@ const noSource=i=>spiked(i)?'spikes':linkShut(i)?linkShut(i):i!==TR&&hz(i)==='st
 // Get out puzzles (S.pz.r): coins can't cross other piles. Where a held pile can go from f: next door, or further through
 // empty grooves. r.min = the lowest value each row takes (the key goes anywhere); r.jump = a pile may also jump one lower
 // pile in a straight line, which captures that pile's top run.
+// Clear out (r.once): a tray that has merged takes no more coins, but lets out what's on it. S.pz.dn[i] = 1 once tray i has merged
+const mergedOut=i=>!!(S.pz?.r?.once&&S.pz.dn?.[i]);
 const pzMin=i=>S.pz?.r?.min?.[rowOf(i)]||0;
 const rowTakes=(i,v)=>v>=pzMin(i);
 function reach(f,v){
@@ -2237,7 +2239,7 @@ function shutWhy(i){
   return null}
 function blocked(f,t){
   if(C.lvl&&(lvlShut(f)||lvlShut(t)))return 'shut';
-  if(S.pz?.r?.free){if(shutWhy(f)||shutWhy(t))return 'shut';if(f===S.pz.r.exit||t===S.pz.r.exit&&!isKey(S.slots[f].at(-1)))return 'door'}
+  if(S.pz?.r?.free){if(shutWhy(f)||shutWhy(t))return 'shut';if(mergedOut(t))return 'once';if(f===S.pz.r.exit||t===S.pz.r.exit&&!isKey(S.slots[f].at(-1)))return 'door'}
   else if(S.pz?.r){const v=top(S.slots[f]);if(!rowTakes(t,v))return 'stairs';if(jumped(f,t)<0&&!reach(f,v).has(t))return 'road'}
   if(hz(t)==='disp')return 'disp';
   if(spiked(f)||spiked(t))return 'spikes';
@@ -2601,7 +2603,7 @@ function mergeNow(r=mergeable(),keep={}){trapped=[];const ham=S.items.hammer;
     if(has(3)){const kg=gainGroove();if(kg!==null)msg.push('Key',grooveRow(kg));else if(C.shop){cash+=5;msg.push('Key +5 gold')}}
     if(has(4))bombs.push(i);
   });
-  if(S.pz){const p=S.pz;p.run+=r.length;p.ch=Math.max(p.ch,p.run);for(const [,v] of merged)p.mk=Math.max(p.mk,v)}
+  if(S.pz){const p=S.pz;p.run+=r.length;p.ch=Math.max(p.ch,p.run);for(const [,v] of merged)p.mk=Math.max(p.mk,v);if(p.dn)for(const i of r)p.dn[i]=1}
   let boom=0;const hit=[];
   for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n;hit.push(j);if(!s.length&&hz(j)==='sticky')S.hz[j].n=0}
   if(bombs.length)msg.push('Boom',...pay(boom));
@@ -2657,9 +2659,9 @@ function isOver(noGly,noFr){ // noGly, noFr: leaving out what only a glyph, or a
 // keeps it only if puzSolve() finds it solvable in at least `min` pours (≤ max). The limit is the fewest pours + slack.
 // S.pz = {n: index in PZL, g: goal, mv: pours made, lim, par: fewest possible, run: merges since the last pour,
 // ch: longest chain, ec: echoes, sp: springs, mk: highest coin merged, res: 'win' | 'lose' | null, init: the board}.
-const PZGOAL={echo:g=>'Set off the Echo',chain:g=>`${g.n} merges in one move`,make:g=>`Make a ${g.v}`,exit:()=>C.tem?'Get the key to the door':'Get the key to the exit'};
-function puzDone(st=S){const p=st.pz, g=p?.g;return !!g&&(g.t==='echo'?p.ec>=g.n:g.t==='chain'?p.ch>=g.n:g.t==='make'?p.mk>=g.v:g.t==='exit'?st.slots[p.r.exit].some(isKey):false)}
-const pzClone=st=>({...st,slots:st.slots.map(a=>a.slice()),hz:st.hz.map(h=>h&&{...h}),rb:st.rb.slice(),ice:st.ice.slice(),bk:st.bk.slice(),pz:{...st.pz},items:{...st.items}});
+const PZGOAL={echo:g=>'Set off the Echo',chain:g=>`${g.n} merges in one move`,make:g=>`Make a ${g.v}`,exit:()=>C.tem?'Get the key to the door':'Get the key to the exit',once:()=>'Merge on every tray'};
+function puzDone(st=S){const p=st.pz, g=p?.g;return !!g&&(g.t==='echo'?p.ec>=g.n:g.t==='chain'?p.ch>=g.n:g.t==='make'?p.mk>=g.v:g.t==='exit'?st.slots[p.r.exit].some(isKey):g.t==='once'?p.dn.every(x=>x):false)}
+const pzClone=st=>({...st,slots:st.slots.map(a=>a.slice()),hz:st.hz.map(h=>h&&{...h}),rb:st.rb.slice(),ice:st.ice.slice(),bk:st.bk.slice(),pz:{...st.pz,...(st.pz.dn?{dn:st.pz.dn.slice()}:{})},items:{...st.items}});
 // fewest pours (1..max) that reach the goal from S, or -1. Iterative deepening over every legal pour; merges settle
 // after each pour exactly as in play. S is put back afterwards.
 function puzSolve(max=4){
@@ -2760,19 +2762,24 @@ const PZL=[
       '10|2|K33321,332,,21113,21112,']},
   {id:'t5',ch:'Temple',t:'All together',ic:['plate','scales','temple'],fixed:1,free:1,cap:6,r:{free:1,gates:[[5,2,3],[3,4,3]],scales:[[0,1]]},goal:{t:'exit'},rule:'Green opens the door, blue opens the blue tray, the scales tip.',tip:'Each plate needs 3 coins.',boards:[
       '13|2|K3213,222,,2,22333,']},
+  // Clear out (Dec 29 2026, a try, dev only): merge once on every tray. Found and checked by tools/sim/clearout.js. Six coins merge, no move limit. The
+  // coins are exactly enough for one merge a tray, so every pair a merge makes is needed somewhere else. After Temple, so older saves keep their puzzle's number
+  ...[['One merge each',2,2,'7||111113,221111,111333,'],['Leftovers',2,2,'11||221311,111311,311131,'],['Four numbers',2,2,'10||333211,444432,111221,'],
+    ['Six trays',3,2,'17||1112,123111,11221,12211,111311,'],['No room to spare',3,2,'17||555315,14111,221114,13334,1114,']].map(([t,cols,rows,b],k)=>({id:'o'+(k+1),ch:'Clear out',t,ic:['puzzle'],try:1,fixed:1,free:1,cols,rows,cap:6,
+      r:{free:1,once:1},goal:{t:'once'},rule:'A tray shuts after one merge. Its coins can still come out.',tip:'Six matching coins in one tray become two of the next number.',boards:[b]})),
 ];
-const TEM0=PZL.findIndex(P=>P.ch==='Temple'), pzMine=k=>k>=TEM0===!!C.tem; // Temple's rooms are the last of PZL; pzMine: puzzle k belongs to the mode you're in
+const TEM0=PZL.findIndex(P=>P.ch==='Temple'), pzTem=k=>PZL[k].ch==='Temple', pzMine=k=>pzTem(k)===!!C.tem; // pzMine: puzzle k belongs to the mode you're in (Temple's rooms are a mode of their own)
 // a baked board: 'fewest moves|exit|groove,groove,…', each groove its coins bottom to top, one character a coin, K = the key
 function pzBoard(str){
   const [par,exit,b]=str.split('|');
-  S.slots=b.split(',').map(g=>[...g].map(c=>c==='K'?KEYC:+c));S.pz.r.exit=+exit;S.pz.par=+par}
+  S.slots=b.split(',').map(g=>[...g].map(c=>c==='K'?KEYC:+c));if(exit)S.pz.r.exit=+exit;if(S.pz.r.once)S.pz.dn=Array(N).fill(0);S.pz.par=+par}
 // the first puzzle of n's chapter, and how many it has
 const chapOf=n=>[PZL.findIndex(P=>P.ch===PZL[n].ch),PZL.filter(P=>P.ch===PZL[n].ch).length];
 // deal puzzle n into S (a recipe tries boards until one passes the solver); returns S
 function puzStart(n){
   if(!pzMine(n))n=C.tem?TEM0:0;
   const P=PZL[n], was=S?.pz?.n===n?S.pz.b:-1; // a new board is never the one you just had
-  C.rows=P.rows||2;C.cap=P.cap||10;shapeCfg();
+  C.cols=P.cols||3;C.rows=P.rows||2;C.cap=P.cap||10;shapeCfg();
   for(let a=0;;a++){
     S=norm({slots:Array.from({length:N},()=>[]),open:N,level:1,xp:0,best:1,merges:0,over:false});
     S.pz={n,g:{...P.goal},mv:0,lim:0,par:0,run:0,ch:0,ec:0,sp:0,mk:0,res:null};
@@ -2789,7 +2796,7 @@ function puzStart(n){
 // back to the puzzle's starting board
 function puzReset(){
   const b=JSON.parse(S.pz.init);S.slots=b.slots;S.ench=b.ench;S.hz=b.hz;S.rb=Array(N).fill(0);S.ice=Array(N).fill(0);S.bk=Array(N).fill(0);
-  Object.assign(S.pz,{mv:0,run:0,ch:0,ec:0,sp:0,mk:0,res:null});S.cash=0;S.xp=0;
+  Object.assign(S.pz,{mv:0,run:0,ch:0,ec:0,sp:0,mk:0,res:null});if(S.pz.dn)S.pz.dn.fill(0);S.cash=0;S.xp=0;
 }
 // END RULES
 
@@ -2849,7 +2856,7 @@ function turned(v){if(v===VIEW)return;VIEW=v;glyAsk.k=-1;if(!glyphs())return;not
 function teachGlyphs(){const w=glyphs();if(!w)return;const l=w.filter((g,k)=>g&&seesWall(k)&&awake(k)&&!(told['new_gl'+g]>=3));if(!l.length)return;for(const g of l)told['new_gl'+g]=(told['new_gl'+g]||0)+1;keepTold();says(l.map(glySays),9000)}
 const roomOn=()=>!!ROOM; // every mode is drawn in the room
 // which room a level is in. Campaign: the chapter's. The other modes go down too: a room an act (or every 4 levels); Puzzle has one for each chapter
-const placeOf=()=>C.lvl?C.lvl.look.room%PLAINROOM:C.puz?{'Chain reactions':3,'Get out':0,Temple:1}[PZL[S.pz?.n]?.ch]??1:C.camp?C.cas?chIdx(S.level)%PLAINROOM:roomAt(chIdx(S.level)-(S.dr?1:0),C.run):adv()?Math.min(5,S.bf?S.bf.act-1:actOf(S.level)):roomAt(chIdx(S.level),1);
+const placeOf=()=>C.lvl?C.lvl.look.room%PLAINROOM:C.puz?{'Chain reactions':3,'Get out':0,Temple:1,'Clear out':2}[PZL[S.pz?.n]?.ch]??1:C.camp?C.cas?chIdx(S.level)%PLAINROOM:roomAt(chIdx(S.level)-(S.dr?1:0),C.run):adv()?Math.min(5,S.bf?S.bf.act-1:actOf(S.level)):roomAt(chIdx(S.level),1);
 const inTemple=()=>roomOn()&&(C.lvl?C.lvl.look.room!==PLAINROOM:rlook!=='plain'); // the painted rooms, not the plain one
 const finePtr=matchMedia('(hover:hover) and (pointer:fine)');
 // the marks of a custom level's locks: which trays belong together (colour), which one is closed, and what it takes
@@ -2874,6 +2881,7 @@ function puzView(){
     if(r.gates||r.scales)o.base2=R.map(()=>null);
     (r.gates||[]).forEach(([a,b,n],k)=>{const on=len(a)>=n;m[a]={c:TEMC[k],t:`${Math.min(len(a),n)}/${n}`,on};o.base2[a]={k:'plate',c:TEMC[k],h:.16-.12*Math.min(1,len(a)/n)};if(b!==r.exit)m[b]={c:TEMC[k],...(on?{}:{lock:1}),t:''}});
     for(const q of r.scales||[]){(o.pairs||=[]).push([...q,BRASS]);const d=len(q[0])-len(q[1]);q.forEach((i,k)=>{const x=k?-d:d;m[i]={t:String(len(i)),...(x>0?{lock:1}:{})};o.base2[i]={k:'pan',c:BRASS,h:Math.min(.3,Math.max(.06,.18-x*.04))}})}}
+  if(r?.once)for(const i of R)if(mergedOut(i))m[i]={c:TEMC[0],t:'✓',on:1};
   o.marks=m;o.aims=[];o.nos=[];if(lags.length||S.pz.res)return o;
   if(r?.jump&&sel>=0&&sel!==TR)for(const t of open())if(jumped(sel,t)>=0&&pourCount(sel,t))o.aims.push({f:sel,t,c:'#f4a3a0',up:1});
   for(const i of open()){const v=top(S.slots[i]), e=S.ench[i];if(!v||e!=='spring'&&e!=='echo')continue;
@@ -3002,10 +3010,12 @@ function gemLine(){
   return `<div><span>Gems this run</span><b>+${r.n}${gemPic()}</b></div><small>${[s(r.lv,'level'),s(r.nb,'boss','bosses'),s(r.na,'act'),s(r.fb.length,'new boss','new bosses'),r.fs?'new step':''].filter(Boolean).join(' · ')}</small>`}
 const scoreLine=()=>`Score ${num(S.score)}${vowPts()?` · +${vowPts()*VOWPT}% from challenges`:''}`;
 const pzOk=k=>!!OPENALL||!!PZL[k].free||k===chapOf(k)[0]||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
-const pzNext=(ch=C.tem?'Temple':PR.ch)=>{const in_=(P,k)=>pzMine(k)&&(!ch||P.ch===ch), k=PZL.findIndex((P,k)=>in_(P,k)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
+const pzShow=k=>DEV||!PZL[k].try; // a chapter still being tried stays on dev
+const pzNext=(ch=C.tem?'Temple':PR.ch)=>{const in_=(P,k)=>pzMine(k)&&pzShow(k)&&(!ch||P.ch===ch), k=PZL.findIndex((P,k)=>in_(P,k)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
 const pzLast=k=>k===PZL.length-1||!pzMine(k+1); // the mode's last puzzle
-let past=[]; // Temple: every move can be taken back, one by one (undo = the latest)
-const WHY={seesaw:'That end of the seesaw is up. It has fewer coins',lift:`That tray is shut. The one it’s chained to needs ${LIFTN} coins`,spikes:'The spikes are up. They go down at the next deal',road:'No way through: coins can’t cross other piles',stairs:'That step only takes higher coins',
+const allBack=()=>!!(C.tem||S.pz?.r?.once);
+let past=[]; // Temple, Clear out: every move can be taken back, one by one (undo = the latest)
+const WHY={once:'That tray has merged. Coins can only come out',seesaw:'That end of the seesaw is up. It has fewer coins',lift:`That tray is shut. The one it’s chained to needs ${LIFTN} coins`,spikes:'The spikes are up. They go down at the next deal',road:'No way through: coins can’t cross other piles',stairs:'That step only takes higher coins',
   way1:'No diagonal moves',way2:'Diagonal moves only',way3:'L-shaped moves only: two trays one way, one to the side',far:'Too far away',jump:'Another pile is in the way'};
 PZL.find(P=>P.id==='g3').rule='First step: 3s and up. Top step: 4s and up. Merging raises coins.'; // the room turns, so no rows
 const pzGoalLong=()=>PZL[S.pz.n].gd||pzGoalText(); // the card's full sentence
@@ -3037,7 +3047,7 @@ function puzCheck(){const p=S.pz;if(!p||p.res)return;
 function drawCard(){
   const on=pzCard&&C.puz&&!!S.pz;$('pzc').classList.toggle('on',on);if(!on)return;
   const P=PZL[S.pz.n];const [c0,cn]=chapOf(S.pz.n);$('pzch').textContent=isDay()?`Daily puzzle, ${dayText(S.pz.day)}`:`${C.tem?'Room':'Puzzle'} ${S.pz.n-c0+1} of ${cn}`;
-  $('pzt').style.display=C.tem||isDay()?'none':'';$('pzt').innerHTML=[...new Set(PZL.filter((_,k)=>pzMine(k)).map(x=>x.ch))].map(c=>`<button data-c="${c}" class="${c===P.ch?'on':''}">${c}</button>`).join('');$('pzh').textContent=P.t;
+  $('pzt').style.display=C.tem||isDay()?'none':'';$('pzt').innerHTML=[...new Set(PZL.filter((_,k)=>pzMine(k)&&pzShow(k)).map(x=>x.ch))].map(c=>`<button data-c="${c}" class="${c===P.ch?'on':''}">${c}</button>`).join('');$('pzh').textContent=P.t;
   $('pzi').innerHTML=P.ic.map(ico).join('');$('pzr').textContent=P.rule+(P.tip?' '+P.tip:'');
   $('pzg').textContent=`Goal: ${pzGoalLong()}. `+(S.pz.lim?`You have ${S.pz.lim} move${S.pz.lim>1?'s':''}.`:'Take as many moves as you like.')}
 $('pzt').onclick=e=>{const c=e.target.closest('[data-c]')?.dataset.c;if(c&&c!==PZL[S.pz.n].ch)puzGo(pzNext(c))};
@@ -3374,14 +3384,14 @@ $('bossx').onclick=()=>$('bosses').classList.remove('on');
 $('bosses').onclick=e=>{if(e.target.id==='bosses')$('bosses').classList.remove('on')};
 // ---- Puzzles: all of them in one sheet, the Temple's rooms too
 let pzSel=0;
-const pzModeOf=k=>k>=TEM0?'temple':'puzzle', savedPz=k=>{const p=peek(pzModeOf(k))?.pz;return !!p&&p.n===k&&!p.res&&p.mv>0};
+const pzModeOf=k=>pzTem(k)?'temple':'puzzle', savedPz=k=>{const p=peek(pzModeOf(k))?.pz;return !!p&&p.n===k&&!p.res&&p.mv>0};
 function drawPzs(){
-  const by={};PZL.forEach((P,k)=>(by[P.ch]||=[]).push(k));
+  const by={};PZL.forEach((P,k)=>{if(pzShow(k))(by[P.ch]||=[]).push(k)});
   $('pzl').innerHTML=Object.entries(by).map(([c,l])=>`<div class="cg"><small>${c}</small>${l.map((k,n)=>`<button data-pq="${k}" class="${k===pzSel?'on':''}${PR.best[PZL[k].id]!=null?' done':''}" aria-label="${c} ${n+1}: ${PZL[k].t}" aria-pressed="${k===pzSel}"${pzOk(k)?'':' disabled'}>${n+1}</button>`).join('')}</div>`).join('');
   const P=PZL[pzSel], b=PR.best[P.id];
   $('pzsay').innerHTML=`<b>${P.t}</b>${P.rule}${b!=null?` You solved it in ${b} move${b===1?'':'s'}.`:''}`;
   $('pzsgo').textContent=savedPz(pzSel)?'Continue':'Play'}
-function openPzs(){const k=PZL.findIndex((P,k)=>savedPz(k)), n=PZL.findIndex((P,k)=>PR.best[P.id]==null&&pzOk(k));pzSel=k>=0?k:Math.max(0,n);drawPzs();$('pzs').classList.add('on')}
+function openPzs(){const k=PZL.findIndex((P,k)=>savedPz(k)), n=PZL.findIndex((P,k)=>PR.best[P.id]==null&&pzOk(k)&&pzShow(k));pzSel=k>=0?k:Math.max(0,n);drawPzs();$('pzs').classList.add('on')}
 $('pzl').onclick=e=>{const b=e.target.closest('[data-pq]');if(b&&!b.disabled){pzSel=+b.dataset.pq;drawPzs()}};
 $('pzsgo').onclick=()=>{const k=pzSel, go=savedPz(k);$('pzs').classList.remove('on');playMode(pzModeOf(k),go?null:()=>puzGo(k))};
 $('pzsx').onclick=()=>$('pzs').classList.remove('on');
@@ -3945,7 +3955,7 @@ function laneSVG(i,add,kind){
   const hull=[[-4,-4,0],[0,0,HC],[L,0,HC],[L,0,0],[L+4,-4,0],[L+4,WD+4,0],[L+4,WD+4,-TRAY],[-4,WD+4,-TRAY],[-4,WD+4,0],[0,WD,HC],[0,0,HC]];
   // legibility (Dec 21 2026): a closed pile sinks into the table. While you hold coins, that's every groove they can't go to
   // because of a curse; while a Gate waits, every pile that can't make a move with it (shut())
-  const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&(S.pz?.r?!pourCount(sel,i):!!blocked(sel,i)), soft=S.pick.length||shut(i)||!!shutWhy(i)||!!linkShut(i), down=!!(dim||soft), w0=was[i]||{down};
+  const gs=gates(), dim=sel>=0&&sel!==TR&&i!==sel&&!armed&&(S.pz?.r?!pourCount(sel,i):!!blocked(sel,i)), soft=S.pick.length||shut(i)||!!shutWhy(i)||!!linkShut(i)||mergedOut(i)&&!S.slots[i].length, down=!!(dim||soft), w0=was[i]||{down};
   const k=en?S.ench[i]:'', of=S.off?.[i], tl=of?Math.abs(of.n):S.tt?.[i]||0, dots=!!h&&!h.b||tl>0, stuck=h?.t==='sticky'&&h.n&&s.length>0, art=!!BODY[k]&&h?.t!=='decay', bdg=!!en&&!art; // art: the tray is its own sign
   const A=h&&!isTrap(h)&&curseArt(o,h.t,{...curseSt(i,h),up:ff?0:up,late:a,e:k,dots,sel:i===sel}), tm=C.tem?temLook(i,exit):C.lvl&&lockLook(i), tray=gs.includes(i)?RED:tm?.c?trayOf(tm.c):exit?trayOf('#9ed285'):en?trayOf(en[1]):PALE;
   const door=exit&&tm?doorway(o,!shutWhy(i),tm.c):'';
@@ -4135,7 +4145,7 @@ function render(add={},kind='in'){
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(C.tem?isKey(S.slots[sel].at(-1))?S.pz.r.gates&&shutWhy(S.pz.r.exit)?'The door is shut. The key can wait in an empty tray':'Take the key to the door':'Tap an empty tray or a matching coin':isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
-    :gates().length?'Gate: your first move this deal must go into it or out of it':C.tem&&!open().some(f=>open().some(t=>pourCount(f,t)))&&!busy&&!puzDone()?`No moves left. ${DEV?'Undo, or restart':'Restart'} the room`:pz?PZL[S.pz.n].rule:cu&&lvlMoves()?lvlMoves():cu&&open().some(shutWhy)?'Tap a sunken tray to see what opens it':bk?BOSS[bk][1]:'Tap a pile, then tap where it goes');
+    :gates().length?'Gate: your first move this deal must go into it or out of it':pz&&allBack()&&!open().some(f=>open().some(t=>pourCount(f,t)))&&!busy&&!puzDone()?`No moves left. ${DEV?'Undo, or restart':'Restart'} the ${C.tem?'room':'board'}`:pz?PZL[S.pz.n].rule:cu&&lvlMoves()?lvlMoves():cu&&open().some(shutWhy)?'Tap a sunken tray to see what opens it':bk?BOSS[bk][1]:'Tap a pile, then tap where it goes');
   $('hint').textContent=cu?ht:quiet(ht);
   $('items').className='items'+(cp&&!cu?' five':'');
   $('items').innerHTML=cp&&!cu?campItems():(hasC('tray')&&!cu?spare:'')
@@ -4473,12 +4483,13 @@ function tap(i){
   const lk=shutWhy(i);if(lk){nope(i);nope(lk.by,'hop');return toast(lk.t==='num'?lockSays(i):lk.t==='plate'?`Locked: its plate needs ${lk.n} more coin${lk.n>1?'s':''}`:`Too heavy: the other side needs ${lk.n} more coin${lk.n>1?'s':''}`)} // coins in hand stay there
   if(liftNeeds(i)){nope(i);nope(S.hz[i].p,'hop');return toast(liftSays(i))} // so do they here
   if(upBy(i)){nope(i);for(const [j,t] of links(i))if(t==='seesaw')nope(j,'hop');return toast(seeSays(i))}
+  if(sel<0&&mergedOut(i)&&!s.length){nope(i);return toast('That tray has merged. It stays shut')}
   if(sel<0){const ns=noSource(i);if(ns&&s.length){tug(i);return toast(ns==='spikes'?WHY.spikes:ns==='tglue'?'Stuck until your next merge':stuckFor(S.hz[i])?`Stuck: ${stuckFor(S.hz[i])} more merge${stuckFor(S.hz[i])>1?'s':''} will loosen them`:'Stuck until this obstacle is gone')}
     if(s.length){sel=i;render();tellCoins(i)}else if(S.off[i]&&(S.off[i].h||S.off[i].ice))toast(`${offName(S.off[i])} off for ${Math.abs(S.off[i].n)} more deal${S.off[i].n>1?'s':''}`);else if(C.lvl&&lockSays(i))toast(lockSays(i));else if(isUsed(S.hz[i]))toast('A used trap. The tray works as normal.');else if(isTrap(S.hz[i])&&S.hz[i].s)toast(hzRule(S.hz[i]));else if(S.ench[i])toast(hz(i)&&!dull(S.hz[i])?hzRule(S.hz[i]):enchSays(S.ench[i]));return}
   if(sel===i){sel=-1;render();return}
   const src=leave(sel), n=pourCount(sel,i);
   if(n)return move(sel,i,n);
-  const why=sel!==TR&&blocked(sel,i);
+  let why=sel!==TR&&blocked(sel,i);if(why==='once'&&s.length&&!fits(top(s),top(src)))why=''; // a merged tray's own coins can be picked up instead
   if(why==='gate')return gateFirst(i);
   if(why){nope(i);return toast(why==='door'?'Only the key goes through the door':why==='only'?hzRule(S.hz[i]):why==='stairs'?`That step takes ${pzMin(i)}s and up`:WHY[why]||HAZ[why][1])} // a closed tray shakes and your coins stay in hand; an open one that doesn't match is picked up instead
   if(src.length&&K(src[src.length-1])===6)toast('Lead coins never move');
@@ -4567,7 +4578,7 @@ function rewind(){
 function move(f,t,n){
   const fe=el(f), from=fe?(q=>fifo(f)?q.slice(0,n).reverse():q.slice(-n))([...fe.querySelectorAll('.c')]).map(e=>e.getBoundingClientRect()):null;
   if(t===TR)spFrom=boxOf(f);
-  if(C.tem&&undo)past.push(undo);undo=JSON.stringify(S);mvEl=S.el||0;
+  if(allBack()&&undo)past.push(undo);undo=JSON.stringify(S);mvEl=S.el||0;
   const wasStuck=hz(t)==='sticky'&&S.hz[t].n, m=doMove(f,t,n), bit=Object.keys(m.bite).map(Number), now=S.slots.slice();
   sel=-1;
   // a Decay groove that bit is first drawn as it was, with its last crack; it crumbles once the moved coins have landed
@@ -4956,7 +4967,7 @@ if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(
   if($('deal').disabled){if(lvlNext()<=0)S.pd=S.el;return}
   thump();
   if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+C.lvl.pace*1000&&S.el-mvEl<380))deal(true)},100)}
-$('undo').onclick=()=>{if(!DEV||!undo||busy)return;const el0=S.el, h0=S.hz;S=norm(JSON.parse(undo));S.hz.forEach((h,i)=>{const w=h0[i];if(isTrap(h)&&(w?.was===h.t||w?.s&&w.t===h.t)){h.s=1;h.a=w.a||0}});if(C.lvl)S.el=el0;S.steady=0;undo=C.tem&&past.pop()||null;sel=-1;armed=null;armA=-1;render();save()};
+$('undo').onclick=()=>{if(!DEV||!undo||busy)return;const el0=S.el, h0=S.hz;S=norm(JSON.parse(undo));S.hz.forEach((h,i)=>{const w=h0[i];if(isTrap(h)&&(w?.was===h.t||w?.s&&w.t===h.t)){h.s=1;h.a=w.a||0}});if(C.lvl)S.el=el0;S.steady=0;undo=allBack()&&past.pop()||null;sel=-1;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
   const b=e.target.closest('[data-it]');hurry(); // found first: finishing a merge redraws the buttons
   if(busy||S.over||shopOn)return;
@@ -5087,6 +5098,7 @@ function start(d){
   const g=valid(d?.S)?reorder(d.S):(x=>x&&reorder(x))(load());
   if(g){S=norm(g);if(!('goal' in S))S.goal=newGoal();render(Object.fromEntries(S.slots.map((s,i)=>[i,s.length])))}else newGame();
   setupTitle();
+  {const m=DEV&&/[?&]clearout(?:=(\d+))?/.exec(location.search);if(m)playMode('puzzle',()=>puzGo(PZL.findIndex(P=>P.id==='o'+Math.min(5,Math.max(1,+m[1]||1)))))} // /dev/?clearout=3: straight to that board
 }
 const h=window.claude?.hot;
 // ---- The Workshop and the screen before a run
@@ -5264,14 +5276,14 @@ function drawHome(){
   if(GM){const e=$('tgems');e.hidden=false;e.setAttribute('aria-label',`${GM.n} gem${GM.n===1?'':'s'}`);e.innerHTML=gemPic()+`<b>${num(GM.n)}</b>`}
   $('tnew').hidden=!wsOpen();titleArt();
   const now=today();if(!daySel||daySel>now||daySel<now-6)daySel=now;
-  const ks=Object.keys(BOSS), beat=ks.filter(k=>BF[k]).length, sol=PZL.filter(P=>PR.best[P.id]!=null).length, r=peek('run'), f=savedBoss(), b=f?.k||ks[now%ks.length], c=peek('classic'), q=going('casual');
+  const ks=Object.keys(BOSS), beat=ks.filter(k=>BF[k]).length, sol=PZL.filter((P,k)=>pzShow(k)&&PR.best[P.id]!=null).length, r=peek('run'), f=savedBoss(), b=f?.k||ks[now%ks.length], c=peek('classic'), q=going('casual');
   const on=r?.level&&!r.over&&r.won!==1&&(r.level>1||r.tp);
   $('feed').innerHTML=card('casual','t_bees',glow('bees'),q?`Chapter ${chIdx(q.level)+1}, level ${lvIn(q.level)+1} · ${num(q.score||0)} points`:HI.casual?`Best score ${num(HI.casual)}`:'Take it easy','Casual','Beat the obstacles, take your time.',q?'Continue':'Play')
     +wsCard()+chalCard()+endCard()+dayCard()
     +card('boss','t_'+b,glow(b),f?'Bosses · Your fight':`Boss of the day${GM&&GM.bd!==now?` · ${DAYPAY} gems`:''}`,BOSS[b][0],BOSS[b][1],f?'Continue':'Fight')
     +card('run','run',roomGlow('#37519c','#0a0d26'),on?`Random run · Chapter ${chIdx(r.level)+1} of ${RUNC.length}`:RB.wins?`${RB.wins} run${RB.wins>1?'s':''} cleared`:`${RUNC.length} chapters, one life`,'Random run','Random bosses, and trays you buy yourself.',on?'Continue':'Play')
     +(c?.merges&&!c.over?card('classic','classic',roomGlow('#b0703f','#3c2745'),`Level ${c.level}`,'Classic','Casual takes its place. You can still finish this game.','Continue'):'') // Casual replaced it (Matt, Dec 29 2026): only while an old game is going
-    +card('puz','puz',roomGlow('#6547a8','#1c1236'),`${sol} of ${PZL.length} solved`,'Puzzles','Small boards with one way out.','Pick one')
+    +card('puz','puz',roomGlow('#6547a8','#1c1236'),`${sol} of ${PZL.filter((P,k)=>pzShow(k)).length} solved`,'Puzzles','Small boards with one way out.','Pick one')
     +tipCard()}
 // Records: a tile per record, then the best games
 function drawRecords(){
