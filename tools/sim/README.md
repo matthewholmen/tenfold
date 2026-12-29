@@ -84,3 +84,5 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 `node tools/sim/meta.js --set minus|act|endless|limits|…` tests progress between runs (powers, tray upgrades, starting items, Challenge steps) as patches on the real rules; nothing of it is in the game. See its header. `--show FILES` adds up earlier runs. Results: [notes/meta-progression.md](../../notes/meta-progression.md).
 
 `node tools/sim/darkside.js round|heights|pipe` tries the bonus round, the hills and the pipe (notes/dark-side.md). None of it is in the game. A `heights` or `pipe` game takes about 8 seconds: use `--budget 280` for numbers you can trust.
+
+`node tools/sim/clearout.js` solves the Clear out puzzles with the real rules; `--compare` puts the readings of the idea side by side, `--find 6 --sets 2,2,1,1` looks for boards. See its header.
