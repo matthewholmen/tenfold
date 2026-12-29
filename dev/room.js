@@ -8,7 +8,7 @@ let g=cv.getContext('2d');const still={matches:a.still};
 // what's on screen: a copy of the game's state from its last render, so a merge or a boss sweep can play out before the new board shows
 let VW={slots:[],ench:[],hz:[],ice:[],fire:[],rb:[],tt:[],open:[],down:[],held:-1,up:0,pick:null,hall:0,set:1,paper:'#120a20',bare:false,nudge:-1,keys:[]};
 const S=()=>VW, G={opp:a.opp,isOpen:i=>VW.open[i],tierOf:()=>[VW.hall]};
-let WK=null,calm=false,WL=false; // the ride to the next level (THE RIDE DOWN); WL: only the walls are being drawn
+let WK=null,calm=false,WL=false,WSKIP=-1; // the move to the next level (THE ROOM NEXT DOOR); WL: only the walls are being drawn, without wall WSKIP
 let walls=true,hk=1; // hk: how tall piles are drawn; only aside() changes it, for a picture
 let fly=[],pop={},shake={},feed={},squash={},bits=[],burst=[],sink=Array(64).fill(0),lifts=Array(64).fill(0),ups=[],ft=[],turnTo=null,raf=0,last=0,nap=0,temple=false,focus=-1;
 let INK='#4a0f16',LW=1; // outline colour and weight, set by the look
@@ -273,7 +273,7 @@ const DECOR=[
 function room(){
   const s=S(),[fl,wa]=ROOMS[G.tierOf(s.level)[0]%ROOMS.length];
   plainSides();
-  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001)return;
+  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;
     const t=[-s[1],s[0]],lit=((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2,[h,w]=half(k),n=w*2,o=[s[0]*h-t[0]*w,s[1]*h-t[1]*w,0],e=[s[0]*h+t[0]*w,s[1]*h+t[1]*w],Q=[P(...o),P(...e,0),P(...e,HIGH),P(o[0],o[1],HIGH)];
     poly(Q,mix(C[wa][2],C[wa][1],Math.max(0,Math.min(1,lit))),0);plane(o,[t[0],t[1],0],[0,0,1],f=>{f.line(0,.12,n,.12);if(n>1.8)DECOR[artOf(k)](f,n)});poly(Q)});
   const mir=new Set;s.hz.forEach((h,i)=>{if(h?.t==='mirror'&&G.opp(i)>=0)mir.add(G.opp(i))});
@@ -612,7 +612,7 @@ const TEMPLE={
     plainSides();
     // walls: broken along the top, with torches
     const fires=[];
-    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001)return;
+    SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;
       const t=[-s[1],s[0]],[h,w]=half(k),n=w*2,lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),at=(u,z,o=0)=>P(s[0]*(h+o)+t[0]*(u-w),s[1]*(h+o)+t[1]*(u-w),z),
         H=[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>glyTop(k,j,z-.35)),sg=n/6,e=[];
       H.forEach((z,j)=>{e.push([j*sg,z],[(j+1)*sg,z])});
@@ -974,7 +974,7 @@ const GLYART={ // L a line, C a line closed on itself, D a dot; x runs left to r
 const glyKept={}, glyPath=(e,n)=>glyKept[e+n]??=(()=>{const l=new Path2D,o=new Path2D,L=(...p)=>p.forEach((q,i)=>i?l.lineTo(...q):l.moveTo(...q));GLYART[e]?.(L,(...p)=>{L(...p);l.closePath()},(x,y,q)=>{o.moveTo(x+q,y);o.arc(x,y,q,0,7)},n);return {l,o}})();
 const glyWk={}, glyIn={}, glyStone=()=>!temple?C.stone:ST?.F?.[1]||HALL[1]; // per wall: how far awake it's drawn (0–1); glyIn = {e, u}: the sign that's there and how far it has come in, so a new chapter's melts in
 const glyBox=k=>{const n=SIDES[k],[far]=half(k),t=[-n[1],n[0]],q=t[0]*r[0]+t[1]*r[1]>0?1:-1,at=(u,v)=>P(n[0]*far+t[0]*q*u*GLYH,n[1]*far+t[1]*q*u*GLYH,GLYMID+v*GLYH),o=at(0,0),a1=at(1,0),b=at(0,1);return [a1[0]-o[0],a1[1]-o[1],b[0]-o[0],b[1]-o[1],o[0],o[1]]}; // the sign's box on screen, as a transform
-function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const al=glyphFade(k),e=glyIn[k]?.e??VW.gly[k];if(!al||!e)continue;
+function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const al=glyphFade(k),e=glyIn[k]?.e??VW.gly[k];if(!al||!e||k===WSKIP)continue;
   const wk=glyWk[k]??=VW.glyUp?.[k]===false?0:1,lim=LIMITS[e],full3=e==='bat'&&VW.glyN>=3&&wk===1||VW.glyPick===k,hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=glyT[k]&&now-glyT[k]<600?1-(now-glyT[k])/600:0;
   g.save();g.globalAlpha=al;
   if(e==='spot'&&wk&&glyOn(k)){g.save();g.globalAlpha=al*wk;const at=(q,o)=>P(n[0]*(far-o)+t[0]*q*m,n[1]*(far-o)+t[1]*q*m,.01);poly([at(-.98,.03),at(.98,.03),at(.98,GAP-.03),at(-.98,GAP-.03)],`rgba(255,226,122,${.4+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke();g.restore()} // the trays it lights
@@ -1004,8 +1004,8 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();if(!ride(now))A.room();dressedSides(now);askMark(now);exitDoor();if(!WK||!walls)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
-  if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();if(!nextDoor(now))A.room();dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
+  if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):WK&&!VW.open[i]?0:VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   fenceRun(items);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
@@ -1199,7 +1199,7 @@ function room2(){
   plainSides();
   if(SG>6)BR.trim(SG,0,0,half(0)[0],half(1)[0],0,.1);
   if(SG===4){const [X,Y]=P(0,0,0);glow(X,Y,S1*2.2,'70,120,255',.22)}
-  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001)return;const t=[-s[1],s[0]],[h,w]=half(k),n=w*2,lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),at=(u,z,o=0)=>P(s[0]*(h+o)+t[0]*(u-w),s[1]*(h+o)+t[1]*(u-w),z);
+  SIDES.forEach((s,k)=>{const c=s[0]*d[0]+s[1]*d[1];if(!walls||c>=-.001||k===WSKIP)return;const t=[-s[1],s[0]],[h,w]=half(k),n=w*2,lit=Math.max(0,Math.min(1,((s[0]*-r[0]+s[1]*-r[1])/.7071+1)/2)),at=(u,z,o=0)=>P(s[0]*(h+o)+t[0]*(u-w),s[1]*(h+o)+t[1]*(u-w),z);
     if(SG===5){ // no wall any more: only its corners, and whatever hung on it
       ofWall(k,f=>{const c1='rgba(170,195,255,.5)';ln(f,()=>{g.moveTo(0,.5);g.lineTo(0,0);g.lineTo(.5,0);g.moveTo(n-.5,0);g.lineTo(n,0);g.lineTo(n,.5);g.moveTo(0,1.5);g.lineTo(0,1.95);g.lineTo(.4,1.95);g.moveTo(n-.4,1.95);g.lineTo(n,1.95);g.lineTo(n,1.5)},1.4,c1);for(const [x,y] of [[0,0],[n,0],[0,1.95],[n,1.95]]){f.dot(x,y,.035,'#fff',0);wg(x,y,.2,'170,200,255',.7)}g.globalAlpha=Math.min(1,-c*2.2);hang(k,f,n);g.globalAlpha=1});return}
     const HH=tops(k),sg=n/6,rough=SG===2,e=[];
@@ -1227,7 +1227,7 @@ const kept={};
 function keep(id,every,key,draw){const m=g.getTransform().a,k=kept[id]||={c:document.createElement('canvas')},w=Math.round(W*m),h=Math.round(H*m);key=[SG,W,H,ox,oy,S1,m,key].join();
   if(key!==k.key||tm<k.t||tm-k.t>every){if(k.c.width!==w||k.c.height!==h){k.c.width=w;k.c.height=h}const to=g;g=k.c.getContext('2d');g.setTransform(m,0,0,m,0,0);g.lineJoin=g.lineCap='round';g.clearRect(0,0,W,H);try{draw()}finally{g=to}k.key=key;k.t=tm}
   g.drawImage(k.c,0,0,W,H)}
-const scene=()=>keep('room',.08,[ang,walls,WL,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD].join(';'),room2);
+const scene=()=>keep('room',.08,[ang,walls,WL,WSKIP,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD].join(';'),room2);
 // base: the room a boss's room was before (its walls keep what hung on them)
 const setRoom=(k,paper,base)=>{BG=paper;SG=SETS[k]===undefined?1:k;ST=SETS[SG];HUNG=SG>6?base||0:SG;tone(SG>6?ST:undefined)};
 const tone=m=>{if(m===toned)return;toned=m;for(const k in TC0)TC[k].splice(0,9,...(m?.tc?.[k]||TC0[k]));JADE.splice(0,9,...(m?.jade||JADE0));FIRE=m?.fire||FIRE0};
@@ -1282,32 +1282,32 @@ function oneDoor(k,sign,on,off){
 const doorAt=(j=0)=>{aim();const k=doorWalls()[j];return VW.door!=null&&k!=null&&doorBack(k)?P(...SIDES[k].map(v=>v*half(k)[0]),.7):null};
 function faceDoor(){const q=Math.PI/2,b=Math.round((turnTo??ang)/q-.5);for(const k of [0,1,-1,2])if(doorWalls().every(w=>doorBack(w,(b+k+.5)*q))){turnTo=(b+k+.5)*q;tellView();go();return}}
 // ==== END OF THE WAY DOWN
-// ==== THE RIDE DOWN: from one level into the next (Dec 29 2026; the sketch: sketches/level-walk.html). The board is a lift: it goes down a floor with its coins on it. The walls
-// go up past it and the next level's come up from behind it. WK = {t, ms, a, b}: a, b = the state before and after, both without obstacles. Any show() ends it
-const FLOORH=2.75, soft=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)}, NONE=v=>({...v,hz:v.hz.map(()=>null),ice:v.ice.map(()=>0),fire:v.fire.map(()=>null),down:v.down.map(()=>false),held:-1,run:-1});
-// a kept picture of one part of a room: its walls with what's on them, or its floor with the special trays
-function layer(id,v,part){
-  const o=[VW,walls,WL],dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';walls=WL;dress();
-  try{keep('ride'+id,1e9,[ang,BD,part,v.set,v.ench].join(';'),()=>{A.room();if(WL){if(v.gly)glyphs(performance.now());if(bees())hive()}else{dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))))if(v.ench[i]&&v.open[i])A.stand(v.ench[i],null,...pos(i),0,0)}})}
-  finally{[VW,walls,WL]=o;dress()}}
+// ==== THE ROOM NEXT DOOR: from one level into the next (Dec 29 2026; the sketch: sketches/level-walk.html). The wall on the right sinks and the next level's room slides in
+// under the coins, which hop up and come down again on the same trays. WK = {t, ms, k, a, b}: k = that wall, a, b = the state before and after, both without obstacles. Any show() ends it
+const soft=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)}, NONE=v=>({...v,hz:v.hz.map(()=>null),ice:v.ice.map(()=>0),fire:v.fire.map(()=>null),down:v.down.map(()=>false),held:-1,run:-1});
+// a kept picture of one part of a room: its walls (without wall skip) with what's on them, only the signs (hidden walls), or its floor with special trays, padlocks and pools of honey
+function layer(id,v,part,skip=-1){
+  const o=[VW,walls,WL,WSKIP],dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';WSKIP=skip;walls=WL;dress();
+  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench].join(';'),()=>{if(part!=='signs')A.room();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
+    dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b)))){if(!v.open[i])A.lock(i,performance.now());else if(v.ench[i])A.stand(v.ench[i],null,...pos(i),0,0);if(v.pool?.[i])BL.top(...pos(i),0,1)}})}
+  finally{[VW,walls,WL,WSKIP]=o;dress()}}
 // everything above the two back edges of the board: what's lower is behind the board
 function behindBoard(){const l=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(a*NX*GAP/2,b*NY*GAP/2,0)),L=l.reduce((a,b)=>b[0]<a[0]?b:a),R1=l.reduce((a,b)=>b[0]>a[0]?b:a),B=l.reduce((a,b)=>b[1]<a[1]?b:a);
   g.beginPath();for(const p of [[-W,-H*2],[W*2,-H*2],[W*2,R1[1]],R1,B,L,[-W,L[1]]])g.lineTo(...p);g.closePath();g.clip()}
-function ride(now){ // draws floor and walls while it lasts
-  if(!WK)return false;const u=Math.min(1,Math.max(0,(now-WK.t)/WK.ms)),{a:from,b:to}=WK,e=soft(u,0,1),h=FLOORH*S1*KZ,at=(y,f)=>{g.save();g.translate(0,y);f();g.restore()};go();
-  g.translate(0,S1*(.07*Math.sin(Math.PI*Math.min(1,u/.3))-.05*Math.sin(Math.PI*Math.max(0,(u-.8)/.2)))); // it sets off and lands with a little give
-  g.save();behindBoard();
-  if(walls){g.globalAlpha=1-soft(u,.5,.92);at(-e*h,()=>layer('a',from,'walls'));g.globalAlpha=1;at((1-e)*h,()=>layer('b',to,'walls'))}
-  else{g.globalAlpha=.8*Math.min(soft(u,.05,.4),1-soft(u,.55,.95));at((1-2*e)*h,()=>layer('b',{...to,gly:null,boss:''},'walls'))} // hidden walls: one floor's go by and are gone again
-  g.restore();layer('c',from,'floor');if(from.set!==to.set||from.ench.join()!==to.ench.join()){g.globalAlpha=soft(u,.3,.8);layer('d',to,'floor');g.globalAlpha=1}
-  if(u>.5&&!WK.half){WK.half=1;for(const k of ['set','base','paper','hall'])VW[k]=to[k]} // what's in the air belongs to the next room now
-  if(u>.93&&!WK.down){WK.down=1;quake(.2)}
+const backRight=()=>[0,1,2,3].find(k=>depth(...SIDES[k])<-.001&&SIDES[k][0]*r[0]+SIDES[k][1]*r[1]>0)??-1;
+function nextDoor(now){ // draws floors and walls while it lasts
+  if(!WK)return false;const u=Math.min(1,Math.max(0,(now-WK.t)/WK.ms)),{a:from,b:to,k}=WK,len=(k%2?NY:NX)*GAP+.3,[X0,Y0]=P(0,0,0),[X1,Y1]=P(SIDES[k][0]*len,SIDES[k][1]*len,0),X=X1-X0,Y=Y1-Y0,e=soft(u,.12,.92),other=[0,1,2,3].find(q=>q!==k&&depth(...SIDES[q])<0),at=(x,y,f)=>{g.save();g.translate(x,y);f();g.restore()};go();
+  g.globalAlpha=soft(u,.1,.4);at(X*(1-e),Y*(1-e),()=>{layer('b',to,walls?'walls':'signs');layer('d',to,'floor')});
+  g.globalAlpha=1-soft(u,.5,.85);at(-X*e,-Y*e,()=>{if(walls){layer('a',from,'walls',k);g.save();behindBoard();g.translate(0,soft(u,0,.35)*2.4*S1*KZ);layer('w',from,'walls',other);g.restore()}else layer('a',from,'signs');layer('c',from,'floor')});g.globalAlpha=1;
+  for(const i of cells())if(VW.slots[i]?.length){const w=.05*(depth(...pos(i))/2+.7);ft[i]=footOf(i)+.5*soft(u,w,.2+w)*(1-soft(u,.8+w,.93+w))} // the coins in the back hop first
+  if(u>.5&&!WK.half){WK.half=1;for(const q of ['set','base','paper','hall'])VW[q]=to[q]} // what's in the air belongs to the next room now
+  if(u>.96&&!WK.down){WK.down=1;quake(.2)}
   return true}
 // the Beekeeper's bees stay behind
-function fadeBees(now){const u=1-soft((now-WK.t)/WK.ms,0,.35);if(u<=0){hum=[];return}g.save();g.globalAlpha=u;buzz(now);g.restore()}
+function fadeBees(now){const u=1-soft((now-WK.t)/WK.ms,0,.25);if(u<=0){hum=[];return}g.save();g.globalAlpha=u;buzz(now);g.restore()}
 // it's over, or you play on: the new room stands there at once. Its obstacles come with the show() that follows
-function rideEnd(){if(!WK)return;VW={...WK.b,slots:VW.slots};WK=null;calm=true;for(const k in kept)if(k.startsWith('ride'))delete kept[k];if(W&&H)draw(performance.now())}
-// ==== END OF THE RIDE DOWN
+function nextEnd(){if(!WK)return;VW={...WK.b,slots:VW.slots};WK=null;calm=true;for(const k in kept)if(k.startsWith('next'))delete kept[k];if(W&&H)draw(performance.now())}
+// ==== END OF THE ROOM NEXT DOOR
 const pics={};
 // the items as solid objects and what they do in the room: items.js. It draws with what's handed over here
 const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,big,rnd,gemOf,GEMS,TC,PAL,RAIN,face,same,coin:coinOf,floorPlane,cv,go:()=>go(),run:a.run,bits:(i,c)=>bits.push({i,t:performance.now(),z:.3,c}),A:()=>A,still:()=>still.matches,
@@ -1321,7 +1321,7 @@ return {
   tint,turn,size,go,
   setLook(t,paper){temple=t;A=t?TEMPLE:PLAIN;Object.assign(C,t?TC:MC);INK=t?'#1c0d24':'#4a0f16';LW=t?LINE_W:1;PAPER=paper;for(const k in pics)delete pics[k];go()},
   // a new picture of the board. v: the state; keep: trays still playing their last merge; add: new coins per tray, and how they arrive
-  show(v,keep,add,kind){rideEnd();if(IT?.shown(VW,v)){keep=[];add={}}
+  show(v,keep,add,kind){nextEnd();if(IT?.shown(VW,v)){keep=[];add={}}
     const now=performance.now(),old=VW,jump=!old.slots.length||old.bare!==v.bare||kind==='in'&&v.slots.every((s,i)=>(add[i]||0)>=s.length);
     if(!old.slots.length)keep=[];for(const i of keep)for(const k of ['slots','ench','hz','ice','fire','rb','tt'])v[k][i]=old[k][i];
     if(v.door!=null){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null);v.open=v.open.map(()=>false)} // at the door the room is empty, so nothing stands in front of it
@@ -1365,10 +1365,10 @@ return {
       temple=look;A=look?TEMPLE:PLAIN;Object.assign(C,look?TC:MC);INK=look?'#1c0d24':'#4a0f16';setRoom(v.set,v.paper,v.base);const D=kept.room;delete kept.room;
       TC.honey.splice(0,4,...GOO().slice(0,4));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
-  prizeTaken,get riding(){return !!WK},
+  prizeTaken,get moving(){return !!WK},
   // from the board as it is (a) to the next level (b), both as show() gets them. True = it plays; the next show() ends it
-  ride(a,b,ms){if(still.matches||!temple||!W||a.bare!==b.bare||(a.cols||3)!==(b.cols||3)||(a.rows||3)!==(b.rows||3))return false;const old=VW.hz;a=NONE(a);b=NONE({...b,open:a.open,slots:a.slots});creep=null;
-    WK={t:performance.now(),ms,a,b};VW={...a,ench:a.ench.map(()=>''),boss:'',gly:walls?null:a.gly};old.forEach((h,i)=>{if(h&&h.t!=='plinth'&&!h.trap)bits.push({i,t:performance.now(),z:.3,c:['#1c0d24','#4a3a5c']})});go();return true},
+  next(a,b,ms){aim();const k=backRight();if(k<0||still.matches||!temple||!W||a.bare!==b.bare||(a.cols||3)!==(b.cols||3)||(a.rows||3)!==(b.rows||3))return false;const old=VW.hz;a={...NONE(a),pool:old.map((h,i)=>h?.t==='sticky'&&!!tar?.[i]?.p)};for(const i in tar)tar[i].p=false;b=NONE({...b,open:a.open,slots:a.slots});creep=null;
+    WK={t:performance.now(),ms,k,a,b};VW={...a,ench:a.ench.map(()=>''),boss:'',caps:null,keys:[]};old.forEach((h,i)=>{if(h&&h.t!=='plinth'&&!h.trap)bits.push({i,t:performance.now(),z:.3,c:['#1c0d24','#4a3a5c']})});go();return true},
   doorAt,faceDoor, // where the open door is on the canvas (null = on a wall you can't see), and turn to it
   get walls(){return walls},set walls(v){walls=v;size()},
   

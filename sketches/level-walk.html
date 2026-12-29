@@ -56,7 +56,7 @@ function walkRoom(now){
 <script>(async()=>{
 const Q=new URLSearchParams(location.search),$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,AT=Q.has('at')?+Q.get('at'):null;
 let src=await(await fetch('../dev/room.js',{cache:'no-store'})).text();
-const swap=(a,b,n=1)=>{if(src.split(a).length!==n+1){$('hint').textContent='Ride down is in the game now. This sketch runs in the commit it came with: c8ffd8a.';throw Error('dev/room.js has changed: '+a)};src=src.split(a).join(b)};
+const swap=(a,b,n=1)=>{if(src.split(a).length!==n+1){$('hint').textContent='Next door is in the game now. This sketch runs in the commit it came with: c8ffd8a.';throw Error('dev/room.js has changed: '+a)};src=src.split(a).join(b)};
 swap('cells=()=>NX===STR','cells=()=>WL?[]:NX===STR');
 swap('if(!walls||c>=-.001)return;','if(!walls||c>=-.001||k===WSKIP)return;',3);
 swap("keep('room',.08,[ang,walls,","keep('room',.08,[ang,walls,WL,WSKIP,");

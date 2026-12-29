@@ -4719,15 +4719,15 @@ function endDrop(){ending=null;$('vic').className='';vicT?.stop()}
 function finish(){
   const e=ending;gFrom=null;
   hold(()=>{if(e.boss)return bossWin(e);cheer();word('Level done');goOn(e,350,900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
-// The board rides down to the next level (Matt, Dec 29 2026: ROOM.ride in room.js), while the word is still up, so it costs hardly more time than the wait it
+// The room next door slides in for the next level (Matt, Dec 29 2026: ROOM.next in room.js), while the word is still up, so it costs hardly more time than the wait it
 // replaces. wait = ms before it, or = ms to wait when it can't: reduced motion, the small first board, a prize, a door or a tray to place first
-const RIDE=950;
+const WALK=1050;
 function goOn(e,wait,or){
   const ok=!still&&roomOn()&&inTemple()&&clean()&&!C.lvl&&!e.win&&!S.over&&!S.dr&&!S.prz&&!S.pick.length;
   hold(()=>{const a=ok&&!lags.length?inLook(()=>roomView(null)):null;if(!a)return endDone(e);
     const was=[room,mood], at=placeOf(), m=MOOD[bossOf(S.level)]?bossOf(S.level):'';[room,mood]=[at,m];const b=roomView(null);[room,mood]=was;
-    if(!ROOM.ride(a,b,RIDE))return hold(()=>endDone(e),Math.max(0,or-wait));
-    hold(()=>{if(at!==room||m!==mood){room=at;mood=m;paintLook()}hold(()=>endDone(e),RIDE/2)},RIDE/2)},ok?wait:or)} // the page's colours change halfway
+    if(!ROOM.next(a,b,WALK))return hold(()=>endDone(e),Math.max(0,or-wait));
+    hold(()=>{if(at!==room||m!==mood){room=at;mood=m;paintLook()}hold(()=>endDone(e),WALK/2)},WALK/2)},ok?wait:or)} // the page's colours change halfway
 function cheer(){ // the goal's gems hop one after another, and the trays that hold the coins
   $('cgoal').classList.add('full');
   inLook(()=>{const v=goalV();open().forEach(i=>{if(S.slots[i].some(x=>V(x)===v)&&roomOn()){ROOM.squash(i,0,260);ROOM.bits(i,ROOM.tint(v).filter((_,k)=>k!==1).concat('#fff3d6'))}})})}
