@@ -5098,8 +5098,8 @@ if(DEV){GLYPHS=2;try{GLYPHS=+(localStorage.getItem(PFX+'glyphs2')??2);GLYSLEEP=+
 HZLIFE=4;if(DEV)try{const v=localStorage.getItem(PFX+'hzlast');if(v!=null)HZLIFE=Math.min(4,+v||0)}catch(e){} // every level its own layout, unless you switch it on dev
 if(DEV)try{XNUM=+(localStorage.getItem(PFX+'xnum')==='1')}catch(e){}
 {let on=1;if(DEV)try{on=localStorage.getItem(PFX+'newp')!=='off'}catch(e){}setNew(on)} // the same for the pieces of notes/pieces.md
-if(DEV){PRIZE3=1;try{if(localStorage.getItem(PFX+'prz3')==='off')PRIZE3=0}catch(e){}} // still being tried: not on live
-if(DEV){POOLS=1;try{if(localStorage.getItem(PFX+'pools')==='off')POOLS=0}catch(e){}} // still being tried: not on live
+PRIZE3=1;if(DEV)try{if(localStorage.getItem(PFX+'prz3')==='off')PRIZE3=0}catch(e){} // on, unless you switched it off on dev
+POOLS=1;if(DEV)try{if(localStorage.getItem(PFX+'pools')==='off')POOLS=0}catch(e){} // on, unless you switched it off on dev
 MOVESCOST=1;if(DEV)try{if(localStorage.getItem(PFX+'movescost')==='off')MOVESCOST=0}catch(e){} // on, unless you switched it off on dev
 if(ROOM&&DEV)try{ROOM.walls=localStorage.getItem(PFX+'roomwalls')!=='off'}catch(e){}
 applyCfg();

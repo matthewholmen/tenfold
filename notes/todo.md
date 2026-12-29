@@ -3,7 +3,7 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
-- [x] **Shipped to live** (Dec 28): everything but the cheats and the glyphs. Then: speed and battery on a real phone, playing offline.
+- [x] **Shipped to live** (Dec 29): everything on dev, Pools, Three prizes and Casual too; not the cheats, the glyphs, or Clear out. The "dev" in the points below is out of date. First shipped Dec 28. Then: speed and battery on a real phone, playing offline.
 - [ ] **Casual**, dev (Matt, Dec 29, after Liz's feedback): on Home, right under the campaign. What it is: [casual.md](casual.md). Then note, best with Liz playing:
   - Do the bosses belong, or are they in the way? Do you miss the special trays?
   - Hammers: about three a chapter. Too many, too few? Is the bar clear?
