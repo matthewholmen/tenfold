@@ -85,17 +85,11 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 main{height:100dvh;display:flex;flex-direction:column;gap:12px;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 18px)}
 small{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 
-html.live #undo,html.live #tuneb,html.live #askv{display:none}
-header{display:grid;grid-template-columns:auto 1fr auto auto auto auto auto;align-items:center;gap:12px}
-@media (max-width:380px){header{gap:7px}header .menu{width:28px}}
-@media (max-width:340px){header{gap:4px}header .menu{width:24px}.menu svg{width:20px;height:20px}}
-.lvl{display:flex;flex-direction:column;line-height:1}
-.lvl b{font-size:30px;font-weight:700}
+html.live #undo,html.live #askv{display:none}
+@media (max-width:340px){.menu svg{width:20px;height:20px}}
 .bar{color:var(--on);height:16px;border:1.5px solid var(--line);border-radius:5px;background:var(--tile);position:relative;overflow:hidden}
 .bar i{position:absolute;inset:0 auto 0 0;width:0;background:var(--sun);color:var(--on);transition:width .4s}
 .bar span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;font-weight:700;letter-spacing:.06em}
-.best{display:flex;flex-direction:column;align-items:center;gap:3px}
-.mini{display:grid;place-items:center;min-width:30px;height:24px;padding:0 5px;border:1.5px solid var(--line);border-radius:5px;background:var(--c);color:var(--t);font-size:13px;font-weight:700;box-shadow:2px 2px 0 var(--line)}
 .menu{width:36px;height:40px;display:grid;place-items:center}
 .menu svg,.undo svg{width:22px;height:22px}
 
@@ -193,19 +187,9 @@ body:has(#vic.on) .hint{visibility:hidden}
 .hint{text-align:center;margin:-4px 0 0}
 /* iOS 26+ blurs the top of home-screen apps unless a solid fixed element sits at the very top (notes in CLAUDE.md, Live artifact). Everything starts 14px+ below the safe area, so it covers nothing */
 #topedge{position:fixed;top:0;left:0;right:0;z-index:60;height:calc(env(safe-area-inset-top) + 12px);background-color:var(--paper);pointer-events:none}
-main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
+#hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:none;line-height:1.25;color:var(--ink)}
 #hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;height:2.4em;line-height:1.2em} /* always 2 lines tall: the board doesn't jump as the text changes */
-.goal{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-size:14px;font-weight:700;margin-top:-4px}
-.goal small{flex:none}
-.goal span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.goal em{font-style:normal;font-size:12px;color:var(--mute);flex:none}
-.goal.done{background:var(--done)}
-.goal.done em{color:var(--ink)}
-.goal:empty{display:none}
-.goal.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
 @keyframes gpop{40%{transform:scale(1.04)}}
-.cashb{display:flex;flex-direction:column;align-items:center;gap:3px}
-.cashb b{font-size:18px;font-weight:700;line-height:24px}
 .deal .dl{display:block;font-size:11px;letter-spacing:.14em;opacity:.7;margin-top:2px}
 .deal.ot .dl{opacity:1;color:var(--on)}
 /* Sheets that fit one screen (Dec 26 2026): pictures in a grid, one panel of words for the picked one. Only the grid may scroll, and only when a screen is very short */
@@ -253,7 +237,6 @@ main.camp #hint{font-size:15px;font-weight:600;letter-spacing:0;text-transform:n
 @keyframes shopb{50%{transform:translateY(-3px)}}
 .shopb b{position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:11px;background:#8f2b35;color:#fff;font-size:13px;display:grid;place-items:center}
 .shopb svg{width:30px;height:30px}.shopb img{width:36px;height:36px;display:block}
-.bar.near{animation:near 1s ease-in-out infinite alternate}
 @keyframes near{to{box-shadow:0 0 0 3px #f2b42266}}
 .items:empty{display:none}
 .it{position:relative;flex:none;width:78px;height:50px;padding:5px 4px 4px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);box-shadow:0 3px 0 var(--line);font-size:11px;font-weight:700;letter-spacing:.04em;display:flex;flex-direction:column;gap:2px;align-items:center;justify-content:center;transition:transform .08s,box-shadow .08s}
@@ -353,20 +336,14 @@ main.door .frb{visibility:hidden}
 .st b{min-width:46px;text-align:center}
 #tune .row{margin-top:16px}
 #tune .note{font-size:12px;color:var(--mute);margin:4px 0 0}
-.map{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);margin-top:-4px;cursor:pointer}
-.map:empty{display:none}
-.map small{flex:none}
-.map .nodes,.cr1 .nodes{display:flex;gap:4px;flex:none}
-.map .nd,.cr1 .nd{width:24px;height:22px;border:1.3px solid var(--line);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--tile);color:var(--on)}
-.map .nd .ico,.cr1 .nd .ico{width:16px;height:16px}
-.map .nd.past,.cr1 .nd.past{opacity:.35}
-.map .nd.now,.cr1 .nd.now{background:var(--sun);color:var(--on);box-shadow:0 2px 0 var(--line);transform:translateY(-1px)}
-.map .nd.hz,.cr1 .nd.hz{border-color:#8f2b35;border-style:dashed;color:#8f2b35}
-.map .nd.bs,.cr1 .nd.bs{background:#36322e;border-color:#36322e}
-.map .nd.bs .ico,.cr1 .nd.bs .ico{filter:grayscale(1) invert(1)}
-.map .nd.bs.now,.cr1 .nd.bs.now{background:#8f2b35;border-color:var(--line)}
-.map .nd.ok,.cr1 .nd.ok{background:#b5dc9e}
-.map .nd.lk,.cr1 .nd.lk{opacity:.35}
+.cr1 .nodes{display:flex;gap:4px;flex:none}
+.cr1 .nd{width:24px;height:22px;border:1.3px solid var(--line);border-radius:5px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--tile);color:var(--on)}
+.cr1 .nd .ico{width:16px;height:16px}
+.cr1 .nd.past{opacity:.35}
+.cr1 .nd.now{background:var(--sun);color:var(--on);box-shadow:0 2px 0 var(--line);transform:translateY(-1px)}
+.cr1 .nd.bs{background:#36322e;border-color:#36322e}
+.cr1 .nd.bs .ico{filter:grayscale(1) invert(1)}
+.cr1 .nd.bs.now{background:#8f2b35;border-color:var(--line)}
 .pzi{display:flex;justify-content:center;gap:10px;margin:2px 0 10px}
 .pzi .ico{width:44px;height:44px}
 .pzt{display:flex;gap:6px;justify-content:center;margin-bottom:16px}
@@ -375,9 +352,6 @@ main.door .frb{visibility:hidden}
 #pzc p{color:var(--ink);margin:0 0 12px}
 #pzc .pg{font-weight:700;margin-bottom:20px}
 #pzc small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
-.map em{flex:1;font-style:normal;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
-.map.boss{background:var(--rose);border-color:var(--red)}
-.map.boss em{color:var(--red)}
 .lane.choose{cursor:pointer}
 .lane.choose .gl{animation:glow 1s ease-in-out infinite alternate}
 @keyframes glow{from{stroke-opacity:.35}to{stroke-opacity:1}}
@@ -420,7 +394,6 @@ main.door .frb{visibility:hidden}
 .bactt{display:flex;gap:8px;margin-top:12px}
 .bactt button{flex:1;height:38px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);font-weight:700}
 .bactt button.on{background:var(--sun);color:var(--on)}
-.map strong{font-size:14px;white-space:nowrap}
 #ask .card{max-width:360px;max-height:calc(100dvh - 32px);overflow:auto}
 .mode{position:relative}
 .mode i{position:absolute;top:10px;right:10px}
@@ -470,7 +443,7 @@ body:has(#title:not(.out)) :is(#over,#news,#shop,#pzc,#vic,#says){visibility:hid
 .pick .say{margin:0;min-height:5.2em;font-size:14px;line-height:1.3;color:var(--mute)}.pick .say b{display:block;font-size:17px;color:var(--ink);margin-bottom:2px}
 #pzl{display:grid;gap:10px;padding:2px 2px 4px}#pzl .cg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px 8px}#pzl small{grid-column:1/-1}#pzl button{position:relative;height:44px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:var(--card2);box-shadow:0 2px 0 var(--line);font-size:18px;font-weight:800}#pzl .on{background:var(--sun);color:var(--on)}#pzl :disabled{opacity:.4;box-shadow:none;cursor:default}
 .mdev{width:100%;min-height:44px;margin-top:10px;font-size:14px;font-weight:700;color:var(--mute);border-top:1px solid var(--rule)}
-#ohome{width:100%;min-height:44px;margin:8px 0 -8px;font-size:15px;font-weight:700}#bookb,#tuneb{display:none}
+#ohome{width:100%;min-height:44px;margin:8px 0 -8px;font-size:15px;font-weight:700}
 html.notitle #title{display:none}
 #title.out{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s ease,visibility 0s .4s}
 #title h1{margin:0 auto;font-size:clamp(38px,min(13vw,8vh),60px);font-weight:800;letter-spacing:-.03em;line-height:1}
@@ -486,10 +459,8 @@ html.notitle #title{display:none}
 @keyframes tb{0%,56%{opacity:0;transform:scale(.4)}64%{opacity:1;transform:scale(1.1)}70%,90%{opacity:1;transform:none}96%,100%{opacity:0}}
 @media (max-height:640px){.hplay{padding-top:calc(env(safe-area-inset-top) + 12px)}#title .big{height:48px}#tart{height:min(28vh,170px)}}
 /* Campaign header (Dec 21 2026): row 1 = chapter, its four stops, cash, menu; row 2 = the goal */
-.camph{display:none;flex-direction:column;gap:10px}
-main.camp .camph{display:flex}
+.camph{display:flex;flex-direction:column;gap:10px}
 main.cust .cr1 #cht{overflow:hidden;text-overflow:ellipsis}main.cust #cnd{display:none}#clk{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;flex:none;min-width:52px;text-align:right}#clk.low{color:var(--red)}.fxs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:84px}.fxs i{display:grid}.fxs .ico{width:22px;height:22px}
-main.camp header,main.camp .map,main.camp .goal{display:none}
 .cr1{display:flex;align-items:center;gap:10px;height:40px}
 .cr1 b{font-size:15px;font-weight:800;white-space:nowrap}
 .cr1 .nd{width:28px;height:26px}.cr1 .nd .ico{width:18px;height:18px}
@@ -506,7 +477,7 @@ main.camp header,main.camp .map,main.camp .goal{display:none}
 .gp .bd .ico{width:16px;height:16px}
 .cgoal.pop{animation:gpop .5s cubic-bezier(.3,1.6,.5,1)}
 .ch.on{background:var(--sun);color:var(--on)}
-/* The clean screen (campaign, Dec 26 2026): one header row, then the board gets everything. No words unless there's something to decide */
+/* The clean screen (campaign Dec 26 2026, every mode Dec 28): one header row, then the board gets everything. No words unless there's something to decide */
 .tools{display:contents}
 main.clean{gap:8px}
 main.clean .camph{display:grid;grid-template-columns:54px 1fr 54px;gap:6px 4px;align-items:center;position:relative;z-index:3}
@@ -544,10 +515,14 @@ main.clean .it{width:40px;height:40px;flex:0 1 40px;padding:0;border-width:0;bor
 main.clean .it .ico{width:28px;height:28px}main.clean .it .obj{width:38px;height:38px}@media (min-height:681px){.offer>img.obj{width:46px;height:46px}}main.clean .ch .obj{width:26px;height:26px}img.obj{object-fit:contain}
 [data-look=dark].temple .nd.bs .ico.pt{filter:none}main.clean .it .curse{width:36px;height:30px}main.clean .spt{border-radius:20px}
 main.clean .rbt,main.room .rbt{position:static;width:44px;height:44px;flex:none;border:0;background:none;box-shadow:none}
-/* Undo (dev): top right, in the row with the goal, or in the corner of the board in the other modes */
+/* Undo (dev): top right, in the row with the goal */
 main.room .stage #undo{position:absolute;right:10px;top:0}main.clean .cr1 #undo{grid-area:2/3;justify-self:end;margin:-10px 0}#undo:disabled{opacity:.3;cursor:default}
-/* Adventure, Bag, Classic, Sandbox, Bosses, Puzzle and Temple: item buttons are pictures between the two turn buttons, as in the campaign; picking one says what it does */
-main.room:not(.camp) .items{flex:1;min-width:0;margin:0;padding:8px 6px 4px;gap:8px}main.room:not(.camp) .it{flex:none;width:44px;height:44px;padding:0;font-size:0;justify-content:center}main.room:not(.camp) .it .ico{width:28px;height:28px;margin:0}main.room:not(.camp) .it b{font-size:11px}
+/* every mode but the builder's own levels has this screen. Without coins to make, the middle holds a bar to fill (.lbar) or a puzzle's goal in words (.pgoal) */
+.lbar{display:block;height:16px;width:min(100%,220px);margin:0 auto;border:2px solid color-mix(in srgb,var(--ink) 55%,transparent);border-radius:9px;background:#0006;overflow:hidden}.lbar i{display:block;height:100%;width:0;background:var(--sun);transition:width .4s}.lbar.near{animation:near 1s ease-in-out infinite alternate}
+.pgoal{text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-align:center;font-size:17px;font-weight:800;line-height:1.15}.temple .pgoal{font-family:Skranji,"DM Sans",sans-serif;font-weight:700}
+main.clean .nodes em{font-style:normal;font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}main.clean .nodes[data-go]{position:relative;cursor:pointer}main.clean .nodes[data-go]::before{content:'';position:absolute;inset:-6px -24px}
+main.clean .cash2{display:none;grid-area:1/3;justify-self:end}main.clean .cash2 svg{display:block;width:40px;height:40px;font-weight:800}.temple .cash2 svg{font-family:Skranji,"DM Sans",sans-serif;font-weight:700}
+main.clean .it b{top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px}
 main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{width:52px}main.clean .xd svg,.xd img.ico{width:24px;height:24px;display:block}.undo.deckb img{width:36px;height:36px;display:block}main.clean .xd b{font-size:13px}
 /* moves cost: the button is the meter. Its yellow is the free moves left (--fl of --fn): a move drains some, a merge pours some back. None left = dark, and the price shows */
 .deal.mvs{position:relative;overflow:hidden;isolation:isolate;background:color-mix(in srgb,var(--sun) 66%,var(--on));transition:transform .08s,box-shadow .08s,background-color .25s,color .25s}
@@ -644,18 +619,7 @@ body{transition:background-color 1.1s}
 <div id="title" data-tab="play"><div class="hplay" id="hfeed"><h1 id="tname">Tenfold</h1><div id="tgems" role="img" hidden></div><p class="tline" id="tline">Sort coins into trays. Ten matching coins become two of the next number.</p><article class="fd lead" id="lead"><svg id="tart" viewBox="-50 -68 260 150" aria-hidden="true"></svg><canvas id="thero" aria-hidden="true"></canvas><div class="ft"><small id="tsub"></small><div id="tst"></div><div class="lrow"><button class="big deal" id="tgo2">Play</button><button class="big" id="tnew" hidden>New run</button><button id="tmap" aria-label="Map"></button></div></div></article><div id="feed"></div></div><div class="hplay" id="hrec"></div><nav class="tabs" id="tabs" aria-label="Home"><button data-tb="play" aria-current="page"><span></span>Play</button><button data-tb="rec"><span></span>Records</button><button data-tb="guide"><span></span>Guide</button></nav></div>
 <script>document.getElementById('tname').textContent=NAME;if(TS){document.getElementById('tline').hidden=true;document.getElementById('tgo2').textContent='Continue';document.getElementById('tsub').textContent='Chapter '+(Math.floor((TS-1)/4)+1)+' · Level '+((TS-1)%4+1)}</script>
 <main>
-  <header>
-    <div class="lvl"><small>Level</small><b id="lvl">1</b></div>
-    <div class="bar" aria-label="Progress to next level"><i id="xp"></i><span id="xpt">0 / 70</span></div>
-    <div class="best"><small>Best</small><b class="mini" id="best">1</b></div>
-    <div class="cashb" id="cashb"><small>Gold</small><b id="cash">0</b></div>
-    <button class="menu" id="bookb" aria-label="Guide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg></button>
-    <button class="menu" id="tuneb" aria-label="Challenges and settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h-2a3 3 0 0 1 -3 -3v-1h5.5"/><path d="M17 8.5v-3.5a2 2 0 1 1 2 2h-2"/><path d="M19 3h-11a3 3 0 0 0 -3 3v11"/><path d="M9 7h4"/><path d="M9 11h4"/><path d="M18.42 12.61a2.1 2.1 0 0 1 2.97 2.97l-6.39 6.42h-3v-3l6.42 -6.39"/></svg></button>
-    <button class="menu" id="menu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  </header>
   <div class="camph" id="camph"><div class="cr1"><b id="cht"></b><span class="nodes" id="cnd"></span><span class="grow"></span><span class="cash2" id="ccash"></span><div class="purse" id="purse" role="img"></div><button class="menu" id="cmenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div><div class="cgoal" id="cgoal" aria-live="polite"></div></div>
-  <div class="map" id="map" role="button" aria-label="Map"></div>
-  <div class="goal" id="goal" aria-live="polite"></div>
   <div class="charms" id="charms"></div>
   <div class="stage"><svg id="board" viewBox="0 0 360 382" role="group" aria-label="Coin trays"></svg><canvas id="room" aria-hidden="true"></canvas>
     <button class="rbt" id="undo" aria-label="Undo last move" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button></div>
@@ -2995,10 +2959,10 @@ function overText(rows){
 function campRows(rows){rows=rows.slice();for(let lo=1;lo<=3;lo++)while(rows.length>3){const k=rows.findIndex(x=>x.lo===lo);if(k<0)break;rows.splice(k,1)}return rows}
 function drawNews(){
   const on=!!news&&!S.over&&S.won!==1;$('news').classList.toggle('on',on);if(!on)return;
-  const bm=C.mode==='boss';$('newsh').textContent=bm?BOSS[C.bk][0]:news.every(x=>x.g)?'New tray':C.camp?`Chapter ${chIdx(S.level)+1}${lvIn(S.level)?`, level ${lvIn(S.level)+1}`:''}`:`Level ${S.level}`;$('newsgo').textContent=bm?'Fight':S.pick.length?'Choose where it opens':C.camp?'Play':'Play on';
+  $('newsh').textContent=news.every(x=>x.g)?'New tray':C.camp?`Chapter ${chIdx(S.level)+1}${lvIn(S.level)?`, level ${lvIn(S.level)+1}`:''}`:`Level ${S.level}`;$('newsgo').textContent=S.pick.length?'Choose where it opens':C.camp?'Play':'Play on';
   const goalIn=clean()&&news.some(x=>x.lo===2);
   $('newsl').innerHTML=(goalIn?goalRow(goalV(),goalN(),0):'')+(C.camp?campRows(news.filter(x=>!x.lv&&!(goalIn&&x.lo===2))):news.filter(x=>!x.lv)).map(x=>`<div class="nw${x.red?' red':''}">${ico(x.ic)}<div><strong>${x.t}</strong><span>${x.d}</span></div></div>`).join('');
-  $('newss').textContent=bm||C.camp?'':scoreLine();
+  $('newss').textContent=C.camp?'':scoreLine();
   $('newsshop').style.display=S.shop&&!S.shop.bt&&!S.pick.length?'':'none';
 }
 // closing is ignored for the first 350 ms, so a tap meant for the board can't dismiss it
@@ -3177,7 +3141,6 @@ $('decklist').onclick=e=>{
   const r=e.target.closest('[data-v]');if(!r)return;
   const v=+r.dataset.v;bagV=bagV===v?0:v;bagPick='';drawDeck()};
 $('deckx').onclick=()=>$('deck').classList.remove('on');
-$('bookb').onclick=()=>{$('book').classList.add('on');drawBook()};
 $('bookx').onclick=()=>$('book').classList.remove('on');
 $('book').onclick=e=>{if(e.target.id==='book'&&!$('book').classList.contains('pg'))$('book').classList.remove('on')};
 $('deck').onclick=e=>{if(e.target.id==='deck')$('deck').classList.remove('on')};
@@ -3189,10 +3152,9 @@ function newGame(){
   if(C.puz)return puzGo(pzNext());
   const a=newState(C.camp&&!C.run&&!C.lvl&&did1?1:0);
   sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;
-  if(C.mode==='boss'){const [,rule,,lay]=BOSS[C.bk];newsT=Date.now();
-    news=[{ic:C.bk,red:1,t:'The rule',d:rule+(lay?' These obstacles don’t break.':'')},{ic:'gold',t:`Fill the bar in ${par(S)} deals`,d:'Every merge fills it. Past the limit, deals drop extra coins.'}]}
   if(C.lvl){was=[];caps=[];gateWas=[];clearTimeout(xdAsk);xdAsk=0}
-  render(a);save();if(C.lvl&&!autoMerge(900))checkOver();
+  render(a);save();if(C.mode==='boss')toast(`Fill the bar in ${par(S)} deals`,3200); // no card, as in the campaign: its rule is the hint until the first deal
+  if(C.lvl&&!autoMerge(900))checkOver();
 }
 const twoBack=()=>!!S.ck?.includes('"drs":['); // the chapter began at two doors, so a retry does too
 // retry the chapter you lost: same trays, items and gold, a new opening board
@@ -3936,38 +3898,26 @@ function render(add={},kind='in'){
  showRoom(add,kind);drawNews();glyWoke();
   for(const i of open())if(caps[i]>was[i].cap)soon(()=>shove(i));caps=was.map(w=>w?.cap);
   setTimeout(()=>board.querySelectorAll('.cut>.rise').forEach(e=>e.parentNode.removeAttribute('clip-path')),350); // risen: nothing to cut off any more
-  const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1], solved=pz?PZL.slice(c0,c0+cn).filter(P=>PR.best[P.id]!=null).length:0;
-  $('lvl').previousSibling.textContent=C.tem?'Room':pz&&isDay()?dayText(S.pz.day,{month:'short'}):'Level';$('best').parentNode.style.display=C.tem?'none':'';
-  $('lvl').textContent=pz?isDay()?dayText(S.pz.day,{day:'numeric'}):S.pz.n-c0+1:C.camp?lvIn(S.level)+1:S.level; // Campaign: the level within the chapter, like the map strip
-  const cu=!!C.lvl, cp=C.camp||cu, gn=cp?goalN():0;if(C.camp)noteChap(); // cu: a custom level, on the campaign's screen
-  document.querySelector('main').classList.toggle('camp',!!cp);document.querySelector('main').classList.toggle('cust',cu);document.querySelector('main').classList.toggle('clean',clean());if(!clean())gSeen=null;nudge=C.camp&&S.level===1&&!S.tp&&!still&&sel<0&&!S.over;
-  if(cu)drawLvl();else if(cp)drawCamp();
-  keysText();$('xp').style.width=(cp?Math.min(1,S.mk/gn):pz?isDay()?0:solved/cn:Math.min(1,S.xp/need(S.level)))*100+'%';
-  const gate=C.goals===2&&S.goal&&!S.goal.done&&S.xp>=need(S.level);
-  const toShop=C.shop&&!C.puz&&(!adv()||stopOf(S.level+1)==='shop');
-  $('xpt').textContent=cu?'':cp?campGoal()+(gn>1?` · ${Math.min(S.mk,gn)}/${gn}`:''):pz?isDay()?PZL[S.pz.n].t:`${solved} of ${cn} solved`:gate?'Finish the goal to level up':`${S.xp} / ${need(S.level)}`+(toShop?' → shop':adv()&&stopOf(S.level+1)==='boss'?' → boss':'');
-  $('xp').parentElement.classList.toggle('near',!cp&&!!toShop&&!S.shop&&S.xp/need(S.level)>=.75);
-  drawMap();
-  const G=S.goal, ge=$('goal');
-  ge.className='goal'+(G?.done?' done':'')+(goalPop?' pop':'');goalPop=false;
-  if(pz){const p=S.pz, d=puzDone();ge.className='goal'+(d?' done':'');ge.innerHTML=`<span>${pzGoalText()}</span><em>${d?'✓ Done':p.lim?`${Math.max(0,p.lim-p.mv)} move${p.lim-p.mv===1?'':'s'} left`:`${p.mv} move${p.mv===1?'':'s'}`}</em>`} // no 'Goal' label: room at 320px
-  else ge.innerHTML=C.goals&&G?`<small>Goal</small><span>${GOALS[G.t](G)}</span><em>${G.done?'✓ Done':(G.n>1?G.p+'/'+G.n+' · ':'')+(C.goals===2?'to level up':'bonus')}</em>`:'';
-  const [bc,bt]=pal(S.best);
-  $('best').textContent=S.best;$('best').style.setProperty('--c',bc);$('best').style.setProperty('--t',bt);
+  const pz=C.puz&&S.pz, [c0,cn]=pz?chapOf(S.pz.n):[0,1];
+  const cu=!!C.lvl, cp=C.camp||cu;if(C.camp)noteChap(); // cu: a custom level, on the campaign's screen
+  {const m=document.querySelector('main').classList;m.toggle('cust',cu);m.toggle('clean',!cu)}if(!clean())gSeen=null;nudge=C.camp&&S.level===1&&!S.tp&&!still&&sel<0&&!S.over;
+  if(cu)drawLvl();else if(cp)drawCamp();else drawHead();
+  keysText();
   const room=canDealNow();
   $('deal').disabled=!room&&!pz||S.pick.length>0;$('deal').style.display=cu?C.lvl.deal.on?'':'none':cp&&S.level===1?'none':''; // no deals on the first level
   const pr=par(S), ot=overtime(S);
   $('deal').classList.toggle('ot',!!ot);
   const bk=bossOf(S.level);
-  $('deal').innerHTML=pz?`Restart<span class="dl">Same ${C.tem?'room':'board'}</span>`:'Deal'+(S.shop?'<span class="dl">Closes the shop</span>':pr?`<span class="dl">${cu?ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`:ot?(bk?`No reward · +${ot} a pile`:`Out of deals · +${ot} a pile`):bk?`Boss · ${pr-S.dealsLv} left`:`${pr-S.dealsLv} left`+(C.shop?` · ${au(pr-S.dealsLv)}`:'')}</span>`:'');
+  $('deal').innerHTML=pz?'<span class="dw">Restart</span>':'Deal'+(cu&&pr?`<span class="dl">${ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`}</span>`:'');
   if(cu&&C.lvl.pace&&room){const d=$('deal').querySelector('.dl');if(d)d.insertAdjacentHTML('beforeend',' · <span id="dlp"></span>');else $('deal').insertAdjacentHTML('beforeend','<span class="dl" id="dlp"></span>');$('deal').insertAdjacentHTML('beforeend','<i class="bar" id="dlb"></i>')}
-  const pcd=priced()&&!S.over, dc=pcd?dealCost():0, dleft=clean()&&pr?Math.max(0,pr-S.dealsLv):-1; // dc = what this deal costs, on the button itself
-  if(dleft>=0){const e=$('deal');e.innerHTML=!room&&!S.over&&!S.pick.length?'<span class="nt">No free tray</span>':`<span class="dw">Deal${dc?` <b class="pr">${au(dc)}</b>`:''}</span>`+(ot&&!pcd?`<span class="dl">+${ot} a pile</span>`:'');
+  const pcd=priced()&&!S.over, dc=pcd?dealCost():0, dleft=cu?-1:pz?pz.lim?Math.max(0,pz.lim-pz.mv):-1:pr?Math.max(0,pr-S.dealsLv):-1, unit=pz?'move':'deal'; // dc = what this deal costs, on the button itself; dleft = the number joined to it: deals, or a puzzle's moves
+  if(!cu&&!pz){const e=$('deal');e.innerHTML=!room&&!S.over&&!S.pick.length?'<span class="nt">No free tray</span>':`<span class="dw">Deal${dc?` <b class="pr">${au(dc)}</b>`:''}</span>`+(ot&&!pcd?`<span class="dl">+${ot} a pile</span>`:!cp&&S.shop?'<span class="dl">Closes the shop</span>':'');
     e.setAttribute('aria-label',!room&&!S.over&&!S.pick.length?'Deal. No tray is free':ot&&!pcd?`Deal. Out of deals: ${ot} extra coin${ot>1?'s':''} a pile`
-      :`Deal${pcd?dc?` for ${dc} gold`:' for free':''}, ${dleft||!pcd?dleft+' left':'past the limit'}${dc>S.cash?'. You can’t pay that':''}${pcd?`, ${freeLeft()} free move${freeLeft()===1?'':'s'} left`:''}`)}
+      :`Deal${pcd?dc?` for ${dc} gold`:' for free':''}, ${dleft<0?'':dleft||!pcd?', '+dleft+' left':', past the limit'}${dc>S.cash?'. You can’t pay that':''}${pcd?`, ${freeLeft()} free move${freeLeft()===1?'':'s'} left`:''}`)}
+  else if(pz)$('deal').setAttribute('aria-label',`Restart, same ${C.tem?'room':'board'}${dleft<0?'':`. ${dleft} move${dleft===1?'':'s'} left`}`);
   else $('deal').removeAttribute('aria-label');
   if(pcd)$('deal').classList.remove('ot');
-  {const e=$('dleft');e.classList.toggle('on',dleft>=0&&$('deal').style.display!=='none');e.classList.toggle('few',dleft<3);e.innerHTML=`<b>${dleft}</b><span>deal${dleft===1?'':'s'}</span>`}
+  {const e=$('dleft');e.classList.toggle('on',dleft>=0&&$('deal').style.display!=='none');e.classList.toggle('few',dleft<3);e.innerHTML=`<b>${dleft}</b><span>${unit}${dleft===1?'':'s'}</span>`}
   {const at=pcd?S.level+'/'+S.dealsLv:'';if(at&&at===costAt&&dc!==costWas)priceFx(dc-costWas);costAt=at;costWas=dc}
   const dr=atDoor();document.querySelector('main').classList.toggle('door',dr);if(dr){undo=null;$('deal').disabled=false;$('deal').style.display='';const no=S.drs&&dsel<0;$('deal').disabled=!!no;$('deal').textContent=no?'Pick a door':'Go through the door';$('deal').removeAttribute('aria-label')}drawDoorCards(dr);
   {const e=$('deal'), n=pcd?freeLeft():0;e.classList.toggle('mvs',pcd&&!dr);e.classList.toggle('out',pcd&&!dr&&!n);e.classList.toggle('poor',pcd&&!dr&&dc>S.cash);if(pcd){e.style.setProperty('--fl',n);e.style.setProperty('--fn',noiseOf()[0])}}
@@ -3977,25 +3927,24 @@ function render(add={},kind='in'){
   const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc||!room?' no':'');
   if(xd){$('xdic').innerHTML=ico('parx');$('xdp').innerHTML=au(xc);$('xdb').setAttribute('aria-label',`Buy one more deal for ${xc} gold`)}
   const spare=hasC('tray')?spareTray():'';
-  putHTML($('charms'),C.charms?S.charms.map(k=>cp&&k==='tray'?spare:`<button class="ch" data-ch="${k}" aria-label="${CHARMS[k][0]}">${chIco(k)}${clean()?'':CHARMS[k][0]}</button>`).join(''):'');spareFx();
+  putHTML($('charms'),C.charms?S.charms.map(k=>cp&&k==='tray'?spare:`<button class="ch" data-ch="${k}" aria-label="${CHARMS[k][0]}">${chIco(k)}${cu?CHARMS[k][0]:''}</button>`).join(''):'');spareFx();
   $('fc').innerHTML=S.fq.length?'<small>Next deals</small>'+S.fq.map(q=>`<span>${q.slice().sort((a,b)=>a-b).map(chip).join('')}</span>`).join(''):'';
-  $('cashb').style.display=C.shop&&(!pz||S.ench.includes('bank'))?'':'none';$('cash').innerHTML=au(S.cash);
   drawShop();
-  $('deckb').style.display=C.shop&&!pz&&(!cp||Object.values(S.bag).some(n=>n)||S.pile.length)?'':'none'; // Campaign: only once you own a special coin
+  $('deckb').style.display=C.shop&&!pz&&(C.bag||Object.values(S.bag).some(n=>n)||S.pile.length)?'':'none'; // only once you own a special coin
   $('shopic').innerHTML=ico('shop');
   if(C.shop){$('deckic').innerHTML=C.bag?ico('bag'):coinIcon(16,3);$('deckn').textContent=Object.values(S.bag).some(n=>n)?S.pile.length:'';
     $('deckb').setAttribute('aria-label',C.bag?'Your bag':`Special coins, ${S.pile.length} left to deal this level`);drawDeck()}
-  {const u=$('undo'), at=clean()?document.querySelector('.cr1'):document.querySelector('.stage');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
+  {const u=$('undo'), at=document.querySelector(cu?'.stage':'.cr1');if(u.parentNode!==at)at.append(u);u.disabled=!undo}
   const sh=sel>=0&&sel!==TR&&!dull(S.hz[sel])&&S.hz[sel];
   const ht=(cp&&!cu&&campHint())||(S.pick.length?(e=>e?`Tap a locked tray to open your ${hzNameOf(e[0])} tray`:'Tap a locked tray to open it')(ENCH[S.pick[0]]):armed?(armed==='fr'?(armA<0?FRIENDS[friend()]?.[2]||'':'Now tap the other tray'):armA>=0?'Now tap the tray to swap with':armed==='zap'?ITEMS.hammer[1]:armed==='gfeed'?'Tap a tray to feed its matching top coins to the sign':armed==='gvise'?`Tap a tray to put it in a vise. It then holds ${NARROW} coins`:trayKey(armed)?`Tap a tray to make it ${hzNameOf(ENCH[trayKey(armed)][0])} ${trayFor()}`:ITEMS[armed][1]):sh?(sh.b&&sh.t==='decay'?BOSS.rot[1]:hzRule(sh)):sel>=0&&sel!==TR&&S.fr[sel]===top(leave(sel))&&S.fr[sel]?'Burning: the coins these land on catch fire too':sel===TR?'Tap a tray to put these coins on':sel>=0&&gates().length&&!gates().includes(sel)?'Gate first: move these into the Gate'
     :sel>=0&&sel!==TR&&ENCH[S.ench[sel]]&&!wild(sel)?enchSays(S.ench[sel])+(S.tt[sel]>0?` ${S.tt[sel]} deal${S.tt[sel]>1?'s':''} left.`:'')
     :sel>=0&&pz&&pz.r?(C.tem?isKey(S.slots[sel].at(-1))?S.pz.r.gates&&shutWhy(S.pz.r.exit)?'The door is shut. The key can wait in an empty tray':'Take the key to the door':'Tap an empty tray or a matching coin':isKey(S.slots[sel].at(-1))?'The key moves to any empty tray that’s still up':open().some(t=>pourCount(sel,t))?'Trays that stay up are the ones these can get to':'Boxed in: nowhere for these to go yet')
     :sel>=0&&cu&&lvlMoves()?'Trays that stay up are the ones these can get to':sel>=0?'Tap an empty tray or a matching coin'
     :gates().length?'Gate: your first move this deal must go into it or out of it':C.tem&&!open().some(f=>open().some(t=>pourCount(f,t)))&&!busy&&!puzDone()?'No moves left. Undo, or restart the room':pz?PZL[S.pz.n].rule:cu&&lvlMoves()?lvlMoves():cu&&open().some(shutWhy)?'Tap a sunken tray to see what opens it':bk?BOSS[bk][1]:'Tap a pile, then tap where it goes');
-  $('hint').textContent=clean()?quiet(ht):ht;
+  $('hint').textContent=cu?ht:quiet(ht);
   $('items').className='items'+(cp&&!cu?' five':'');
   $('items').innerHTML=cp&&!cu?campItems():(hasC('tray')&&!cu?spare:'')
-    +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}, ${S.items[k]}">${ico(k)}${ITEMS[k][0]}<b>${S.items[k]}</b></button>`).join(''):'');
+    +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}, ${S.items[k]}">${ico(k)}${cu?ITEMS[k][0]:''}${cu||S.items[k]>1?`<b>${S.items[k]}</b>`:''}</button>`).join(''):'');
   if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');$('foot').style.display=fv?'':'none'}else $('foot').style.display='';
   drawFriend();
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
@@ -4087,7 +4036,7 @@ function spareFx(){
 // your gold, top right. The number counts to its new value
 let pShow=null, pGoal=0, pT=0;
 function drawPurse(poor){
-  const e=$('purse'), on=clean()&&$('deal').style.display!=='none', put=n=>{pShow=n;e.innerHTML=au(n)};
+  const e=$('purse'), on=clean()?$('deal').style.display!=='none':!C.lvl&&C.shop&&(!C.puz||S.ench.includes('bank')), put=n=>{pShow=n;e.innerHTML=au(n)};
   e.classList.toggle('on',on);e.classList.toggle('poor',!!poor);if(!on){clearInterval(pT);pT=0;pShow=null;return}
   e.setAttribute('aria-label',`You have ${S.cash} gold`);
   if(pShow===null||still){pGoal=S.cash;return put(S.cash)}
@@ -4109,10 +4058,10 @@ function payFx(n){
 function drawCamp(){
   const k=chIdx(S.level), c=chap(S.level), n=lvIn(S.level);
   $('cht').textContent=`Chapter ${k+1}, level ${n+1} of ${CHL}`;
-  $('cnd').innerHTML=[0,1,2,3].map(q=>`<i class="nd${q<n?' past':q===n?' now':''}${q===3?' bs':''}">${q===3?ico(c.b):''}</i>`).join('');
+  delete $('cnd').dataset.go;$('cnd')._h='';$('cnd').innerHTML=[0,1,2,3].map(q=>`<i class="nd${q<n?' past':q===n?' now':''}${q===3?' bs':''}">${q===3?ico(c.b):''}</i>`).join('');
   $('ccash').style.display='none'; // the campaign's gold is in #purse (drawPurse())
   drawGoal()}
-$('cgoal').onclick=()=>{if(!clean())return;const b=bossOf(S.level);toast(`${campGoal()}.${b?` ${BOSS[b][0]}: ${BOSS[b][1]}`:''}`,3600)};
+$('cgoal').onclick=()=>{if(C.lvl)return;if(C.puz&&S.pz){if(!S.pz.res){pzCard=true;render()}return}if(!clean())return toast(headSays(),3600);const b=bossOf(S.level);toast(`${campGoal()}.${b?` ${BOSS[b][0]}: ${BOSS[b][1]}`:''}`,3600)};
 // The hint only speaks when it has something to say: the first level, a choice to make, and a special tray's or obstacle's rule the first
 // few times you pick up from one (told: how often it has been said). The Guide keeps them all
 const PLAINHINT=['Tap an empty tray or a matching coin','Tap a pile, then tap where it goes'];
@@ -4121,7 +4070,8 @@ const keepTold=()=>{try{localStorage.setItem(PFX+'told',JSON.stringify(told))}ca
 function quiet(t){
   const on=sel>=0&&sel!==TR, k=on?!dull(S.hz[sel])&&S.hz[sel]?.t||S.ench[sel]:'', b=bossOf(S.level);
   if(on&&sel!==toldSel&&k){told[k]=(told[k]||0)+1;keepTold()}toldSel=on?sel:-1;
-  if(S.level===1||S.pick.length||armed)return t;
+  if(C.camp&&S.level===1||S.pick.length||armed)return t;
+  if(C.puz&&S.pz&&t===PZL[S.pz.n].rule)return S.pz.mv?'':t; // a puzzle's rule stays until your first move
   if(gates().length){const d=S.level+'/'+S.dealsLv;if(gateTold!==d){gateTold=d;told.gate1=(told.gate1||0)+1}return told.gate1>3&&sel<0?'':t}
   return PLAINHINT.includes(t)||b&&S.dealsLv&&sel<0&&t===BOSS[b][1]||on&&k&&told[k]>3?'':t}
 // what the hint line says: level 1 teaches by what you just did, level 2 says what Deal is, then the usual hints
@@ -4225,36 +4175,34 @@ $('menu2').onclick=e=>{
   else if(a==='jump2'){if(DEV){jump();enterGame()}}
   else if(a==='chap2')retry();
   else if(a==='over2'){if(C.puz&&S.pz){puzReset();sel=-1;undo=null;past=[];render();save()}else{if(C.chal&&S.ch)setPick(S.ch);newGame();enterGame()}}};
-// the Adventure strip: this act's 6 stops, and what's ahead
-function drawMap(){
-  const m=$('map');
-  if(C.puz&&S.pz){m.className='map';
-    if(isDay()){m.innerHTML='';return} // its name is in the bar
-
-    const [c0,cn]=chapOf(S.pz.n);
-    m.innerHTML=`<small>${C.tem?'Rooms':'Puzzles'}</small><span class="nodes">${PZL.map((P,k)=>k<c0||k>=c0+cn?'':`<i class="nd${k===S.pz.n?' now':PR.best[P.id]!=null?' ok':pzOk(k)?'':' lk'}" data-pz="${k}" title="${P.t}">${PR.best[P.id]!=null&&k!==S.pz.n?'✓':k-c0+1}</i>`).join('')}</span><em>${PZL[S.pz.n].t}</em>`;return}
-  if(C.camp){const k=chIdx(S.level), c=chap(S.level), n=lvIn(S.level), b=bossOf(S.level);
-    m.className='map'+(b?' boss':'');
-    m.innerHTML=`<small>Chapter ${k+1}</small><span class="nodes">${[0,1,2,3].map(q=>{const st=cstop(k*CHL+q+1);
-      return `<i class="nd${q<n?' past':q===n?' now':''}${st==='haz'?' hz':st==='boss'?' bs':''}" title="Level ${q+1}">${st==='shop'?ico('shop'):st==='boss'?ico(c.b):q+1}</i>`}).join('')}</span><em>${b?`${BOSS[b][0].replace('The ','')} · ${Math.max(0,par(S)-S.dealsLv)} deals left`:`Boss: ${BOSS[c.b][0].replace('The ','')}`}</em>`;return}
-  if(!adv()||!S.run){m.innerHTML='';m.className='map';return}
-  const a=actOf(S.level), b=S.run.b[a%S.run.b.length], bk=bossOf(S.level);
-  if(S.bf){m.className='map boss';m.innerHTML=`<small>Act ${S.bf.act}</small><span class="nodes"><i class="nd bs now">${ico(b)}</i></span><strong>${BOSS[b][0]}</strong><em>${Math.max(0,par(S)-S.dealsLv)} deals left</em>`;return}
-  const nodes=STOPS.map((st,n)=>{const l=a*ACTLEN+n+1;
-    return `<i class="nd${l<S.level?' past':l===S.level?' now':''}${st==='haz'?' hz':st==='boss'?' bs':''}" title="Level ${l}">${st==='shop'?ico('shop'):st==='boss'?ico(b):l}</i>`}).join('');
-  const st=stopOf(S.level), left=a*ACTLEN+ACTLEN-S.level;
-  const txt=bk?`${BOSS[bk][0].replace('The ','')} · ${Math.max(0,par(S)-S.dealsLv)} deals left`:`Boss in ${left}`;
-  m.className='map'+(bk?' boss':'');
-  m.innerHTML=`<small>Act ${a+1}</small><span class="nodes">${nodes}</span><em>${txt}</em>`;
-}
-$('map').onclick=e=>{if(C.puz&&S.pz){const b=e.target.closest('[data-pz]'), k=b?+b.dataset.pz:S.pz.n;
-    if(k===S.pz.n){pzCard=true;return render()}if(!pzOk(k))return toast('Solve the one before it first');return puzGo(k)}
-  if(C.camp){const c=chap(S.level);return toast(`${BOSS[c.b][0]}: ${BOSS[c.b][1]} Beat it in ${c.lim} deals to win${winText()}.`)}
-  if(S.bf)return openBosses();
-  if(!S.run)return;const b=S.run.b[actOf(S.level)%S.run.b.length];toast(`${BOSS[b][0]}: ${BOSS[b][1]} Beat it in ${bossLim(b)} deals to win a new tray.`)};
+// The same header row in the modes without coins to make. The middle is a bar to fill (the level, or the boss) or a puzzle's goal in words. Under it where
+// you are: the stops of an act, the boss, a chapter's puzzles, the day or the level. Right: your gold (drawPurse()), or in Classic your highest coin
+function drawHead(){
+  const e=$('cgoal'), n=$('cnd'), pz=C.puz&&S.pz, nd=(c,x='')=>`<i class="nd${c}">${x}</i>`;let c='', go='', at='';
+  if(!e.classList.contains(pz?'w':'lv')){e.className='cgoal '+(pz?'w':'lv');e.innerHTML=pz?'<span class="pgoal"></span>':'<span class="lbar"><i></i></span>'}
+  if(pz){const [c0,cn]=chapOf(S.pz.n), g=(puzDone()?'✓ ':'')+pzGoalText();at=isDay()?`Daily puzzle, ${dayText(S.pz.day)}`:`${C.tem?'Room':'Puzzle'} ${S.pz.n-c0+1} of ${cn}`;
+    if(e.firstChild.textContent!==g)e.firstChild.textContent=g;
+    if(isDay())c=`<em>${dayText(S.pz.day)}</em>`;else{go='puz';for(let k=c0;k<c0+cn;k++)c+=nd(k===S.pz.n?' now':PR.best[PZL[k].id]!=null?' past':'')}}
+  else{const b=bossOf(S.level), nx=need(S.level), G=C.goals&&S.goal;at=`Level ${S.level}`;
+    e.firstChild.firstChild.style.width=Math.min(1,S.xp/nx)*100+'%';
+    e.firstChild.classList.toggle('near',adv()&&stopOf(S.level+1)==='shop'&&!S.shop&&S.xp/nx>=.75);
+    if(S.bf){c=nd(' bs now',ico(b));go='boss';at=BOSS[b][0]}
+    else if(adv()&&S.run){const a=actOf(S.level);c=STOPS.map((st,q)=>{const l=a*ACTLEN+q+1;return nd((l<S.level?' past':l===S.level?' now':'')+(st==='boss'?' bs':''),st==='boss'?ico(S.run.b[a%S.run.b.length]):'')}).join('');at=`Act ${a+1}, level ${S.level}`}
+    else c=`<em>${G?GOALS[G.t](G)+(G.done?' ✓':G.n>1?` ${G.p}/${G.n}`:''):at}</em>`}
+  if(goalPop){goalPop=false;if(!still)n.animate([{transform:'none'},{transform:'scale(1.15)'},{transform:'none'}],{duration:400})}
+  if(n._h!==c)n.innerHTML=n._h=c;if(go)n.dataset.go=go;else delete n.dataset.go;
+  $('cht').textContent=at;e.setAttribute('aria-label',headSays());
+  const bc=$('ccash'), hi=!pz&&!S.bf&&!C.shop;bc.style.display=hi?'block':'none';if(hi){bc.innerHTML=gemSVG(S.best,1);bc.setAttribute('role','img');bc.setAttribute('aria-label',`Highest coin: ${S.best}`)}}
+// a tap on the middle says it in words
+function headSays(){
+  const b=bossOf(S.level), l=par(S);
+  if(b)return `Merges fill the bar. Fill it in ${l} deals. ${BOSS[b][0]}: ${BOSS[b][1]}`;
+  if(C.puz&&S.pz)return `Goal: ${pzGoalLong()}.`;
+  return C.goals===2&&S.goal&&!S.goal.done&&S.xp>=need(S.level)?'Finish the goal to level up.':`Merges fill the bar. When it’s full, you reach level ${S.level+1}${adv()&&stopOf(S.level+1)==='shop'?' and the shop':''}.`}
+$('cnd').onclick=()=>{const g=$('cnd').dataset.go;if(g==='boss')openBosses();else if(g==='puz')openPzs()};
 function drawModes(){
   vowTotal($('askv'),C);
-  $('modes').innerHTML=Object.entries(MODES).filter(([k])=>k==='campaign'||DEV&&k!=='chal'&&k!=='endless').map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico(k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('')
+  $('modes').innerHTML=Object.entries(MODES).filter(([k])=>k==='campaign'||DEV&&k!=='chal'&&k!=='endless').map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico(k==='daily'?'puzzle':k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('')
     +(DEV&&!window.claude?`<button class="mode" data-m="build">${ico('groove')}<div><strong>Level builder</strong><span>Make your own board, then play it. Your game here is kept.</span></div></button>`:'');
 }
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
@@ -4810,7 +4758,6 @@ $('items').onclick=e=>{
 $('charms').onclick=e=>{
   if(e.target.closest('[data-tray]')){if(busy||S.over||shopOn)return;if(S.pick.length)return toast('Open your new tray first');return tap(TR)}
   const b=e.target.closest('[data-ch]');if(b)toast(CHARMS[b.dataset.ch][1])};
-$('menu').onclick=openMenu;
 // Advanced settings. The dealer's finer numbers (sw, crunch, win, skew, strand, mercy) are left out on purpose: they only made
 // sense to the sim (node tools/sim/run.js --set win=8,skew=60). Vows are the everyday way to change the difficulty.
 const SPEC=[['cols','Columns',3,5],['rows','Rows',2,4],['cap','Coins to merge',6,12],['start','Trays open at start',1,20],
@@ -4835,7 +4782,6 @@ function drawTune(){
   vowTotal($('vtot'),D);
 }
 const openTune=()=>{if(!DEV)return;D={...(C.cfgv===3||C.puz?C:modeCfg(C.mode)),vow:{...C.vow}};drawTune();$('tune').classList.add('on')};
-$('tuneb').onclick=openTune;
 $('askv').onclick=()=>{$('ask').classList.remove('on');openTune()};
 // tap a rank to set it; tap the highest one you have to drop it
 $('vows').onclick=e=>{const b=e.target.closest('[data-vow]');if(!b)return;const k=b.dataset.vow,q=+b.dataset.r;D.vow={...D.vow,[k]:vow(k,D)===q?q-1:q};drawTune()};
