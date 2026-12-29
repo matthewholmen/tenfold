@@ -556,3 +556,4 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 - Dec 29 2026: **Clear out** (Matt: "merge out every square on every tray, possible lockout"). Merges that leave the board were too easy (random tapping solves 39–92%); one merge a tray is a real puzzle (5–7% on six trays), but with ten coins hardly any board can be solved, so six merge. Without the lockout it's as hard, but you can't see you wasted a merge.
 
 **Dec 29 2026, all of dev to live** (Matt: "push all", before a test with friends): Pools and Three prizes went live with it, so friends play the same game he does. Glyphs, cheats and the try-out puzzles (Clear out) stay on dev.
+- Dec 29 2026: **Nibble bounces on the loading screen** (Matt: the mascot instead of a dot). A quick load doesn't show him; if you do see him he finishes his bounce first (0.6 seconds at most), so he never just flashes by.
