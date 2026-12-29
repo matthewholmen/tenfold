@@ -28,7 +28,7 @@ SIZE=3;walls=true;const m=SIZE*GAP*Math.SQRT2,all=m*KY+(HIGH+BD+.12)*KZ;S1=114;o
 g.drawImage(document.getElementById('sky'),0,0);A.room();dressedNow();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,0));A.front(0);
 const L=g.createLinearGradient(0,0,600,0);L.addColorStop(0,'rgba(38,20,48,.75)');L.addColorStop(1,'rgba(38,20,48,0)');g.fillStyle=L;g.fillRect(0,0,600,H);
 g.textBaseline='alphabetic';g.textAlign='left';g.fillStyle='#ffeed0';let z=124;do g.font='700 '+--z+'px Skranji';while(g.measureText('${NAME}').width>470);g.fillText('${NAME}',66,300);
-g.font='500 33px DM';['A calm little coin sorter,','until the room turns on you.'].forEach((t,i)=>g.fillText(t,70,364+i*46))`;
+g.font='500 33px DM';['A calm little coin sorter,','until the board turns on you.'].forEach((t,i)=>g.fillText(t,70,364+i*46))`;
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tenfold-icon-'));
 async function shot(out, w, h, draw) {
