@@ -876,7 +876,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   echo:['Echo','A merge on a Mint tray also drops a free coin of the new number next door.'],
   insure:['Insurance','Each level, your first deal past the limit is a normal one.'],
   heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
-  frost:['Crowbar','A merge next to an obstacle breaks it.'],
+  frost:['Thunder bell','A merge next to an obstacle breaks it.'],
   steady:['Steady hand','Every 5th move pays 1 gold. Undo resets the count.'],
   gambler:['Gambler','New offers are free once in every shop.']};
 const CHARMKEYS=Object.keys(CHARMS);
@@ -2662,7 +2662,7 @@ function mergeNow(r=mergeable(),keep={}){trapped=[];const ham=S.items.hammer;
   let boom=0;const hit=[];
   for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n;hit.push(j);if(!s.length&&hz(j)==='sticky')S.hz[j].n=0}
   if(boom)msg.push('Boom',...pay(boom));
-  // the Crowbar: a merge breaks the obstacle or ice next to it. Not in a boss fight, and never a trap
+  // the Thunder bell: a merge breaks the obstacle or ice next to it. Not in a boss fight, and never a trap
   if(hasC('frost')&&!bossOf(S.level))for(const i of r)for(const j of nbrs(i)){const at=!S.hz[j]&&linkOver(j)>=0?linkOver(j):j, h=S.hz[at];
     if(h?isTrap(h)||isUsed(h):!frozen(at))continue;msg.push(`${h?hzName(h.t):'Ice'} broken`);S.hz[at]=null;S.ice[at]=0}
   S.xp+=gain;S.cash+=cash;S.score+=Math.round(gain*(100+VOWPT*vowPts())/100);if(C.camp){points(0,gain,1);points(1,combo)}
@@ -3626,7 +3626,7 @@ const BRIGHT={'#d9cbb6':'#c08a58','#b5dc9e':'#46dd7c','#f7c58f':'#ff7a2e','#f6e3
 const painted=k=>PAINTED[k]||=`<svg class="ico pt" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(1.4 1.2) scale(.88)"><g stroke="#0b0514" stroke-width="6" transform="translate(0 1)">${ICO[k].replace(/ (fill|stroke|stroke-width)="[^"]*"/g,'')}</g><g stroke="#fff3d6" stroke-width="2.1">${ICO[k].replace(/#[0-9a-f]{6}/g,m=>BRIGHT[m]||m)}</g></g></svg>`;
 const solidIco=k=>{const u=skin&&ROOM.object(k);return u?`<img class="ico obj" alt="" src="${u}">`:''};
 const GOLDICO='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#ffcf3f" stroke="#6b4206" stroke-width="1.8"/><circle cx="12" cy="12" r="5.2" fill="#ffdf6b" stroke="#c98a12" stroke-width="1.8"/></svg>'; // gold, the money (the Lucky coin is a coin you play)
-const chIco=k=>ico(k==='frost'?'crowbar':k); // a charm's picture: the Crowbar's key is frost, like the Ice Cave's
+const chIco=k=>ico(k==='frost'?'bell':k); // a charm's picture: the Thunder bell's key is frost, like the Ice Cave's
 const ico=k=>k==='cash'?GOLDICO:k.includes(":")?vchip(+k.split(':')[1]):skin?solidIco(k)||painted(k):`<svg class="ico tl" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg>`;
 
 // Bag mode: a bar of each value's share of the deal, then one row per value with what's been done to it
@@ -4254,7 +4254,7 @@ function drawLvl(){
   $('ccash').style.display=S.cash||l.xd||S.ench.some(e=>e==='gold'||e==='bank')?'':'none';$('ccash').innerHTML=au(S.cash);
   const on=Object.keys(l.fx).map(k=>`<i title="${LVFX[k][0]}">${ico(FXIC[k])}</i>`).join('');
   $('cgoal').className='cgoal';
-  $('cgoal').innerHTML=`${ico(g.t==='make'?'v:'+g.v:{merge:'fuse',clear:'hammer',empty:'tray',none:'sandbox'}[g.t])}<div class="gt"><b>${lvlGoal()}</b><div class="gp">`
+  $('cgoal').innerHTML=`${ico(g.t==='make'?'v:'+g.v:{merge:'merge',clear:'hammer',empty:'bare',none:'sandbox'}[g.t])}<div class="gt"><b>${lvlGoal()}</b><div class="gp">`
     +[of?`${Math.min(n,of)} of ${of}`:g.t==='clear'?`${lvlLeft()} left`:'',l.moves?`${Math.max(0,l.moves-S.mvs)} moves left`:''].filter(Boolean).join(' · ')+`</div></div><span class="fxs">${on}</span>${l.time?'<b id="clk" role="timer"></b>':''}`;drawClock()}
 const FXIC={frost:'frost',fire:'fire',dark:'trick',toll:'gate',turn:'turnstile',jest:'jester',grow:'v_pile',rise:'up'};
 // ---- Campaign screen (Dec 21 2026): two header rows, the item slots, the hint that teaches level 1 and the menu
@@ -4400,7 +4400,7 @@ function drawMenu(){
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your trays, items and gold. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('chaps',ico('map'),'Chapters')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('all'),'Unlock all',OPENALL?'On':'Off')+mrow('pools',ico('dice'),'Pools',POOLS?'On':'Off')+mrow('prz3',ico('groove'),'Three prizes',PRIZE3?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')+mrow('hzlife',ico('axe'),'Obstacles last',['6 merges',`${HZDEALS} deals`,'The level','Until the boss','Own layout'][HZLIFE])
+      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('lock'),'Unlock all',OPENALL?'On':'Off')+mrow('pools',ico('dice'),'Pools',POOLS?'On':'Off')+mrow('prz3',ico('groove'),'Three prizes',PRIZE3?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')+mrow('hzlife',ico('axe'),'Obstacles last',['6 merges',`${HZDEALS} deals`,'The level','Until the boss','Own layout'][HZLIFE])
         +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Wall glyphs',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping glyphs',GLYSLEEP?'On':'Off'):''):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +mrow('sheet',ico('lucky'),'Illustrations')+(window.claude?'':mrow('tester',ico('records'),'Test link','Ask my name'))+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,oneLife()?'New run':'Start over'):'')
@@ -5370,9 +5370,9 @@ function drawRecords(){
   const t=(pic,b,n)=>`<div class="rec">${pic}<div><b>${b}</b><span>${n}</span></div></div>`;
   $('hrec').innerHTML='<h2>Records</h2><div class="rgrid">'+t(ico('records'),num(top),'Best score')+t(`<img class="ico" alt="" src="${ROOM.coin(ST.coin||1)}">`,ST.coin||'–','Highest coin')
     +t(ico('map'),`${CHI} of ${CHAPS.length}`,'Furthest chapter')+t(ico('hammer'),`${won} of ${bs.filter(k=>DEV||!DEVBOSS.includes(k)).length}`,'Bosses beaten')
-    +t(ico('fuse'),ST.combo>1?'×'+ST.combo:'–','Longest combo')+t(ico('all'),num(ST.merges),'Merges')
+    +t(ico('chain'),ST.combo>1?'×'+ST.combo:'–','Longest combo')+t(ico('merge'),num(ST.merges),'Merges')
     +(OWN?t(ico('gate'),`${OWN.ch.reduce((a,b)=>a+b,0)} of ${ACTAT.length*CHSTEPS.length}`,'Challenge steps')+t(ico('dice'),OWN.deep,'Chapters into Endless'):'')
-    +t(ico('sort'),days,`Daily puzzle${days===1?'':'s'} solved`)+t(ico('dice'),RB.wins,`Random run${RB.wins===1?'':'s'} cleared`)+'</div><h3>Best games</h3><ol id="rtop">'
+    +t(ico('goal'),days,`Daily puzzle${days===1?'':'s'} solved`)+t(ico('dice'),RB.wins,`Random run${RB.wins===1?'':'s'} cleared`)+'</div><h3>Best games</h3><ol id="rtop">'
     +(ST.top.map((r,i)=>{const now=r.m===C.mode?S:peek(r.m), on=now?.gid===r.id&&!now.over;return `<li><i>${i+1}</i><div><strong>${MODES[r.m]?.[0]||''}</strong><span>${['campaign','casual','run','chal','endless'].includes(r.m)?`Chapter ${chIdx(r.l)+1}, level ${lvIn(r.l)+1}`:`Level ${r.l}`} · ${on?'still going':dayText(r.d)}</span></div><b>${num(r.s)}</b></li>`}).join('')||'<li class="non">Your best games will show here.</li>')+'</ol>';
   $('hrec').scrollTop=0}
 const closePages=()=>{for(const k of ['way','book'])$(k).classList.remove('on','pg');$('waym').innerHTML=''};
