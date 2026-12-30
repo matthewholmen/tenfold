@@ -1,6 +1,6 @@
 # The iPhone version, and what to tidy first (Dec 30 2026)
 
-A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except that the iPhone version is next and that he aims to release in the first weeks of January 2027.
+A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except that the iPhone version is next and that he aims to release in the next week or so.
 
 ## Short
 - **Put the game as it is inside a small native app.** Don't rebuild it in Swift. All the drawing, rules and saves stay the same code, so the website and the app never drift apart.
@@ -15,6 +15,7 @@ A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except
 5. A support address and a page with the privacy policy (one paragraph if nothing is collected).
 
 ## Order of work
+
 | Step | What | Who |
 |---|---|---|
 | 1 | Enrol, reserve the name | Matt |
