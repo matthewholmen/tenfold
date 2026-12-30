@@ -8,7 +8,8 @@
 const FOLDS={big:{n:3,out:.29,top:3},fine:{n:5,out:.38,top:3},slats:{n:3,top:3},
 // Matt, Dec 30: those are hard to read standing still, and the button's turn is too fast to see them change. So these two change by themselves, just after the turn (swaps()):
 // next = the other one hangs under this one as a small block; it pushes up and the two change places. knob = a switch with both colours; it clicks over and the new picture comes in from below
-next:{n:7,swap:1,mini:.62},knob:{n:8,swap:1}};
+// Matt: the switch squeezed the picture, so it hangs under the block and the picture keeps the whole side. pics = the same with the two small pictures on it, the lit one is on
+next:{n:7,swap:1,mini:1,room:.62},knob:{n:8,swap:1,bar:.36,room:.42},pics:{n:9,swap:1,pics0:1,bar:.54,room:.58}};
 let FOLD=FOLDS.next;
 const FOLD_COL={gold:'#ffd548',forge:'#e2401c',safe:'#7ea4d6',magnet:'#e0454f',under:'#1fb58f'};
 const FOLD_BL=`
@@ -47,12 +48,17 @@ const FOLD_BL=`
       // the old one shrinks on its way down, then the new one grows up in front of it. Both stay flush with the board, so at a corner it's one solid block
       const y=Math.min(1,u/.6);put(eO,1-y*y*(3-2*y),0);put(eN,x,0);
       return}
-    // the switch: a track with a half in each colour under the picture, the knob on the one that's on
-    const bh=.36,ph=h-bh-.05,x=u*u*(3-2*u),kx=to?x:1-x;F(k,0,f=>{f.rect(0,0,w,h,c('#4a3866','#2c203c'),0)});
-    g.save();F(k,0,f=>f.path(bx(.05,bh,w-.1,ph),'#1d1025',0));g.clip();for(const [e,o] of [[eO,x*ph],[eN,(x-1)*ph]])if(Math.abs(o)<ph){piece(e,k,.05,bh+o,w-.1,ph);poly(quad(k,.05,bh+o,w-.1,ph),0,1.3)}g.restore();
-    F(k,0,f=>{f.rect(.05,bh,w-.1,ph,0,1.5);const y=.185,q=.115;f.path(()=>g.roundRect(.1,y-q,w-.2,q*2,q),'#1d1025',1.6);
-      for(const j of [0,1]){f.path(()=>g.roundRect(j?m+.01:.12,y-q+.02,m-.13,q*2-.04,q-.02),FOLD_COL[duo[j]],0);if(j!==to||u<1){g.save();g.globalAlpha*=j===to?.5*(1-x):.5*x;f.path(()=>g.roundRect(j?m+.01:.12,y-q+.02,m-.13,q*2-.04,q-.02),'#1d1025',0);g.restore()}}});
-    raise(k,circ(m-.25+.5*kx,.185,q0),.07,c('#a996bd','#75648a'),c('#ffffff','#d8cfe2'),1.7);F(k,0,f=>f.rect(0,0,w,h,0,1.9))}, q0=.095;
+    // the picture: the new one comes in from below and pushes the old one out at the top
+    const x=u*u*(3-2*u),kx=to?x:1-x;g.save();F(k,0,f=>f.path(whole,'#1d1025',0));g.clip();for(const [e,o] of [[eO,x*h],[eN,(x-1)*h]])if(Math.abs(o)<h){piece(e,k,0,o,w,h);poly(quad(k,0,o,w,h),0,1.6)}g.restore();F(k,0,f=>f.rect(0,0,w,h,0,1.9));
+    // the switch: a bar under the block, round the corner where there is one; its free end has a side too
+    const bh=FOLD.bar,b=-.07-bh,mid=b+bh/2;
+    for(const [s,U] of [[1,w],[-1,0]]){if(KS.includes((k+(s>0?1:3))%4)||depth(t[0]*s,t[1]*s)<.02)continue;const A0=pt(k,0,0),B0=pt(k,w,0),X=v=>A0[1]+(B0[1]-A0[1])*(v-A0[0])/(B0[0]-A0[0]);
+      g.save();g.beginPath();g.moveTo(-999,X(-999));g.lineTo(9999,X(9999));g.lineTo(9999,9999);g.lineTo(-999,9999);g.closePath();g.clip();poly([pt(k,U,b),pt(k,U,b,w),pt(k,U,b+bh,w),pt(k,U,b+bh)],'#2c203c',1.6);g.restore()}
+    F(k,0,f=>f.rect(0,b,w,bh,c('#4a3866','#33254a'),1.7));
+    if(FOLD.pics0){const H=bh-.1,A=H*w/h;for(const j of [0,1]){const U=m+(j?.27:-.27)-A/2,on=j?kx:1-kx;piece(duo[j],k,U,b+.05,A,H);if(on<1)poly(quad(k,U,b+.05,A,H),'rgba(20,8,30,'+(.42*(1-on)).toFixed(3)+')',0);F(k,0,f=>f.rect(U,b+.05,A,H,0,1.2))}
+      const U=m-.27+.54*kx-A/2;F(k,0,f=>f.rect(U-.012,b+.038,A+.024,H+.024,0,3,'#ffc93c'));return}
+    const q=.125;F(k,0,f=>{f.path(()=>g.roundRect(.07,mid-q,w-.14,q*2,q),'#1d1025',1.6);for(const j of [0,1]){const on=j?kx:1-kx,s=()=>g.roundRect(j?m+.012:.092,mid-q+.022,m-.104,q*2-.044,q-.022);f.path(s,FOLD_COL[duo[j]],0);if(on<1)f.path(s,'rgba(20,8,30,'+(.55*(1-on)).toFixed(3)+')',0)}});
+    raise(k,circ(m-.26+.52*kx,mid,.1),.08,c('#a996bd','#75648a'),c('#ffffff','#d8cfe2'),1.7)};
   const foldSide=(k,duo)=>{if(FOLD.swap)return swapSide(k,duo);if(!FOLD.out)return slatSide(k,duo);const [n,t]=nt(k),N=FOLD.n,p=w/N,out=p*FOLD.out,l=[];
     for(let j=0;j<N;j++)for(const s of [-1,1]){const u0=s<0?j*p:(j+.5)*p,u1=u0+p/2,o0=s<0?0:-out,o1=s<0?-out:0,m=[n[0]*(p/2)+t[0]*s*out,n[1]*(p/2)+t[1]*s*out],z=Math.hypot(...m),f=depth(m[0]/z,m[1]/z);
       if(f>.01)l.push({j,s,u0,u1,o0,o1,f,A1:(n[0]+t[0]*s)*(n[1]+t[1]*s)>0,at:depth(t[0]*(u0+u1)/2,t[1]*(u0+u1)/2)})}
@@ -104,4 +110,5 @@ const FOLD_HOOKS=[
  ['  tint,turn,size,go,','  tint,turn,size,go,at(u){ang=(u+.5)*Math.PI/2;turnTo=null;for(const i in swp)delete swp[i];go()},hold(u=null){held=u;go()},'], // for checking: at = stop halfway a turn, hold = draw a swap at u
  ['dressedSides(now);askMark(now)','swaps(now);dressedSides(now);askMark(now)'],
  // the small blocks need room under the board
- ['BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ','BD=Math.min(FULL,((H-14)/S1-low0)/KZ-(FOLD.mini||0));const all=low0+(BD+(FOLD.mini||0))*KZ']];
+ ['(H-14)/(low0+.72*KZ)','(H-14)/(low0+(FOLD.room?.95+FOLD.room:.72)*KZ)'], // on a short screen the whole room gets smaller, or the blocks would be squashed flat
+ ['BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ','BD=Math.min(FULL,((H-14)/S1-low0)/KZ-(FOLD.room||0));const all=low0+(BD+(FOLD.room||0))*KZ']];
