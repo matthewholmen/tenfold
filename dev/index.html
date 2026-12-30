@@ -3260,7 +3260,7 @@ function newGame(){
   if(C.mode==='daily')return puzGo(0,S?.pz?.day??today());
   if(C.puz)return puzGo(pzNext());
   const a=newState(C.camp&&!C.run&&!C.lvl&&did1?1:0);
-  sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;
+  sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;handed=[]; // a start further on (Endless, a later act) wins its way there: nothing of that may count as this game's
   if(C.lvl){sunk=[];clearTimeout(xdAsk);xdAsk=0}
   render(a);save();if(C.mode==='boss')toast(`Fill the bar in ${par(S)} deals`,3200); // no card, as in the campaign: its rule is the hint until the first deal
   if(C.lvl&&!autoMerge(900))checkOver();
@@ -4005,7 +4005,7 @@ function headSays(){
 $('cnd').onclick=()=>{const g=$('cnd').dataset.go;if(g==='boss')openBosses();else if(g==='puz')openPzs()};
 function drawModes(){
   vowTotal($('askv'),C);
-  $('modes').innerHTML=Object.entries(MODES).filter(([k])=>k==='campaign'||DEV&&k!=='chal'&&k!=='endless').map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico(k==='daily'?'puzzle':k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('')
+  $('modes').innerHTML=Object.entries(MODES).filter(([k])=>k==='campaign'||DEV&&k!=='chal'&&k!=='endless').map(([k,[n,d]])=>`<button class="mode" data-m="${k}">${ico({daily:'puzzle',casual:'hammer'}[k]||k)}<div><strong>${n}</strong><span>${d}${HI[k]?` Best score ${num(HI[k])}.`:''}</span></div>${k===C.mode?'<i>Current</i>':''}</button>`).join('')
     +(DEV&&!window.claude?`<button class="mode" data-m="build">${ico('groove')}<div><strong>Level builder</strong><span>Make your own board, then play it. Your game here is kept.</span></div></button>`:'');
 }
 // a new game in mode m: the same mode keeps your Tune settings, another mode loads its preset
