@@ -3,8 +3,9 @@
 // Maw: the pile stands in a mouth, and in the mouth lies the coin it eats next: the bottom one, in its own colour. At a deal the jaws open wide, slam shut, tear it in two and
 // crush what's left (JAW: -1 wide open, 0 at rest, 1 shut). No eyes: a tray isn't a friend.
 // Pedestal: a stone coin is already lying there, as thick as a real one, so nine coins on it are as tall as a full pile.
-// Deadfall (Matt, Dec 30: the boulder in Indiana Jones): a plain tray with a boulder waiting in its back. Take its last coin and the plate sinks, a boulder drops in, rolls next door
-// and breaks into a pile of the two lowest numbers. It leaves no sign: a used one is a sunken, cracked plate.
+// Deadfall (Matt, Dec 30: the boulder in Indiana Jones): built like the other traps, a black iron platform with a yellow sign on its sides, so it goes on any tray and a special tray
+// keeps its colour, marks and side. Only the trap has a platform (Matt). Take its last coin and the plate sinks, a boulder drops in, rolls next door and breaks into a pile of the
+// two lowest numbers. A used one is a sunken, cracked plate without a sign.
 const NEW_MAT=`
     maw:{plate:plate(['#9a63e6','#5a2f9c'],['#ae7cf2','#6a3bb0']),side(k){const t=ac===null?1:ac,J=jawAt(t),shut=Math.max(0,J),wide=Math.max(0,-J),cy=.64,bone=c('#fff3dc','#cdb6c4'),N=4;
       const x0=.13-.05*wide-.03*shut,x1=w-x0,y0=.17-.09*wide+.09*shut,y1=1.12+.1*wide-.09*shut,p=(x1-x0)/N,mouth=()=>g.roundRect(x0,y0,x1-x0,y1-y0,.2),grind=t>.33&&t<.8?Math.sin(t*150)*.022*shut:0,K=mawK(X0,Y0,t);
@@ -53,13 +54,13 @@ Object.assign(BASE,{
 `;
 const DEAD=`
 const ROCK=['#c9ad8c','#a0825f','#5f4738'],SUNK=.07;let sunkT={};
-// h.c = waiting: a plain tray, but in its back a boulder lies ready on a slope. h.t = 'dead': the plate has sunk, cracked, no sign
-function deadBlock(x,y,z,h){
-  if(h.c){slab(x,y,.46,.46,z,z+TB,floorOf(),(f,w,q,tone,k)=>{f.rect(.05,.045,w-.1,q-.09,0,.7);if(!tback.includes(k))return;
-    f.rect(.05,.045,w-.1,q-.09,'#2a1420',.9);f.path(()=>{g.moveTo(.05,.045);g.lineTo(w-.05,.045);g.lineTo(w-.05,.06);g.lineTo(.05,.13);g.closePath()},'#7a5a45',.8);f.dot(w*.32,q*.62,.085,ROCK[0],1.6);f.path(()=>g.arc(w*.32,q*.62,.085,0,7),0,2,'#ffb02e');f.dot(w*.32-.025,q*.62+.02,.018,ROCK[2],0);f.dot(w*.32+.03,q*.62-.025,.014,ROCK[2],0)});return}
-  const i=ALL.find(j=>{const p=pos(j);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}),u=sunkT[i]&&!still.matches?Math.max(0,Math.min(1,(performance.now()-sunkT[i])/130)):1,top=TB+(SUNK-TB)*u*u;
-  floorPlane(x,y,z,f=>f.rect(-.52,-.52,1.04,1.04,'#1d1025',1.4));slab(x,y,.44,.44,z,z+top,floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.22)));
-  if(u===1)floorPlane(x,y,z+top,f=>{for(const l of [[-.44,.12,-.2,.05,-.08,-.12,.1,-.1,.24,-.44],[-.08,-.12,-.16,-.3,-.1,-.44],[.1,-.1,.22,.12,.44,.2],[.22,.12,.14,.3,.2,.44]])f.path(()=>{for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](l[j],l[j+1])},0,1.7)})}
+// h.w = waiting: the plate in its iron platform is up. Without it the plate has sunk, cracked, no sign
+function deadBlock(x,y,z,h){const st=floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.12)),plateAt=(v,cracked)=>floorPlane(x,y,v,f=>{f.rect(-.37,-.37,.74,.74,'#120a1a',1.2);f.rect(-.33,-.33,.66,.66,st[0],1.2);
+    if(cracked)for(const l of [[-.33,.1,-.16,.04,-.06,-.1,.08,-.08,.18,-.33],[-.06,-.1,-.13,-.24,-.08,-.33],[.08,-.08,.18,.1,.33,.16],[.18,.1,.12,.24,.16,.33]])f.path(()=>{for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](l[j],l[j+1])},0,1.7)});
+  const i=ALL.find(j=>{const p=pos(j);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}),u=h.w?0:sunkT[i]&&!still.matches?Math.max(0,Math.min(1,(performance.now()-sunkT[i])/130)):1;
+  slab(x,y,.46,.46,z,z+TB+(SUNK-TB)*u*u,IRON,u?null:(f,w,q)=>{const Y='#ffb02e'; // a boulder on a slope
+    f.path(()=>{g.moveTo(w*.2,q*.5);g.lineTo(w*.8,q*.13);g.lineTo(w*.2,q*.13);g.closePath()},Y,0);f.dot(w*.52,q*.63,.078,Y,1.6)});
+  plateAt(z+TB+(SUNK-TB)*u*u,u===1)}
 // the boulder: a plain cracked stone (coins stuck in it looked like eyes). DROP, ROLL = ms for falling in and for rolling next door
 const DROP=300,ROLL=430,BR0=.6,onBall=(a,c)=>{const q=Math.sqrt(1-c*c);return [q*Math.cos(a),q*Math.sin(a),c]},
   // cracks that wander over the stone, and chips
@@ -84,12 +85,12 @@ function boulder(items,now){
 const NEW_HOOKS=[
  ['  const MAT={\n','  const MAT={\n'+NEW_MAT],
  ['ebOf=e=>e?EB:0;',"ebOf=e=>e==='ped'?T:e?EB:0;"],
- ['function block(x,y,z,h){\n',DEAD+"function block(x,y,z,h){\n  if(h.t==='dead'||h.c==='dead')return deadBlock(x,y,z,h);\n"],
+ ['function block(x,y,z,h){\n',DEAD+"function block(x,y,z,h){\n  if(h.t==='dead')return deadBlock(x,y,z,h);\n"],
  ['// the Forge at work: a tongue of fire',NEW_BASE+'// the Forge at work: a tongue of fire'],
  ['  fenceRun(items);\n','  fenceRun(items);boulder(items,now);\n'],
- ['const lift0=(h,n)=>h.trap?',"const lift0=(h,n)=>h.t==='dead'?SUNK-HB:h.trap?"],
+ ['const lift0=(h,n)=>h.trap?',"const lift0=(h,n)=>h.t==='dead'&&!h.w?SUNK-HB:h.trap?"],
  // both looks have this line: the plate has sunk, so its coins lie lower
- ["block(x,y,z,h);return z+TB}","block(x,y,z,h);return z+(h.t==='dead'?SUNK:TB)}",1],
+ ["block(x,y,z,h);return z+TB}","block(x,y,z,h);return z+(h.t==='dead'&&!h.w?SUNK:TB)}",1],
  ['what=l.map(i=>[i,VW.ench[i],',"what=l.map(i=>[i,VW.ench[i],VW.ench[i]==='maw'?VW.slots[i][0]:'',"],
  // one block by itself: e = its tray, h = its trap, c = its coins, u = how far along it is in what it does, a = turned, ball = with the boulder over it
  ['  tint,turn,size,go,',`  tint,turn,size,go,
@@ -99,5 +100,5 @@ const NEW_HOOKS=[
   stopAt(ms){bldAt=ms;go()},
   look(e,h,c,u=null,a=0,q=3,ball=0){const up=c.length*8+ball*80;lookK=c.length?gemOf(c[0]):null;const cv1=document.createElement('canvas');cv1.width=150*q;cv1.height=(172+up)*q;
     aside(cv1.getContext('2d'),()=>{g.scale(q,q);S1=74;BD=FULL;ox=75;oy=58+up;ang=Math.PI/4+a*Math.PI/2;aim();tm=.4;setRoom(VW.set,VW.paper,VW.base);BL.side(0,0,e,null,[0,1,2,3]);ac=u;if(u!==null)BL.side(0,0,e,null,[0,1,2,3]);
-      if(!e)floorPlane(0,0,0,f=>A.tile(0,f,false));if(h?.c)tback=[2,3];hush=0;const z=A.stand(e,h,0,0,0,c.length);hush=0;ac=null;c.forEach((v,j)=>A.coin(v,0,0,z+j*T,1,j<c.length-1,j>0&&c[j-1]===v,c[j+1]===v));if(ball)rock(-.1,0,.75,BR0,[0,1],.6)});lookK=undefined;
+      if(!e)floorPlane(0,0,0,f=>A.tile(0,f,false));hush=0;const z=A.stand(e,h,0,0,0,c.length);hush=0;ac=null;c.forEach((v,j)=>A.coin(v,0,0,z+j*T,1,j<c.length-1,j>0&&c[j-1]===v,c[j+1]===v));if(ball)rock(-.1,0,.75,BR0,[0,1],.6)});lookK=undefined;
     setRoom(VW.set,VW.paper,VW.base);return cv1.toDataURL()},`]];
