@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-room="0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Livelier moments</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<!-- A mock-up, not part of the game: six moments, as they are now and livelier, in the game's real room (dev/room.js). The effects are in juice.js.
+     ?set=0–4 = another room · #slam (move, deal, slam, flip, combo, star, done) opens on that one -->
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
+:root{--paper:#3c2745;--ink:#fff8f0;--sun:#ffd15c;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--line);color:var(--ink);font:600 15px/1.3 "DM Sans",system-ui,sans-serif;overflow:hidden}
+#backdrop{position:fixed;inset:0;image-rendering:pixelated}
+main{position:relative;z-index:1;height:100dvh;max-width:430px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{text-align:center;min-height:68px}h1{margin:0 0 2px;font:700 25px/1.1 Skranji,"DM Sans",sans-serif;text-shadow:var(--edge)}
+#hint{margin:0 auto;max-width:330px;text-wrap:balance}
+.stage{position:relative;flex:1;min-height:0;margin:0 -12px}#room{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button[aria-pressed=true]{background:var(--sun);color:var(--on)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.how{display:flex;margin:6px 0 12px}.how button{flex:1;font-size:17px}.how button:first-child{border-radius:10px 0 0 10px}.how button:last-child{border-radius:0 10px 10px 0;border-left:0}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 7px}.pick button{font-size:14px;line-height:1.1}
+.word{position:absolute;left:0;right:0;top:0;text-align:center;pointer-events:none;font:700 36px/1.1 Skranji,"DM Sans",sans-serif;color:var(--sun);text-shadow:var(--edge);animation:w 1.1s both}
+@keyframes w{0%{opacity:0;transform:translateY(10px) scale(.7)}16%{opacity:1;transform:scale(1.08)}26%,78%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-8px)}}
+@media (max-height:600px){header{min-height:58px}h1{font-size:21px}.how{margin:2px 0 9px}button{min-height:40px}}
+</style></head><body><main>
+<header><h1 id="ti"></h1><p id="hint"></p></header>
+<div class="stage"><canvas id="room" role="img" aria-label="The room. Tap to play it again"></canvas></div>
+<div class="how"><button id="h0">Now</button><button id="h1">Livelier</button></div>
+<div class="pick" id="pk"></div></main>
+<script src="../dev/backdrop.js"></script><script src="juice.js"></script>
+<script>
+// the clock can run slowly, or be put at any moment (CLK.set, for checking)
+const CLK={v:1,a:performance.now(),b:0,hold:null,now(){return this.hold??this.b+(performance.now()-this.a)*this.v},speed(v){this.b=this.now();this.a=performance.now();this.v=v},set(t){this.hold=t}};
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),SET=Math.min(4,+(q.get('set')||0)),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e'][SET];
+document.documentElement.dataset.room=SET;document.documentElement.style.setProperty('--paper',PAPER);
+let ROOM,J,cur='slam',how=1,slow=0,wordT;
+// the room's own code, with a few hooks in this copy. If one no longer fits, say so instead of showing something wrong
+const HOOKS=[
+ [/performance\.now\(\)/g,'CLK.now()'],
+ ['function tick(now){','function tick(now){now=CLK.now();JX.begin(now);'],
+ [/fly\.filter\(f=>f\.b===i\)\.length/g,'(fly.filter(f=>f.b===i).length+JX.flying(i))'],
+ ['if(!rolling)for(let j=0;j<show;j++)if(!slide','if(!rolling&&!JX.own(i))for(let j=0;j<show;j++)if(!slide'],
+ ['&&sq===1&&!hop,j>0','&&sq===1&&!hop&&!JX.gap(i),j>0'],
+ ['const z=j=>z0+j*T*hk*sq','const jq=JX.sq(i),z=j=>z0+JX.hop(i,j)+j*T*hk*sq*jq'],
+ ['if(sq===1&&!slide&&!rolling&&hk>.85)','if(sq===1&&!slide&&!rolling&&hk>.85&&!JX.own(i))'],
+ ['prizes(items,now);IT?.extra','JX.items(items);prizes(items,now);IT?.extra'],
+ ['if(creep){creeping(now);go()}','JX.over();if(creep){creeping(now);go()}'],
+ ['if(more||IT?.busy()','if(more||JX.busy()||IT?.busy()'],
+ ['const tint=v=>','const JX=window.JX=makeJuice({P,KY,KZ,T,R,pos,zOf,depth,shape,big,gemOf,gem,cap,OCT,glow,cv,go:()=>go(),clock:()=>CLK.now(),speed:()=>CLK.v,ring:()=>a.merged?.(),unlift:i=>{lifts[i]=0},vars:()=>({g,S1,ox,oy,d,r,VW,W,H})});JX.reset=()=>{JX.clear();fly=[];bits=[];burst=[];pop={};squash={};shake={};lifts.fill(0)};JX.frame=()=>tick();const tint=v=>']];
+const TEN=v=>Array(10).fill(v),E=()=>Array(9).fill(null);
+const view=(slots,o={})=>({slots:slots.map(s=>s.slice()),ench:['','','gold','','','','forge','',''],hz:E(),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:Array(9).fill(10),held:-1,run:-1,up:0,pick:null,hall:0,set:SET,base:SET,paper:PAPER,bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...o});
+const put=(s,o)=>{const c=s.map(x=>x.slice());for(const i in o)c[i]=o[i];return c};
+const B=[[1,1,4,4],[2,2,2],[5,5,1,1],[4,4,2],[],[1,3,3],[2,5],[3,3,1,1,1],[4]];
+const after=(ms,f)=>JX.at(ms,f);
+// today's merge: the pile sinks, then the new coins pop up in a ring of stars
+const merge0=(l,to)=>{l.forEach(i=>ROOM.squash(i,0,260));after(260,()=>ROOM.show(view(to),[],Object.fromEntries(l.map(i=>[i,2])),'mg'))};
+const word=t=>{$('w')?.remove();const d=document.createElement('div');d.id='w';d.className='word';d.textContent=t;d.style.animationDuration=1.1/CLK.v+'s';document.querySelector('.stage').append(d)};
+const M={
+ move:{b:'Move',t:'Moving coins',s:['The coins slide over in an arc.','They go over one by one, each flipping, like a Slinky.'],board:put(B,{7:[3,1,5,5,5,5],1:[2,5,5]}),
+  play(n){const s=this.board,to=put(s,{7:[3,1],1:[2,5,5,5,5,5,5]});ROOM.show(view(s,{held:7,up:4}),[],{});after(380,()=>{ROOM.show(view(to),[],{});n?J.move(7,1,4,2*.15):ROOM.moved(7,1,4)})}},
+ deal:{b:'Deal',t:'Dealing',s:['Coins drop flat, all over the board at once.','They land tray after tray, and the last coin on each rattles flat.'],board:B,
+  play(n){const add={0:2,1:3,3:2,4:3,5:2,8:3},to=B.map((s,i)=>[...s,...[[4,2],[2,2,5],0,[3,3],[1,1,4],[3,2],0,0,[4,1,1]][i]||[]]);if(n){ROOM.show(view(to),[],{});J.deal(add)}else ROOM.show(view(to),[],add,'in')}},
+ slam:{b:'Merge: slam',t:'A merge that slams',s:['The pile sinks, then a ring of stars.','The pile springs open and slams down. The other piles jump.'],board:put(B,{4:TEN(3)}),
+  play(n){const to=put(B,{4:[4,4]});if(n){ROOM.show(view(to),[],{});J.slam(4,3,4)}else merge0([4],to)}},
+ flip:{b:'Merge: flip',t:'A merge that flips',s:['The pile sinks, then a ring of stars.','Each coin flips to its new number, then ten fold into two.'],board:put(B,{4:TEN(3)}),
+  play(n){const to=put(B,{4:[4,4]});if(n){ROOM.show(view(to),[],{});J.flip(4,3,4)}else merge0([4],to)}},
+ combo:{b:'Combo',t:'Three merges at once',s:['All three go together.','One after another, each hitting harder than the last.'],board:put(B,{3:TEN(1),1:TEN(2),4:[1,4],8:TEN(4)}),
+  play(n){const to=put(this.board,{3:[2,2],1:[3,3],8:[5,5]});if(n){ROOM.show(view(to),[],{});J.slam(3,1,2,{pw:.7});J.slam(1,2,3,{wait:260,pw:1.3});J.slam(8,4,5,{wait:560,pw:2.3})}else merge0([3,1,8],to)}},
+ star:{b:'New record',t:'Your highest number yet',s:['The same as any merge, with a small shake.','Lights down, one beam, a slow flip, then it lands and the light comes back.'],board:put(B,{4:TEN(5)}),
+  play(n){const to=put(B,{4:[6,6]});if(n){ROOM.show(view(to),[],{});J.star(4,5,6)}else merge0([4],to)}},
+ done:{b:'Level done',t:'Level done',s:['The coins you made shake and throw confetti.','A wave goes round the room, your coins do a somersault, all land at once.'],board:put(B,{4:[2,5,5],2:[1,5,5],0:[1,1,5,5]}),
+  play(n){word('Level done');if(n)return J.done([[0,2],[2,2],[4,2]]);for(const i of [0,2,4]){ROOM.squash(i,0,260);ROOM.bits(i,ROOM.tint(5).filter((_,k)=>k!==1).concat('#fff3d6'))}}}};
+function play(k=cur,h=how){cur=k;how=h;const m=M[k];$('ti').textContent=m.t;$('hint').textContent=m.s[h];for(const b of $('pk').children)b.setAttribute('aria-pressed',b.dataset.k?b.dataset.k===k:!!slow);[0,1].forEach(i=>$('h'+i).setAttribute('aria-pressed',i===h));
+ $('w')?.remove();JX.reset();ROOM.show(view(m.board),[],{});after(450,()=>m.play(h));history.replaceState(0,'','#'+k)}
+$('pk').innerHTML=Object.keys(M).map(k=>`<button data-k="${k}">${M[k].b}</button>`).join('')+'<button id="sl">Slow motion</button>';
+$('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='sl'){slow=!slow;CLK.speed(slow?.3:1);play()}else play(b.dataset.k,1)};
+$('h0').onclick=()=>play(cur,0);$('h1').onclick=()=>play(cur,1);
+(async()=>{try{
+ let s=await (await fetch('../dev/room.js')).text();for(const [a,b] of HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
+ const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches,HAZE=makeBackdrop($('room'),still,$('hint'));
+ ROOM=makeRoom($('room'),{clear:true,merged:()=>HAZE.hit(),V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still:false,wake:()=>!document.hidden,tap(){play()},door(){},ask(){play();return false},view(){},glyph(){}});J=JX;ROOM.setLook(true,PAPER);
+ const k=location.hash.slice(1);if(M[k])cur=k;
+ if(still){play();JX.clear();ROOM.show(view(M[cur].board),[],{})}else play()}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
+</script></body></html>
