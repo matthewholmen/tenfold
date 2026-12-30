@@ -1128,8 +1128,8 @@ function pick(px,py){
 function quake(s=.5){if(still.matches||!(s>0)||!cv.animate)return;s=Math.min(1,s);const m=1.5+4.5*s,n=5,at=k=>`translate(${(Math.sin(k*2.4+1)*m*.7*(1-k/n)).toFixed(1)}px,${((k%2?-1:1)*m*(1-k/n)).toFixed(1)}px)`;
   cv.animate([{transform:'none'},...[...Array(n).keys()].map(k=>({transform:at(k)})),{transform:'none'}],{duration:180+160*s})}
 function shock(old,v,add,keep){const l=ALL.filter(i=>squash[i]&&add[i]&&!keep.includes(i));if(!l.length)return;a.merged?.();const num=c=>a.key(c)||a.hidden(c)?0:a.V(c),most=(s,f)=>Math.max(0,...s.flatMap((c,i)=>f(i)?c.map(num):[]));
-  const made=Math.max(...l.map(i=>num(v.slots[i].at(-1)))),high=most(old.slots,i=>old.open[i]);const s1=l.filter(i=>squash[i].slam),now=performance.now();for(const i of s1){fresh[i]=now;waves.push({i,t:now,a:.24});dip1(1.4)}
-  quake((l.length-1)*.35+(s1.length?0:made>high?.5:made===high&&made>2?.25:0))}
+  const made=Math.max(...l.map(i=>num(v.slots[i].at(-1)))),high=most(old.slots,i=>old.open[i]);const s1=l.filter(i=>squash[i].slam),now=performance.now();for(const i of s1){fresh[i]=now;waves.push({i,t:now,a:.24})}
+  quake((l.length-1)*.35+(s1.length?.85:made>high?.5:made===high&&made>2?.25:0))}
 // a tap on the side of the board asks what that tray does
 let asked=null;
 const sideAt=(px,py)=>{aim();return VW.door!=null?-1:cells().slice().sort((a,b)=>depth(...pos(b))-depth(...pos(a))).find(i=>BL.hit(...pos(i),px,py,rise(i)))??-1};
