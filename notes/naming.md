@@ -12,8 +12,8 @@ Each thing gets one word, and each word means one thing.
 | Word | What it is | Was | How to say it |
 |---|---|---|---|
 | **Block** | What coins stand on | tray | Coins go **on** a block, never in. A plain block, a full block, an empty block |
-| **Bonus block** | A block made of something that helps: Mint, Forge, Safe, Magnet, Underneath | special tray | The block **is** a Mint. In the Guide: Bonuses |
-| **Trap** | Something black on a block that gets in your way: Gate, Fences, Spikes, Ice | obstacle | The trap is **on** a block. In the Guide: Traps |
+| **Bonus block** | A block made of something that helps: Mint, Forge, Safe, Magnet, Underneath, Pedestal, Maw. Two in one that change as you turn: a **two-way block** | special tray | The block **is** a Mint. In the Guide: Bonuses |
+| **Trap** | Something black on a block that gets in your way: Gate, Fences, Spikes, Ice, Deadfall | obstacle | The trap is **on** a block. In the Guide: Traps |
 | **Hidden trap** | A trap you can't see until it goes off | trap | After it goes off: a **sprung trap** (now "used trap") |
 | **Rune** | A sign cut into the wall. Asleep or awake | glyph, sign | A rune **wakes**, and works while you see its wall |
 | **Item** | You tap it and it's used up | item | You **use** an item |

@@ -34,6 +34,7 @@ function runJob(j) {
   G.setSleep(+(process.env.SLEEP || 0)); G.setGlyphs(+(process.env.GLYPHS || 0)); // GLYPHS=1 or 2: wall glyphs, bonuses only or limits too
   G.setPools(+(process.env.POOLS ?? 1)); // bosses and obstacles drawn from the act's pools (the default on dev). POOLS=0: the fixed order (live)
   G.setPrize3(+(process.env.PRIZE3 ?? 1)); // three prizes after a boss (the default on dev). PRIZE3=0: one prize a door (live)
+  G.setTwoWay(+(process.env.TWOWAY || 0)); // TWOWAY=1: with two-way trays (the default on dev)
   G.newState(); settle(G);
   if (j.from > 1) { // as if the earlier bosses were beaten: six trays, a reward tray each
     G.S.open = 6; G.S.level = 3;
