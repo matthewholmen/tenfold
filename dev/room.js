@@ -934,6 +934,38 @@ function airborne(f,now,u,e,x,y,z,q){const flat=!temple||!u||dressed1(f.c)||!f.t
   const th=.36*Math.exp(-t/95)*Math.max(0,1-t/f.rest),w=f.tilt+t*t/2100+t/60;tumble(v,x,y,z+T/2+R*Math.sin(th)*.8,Math.cos(w),Math.sin(w),th)}
 const settle=i=>{const now=performance.now();fly=fly.filter(f=>!(f.b===i&&f.rest&&now>=f.t+f.ms));delete flips[i]}; // that pile is needed: stop fooling around
 const lively=now=>{waves=waves.filter(w=>now<w.t+800);leaps=leaps.filter(w=>now<w.t+600);thumps=thumps.filter(w=>now<w.t+400);for(const i in flips)if(now>=flips[i].t+flips[i].ms)delete flips[i];for(const i in fresh)if(now>fresh[i]+HOTMS)delete fresh[i];return waves.length||leaps.length||thumps.length||Object.keys(flips).length||Object.keys(fresh).length};
+// ---- THE ROT CLIMBS (Dec 30 2026, Matt's pick from sketches/decay.html): on a Decay tray the colour goes out of the coins from the bottom up, a third of the pile with
+// every move. The third move takes the top one too and the pile caves in. It lies there dark for a beat, then bursts out of the rot
+// a number lower: it jumps, the rot blows off in a ring, the new numbers come in big and a −1 stands over it (Matt: it must be obvious that the numbers have dropped). It lies over the coins, so special ones rot as well, and under the numbers.
+// rots[i] = how far up the pile it is (0–1), on its way to ROTTO[moves counted]; caves[i] = when the pile caved in
+let rots={},caves={};
+const ROTTO=[0,.36,.72,1],ROTMS=130,DARKMS=170,CAVEMS=1000,RIDMS=130; // ROTMS: the last stretch, once the moved coins are down; DARKMS: how long it lies there dark; CAVEMS: the burst and its −1; RIDMS: the dark is gone
+const rotTo=i=>VW.hz[i]?.t==='decay'&&VW.slots[i]?.length?ROTTO[VW.hz[i].d||0]??1:0;
+const rotK=()=>SG===16?['#5d6b26','#46521a','#2f3911','#d9ee7a']:['#43324f','#2f2140','#1b1029','#d5c2ec']; // top, lit side, dark side, its edge and tufts. The Mushroom Cellar has its own
+function rotting(dt,now){let more=false;for(const i in caves)if(now>caves[i]+CAVEMS)delete caves[i];else more=true;
+  for(const i of ALL){if(!VW.slots[i])continue;const w=rotTo(i),v=rots[i]??=w;if(v===w)continue;if(still.matches){rots[i]=w;continue}more=true;if(w>v&&fly.some(f=>now<f.t+f.ms))continue; // the coins land first
+    const s=dt/(w===1?ROTMS/.28:w>v?680:420);rots[i]=w>v?Math.min(w,v+s):Math.max(w,v-s)}return more}
+const cave=(i,now)=>{if(apart||VW.hz[i]?.t!=='decay')return 1;if(caves[i]){const t=now-caves[i];return 1+(t<70?-.5+.75*t/70:.25*Math.exp(-(t-70)/110)*Math.cos((t-70)/48))}return rotTo(i)===1?1-.5*ease3(Math.max(0,((rots[i]||0)-ROTTO[2])/(1-ROTTO[2]))):1};
+// x, y = the pile's middle, z(j) = the foot of coin j, n = coins that are down, top = the top one's number shows
+const caveT=(i,now)=>!apart&&caves[i]&&VW.hz[i]?.t==='decay'?now-caves[i]:-1;
+const caveUp=(i,now)=>{const t=caveT(i,now);if(t<0||t>=430)return 0;const u=t/300;return u<1?4*u*(1-u)*.42:4*(t-300)/130*(1-(t-300)/130)*.06}; // the jump, and a small one after it
+const popQ=(i,now)=>{const t=caveT(i,now);if(t<0||t>=560)return 1;return t<200?2.05-.15*Math.cos(t/32)*Math.exp(-t/60):t<440?2.05-1.15*ease3((t-200)/240):.9+.1*ease3((t-440)/120)}; // the new numbers: far too big, then their own size
+// the rot blown off: a ragged ring that runs out over the floor
+function blown(i,x,y,z,now){const t=caveT(i,now),u=t/480;if(t<0||u>=1)return;const K=rotK(),e=1-(1-u)**3,m0=R*(.7+1.15*e),w=R*.62*(1-u)**1.3,l=[],k=[];for(let s=0;s<32;s++){const a1=s*Math.PI/16,v=s%2?.1*rnd(s*5+i):-.03;l.push(P(x+Math.cos(a1)*(m0+v),y+Math.sin(a1)*(m0+v),z+.02));k.unshift(P(x+Math.cos(a1)*(m0-w),y+Math.sin(a1)*(m0-w),z+.02))}
+  const A0=g.globalAlpha,line=q=>{q.forEach((p,s)=>s?g.lineTo(...p):g.moveTo(...p));g.closePath()};g.globalAlpha=A0*Math.min(1,(1-u)*2);shape(()=>{line(l);line(k)},K[1],0);shape(()=>line(l),0,S1*.045*(1-u*.6),K[3]);g.globalAlpha=A0}
+// −1 over the pile, in front of everything
+function minus(now){if(apart)return;for(const i in caves){const t=caveT(+i,now);if(t<40||VW.door!=null||!VW.slots[i]?.length)continue;const u=Math.min(1,(t-40)/200),q=1+2.7*(u-1)**3+1.7*(u-1)**2,[X,Y]=P(...pos(+i),topZ(+i)+sag(+i)+.95+.15*Math.min(1,t/CAVEMS)+caveUp(+i,now)*.5);
+  g.globalAlpha=Math.min(1,(CAVEMS-t)/220);const s=R*S1*1.2*q;g.save();g.font=`700 ${s}px Skranji,"DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle=INK;g.lineWidth=s*.24;for(const k of [0,1])for(const [w,o] of [['−',-.27],['1',.23]]){g.fillStyle=rotK()[3];k?g.fillText(w,X+o*s,Y):g.strokeText(w,X+o*s,Y)}g.restore();g.globalAlpha=1}}
+function rot(i,x,y,z,n,now,c){const gone=!apart&&caves[i]&&now-caves[i]<RIDMS?caves[i]:0,last=!apart&&VW.hz[i].d===2&&!gone&&!still.matches,a=gone?1-Math.min(1,(now-gone)/RIDMS):1; // one move left: its edge can't keep still
+  const L=gone?n:Math.min(n,n*(apart?rotTo(i):rots[i]||0)+(last?.12*Math.sin(now/115)*Math.max(0,Math.sin(now/520)):0));if(L<.05||a<=0)return;
+  const K=rotK(),full1=L>n-.02,F=OCT.filter(t=>seen1(t+Math.PI/8)>.01),at=(t,h)=>rimAt(x,y,t,1,h),A0=g.globalAlpha;
+  g.globalAlpha=A0*a*.86;let end=0;for(let j=0;j<Math.min(n,Math.ceil(L));j++){const z0=z(j),h=j<n-1?Math.min(T*hk,Math.max(0,z(j+1)-z0)):T*hk,z1=z0+h*Math.min(1,L-j);end=z1;
+    for(const t of F){const u=t+Math.PI/8;poly([at(t,z0),at(t+Math.PI/4,z0),at(t+Math.PI/4,z1),at(t,z1)],mix(K[2],K[1],Math.max(0,Math.min(1,(Math.cos(u)*r[0]+Math.sin(u)*r[1]+.8)/1.3))),0)}}
+  if(full1){const zt=z(n-1)+T*hk,v=face(c[n-1]);cap(x,y,zt,R,[K[0],K[1],K[2],K[0]]);g.globalAlpha=A0;if(v.t!==''){const [X,Y]=P(x,y,zt);big(v.t??v,X,Y+R*S1*.03,R*S1*(v>9?.7:.82),.84)}}
+  else{const N=26,up=[],dn=[],zt=z(n-1)+T*hk;for(let s=0;s<=N;s++){const t=ang-Math.PI/2+s*Math.PI/N,m=Math.round(t*26/Math.PI);up.push(at(t,Math.min(zt,end+(s%2?.03+.13*rnd(m*3+i):-.01)*hk)));dn.unshift(at(t,end-.035*hk))} // its edge: teeth of rot, eating upwards
+    g.globalAlpha=A0*a;poly(up.concat(dn),K[1],0);shape(()=>up.forEach(p=>g.lineTo(...p)),0,S1*.028,K[3])}
+  g.globalAlpha=A0*a;for(let s=0;s<34;s++){const t=s*Math.PI/17+.2*rnd(s),f=seen1(t);if(f<.25||f>.936)continue;const h=(.08+.84*rnd(s*7+i))*L,j=Math.min(n-1,Math.floor(h)),[X,Y]=at(t,Math.min(end,z(j)+(h-j)*T*hk)),w=S1*(.018+.03*rnd(s+3))*hk;shape(()=>g.ellipse(X,Y,w,w*.8,0,0,7),K[3],0)} // pale tufts, never where the number is
+  g.globalAlpha=A0}
 function pile(i,now){ac=working(i,now);try{pile0(i,now)}finally{ac=null}}
 function pile0(i,now){const u=ease3(sink[i]);if(u<.01)return pile1(i,now);if(!stepOf(i)&&dip(i)>.01)BL.shade(...pos(i),dip(i),edgeSides(...pos(i)));
   const m=g.getTransform().a,[X,Y]=P(...pos(i),0),x0=Math.floor((X-S1*1.5)*m),y0=Math.floor((Y-(Math.max(1.6,topZ(i)+.7)*KZ+.6)*S1)*m),w=Math.ceil(S1*3*m),h=Math.ceil((Y+S1*1.3)*m)-y0,c=shadeC||=document.createElement('canvas'),to=g;
@@ -970,17 +1002,19 @@ function pile1(i,now){
   if(inn>.004)well(x,y,zs,inn);g.save();parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());if(inn>.004)wellCut(x,y,zs);
   let slide=0;if(feed[i]){const t=Math.max(0,(now-feed[i].t)/(feed[i].ms||320));if(t<1)slide=feed[i].k*T*hk*(1-t)**2;else delete feed[i]}
   const raw=j=>c[j], rolling=!!rollU(i,now);
-  const gv=give(i,now),loft=!!(sl||hop(i,0,now)>0),z=j=>sl?z0+slamZ(sl,Math.min(SLAMMS,now-sl.t),j):z0+hop(i,j,now)+j*T*hk*sq*gv-slide+(j>=c.length-up?lifts[i]*.32:0)+hp*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
+  const gv=give(i,now)*cave(i,now),cu=caveUp(i,now),loft=!!(sl||cu||hop(i,0,now)>0),z=j=>sl?z0+slamZ(sl,Math.min(SLAMMS,now-sl.t),j):z0+hop(i,j,now)+cu*(1+j*.07)+j*T*hk*sq*gv-slide+(j>=c.length-up?lifts[i]*.32:0)+hp*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
   const cut=j=>j===c.length-up-1; // coins above this one are lifted off it
+  if(h?.t==='decay')blown(i,x,y,foot+down,now);
   if(brim&&show)behind(x,y,z0,z(show-1)+T*hk*sq,brim,q);
   if(!rolling)for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)coinOf(raw(j),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hp&&!loft,j>0&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
+  if(h?.t==='decay'&&show&&!rolling)rot(i,x,y,z,show,now,c);
   const tr=tar?tar[i]:stuck(h)&&n?{l:n,c:1,a:9}:null;if(tr&&n&&tr.l>.05){const u=ease3(Math.min(1,tr.a)),up1=Math.min(tr.l,n-up); // letting go: it closes back to the edge, then slides down the pile
     slime(x,y,z0-slide,z0-slide+up1*u*T*hk*sq,i,runs[i]??1,(up1>=n?tr.c:0)*Math.max(0,Math.min(1,(tr.a-1)/.3)),Math.min(1,tr.a*3),q)} // every coin lies on top of the tar, so a pile's height is its number of coins
-  if(sq===1&&!sl&&!slide&&!rolling&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up))b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
+  if(sq===1&&!sl&&!slide&&!rolling&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up))b++;if(b<show){const pq=popQ(i,now);if(pq!==1){const [X,Y0]=P(x,y,z(p)+(b-p)*T/2),Y=Y0+R*S1*KY*.94;g.save();g.translate(X,Y);g.scale(pq,pq);g.translate(-X,-Y)}A.tag(face(raw(p)),b-p,x,y,z(p));if(pq!==1)g.restore()}p=b} // the top block has its number on top
   if(sq===1&&!rolling&&hk>.85)for(let j=0;j<show;j++)if(j===show-1||!same(raw(j+1),raw(j)))extras(c[j],x,y,z(j));
+  {const pq=popQ(i,now);if(pq!==1&&show&&!rolling){const [X,Y]=P(x,y,z(show-1)+T*hk),v=face(raw(show-1));if(v.t!=='')big(v.t??v,X,Y+R*S1*.03,R*S1*(v>9?.7:.82)*pq,.84)}}
   if(fresh[i]&&!apart&&show){const u=now-fresh[i],m=Math.min(show,2);g.globalAlpha=Math.exp(-u/105)*Math.max(0,1-u/HOTMS);for(let j=show-m;j<show;j++){gem(x,y,z(j),z(j)+T,R*q,HOTK,true)}cap(x,y,z(show-1)+T,R*q,HOTK);g.globalAlpha=1;const [A1,B1]=P(x,y,z(show-1)+T),v=face(raw(show-1));if(!dressed1(raw(show-1)))big(v.t??v,A1,B1+R*S1*.03,R*S1*q*(v>9?.7:.82),.84)}
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
-  if(h?.t==='decay'&&h.d&&n){const H=n*T*hk;for(let k=0;k<4;k++){const t=k*Math.PI/2;if(k%2>=h.d||seen1(t)<.15)continue;g.beginPath();for(const [u,v] of [[0,1],[.13,.7],[-.1,.45],[.08,.15]])g.lineTo(...rimAt(x,y,t+u,1,z0+H*v));ink(2.6)}}
   g.restore();parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
   if(h?.next)bolts(i,h,x,y,down+ebOf(s.ench[i]),now);
   if(s.ice[i]>0)A.iceBlock(x,y,down,Math.max(.8,zIn(i,n)+n*T*hk+.1)+down,s.ice[i]);
@@ -1084,7 +1118,7 @@ function drawAll(now){
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
       airborne(f,now,u,e,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])}
   for(const i in flips){const f=flipsAt(+i,now);if(!f)continue;const [x,y]=pos(+i),u=(now-f.t)/f.ms,z=zOf(+i)+sag(+i)+(VW.slots[i].length-f.n)*T;items.push([depth(x,y)+.03,()=>tumble(f.v,x,y,z+f.n*T/2+4*u*(1-u)*1.05,r[0],r[1],-2*Math.PI*(u+.06*Math.sin(2*Math.PI*u)),f.n)])} // dealt coins grow out of the air instead of being there at once
-  prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
+  prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);minus(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
   if(creep){creeping(now);go()}
   bits=bits.filter(b=>now-b.t<650);for(const b of bits){const u=(now-b.t)/650;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);g.globalAlpha=1-u*u;for(let k=0;k<11;k++){const w=k*.571+b.i,m=S1*(.3+.75*Math.sqrt(u)),q=S1*(.05+.02*(k%3));g.save();g.translate(X+Math.cos(w)*m,Y+Math.sin(w)*m*.6-S1*1.1*u*(1-u)+S1*.35*u*u);g.rotate(w+u*4);g.beginPath();g.rect(-q,-q*.7,q*2,q*1.4);g.fillStyle=b.c[k%b.c.length];g.fill();ink(1);g.restore()}g.globalAlpha=1}}
 function tick(now){
@@ -1103,7 +1137,7 @@ function tick(now){
   if(fly.length){fly=fly.filter(f=>now<f.t+f.ms+(f.rest||0));more=true}
   if(VW.gly)for(const k of [0,1,2,3]){const w=VW.glyUp?.[k]===false?0:1;glyWk[k]??=w;if(glyWk[k]!==w){if(w&&!glyWk[k])glyT[k]=now;glyWk[k]=still.matches?w:ease(glyWk[k],w,150,.02);if(glyWk[k]!==w)more=true}
     const e=VW.gly[k],q=glyIn[k]??={e,u:1};if(q.e!==e){q.u=still.matches||!q.e?0:ease(q.u,0,90,.03);if(!q.u)q.e=e;more=true}else if(q.u<1){q.u=still.matches?1:ease(q.u,1,150,.02);if(q.u<1)more=true}}
-  if(lively(now))more=true;
+  if(lively(now))more=true;if(rotting(dt,now))more=true;
   for(const i in works)if(now>works[i].t+works[i].ms)delete works[i];
   for(const i in roll)if(now>roll[i].t+ROLLMS)delete roll[i];
   draw(now);
@@ -1486,6 +1520,7 @@ return {
     if(temple&&!still.matches&&old.slots.length&&old.set!==v.set&&(old.set>6||v.set>6)&&cv.width&&a.wake()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);creep={c,t:now,out:v.set<7,line:SETS[v.set]?.line}}
     if(v.hz.some(h=>h?.t==='plinth')&&(jump||!old.hz.some(h=>h?.trap||h?.t==='plinth')))tback=backs();
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&(kind==='mg'||v.wear))for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
+    if(jump){rots={};caves={}}else if(!still.matches)for(const i of ALL)if(old.hz[i]?.t==='decay'&&old.hz[i].d>2&&v.hz[i]?.t==='decay'&&!v.hz[i].d){caves[i]=now;rots[i]=0;quake(.3)} // the third move: it comes back a number lower
     if(kind==='mg'&&!jump)shock(old,v,add,keep);
     VW=v;if(v.door!=null&&old.door==null)faceDoor();for(const i of ALL)if(i===v.held||old.slots[i]?.length!==v.slots[i]?.length)settle(i);if(jump){fly=[];waves=[];leaps=[];thumps=[];flips={};fresh={};ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
     if(bees())swarm(now);
@@ -1508,6 +1543,7 @@ return {
   left(list){if(still.matches)return;const now=performance.now();list.forEach(([i,k,c],n)=>{const z=zOf(i)+k*T*hk;fly.push({c,k,b:-1,out:1,p:[...pos(i),z],q:[...pos(i),z+2.4],t:now+300+Math.min(n,12)*45,ms:620})});go()},
   // Echo's free coin and Spring's throw: [from, to, coins]
   thrown(list){if(still.matches)return;const now=performance.now(),used={};for(const [f,t,n] of list){const c=VW.slots[t],z=zOf(t),k0=used[t]||0;used[t]=k0+n;for(let j=0;j<n;j++){const p=c.length-1-k0-j;if(p<0)continue;fly.push({c:c[p],k:j,b:t,p:[...pos(f),topZ(f)],q:[...pos(t),z+p*T*hk],t:now+120+j*70,ms:480})}}go()},
+  rotMs:ROTMS+DARKMS, // how long a Decay tray needs from the last coin landing until its pile bursts out a number lower
   landing(i){const now=performance.now();return Math.max(0,...fly.filter(f=>f.b===i).map(f=>f.t+f.ms-now))}, // ms until the last coin on its way to tray i is down
   quake,
   squash(i,lead,ms){if(!still.matches){squash[i]={t:performance.now()+lead+Math.max(0,ms-lead-260),ms:260};go()}},

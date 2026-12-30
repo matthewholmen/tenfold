@@ -1,5 +1,5 @@
 // Decay, louder: a mock-up (Dec 30 2026). Three ways for the obstacle to show how close it is and what it does. Drawn inside the game's own room: decay.html loads
-// dev/room.js, puts a few hooks in the copy and hands over the drawing tools (k). Everything is a solid thing on the pile; the numbers are always drawn after it.
+// decay-room.js, puts a few hooks in the copy and hands over the drawing tools (k). Everything is a solid thing on the pile; the numbers are always drawn after it.
 // st[i] = {from, to, t}: how far tray i has got (0–2 moves), growing from one to the next. bite[i] = {t, old}: the third move, old = the pile as it was
 window.makeDecay=k=>{
 const {P,T,R,rr,pos,zOf,depth,shape,poly,gemRaw,tumble}=k,PI=Math.PI,cl=u=>Math.max(0,Math.min(1,u)),ease=u=>u*u*(3-2*u),seg=(e,a,b)=>cl((e-a)/(b-a)),back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2;

@@ -2,7 +2,7 @@
 <html lang="en" data-room="0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Decay, louder</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
-<!-- A mock-up, not part of the game: the Decay obstacle as it is and three louder ones, in the game's real room (dev/room.js). The drawings are in decay.js.
+<!-- A mock-up, not part of the game: the Decay obstacle as it is and three louder ones, in the game's real room (decay-room.js, a copy from before the pick was built in). The drawings are in decay.js.
      #shroom, #rot, #peel, #now opens on that one · ?cave = in the Mushroom Cellar -->
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
@@ -67,7 +67,7 @@ $('pk').onclick=e=>{const b=e.target.closest('button');if(b)play(b.dataset.k)};
 const hand=()=>{clearInterval(auto);move()};$('mv').onclick=hand;
 $('cv').onclick=()=>{cave=1-cave;play()};$('sl').onclick=()=>{slow=1-slow;CLK.speed(slow?.3:1);play()};
 (async()=>{try{
- let s=await (await fetch('../dev/room.js')).text();for(const [a,b] of HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
+ let s=await (await fetch('decay-room.js')).text();for(const [a,b] of HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
  const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
  makeBackdrop($('room'),still,$('hint'));
  ROOM=makeRoom($('room'),{clear:true,merged(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still:false,wake:()=>!document.hidden,tap(){hand()},door(){},ask(){hand();return false},view(){},glyph(){}});

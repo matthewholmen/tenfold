@@ -1744,6 +1744,7 @@ const crunchLen=()=>Math.min(C.crunch,C.step-1);
 // hi = the top dealt value (starts at vals, +1 per tier); the window reaches win values down from it.
 // Lean deals reads the board one level ahead.
 let XNUM=0; // dev, Menu → Extra number: one low number more on every board from chapter 2 on (Dec 27 2026, Matt's coarse knob)
+const rotLow=()=>C.camp?range(S.level)[0]:1; // Decay never takes a coin below this
 const range=l=>{if(C.camp){const r=chap(l).r, lo=C.run||C.cas||l<=CHL?r[0]:Math.max(1,r[0]-XNUM);return [stepN()>=5&&cstop(l)==='boss'?Math.max(1,lo-1):lo,r[1]]} // Campaign: the chapter's own values, the same on every level of it
   if(C.lvl)return lvlRange();
   if(S&&hasC('lean'))l++;const [t,p]=tierOf(l), hi=t+C.vals+vow('mix');return [Math.max(1,hi-C.win+1-(t>0&&p<crunchLen()?1:0)),hi]};
@@ -2451,7 +2452,7 @@ function doMove(f,t,n){trapped=[];
   // crack, ice stops it, and a pile that's about to merge is safe. bite = the piles as they were, for the UI
   const bite={};
   for(const i of open()){const h=S.hz[i], p=S.slots[i];if(h?.t!=='decay'||frozen(i)||primed(i))continue;
-    if(!p.length)h.d=0;else if(++h.d>=DECAY){h.d=0;const lo=C.camp?range(S.level)[0]:1;if(p.some(x=>V(x)>lo)){bite[i]=p.slice();S.slots[i]=p.map(x=>V(x)>lo?shift(x,-1):x)}}}
+    if(!p.length)h.d=0;else if(++h.d>=DECAY){h.d=0;const lo=rotLow();if(p.some(x=>V(x)>lo)){bite[i]=p.slice();S.slots[i]=p.map(x=>V(x)>lo?shift(x,-1):x)}}}
   if(hasC('steady')&&C.shop&&++S.steady%5===0){S.cash++;out.push('Steady hand +1 gold')}
   S.rb=S.rb.map(x=>Math.max(0,x-1));
   // a pour into a Mirror drops one more coin of that value on the groove opposite, if it has room
@@ -2951,7 +2952,7 @@ function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const j=isOpen(i)&&!S.off[i]?linkOver(i):-1;return j<0?h:hz(j)!=='lift'?{t:hz(j),b:1,lv:0,d:0,...pr(hz(j),j)}:{t:'plate',b:1,lv:0,d:0,n:liftNeeds(j)?0:1,k:LIFTN-liftNeeds(j),of:LIFTN,to:go(j)}}
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {trup:S.up,wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {trup:S.up,wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>h?.t==='decay'&&h.d&&!S.off[i]&&!S.slots[i].some(x=>V(x)>rotLow())?{...h,d:0}:h).map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,run:sel>=0&&sel!==TR&&!armed&&['wall','lane'].includes(hz(sel))?sel:-1,up:h<0?0:armed==='fr'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,prizes:atPrize()?S.prz.l.map(w=>picOf(prizeIco(w))):null,pon:psel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -4638,15 +4639,15 @@ function move(f,t,n){
   if(allBack()&&undo)past.push(undo);undo=JSON.stringify(S);mvEl=S.el||0;
   const wasStuck=hz(t)==='sticky'&&S.hz[t].n, m=(window.TESTER?.move(),doMove(f,t,n)), bit=Object.keys(m.bite).map(Number), now=S.slots.slice();
   sel=-1;
-  // a Decay groove that bit is first drawn as it was, with its last crack; it crumbles once the moved coins have landed
+  // a Decay groove that bit is first drawn as it was, rotten to the top; it caves in once the moved coins have landed
   const hzN0=S.hz, tl=trapped;trapped=[];if(m.trap){S.slots=m.trap.slots.slice();S.hz=m.trap.hz} // a trap goes off once the coins have landed
   for(const i of bit){S.slots[i]=m.bite[i];S.hz[i].d=DECAY}
   render(m.add);if(roomOn())ROOM.moved(f,t,n);
   for(const i of bit){S.slots[i]=now[i];S.hz[i].d=0}
   if(m.trap){S.slots=now;S.hz=hzN0}
   save();if(hz(f)==='disp')fed[f]=n;feedIn();
-  const after=()=>{said(m,1);if(!autoMerge(roomOn()&&!still?ROOM.landing(t)+40:420))checkOver()}; // the room merges as soon as the last coin is down
-  if(bit.length||m.trap)hold(()=>{render();for(const i of bit)crumble(i,m.bite[i]);trapFx(tl);after()},620);else after();
+  const quick=roomOn()&&!still, after=()=>{said(m,1);if(!autoMerge(quick?ROOM.landing(t)+(bit.length?420:40):420))checkOver()}; // the room merges as soon as the last coin is down
+  if(bit.length||m.trap)hold(()=>{render();for(const i of bit)crumble(i,m.bite[i]);trapFx(tl);after()},quick&&!m.trap?ROOM.landing(t)+ROOM.rotMs:620);else after();
   for(const i in m.add)if(hz(t)==='mirror')reflect(t,+i);
   if(m.cap){const b=el(m.cap[0]).getBoundingClientRect();floatText(`Captured ${m.cap[1]}`,b.left+b.width/2-14,b.top)}
   if(fifo(f))coinsOf(f).forEach(c=>mo(c,[[0,{x:n*T*STEPX,y:n*T*STEPY}],[120,{}],[380,{x:0,y:0,e:OUT}]])); // Bottom first: the rest slides back
@@ -4919,9 +4920,8 @@ function shatter(i,cols,z=6){
   [...g.children].forEach((e,k)=>{const u=(k+.5)/n*2-1, X=u*(z>7?86:60), up=46*(1-.45*Math.abs(u))*(k%2?1:.6);
     mo(e,[[0,{x:X*.3,y:-up*.25}],[290,{x:X*.65,y:-up,r:u*90,e:OUT}],[580,{x:X*.9,y:46,r:u*170,e:FALL}],[740,{o:0,x:X,y:80,r:u*210}]],'both')});
   coinsOf(i).forEach((c,k)=>{c.classList.remove('mg');mo(c,[[k*18,{}],[k*18+120,{y:-10,e:OUT}],[k*18+250,{y:0,e:FALL}]])})}
-// Decay: the old faces slide off and crumbs drop off the edge, nothing flies up. old = the pile before it lost a value
+// Decay (in the room it caves in by itself, room.js): the old faces slide off and crumbs drop off the edge, nothing flies up. old = the pile before it lost a value
 function crumble(i,old){
-  if(roomOn()){ROOM.shake(i);ROOM.bits(i,['#cfc3b4','#a89a8c'])}
   const e=el(i), n=old.length;if(!e||still)return;
   mo(e,[[0,{}],[50,{x:-2}],[100,{x:2}],[150,{x:-1}],[190,{x:0}]]);
   const g=fx(i,`<g transform="${pushOf(i)}">${old.map((x,j)=>V(x)>1?coinSVG([0,0],x,j,'',0,j===n-1,0,!j||V(old[j-1])!==V(x)):'').join('')}</g>`,640);
