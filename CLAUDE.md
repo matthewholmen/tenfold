@@ -25,7 +25,7 @@ No file names, function names, sim tables or list of steps, unless he asks. Deta
 - After a change to how the room or the name looks: `node tools/icon.js --live` redraws both icon sets and the preview.
 - Artifact: slug `4519fb85-8db1-4ca5-800f-f673b80de4b2`, private, published from `dev/` with `publish_files`; send `room.js`, `bossrooms.js`, `backdrop.js`, `items.js` and `dm-sans.woff2` along.
 - Preview: `.claude/launch.json` → `coinsort`. Test on another address than Matt's own games (`127.0.0.1` keeps separate saves from `localhost`).
-- A new file the page needs also goes in `FILES` in `dev/sw.js` (offline copy) and in `tools/ship.sh`.
+- A new file the page needs also goes in `FILES` in `dev/sw.js` (offline copy) and in `tools/ship.sh`. The offline copy keeps files together as one version (dev, Dec 30): on a slow connection you play the old version whole, and the new one the next time.
 
 ## The game now
 **The default is the descent**: the campaign, played in a 3 × 3 room you turn, going down through six rooms. Judge and build everything against it. **Live has everything below since Dec 29 2026**, Pools, Three prizes and Casual too, except what's under the next point. Where a line here still says "dev", it's live too, unless it's a Dev tool.
