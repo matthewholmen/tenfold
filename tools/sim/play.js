@@ -23,11 +23,11 @@ const useful = (G, ms) => ms.filter(([f, t, n]) => !(n === G.S.slots[f].length &
 // bots don't choose where a new groove opens: always the first locked one
 const place = G => { while (G.S.pick.length) G.openGroove(G.locked()[0]); };
 // wall glyphs: turning is free, so before a merge the bot turns to the best view: the extra coin, then obstacles, then gold
-function face(G) { if (!G.glyphOn()) return; let best = -1;
-  for (let v = 0, at = 0; v < 4; v++) { G.setView(v); const n = G.mergeable().length, s = n ? n * 4 + (G.sees('more') ? 3 : 0) + (G.sees('bat') && G.S.gb < 3 ? 2 : 0) + (G.sees('spot') ? 2 : 0) + (G.sees('crack') && G.S.hz.some(Boolean) ? 2 : 0) + (G.sees('gold') ? 1 : 0) : 0; if (s > best) { best = s; at = v; } if (v === 3) return G.setView(at); } }
+function face(G) { if (!G.glyphOn() && !G.isDuo()) return; let best = -1;
+  for (let v = 0, at = 0; v < 4; v++) { G.setView(v); const m = G.mergeable(), n = m.length, s = n ? n * 4 + m.reduce((a, i) => a + ({ forge: 3, gold: 2 }[G.S.ench[i]] || 0), 0) + (G.sees('more') ? 3 : 0) + (G.sees('bat') && G.S.gb < 3 ? 2 : 0) + (G.sees('spot') ? 2 : 0) + (G.sees('crack') && G.S.hz.some(Boolean) ? 2 : 0) + (G.sees('gold') ? 1 : 0) : 0; if (s > best) { best = s; at = v; } if (v === 3) return G.setView(at); } }
 // before a deal: the view that's best to deal in
-function faceDeal(G) { if (!G.glyphOn()) return; const W = { low: -3, match: 2, heavy: -2, fog: -2 }; let best = -99, at = 0;
-  for (let v = 0; v < 4; v++) { G.setView(v); let s = 0; for (const k in W) if (G.sees(k)) s += W[k]; if (s > best) { best = s; at = v; } } G.setView(at); }
+function faceDeal(G) { if (!G.glyphOn() && !G.isDuo()) return; const W = { low: -3, match: 2, heavy: -2, fog: -2 }; let best = -99, at = 0;
+  for (let v = 0; v < 4; v++) { G.setView(v); let s = 0; for (const k in W) if (G.sees(k)) s += W[k]; if (!G.canDealNow()) s -= 50; if (G.isDuo()) G.S.duo.forEach((d, i) => { if (d && G.S.ench[i] === 'magnet') s += 1; }); if (s > best) { best = s; at = v; } } G.setView(at); }
 // a full Battery: smash the shortest run on top of the fullest pile
 function useBattery(G) { if (!G.batFull()) return; const s = G.S.slots, o = G.open().filter(i => !G.frozen(i) && s[i].length);
   if (o.length) { const at = i => s[i].length * 2 - G.runLen(s[i]) * 3; G.doItem('zap', o.reduce((a, b) => at(b) > at(a) ? b : a)); } }
@@ -41,7 +41,7 @@ function wakeGlyphs(G) { const l = G.keys(); if (!l) return; const S = G.S, o = 
 // stuck: feeding a sign makes room too
 function feedAny(G) { const k = (G.keys() || []).findIndex((q, k) => q && q.t === 'feed' && !q.on && G.glyList()[k]); if (k >= 0) G.open().some(i => G.payGlyph(k, i)); }
 function settle(G) { let k = 0; place(G); face(G); while (G.mergeable().length) { G.doMerge(); place(G); k++; face(G); } return k; }
-const canDeal = G => G.canDealNow(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
+const canDeal = G => G.canDealNow() || G.isDuo() && G.turnDeals(); // room, no ice, not a Safe groove (and not Campaign's fixed first level)
 
 function apply(G, a) {
   if (a.type === 'move') G.doMove(...a.m);
@@ -54,10 +54,10 @@ function apply(G, a) {
 // The game's RNG is swapped for a fixed dummy meanwhile, so looking ahead never changes the real deal.
 const DUMMY = () => 0.5;
 function peek(G, a, then) {
-  const S0 = G.S, rng0 = G.cur || G.rng; // lookaheads nest, so put back whatever was active, not always the real one
+  const S0 = G.S, rng0 = G.cur || G.rng, v0 = G.view(); // lookaheads nest, so put back whatever was active, not always the real one
   G.S = clone(S0); G.setRng(DUMMY); G.cur = DUMMY;
   try { apply(G, a); return then(G); }
-  finally { G.S = S0; G.setRng(rng0); G.cur = rng0; }
+  finally { G.S = S0; G.setView(v0); G.setRng(rng0); G.cur = rng0; }
 }
 
 // How the board looks at the end: what's on it relative to the values being dealt.

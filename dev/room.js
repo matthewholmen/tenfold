@@ -125,6 +125,23 @@ function shoe(x,y,z,h,mid,end,a=0){
 const IRON=['#4a3a60','#382a49','#1d1429'], PALE='#efe6f6';
 // ...but in a boss's room its own obstacles have the room's colours (Matt, Dec 28 2026): ST.suit[kind], '*' = every kind. The shape stays, so you still know it
 const suitOf=t=>t&&temple&&SG>6&&ST.suit&&(ST.suit[t]||ST.suit['*'])||null, ironOf=t=>suitOf(t)?.iron||IRON;
+// ==== TWO-WAY TRAYS (Matt, Dec 30 2026; the sketch: sketches/two-way.html). VW.duo[i] = [the one from views 0 and 2, the one from views 1 and 3]; VW.ench has the one that's on.
+// The change plays just after a turn, so you see it however fast you turned: the new picture pushes the old one up and out, the top drops and comes back as the new one. The sign is a
+// switch under the block, so the picture keeps its whole side (Matt): one track in the color of the tray that's on. The knob slides over first, then the track fades to the new color.
+// Each tray has a clock of its own: swp[i] = {to, t, u: 0–1 over SWAPMS}; the pictures and the knob take the first SWAPIN of it, the fade the rest
+const SWAPMS=640,SWAPLAG=230,SWAPIN=.7,DUOBAR=.36,DUOROOM=.42,swp={},DUOCOL={gold:'#ffd548',forge:'#e2401c',safe:'#7ea4d6',magnet:'#e0454f',under:'#1fb58f'};let duoPic=null;
+const duoIdx=(x,y)=>VW.duo?ALL.find(i=>{if(!VW.duo[i])return false;const p=pos(i);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}):undefined, duoAt=(x,y)=>duoPic||VW.duo?.[duoIdx(x,y)], duoTo=()=>((Math.round((turnTo??ang)/(Math.PI/2)-.5)%2)+2)%2;
+const swapOf=(x,y)=>!duoPic&&swp[duoIdx(x,y)]||{to:duoPic?0:duoTo(),u:1};
+function duoClock(now){if(!VW.duo)return;const to=duoTo();let n=0;
+  for(const i of ALL){if(!VW.duo[i]||!VW.ench[i]){delete swp[i];continue}const s=swp[i]??={to,t:-9e9,u:1};
+    if(s.to!==to){const back=s.u<1?1-s.u:0;s.to=to;s.t=still.matches?-9e9:now+(turnTo===null?0:SWAPLAG)+n*70-back*SWAPMS;if(!still.matches)thumps.push({i,a:.3,t:Math.max(now,s.t+SWAPMS*.35)})}n++;
+    s.u=Math.max(0,Math.min(1,(now-s.t)/SWAPMS));if(s.u<1)go()}}
+const duoKey=()=>VW.duo?ALL.filter(i=>VW.duo[i]).map(i=>{const s=swp[i];return i+VW.duo[i].join('-')+(s?s.to+':'+s.u.toFixed(3):'')}).join():'';
+// the top: the old plate drops into the block, the new one comes up with a small bump under the coins
+function duoTop(x,y,z,duo){const {to,u:u0}=swapOf(x,y),u=Math.min(1,u0/SWAPIN);if(u>=1){(BASE[duo[to]]||BASE.bank)(x,y,z);return}
+  const a=[[-ES,-ES],[ES,-ES],[ES,ES],[-ES,ES]].map(([p,q])=>P(x+p,y+q,z)),old=u<.42,v=old?u/.42:(u-.42)/.58,D=Math.max(0,old?v*v*.8:.8*(1-(1+2.4*(v-1)**3+1.4*(v-1)**2)));
+  poly(a,'#1d1025',1.8);g.save();g.beginPath();a.forEach(p=>g.lineTo(...p));g.closePath();g.clip();(BASE[duo[old?1-to:to]]||BASE.bank)(x,y,z-D);g.fillStyle=`rgba(20,8,30,${Math.min(.75,D).toFixed(3)})`;g.fillRect(-9999,-9999,19999,19999);g.restore();poly(a,0,1.8)}
+// ==== END OF TWO-WAY TRAYS
 const BASE={}; // the special trays, filled in below (flat tiles)
 // A special tray moves when it does something (Matt, Dec 27 2026). works[i] = {t: when it starts, ms}; ac = how far along the one being drawn is, 0–1 (null = at rest).
 // Every movement ends exactly as it began. hump = there and back
@@ -568,6 +585,17 @@ const BL=(()=>{
     if(to)F(k,-.05,f=>{const x0=m,x1=to>0?w:0,s=Math.sign(x1-x0),L=Math.abs(x1-x0),n=5;for(const v of [y+q,y-q])for(let j=0;j<n;j++){const x=x0+s*(j+.5)*L/n,rx=L/n*.62,ry=j%2?.022:.045;f.path(()=>g.ellipse(x,v,rx,ry,0,0,7),0,S1*.036+2.4,INK);f.path(()=>g.ellipse(x,v,rx,ry,0,0,7),0,S1*.036,c(STEEL[0],STEEL[1]))}});
     raise(k,circ(m,y,q),.05,c(STEEL[1],STEEL[2]),c(STEEL[0],STEEL[1]),1.7);
     F(k,-.1,f=>{f.dot(m,y,q*.72,su('mid','#4a3866','#2c203c'),1.2);for(let j=0;j<3;j++){const a=a0+j*Math.PI/3,u=Math.cos(a)*q*.72,v=Math.sin(a)*q*.72;f.path(()=>{g.moveTo(m-u,y-v);g.lineTo(m+u,y+v)},0,S1*.045,STEEL[0])}f.dot(m,y,.06,c(STEEL[0],STEEL[1]),1.2)})};
+  // a two-way tray's side: while it changes, the new picture comes in from below and pushes the old one out at the top
+  const duoSide=(k,duo)=>{const {to,u:u0}=swapOf(X0,Y0),u=Math.min(1,u0/SWAPIN),x=u*u*(3-2*u);if(u>=1)return matOf(duo[to]).side(k);
+    const a=pt(k,0,0),b=pt(k,0,h);clip(k,whole,()=>{for(const [e,o] of [[duo[1-to],x],[duo[to],x-1]])if(Math.abs(o)<1){g.save();g.translate((b[0]-a[0])*o,(b[1]-a[1])*o);matOf(e).side(k);F(k,0,f=>f.rect(0,0,w,h,0,1.6));g.restore()}})};
+  const hexMix=(a,b,t)=>{a=rgb(a);b=rgb(b);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+  // the switch: a bar that hangs under the block and runs round the board's corner; where it ends you see its end
+  const duoBar=(k,duo)=>{const [,t]=nt(k),{to,u}=swapOf(X0,Y0),v=Math.min(1,u/SWAPIN),x=v*v*(3-2*v),kx=to?x:1-x,fd=Math.max(0,(u-SWAPIN+.08)/(1.08-SWAPIN)),b=-.07-DUOBAR,mid=b+DUOBAR/2,q=.13;
+    for(const [s,U] of [[1,w],[-1,0]]){if(KS.includes((k+(s>0?1:3))%4)||depth(t[0]*s,t[1]*s)<.02)continue;const A0=pt(k,0,0),B0=pt(k,w,0),Y=v=>A0[1]+(B0[1]-A0[1])*(v-A0[0])/(B0[0]-A0[0]);
+      g.save();g.beginPath();g.moveTo(-999,Y(-999));g.lineTo(9999,Y(9999));g.lineTo(9999,9999);g.lineTo(-999,9999);g.closePath();g.clip();poly([pt(k,U,b),pt(k,U,b,w),pt(k,U,b+DUOBAR,w),pt(k,U,b+DUOBAR)],'#2c203c',1.6);g.restore()}
+    F(k,0,f=>f.rect(0,b,w,DUOBAR,c('#4a3866','#33254a'),1.7));const C1=hexMix(DUOCOL[duo[1-to]]||'#a996bd',DUOCOL[duo[to]]||'#a996bd',fd*fd*(3-2*fd));
+    F(k,0,f=>f.path(()=>g.roundRect(.09,mid-q,w-.18,q*2,q),c(C1,hexMix(C1,'#1d1025',.25)),1.7));raise(k,circ(.09+q+(w-.18-q*2)*kx,mid,.115),.07,c('#a996bd','#75648a'),c('#ffffff','#d8cfe2'),1.7)};
+  const low=(x,y)=>duoAt(x,y)?-.07-DUOBAR:0; // where the block ends
   const OB={
     // an opening cut into the block itself, with black bars and red light behind them until it's used
     gate(k,M,h0,e){const A=arch(.4,.13,.76),on=h0.n;bare(k,M,e);
@@ -625,16 +653,16 @@ const BL=(()=>{
   const lines=fn=>{const o=LW;LW*=Math.max(.6,Math.min(1,S1/112));try{fn()}finally{LW=o}};
   return {
     // the sides of the block at x, y that are in all[k] and turned to you: e = its special tray, ob = its obstacle
-    side(x,y,e,ob,ks=[0,1,2,3]){X0=x;Y0=y;KS=ks;lines(()=>{for(const k of ks){if(!seen(k))continue;const n=SIDES[k];LT=Math.max(0,Math.min(1,((n[0]*r[0]+n[1]*r[1])/.7071+1)/2));const M=matOf(e);SUI=suitOf(ob?.t);
-      if(ob&&!spk(ob)&&!ob.trap&&ob.t!=='plinth'){(OB[ob.t]||OB.other)(k,M,ob,e);SUI?.deco?.({k,w,h,m,c,raise,F,on:ob.n})}else M.side(k);if((e||ob||SG!==5)&&OB[ob?.t]!==OB.narrow)F(k,0,f=>f.rect(0,0,w,h,0,1.9))}})},
+    side(x,y,e,ob,ks=[0,1,2,3]){X0=x;Y0=y;KS=ks;lines(()=>{for(const k of ks){if(!seen(k))continue;const n=SIDES[k];LT=Math.max(0,Math.min(1,((n[0]*r[0]+n[1]*r[1])/.7071+1)/2));const du=e&&duoAt(x,y),M=du?{...matOf(e),side:k=>duoSide(k,du)}:matOf(e);SUI=suitOf(ob?.t);
+      if(ob&&!spk(ob)&&!ob.trap&&ob.t!=='plinth'){(OB[ob.t]||OB.other)(k,M,ob,e);SUI?.deco?.({k,w,h,m,c,raise,F,on:ob.n})}else M.side(k);if((e||ob||SG!==5)&&OB[ob?.t]!==OB.narrow)F(k,0,f=>f.rect(0,0,w,h,0,1.9));if(du)duoBar(k,du)}})},
     // the slime on top: o = how far it has spread (the Beekeeper's honey comes and goes)
     top(x,y,z,o=1){if(o<=0)return;const K=HON(),q=.35+.65*Math.sqrt(o);floorPlane(x,y,z,f=>{f.path(()=>{const n=16;for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,b=a-Math.PI/n,R1=v=>Math.min(E/Math.max(Math.abs(Math.cos(v)),Math.abs(Math.sin(v))),.68)*q,p=R1(a),s=R1(b);if(!j)g.moveTo(p*Math.cos(a),p*Math.sin(a));else g.quadraticCurveTo(s*Math.cos(b),s*Math.sin(b),p*Math.cos(a),p*Math.sin(a))}g.closePath()},K[0],1.6,bees()?undefined:GLINT());f.dot(0,0,.47*q,K[1],1);if(o===1)for(const [a,b,s] of [[.47,-.4,.045],[-.42,.45,.05],[.48,.3,.03],[-.47,-.1,.03]])f.dot(a,b,s,HL(),1)})},
     // a tray that has sunk: its side goes into the shade with it
-    shade(x,y,u,ks){X0=x;Y0=y;for(const k of ks)if(seen(k))poly([pt(k,0,0),pt(k,w,0),pt(k,w,h),pt(k,0,h)],`rgba(14,6,24,${SHADE*u})`,0)},
+    shade(x,y,u,ks){X0=x;Y0=y;const b=low(x,y);for(const k of ks)if(seen(k))poly([pt(k,0,b),pt(k,w,b),pt(k,w,h),pt(k,0,h)],`rgba(14,6,24,${SHADE*u})`,0)},
     // is the point X, Y on the side of the block at x, y? The top sliver still belongs to the tray
-    hit(x,y,X,Y,z=0){return edgeSides(x,y).some(k=>{X0=x;Y0=y;if(!seen(k))return false;const l=z*S1*KZ,q=[pt(k,0,0),pt(k,w,0),pt(k,w,h*.93),pt(k,0,h*.93)].map(([a,b],j)=>[a,j>1?b-l:b]);return q.every(([a,b],j)=>{const [A,B]=q[(j+1)%4],[c1,d1]=q[(j+2)%4];return ((A-a)*(Y-b)-(B-b)*(X-a))*((A-a)*(d1-b)-(B-b)*(c1-a))>=0})})},
+    hit(x,y,X,Y,z=0){return edgeSides(x,y).some(k=>{X0=x;Y0=y;if(!seen(k))return false;const l=z*S1*KZ,b0=low(x,y),q=[pt(k,0,b0),pt(k,w,b0),pt(k,w,h*.93),pt(k,0,h*.93)].map(([a,b],j)=>[a,j>1?b-l:b]);return q.every(([a,b],j)=>{const [A,B]=q[(j+1)%4],[c1,d1]=q[(j+2)%4];return ((A-a)*(Y-b)-(B-b)*(X-a))*((A-a)*(d1-b)-(B-b)*(c1-a))>=0})})},
     // the yellow line round the block you asked about
-    mark(x,y,u,z=0){X0=x;Y0=y;g.save();g.globalAlpha=u;g.translate(0,-z*S1*KZ);for(const k of edgeSides(x,y))if(seen(k))F(k,0,f=>f.rect(.02,.02,w-.04,h-.04,0,3.4,'#ffc93c'));g.restore()},
+    mark(x,y,u,z=0){X0=x;Y0=y;g.save();g.globalAlpha=u;g.translate(0,-z*S1*KZ);for(const k of edgeSides(x,y))if(seen(k))F(k,0,f=>f.rect(.02,.02+low(x,y),w-.04,h-.04-low(x,y),0,3.4,'#ffc93c'));g.restore()},
     // one of a tray's two fences, standing well inside the tray, so you see whose fence it is on the middle tray too (Matt, Dec 28 2026).
     // x, y = the middle of the tray, s = which of the two, along = it runs along x. l = other planks: [place, how far up 0–1]; ends = the rail runs on past the first and the last (fenceRun)
     fence(x,y,s,along,z,l=TOPS.map(q=>[q,1]),ends=[0,0]){if(boss()&&ST.wallTop){ST.wallTop(x,y,s,along,z,l,ends);return}
@@ -652,7 +680,7 @@ function plainSides(){for(const i of cells().slice().sort((a,b)=>depth(...pos(a)
 // the blocks that have something: a picture of their own, drawn again when the room turns or one of them changes; then the new one fades in over the old
 const dressed=()=>cells().filter(i=>VW.open[i]&&!stepOf(i)&&!baseOf(i)&&!VW.gone?.[i]&&(VW.ench[i]||VW.hz[i]&&!spk(VW.hz[i])&&!VW.hz[i].trap&&VW.hz[i].t!=='plinth'));
 let was=null;
-function dressedSides(now){if(VW.door!=null)return;const l=dressed(),what=l.map(i=>[i,VW.ench[i],VW.ench[i]==='maw'?VW.slots[i][0]:'',VW.trup?.[VW.ench[i]]||0,VW.hz[i]?.t||'',VW.hz[i]?.n?1:0,VW.hz[i]?.k??'',VW.hz[i]?.to||'']).join(),geo=[SG,W,H,ox,oy,S1,BD,NX,NY,ang,temple,bees()].join(),k=kept.sides,m0=g.getTransform().a;
+function dressedSides(now){if(VW.door!=null)return;const l=dressed(),what=l.map(i=>[i,VW.duo?.[i]?'two':VW.ench[i],VW.ench[i]==='maw'?VW.slots[i][0]:'',VW.trup?.[VW.ench[i]]||0,VW.hz[i]?.t||'',VW.hz[i]?.n?1:0,VW.hz[i]?.k??'',VW.hz[i]?.to||'']).join(),geo=[SG,W,H,ox,oy,S1,BD,NX,NY,ang,temple,bees(),duoKey()].join(),k=kept.sides,m0=g.getTransform().a;
   if(k?.what!==undefined&&k.what!==what&&k.geo===geo&&!still.matches&&!WK&&!calm){const o=was?.c||document.createElement('canvas');o.width=k.c.width;o.height=k.c.height;o.getContext('2d').drawImage(k.c,0,0);was={c:o,t:now,geo}}
   const u=was&&was.geo===geo?Math.min(1,(now-was.t)/220):1,put=()=>keep('sides',1e9,geo+what,()=>{g.clearRect(0,0,W,H);for(const i of l.sort((a,b)=>depth(...pos(a))-depth(...pos(b))))BL.side(...pos(i),VW.ench[i],VW.hz[i],edgeSides(...pos(i)))});
   if(u<1){g.globalAlpha=1-u;g.drawImage(was.c,0,0,W,H);g.globalAlpha=u;put();g.globalAlpha=1;go()}else{was=null;put()}
@@ -745,7 +773,7 @@ const TEMPLE={
     else if(G.isOpen(i)){f.dot(0,0,.45,mix(F[1],F[2],.35),1);for(let k=0;k<12;k++){const a=k*Math.PI/6;f.path(()=>{g.moveTo(.375*Math.cos(a),.375*Math.sin(a));g.lineTo(.43*Math.cos(a),.43*Math.sin(a))},0,1.6,'#ffcf6b')}f.dot(0,0,.34,F[1],1)}
     if(mir){f.rect(-.47,-.47,.94,.94,0,6);f.rect(-.47,-.47,.94,.94,0,3,'#6ff5ea')}},
   stand(e,h,x,y,z,n){
-    if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
+    if(e){const du=duoAt(x,y);if(du)duoTop(x,y,z,du);else (BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+(h.t==='dead'&&!h.w?SUNK:TB)}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
     if(FLAT[h.t])lies(h,e,x,y,z,n);else{if(h.t!=='decay')slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);blanks(x,y,z,up);skulls(x,y,z,up,true)}
@@ -1193,7 +1221,7 @@ function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.s
 function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();SCN.begin(now);if(!nextDoor(now)){A.room();if(!walls&&temple&&SCN.on())keep('stumps',1e9,[ang,BD,NX,NY,SCN.key()].join(';'),SCN.stumps)}dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();SCN.begin(now);if(!nextDoor(now)){A.room();if(!walls&&temple&&SCN.on())keep('stumps',1e9,[ang,BD,NX,NY,SCN.key()].join(';'),SCN.stumps)}duoClock(now);dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):WK&&!VW.open[i]?0:VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   if(VW.door==null)for(const i in roll)items.push([depth(...pos(+i))+GAP*Q0+.01,()=>rolls(+i,now)]);
   fenceRun(items);boulder(items,now);
@@ -1228,9 +1256,9 @@ function tick(now){
   else{last=0;if(!still.matches&&!nap&&a.wake()&&(temple||VW.pick!==null||VW.nudge>=0||VW.door!=null||VW.boss==='bees'||VW.hz.some(h=>h?.t==='gate'&&h.n)||VW.fire.some(Boolean)))nap=setTimeout(()=>{nap=0;go()},33)}} // flames and eyes keep moving in the temple
 const clear=()=>a.clear&&(g.canvas===cv||g.canvas.id==='thero'||VW.clear);
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-function size(){const top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
+function size(){const dr=VW.low?DUOROOM:0,top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
-  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+.72*KZ),130);BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
+  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+(VW.low?FULL+.02+dr:.72)*KZ),130);BD=Math.min(FULL,((H-14)/S1-low0)/KZ-dr);const all=low0+(BD+dr)*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
 function turn(k){if(VW.two||VW.prizes)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
 const tellView=()=>a.seen?.(((Math.round((turnTo??ang)/(Math.PI/2)-.5)%4)+4)%4); // which way you look, 0–3: you see walls v+2 and v+3
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom
@@ -1562,7 +1590,7 @@ const soft=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)}, 
 // a kept picture of one part of a room: its walls (without wall skip) with what's on them, only the signs (hidden walls), or its floor with special trays, padlocks and pools of honey
 function layer(id,v,part,skip=-1){
   const o=[VW,walls,WL,WSKIP],sc=SCN.hold([v.scn,1]),dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';WSKIP=skip;walls=WL;dress();
-  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench].join(';'),()=>{if(part!=='signs')A.room();else if(v.set<5)SCN.stumps();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
+  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench,duoKey()].join(';'),()=>{if(part!=='signs')A.room();else if(v.set<5)SCN.stumps();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
     dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b)))){if(!v.open[i])A.lock(i,performance.now());else if(v.ench[i])A.stand(v.ench[i],null,...pos(i),0,0);if(v.pool?.[i])BL.top(...pos(i),0,1)}})}
   finally{[VW,walls,WL,WSKIP]=o;SCN.hold(sc);dress()}}
 // everything above the two back edges of the board: what's lower is behind the board
@@ -1605,6 +1633,7 @@ return {
     if(IT?.shown(VW,v)){keep=[];add={}}
     const now=performance.now(),old=VW,jump=!old.slots.length||old.bare!==v.bare||kind==='in'&&v.slots.every((s,i)=>(add[i]||0)>=s.length);
     if(!old.slots.length)keep=[];for(const i of keep)for(const k of ['slots','ench','hz','ice','fire','rb','tt'])v[k][i]=old[k][i];
+    v.low=!!v.duo?.some(Boolean); // the switches need room under the board; the blocks keep their full depth, so on a short screen the room is drawn smaller
     if(v.door!=null){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null);v.open=v.open.map(()=>false)} // at the door the room is empty, so nothing stands in front of it
     if(v.prizes){v.ench=v.ench.map(()=>'');v.hz=v.hz.map(()=>null)} // plain trays under the prizes
     if(temple&&!still.matches&&old.slots.length&&old.set!==v.set&&(old.set>6||v.set>6)&&cv.width&&a.wake()){const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);creep={c,t:now,out:v.set<7,line:SETS[v.set]?.line}}
@@ -1613,6 +1642,7 @@ return {
     if(jump){rots={};caves={}}else if(!still.matches)for(const i of ALL)if(old.hz[i]?.t==='decay'&&old.hz[i].d>2&&v.hz[i]?.t==='decay'&&!v.hz[i].d){caves[i]=now;rots[i]=0;quake(.3)} // the third move: it comes back a number lower
     if(kind==='mg'&&!jump)shock(old,v,add,keep);
     VW=v;if(v.door!=null&&old.door==null)faceDoor();for(const i of ALL)if(i===v.held||old.slots[i]?.length!==v.slots[i]?.length)settle(i);if(jump){fly=[];waves=[];leaps=[];thumps=[];flips={};fresh={};ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
+    if(!!old.low!==v.low&&W)size();
     if(bees())swarm(now);
     for(const i in roll)if(jump||v.slots[i].length<=roll[i].n||v.slots[i].slice(0,roll[i].len).some((x,j)=>x!==old.slots[i][j]))delete roll[i]; // the pile has become another one
     if(!jump&&!still.matches)for(const k in v.rolled)if(!keep.includes(+k)&&v.slots[k].length>v.rolled[k]){roll[k]={n:v.rolled[k],len:v.slots[k].length-(add[k]||0),t:now};work(+k)}
@@ -1670,11 +1700,11 @@ return {
   // one special tray or obstacle, for the Guide, the shop and the item slots (the Seesaw is always both its trays)
   picture(k,ench,lv=0){const id=k+(ench?'!':'')+(lv||'');if(pics[id])return pics[id];const c=document.createElement('canvas'),q=2;c.width=110*q;c.height=210*q;
     aside(c.getContext('2d'),()=>{g.scale(q,q);S1=52;BD=FULL;ox=55;oy=ench?72:82; // the whole block, a cube, like in the room
-      ang=Math.PI/4;aim();tm=.4;if(temple)setRoom(0,VW.paper);const was=VW.trup;VW.trup=lv?{[k]:lv}:null;const e=ench?k:'',h=ench||k==='ice'?null:{t:k==='spikesB'?'spikes':k,b:1,lv:0,d:0,n:k==='shrink'?2:k==='spikesB'?0:1,v:3,...(k==='cuffs'?{k:0,to:[-1,0]}:k==='lift'||k==='plate'?{k:k==='lift'?6:3,of:6,to:k==='lift'?[-1,0]:[1,0]}:{}),...(a.traps(k)?{trap:1}:{}),...(k==='dead'?{trap:1,w:1}:{})};lookK=e==='maw'?gemOf(2):null;
+      ang=Math.PI/4;aim();tm=.4;if(temple)setRoom(0,VW.paper);const was=VW.trup;VW.trup=lv?{[k]:lv}:null;if(k==='two')duoPic=['gold','forge'];const e=k==='two'?'gold':ench?k:'',h=ench||k==='ice'?null:{t:k==='spikesB'?'spikes':k,b:1,lv:0,d:0,n:k==='shrink'?2:k==='spikesB'?0:1,v:3,...(k==='cuffs'?{k:0,to:[-1,0]}:k==='lift'||k==='plate'?{k:k==='lift'?6:3,of:6,to:k==='lift'?[-1,0]:[1,0]}:{}),...(a.traps(k)?{trap:1}:{}),...(k==='dead'?{trap:1,w:1}:{})};lookK=e==='maw'?gemOf(2):null;
       if(k==='mirror'){S1=40;oy=88}su=h?.n?1:0;if(k==='seesaw'){S1=40;oy=84;for(const [X,n,to] of [[-GAP/2,3,1],[GAP/2,1,-1]].sort((p,q)=>depth(p[0],0)-depth(q[0],0))){const o={...h,k:to,to:[to,0]};BL.side(X,0,'',o,[0,1]);A.stand('',o,X,0,0,n);for(let j=0;j<n;j++)A.coin(2,X,0,SEEUP(o)+j*T,1,j<n-1,j>0,j<n-1)}return}if(!h?.trap||k==='dead')BL.side(0,0,e,h,[0,1]);if(k==='spikesB'){const F=floorOf();slate(0,0,0,F[0],f=>f.dot(0,0,.47,F[1],0))}
       const n=h?.trap&&k!=='dead'?0:k==='dead'||k==='narrow'||k==='shrink'||k==='disp'?2:3,foot=hbOf(h),z=ebOf(e)+foot+(h?lift0(h,n):0);
       if(h?.t==='low')A.sign(h,0,0,foot,z+n*T);hush=loud(h)?0:1;A.stand(e,h,0,0,0,n);hush=0;const p=A.around(-1,h,0,0,foot);p.filter(a=>!a[3]&&depth(a[0],a[1])<-.01).forEach(a=>a[2]());
-      for(let j=0;j<n;j++)A.coin(2,0,0,z+j*T,1,j<n-1,j>0,j<n-1);p.filter(a=>a[3]||depth(a[0],a[1])>=-.01).forEach(a=>a[2]());if(k==='ice')A.iceBlock(0,0,0,.8,3);VW.trup=was});lookK=undefined;
+      for(let j=0;j<n;j++)A.coin(2,0,0,z+j*T,1,j<n-1,j>0,j<n-1);p.filter(a=>a[3]||depth(a[0],a[1])>=-.01).forEach(a=>a[2]());if(k==='ice')A.iceBlock(0,0,0,.8,3);VW.trup=was;duoPic=null});lookK=undefined;
     setRoom(VW.set,VW.paper,VW.base);
     // cut to what was drawn, so it fills the little picture it's shown in
     const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=0,y1=0;

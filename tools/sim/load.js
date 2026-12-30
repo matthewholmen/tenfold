@@ -61,7 +61,7 @@ return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join
   setLife(v){if(typeof HZLIFE!=='undefined')HZLIFE=v},life:()=>typeof HZLIFE==='undefined'?0:HZLIFE,
   setPools(v){if(typeof POOLS!=='undefined')POOLS=v},
   setMovesCost(v){if(typeof MOVESCOST!=='undefined')MOVESCOST=v},
-  setRng(f){rng=f},setGlyphs(v){if(typeof GLYPHS!=='undefined')GLYPHS=v},setView(v){VIEW=v},glyphOn:()=>typeof glyphs==='function'&&!!glyphs(),setSleep(v){if(typeof GLYSLEEP!=='undefined')GLYSLEEP=v},keys:()=>typeof keys==='function'?keys():null,awake:k=>awake(k),payGlyph:(k,i)=>payGlyph(k,i),viseOK:i=>viseOK(i),glyList:()=>glyphs(),glyNow:t=>HOLDS[t].now(),sees:g=>sees(g),batFull:()=>typeof batFull==='function'&&batFull()};`;
+  setRng(f){rng=f},setGlyphs(v){if(typeof GLYPHS!=='undefined')GLYPHS=v},setView(v){VIEW=v;if(typeof flip==='function')flip()},view:()=>VIEW,setTwoWay(v){if(typeof TWOWAY!=='undefined')TWOWAY=v},addDuos:k=>addDuos(k),isDuo:()=>typeof isDuo==='function'&&isDuo(),turnDeals:()=>turnDeals(),overHere:()=>overHere(),glyphOn:()=>typeof glyphs==='function'&&!!glyphs(),setSleep(v){if(typeof GLYSLEEP!=='undefined')GLYSLEEP=v},keys:()=>typeof keys==='function'?keys():null,awake:k=>awake(k),payGlyph:(k,i)=>payGlyph(k,i),viseOK:i=>viseOK(i),glyList:()=>glyphs(),glyNow:t=>HOLDS[t].now(),sees:g=>sees(g),batFull:()=>typeof batFull==='function'&&batFull()};`;
   const G = new Function(body)();
   // G.rng is the game's own random stream. Bots that look ahead swap in a dummy (G.setRng) and put this back,
   // so thinking never changes what gets dealt.
