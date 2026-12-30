@@ -244,7 +244,7 @@ html.bootin.bootby::before,html.bootin.bootby::after{animation-name:bootgo,none;
 .charms{display:flex;gap:6px;justify-content:center;margin-top:-4px;flex-wrap:wrap}
 .charms:empty,.fc:empty{display:none}
 .ch{display:flex;align-items:center;gap:4px;height:28px;padding:0 9px 0 5px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-size:12px;font-weight:700}
-.ch .ico{width:18px;height:18px}
+.ch .ico{width:18px;height:18px}.ch .ico{transition:filter .5s,opacity .5s}.ch.spent .ico{filter:grayscale(1);opacity:.4}
 .fc{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-4px 0}
 .fc span{display:flex;gap:2px}
 .chip{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1.2px solid var(--line);border-radius:4px;font-size:11px;font-weight:700;font-style:normal}
@@ -872,16 +872,17 @@ const STARTITEMS=['hammer','up','rainbow'];
 // Charms: always on while you hold them, 3 slots. [name, what it does]
 const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you hold (up to 5).'],
   chain:['Chain','Between deals, each merge pays 1 gold more than the last.'],
-  lean:['Lean deals','Piles have 1 fewer coin, but big numbers come sooner.'],
+  lean:['Feather','Piles have 1 fewer coin, but big numbers come sooner.'],
   collector:['Collector','Merging your biggest number gives double points.'],
-  undertaker:['Scrap','Every coin you smash or blow up pays 1 gold.'],
-  tray:['Coin pouch','Holds 3 extra coins. Deals skip it, and nothing merges in it.'],
+  undertaker:['Jade idol','Every coin you smash or blow up pays 1 gold.'],
+  tray:['Coin pouch','Holds 3 coins. They come back out with the next deal.'],
   echo:['Echo','A merge on a Mint also drops a free coin of the new number next to it.'],
-  insure:['Insurance','Each level, your first deal past the limit is a normal one.'],
-  heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
+  insure:['Golden horseshoe','Each level, your first deal past the limit is a normal one.'],
+  heavy:['Twin totem','Twin coins make 4 coins, not 3.'],
   frost:['Thunder bell','A merge next to a trap breaks it.'],
   steady:['Steady hand','Every 5th move pays 1 gold. Undo resets the count.'],
-  gambler:['Gambler','New offers are free once in every shop.']};
+  luck:['Good luck charm','With 1 empty block or none, a deal lands on matching coins. Once a level.'],
+  gambler:['Fuzzy dice','New offers are free once in every shop.']};
 const CHARMKEYS=Object.keys(CHARMS);
 const hasC=(c,st=S)=>!!st.charms?.includes(c);
 // Curses (HAZ in the code; notes/board-rules.md). One rule ends them all, ice included (Dec 20 2026, Matt): C.ice (3) merges
@@ -1112,7 +1113,7 @@ function newTrays(k){
   const all=Object.keys(CENCH).filter(e=>CENCH[e]<=k+1), at=mix(open()), n=CTRAYS[0]+rnd(Math.max(1,Math.min(CTRAYS[1],at.length-2)-CTRAYS[0]+1));
   const ks=mix(all).sort((a,b)=>on(a)-on(b)).concat(mix(all)).slice(0,n);
   S.ench=Array(N).fill('');S.bk=Array(N).fill(0);ks.forEach((e,n)=>{if(at[n]!=null)S.ench[at[n]]=e});addDuos(k);return [...new Set(ks)].filter(e=>CENCH[e]===k+1)}
-const SHOPCH={hammer:1,up:1,sort:1,swap:1,rainbow:1,fuse:1,dyna:1,all:1,off:1,axe:1,piggy:1,tray:1,chain:1,insure:1,frost:1,heavy:1,undertaker:1,
+const SHOPCH={hammer:1,up:1,sort:1,swap:1,rainbow:1,fuse:1,dyna:1,all:1,off:1,axe:1,piggy:1,tray:1,chain:1,insure:1,frost:1,heavy:1,undertaker:1,luck:1,
   lucky:1,wild:1,mimic:1,twin:1,seed:1,parx:1}; // what the campaign sells: all of it from the first shop (Matt, Dec 30), the number is only kept for the Guide. (Thaw left for the Off switch; Copper, Steady hand and Gambler left: weak)
 // The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = what they add to the shop.
 // Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
@@ -1501,7 +1502,7 @@ function campUps(r){
     if(done){swept={won:0};S.won=1;msg.length=0;break}
     if(C.run&&l0===RUNC.length*CHL){swept={won:0};S.won=1;msg.length=0;break} // the last boss: the run is cleared. swept: the UI shows the merge before the card
     if(cstop(l0)==='boss'){endChap(msg,beat);continue}
-    S.level++;S.dealsLv=0;S.mk=0;S.fu=0;const was=lvSweep(), first=msg.length;arrive(msg,r,was);
+    S.level++;S.dealsLv=0;S.mk=0;S.fu=0;S.gl=0;const was=lvSweep(), first=msg.length;arrive(msg,r,was);
     msg.splice(first,0,...chapIntro());
   }
   if(msg.length&&C.shop&&!S.shop)fillPile();
@@ -1603,7 +1604,7 @@ const LVFX={frost:['Frost',n=>`Freezes ${n===1?'a block':n+' blocks'}`,6,1,1,1],
   rise:['Rising numbers',n=>`Dealt numbers go up by ${n}`,5,1,1,3]};
 const LVWAY=['Any way','Straight','Diagonals','L-shape']; // mv.w: 1 = no diagonals, 2 = only diagonals, 3 = a chess knight's move
 const LVGOAL={make:'Make coins',merge:'Merge',clear:'Clear traps',empty:'Empty blocks',none:'No goal'};
-const LVCHARMS=['tray','echo','insure','heavy','frost','chain','undertaker'];
+const LVCHARMS=['luck','tray','echo','insure','heavy','frost','chain','undertaker'];
 const newLevel=(cols=3,rows=3)=>fixLevel({name:'My level',cols,rows,mv:{o:1}});
 // any object → a level that's safe to play and to draw (links bring levels in from outside, so nothing in it is trusted)
 function fixLevel(x){
@@ -1960,6 +1961,7 @@ function bagValue(st,hi){
 const pilesOf=st=>Math.max(1,Math.ceil(st.open*C.share/100));
 // tucked[i] = coins a deal slid in under the pile on tray i since the last render, for the UI
 let tucked={};
+const LUCKEMPTY=1;
 function addCoins(st){
   const room=openOf(st).filter(i=>dealable(i,st));
   for(let i=room.length-1;i>0;i--){const j=rnd(i+1);[room[i],room[j]]=[room[j],room[i]]}
@@ -1974,17 +1976,19 @@ function addCoins(st){
   const fog=dealing&&sees('fog'), heavy=dealing?(sees('heavy')?2:0)+(st.gx||0):0;let pair=-1;if(dealing)st.gx=0; // gx: extra coins you agreed to, to wake a glyph
   if(dealing&&sees('match')){const n=room.findIndex(i=>{const t=top(st.slots[i]);return t&&t<=hi&&roomOf(i,st)-CAP+mz(t,st)>1&&st.ench[i]!=='under'&&st.ench[i]!=='fill'});
     if(n>=0){pair=room[n];if(n>=k){room.splice(n,1);room.splice(full.length,0,pair)}}}
+  // Good luck charm: with no more than LUCKEMPTY empty blocks, once a level, a deal's piles land on their own numbers
+  const lucky=dealing&&!st.gl&&hasC('luck',st)&&openOf(st).filter(i=>!st.slots[i].length).length<=LUCKEMPTY;
   room.slice(0,k).forEach((i,n)=>{
     // Magnet only feeds values the dealer would deal anyway (not above the top value), and never fills the groove
     // to 10 by itself: the last coin has to come from you. Otherwise pressing Deal alone ratchets it up forever.
     // Past those limits it's dealt to like any groove. A Lodestone you poured out of acts as a Magnet till the deal.
     const s=st.slots[i], t=top(s), mg=st.ench[i]==='magnet'||st.hz[i]?.t==='lode'&&st.hz[i].n;
     const low=st.ench[i]==='under'&&upOf('under',st)&&s.length?V(s[0]):0; // an upgraded Underneath: what slides in matches the bottom coin
-    const mag=(mg||i===pair)&&t&&t<=hi&&roomOf(i,st)-CAP+mz(t,st)>1?t:low&&low<=hi&&roomOf(i,st)>1?low:0;
+    const mag=(mg||i===pair||lucky&&st.ench[i]!=='under'&&st.ench[i]!=='fill')&&t&&t<=hi&&roomOf(i,st)-CAP+mz(t,st)>1?t:low&&low<=hi&&roomOf(i,st)>1?low:0;
     const bp=bk==='miser'?1+rnd(2):C.pmin+rnd(C.pmax-C.pmin+1)+lvlRamp('grow'), b0=s.length;
     let c=Math.min(roomOf(i,st)-(st.hz[i]?.t==='tdoor'?Math.max(0,CAP-TRAPROOM):0)-(mag?1+CAP-mz(mag,st):0),Math.max(1,bp+Math.floor(heavy/k)+(n<heavy%k?1:0)+ot+vow('pile')-(hasC('lean',st)?1:0))), v=mag||(q?q[n%q.length]:dealValue(st));
     if(st.ench[i]==='fill')c=roomOf(i,st)-(st.hz[i]?.t==='tdoor'?Math.max(0,CAP-TRAPROOM):0);
-    add[i]=c;
+    add[i]=c;if(lucky&&mag&&c>0)st.gl=1;
     const extra=sp&&c>0?1:0;c-=extra;
     if(c>=3&&rng()<C.bund/100){s.push(-v,-v,-v);c-=3}
     while(c-->0){if(!mag&&!q&&rng()<C.sw/100)v=dealValue(st);s.push(v)}
@@ -2005,7 +2009,7 @@ function norm(st){
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
-  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;if(!TWOWAY||st.duo?.length!==N)st.duo=Array(N).fill(null);st.wr??=null;st.nm||=0;st.gf||=0;st.sh||=0;st.nh||=0;st.nf||=0;st.up||={};st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.gl||=0;st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;if(!TWOWAY||st.duo?.length!==N)st.duo=Array(N).fill(null);st.wr??=null;st.nm||=0;st.gf||=0;st.sh||=0;st.nh||=0;st.nf||=0;st.up||={};st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
   return st;
 }
 function newGoal(){
@@ -2128,14 +2132,14 @@ const SHOP={
   ghost:['Coin','Ghost coin','Vanishes after 3 deals. Dealt once a level.',3],
   mimic:['Coin','Mimic coin','Matches anything until you move it, then becomes the coin it lands on. Dealt once a level.',4],
   copper:['Coin','Copper coin','Pays 1 gold the first time you move it after each deal. Dealt once a level.',3],
-  parx:['Perk','Extra deal','One more deal each level.',8],
+  parx:['Perk','Mine cart','One more deal each level.',8],
   short:['Perk','Short number','The lowest number of each chapter merges with 9 coins, not 10.',8],
   ench:['Block','Makeover','A plain block becomes a bonus block.',7],
   groove:['Block','New block','Open a locked block, your pick. Costs 8 gold more each time.',12],
   piggy:['Charm',...CHARMS.piggy,6],chain:['Charm',...CHARMS.chain,7],lean:['Charm',...CHARMS.lean,8],
   collector:['Charm',...CHARMS.collector,6],undertaker:['Charm',...CHARMS.undertaker,5],tray:['Charm',...CHARMS.tray,8],
   echo:['Charm',...CHARMS.echo,6],insure:['Charm',...CHARMS.insure,5],heavy:['Charm',...CHARMS.heavy,5],
-  frost:['Charm',...CHARMS.frost,6],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
+  frost:['Charm',...CHARMS.frost,6],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],luck:['Charm',...CHARMS.luck,7],
 };
 // Bag mode: changes to one value, bought from the bag sheet at any time (Dec 19 2026: Matt wanted the bag always
 // there and the shop kept for the usual offers). Keyed "kind:value" (e.g. "short:4"); offerOf(k) = [kind, name, desc, price]
@@ -2535,9 +2539,12 @@ function dealTick(){
   if(bossOf(S.level))bossSet(S.dealsLv+1);
   if(C.lvl)lvlLay(S.dealsLv+1);
 }
+// the Coin pouch hands its coins back with the next deal, on top of blocks that take coins; one with no room stays in (Matt, Dec 30)
+function pouchOut(add){if(!hasC('tray'))return;
+  while(S.tray.length){const l=open().filter(i=>dealable(i,S)&&roomOf(i)>0);if(!l.length)return;const i=pick(l);S.slots[i].push(S.tray.pop());add[i]=(add[i]||0)+1}}
 function doDeal(){if(priced()){S.cash=Math.max(0,S.cash-dealCost());if(S.dealsLv>=par(S))S.xd++}S.nz=S.nm=0;worn=[];back=[];landed=null;trapped=[];noteAims();dealTick();trapDeal();S.shop=null;
   const ob=rollObs(), fd=S.fd;if(ob==='fd'){S.fd=1;landed={t:'fd',i:-1}}
-  dealing=1;const add=addCoins(S);dealing=0;for(const j in hopped)add[j]=(add[j]||0)+hopped[j];S.fd=fd;mawEat();offTick();dealWear();refill();S.dealsLv++;if(ob&&ob!=='fd')dropObs(ob);
+  dealing=1;const add=addCoins(S);dealing=0;pouchOut(add);for(const j in hopped)add[j]=(add[j]||0)+hopped[j];S.fd=fd;mawEat();offTick();dealWear();refill();S.dealsLv++;if(ob&&ob!=='fd')dropObs(ob);
   if(bossOf(S.level)==='bees')honeyed();
   // the Frost freezes a groove at each deal (never more than 3 at once, 2 in the campaign's first act)
   if(bossOf(S.level)==='frost'&&open().filter(i=>frozen(i)||S.off[i]?.ice).length<(C.camp&&chap(S.level).a<2?2:3)){
@@ -2575,7 +2582,7 @@ function sortBoard(){
   if(JSON.stringify(put)===was)return false;
   at.forEach((i,q)=>{S.slots[i]=put[q];S.fr[i]=0;if(hz(i)==='sticky')S.hz[i].n=0});
   return true}
-const pay=n=>{if(C.shop&&hasC('undertaker')&&n){S.cash+=n;return [`Scrap +${n} gold`]}return []};
+const pay=n=>{if(C.shop&&hasC('undertaker')&&n){S.cash+=n;return [`Jade idol +${n} gold`]}return []};
 // use item k on groove i (and j, for Swap); null if it can't go there. Rewind is the UI's job (it holds the history).
 function doItem(k,i,j){
   const zap=k==='zap';if(zap){if(!batFull())return null;k='hammer'} // the Battery: a Smash that costs its charge, not an item
@@ -4235,7 +4242,7 @@ function render(add={},kind='in'){
   const xd=canXd()&&!S.over, xc=xdCost();$('xdb').className='undo xd'+(xd?' on':'')+(xdAsk?' ask':'')+(S.cash<xc||!room?' no':'');
   if(xd){$('xdic').innerHTML=ico('parx');$('xdp').innerHTML=au(xc);$('xdb').setAttribute('aria-label',`Buy one more deal for ${xc} gold`)}
   const spare=hasC('tray')?spareTray():'';
-  putHTML($('charms'),C.charms?S.charms.map(k=>cp&&k==='tray'?spare:`<button class="ch" data-ch="${k}" aria-label="${CHARMS[k][0]}">${chIco(k)}${cu?CHARMS[k][0]:''}</button>`).join(''):'');spareFx();
+  putHTML($('charms'),C.charms?S.charms.map(k=>cp&&k==='tray'?spare:`<button class="ch${k==='luck'&&S.gl?' spent':''}" data-ch="${k}" aria-label="${CHARMS[k][0]}">${chIco(k)}${cu?CHARMS[k][0]:''}</button>`).join(''):'');spareFx();
   $('fc').innerHTML=S.fq.length?'<small>Next deals</small>'+S.fq.map(q=>`<span>${q.slice().sort((a,b)=>a-b).map(chip).join('')}</span>`).join(''):'';
   drawShop();
   $('deckb').style.display=C.shop&&!pz&&(C.bag||Object.values(S.bag).some(n=>n)||S.pile.length)?'':'none'; // only once you own a special coin
@@ -4751,11 +4758,12 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
     if(q>4000){giveUp=Date.now();return toast(`You can’t pay ${dc} gold. Tap again to ${sc?'use your 2nd chance':'give up'}.`,4000)}
     giveUp=0;$('toast').classList.remove('on');if(sc)return secondChance();S.broke=1;S.over=true;render();save();return}
   if(dc)payFx(dc);
-  rw=JSON.stringify(S);undo=null;
+  rw=JSON.stringify(S);undo=null;const had=S.gl;
   const pull=open().filter(i=>hz(i)==='lode'&&S.hz[i].n), add=(window.TESTER?.deal(),doDeal()), turn=Object.keys(rolled).length, eats=Object.keys(eaten).map(Number), full=S.slots.slice();
   if(kept>=0&&!add[kept]&&!frozen(kept)&&kt&&top(leave(kept))===kt&&!noSource(kept)&&!shutWhy(kept))sel=kept;
   for(const i of eats)S.slots[i]=eaten[i];render(add);S.slots=full;save();nah(add); // the Maw's pile is whole until it bites
   for(const i of eats){const c=eaten[i][0], hit=ROOM.bite(i,c,Math.max(200,ROOM.landing(i)-180));lag({[i]:stOf(i)},hit||60,()=>{render();if(!still){ROOM.quake(.5);ROOM.shake(i);ROOM.feed({[i]:-1})}})}eaten={};
+  if(S.gl&&!had){toast('Good luck! These coins match.');spendFx('luck')}
   for(const i of pull)if(add[i])pulled(i,add[i]);if([].concat(S.fz)[0]>=0)teach('frz',S.fz.length>1?`${cap1(NW[S.fz.length]||String(S.fz.length))} blocks froze`:'A block froze');
   for(const {i,h} of hzGone){soon(()=>shatter(i,[INK]));if(!landed&&!back.length)toast(`${hzName(h.t)} gone`)}hzGone=[];
   if(back.length&&!landed)toast(`${[...new Set(back.map(b=>b.t==='ice'?'Ice':hzName(b.t)))].join(' and ')} back on`);for(const b of back)land(b.i);back=[];
@@ -4765,6 +4773,9 @@ function deal(self){ // self: the dealer's own deal (a custom level's pace), whi
   {const l=trapped;trapped=[];trapFx(l)}
   if(!autoMerge(turn&&!still?Math.max(650,allDown()+40):650))checkOver();
 }
+// a charm that's used up for the level shivers once as it goes dull
+function spendFx(k){const b=$('charms').querySelector(`[data-ch="${k}"]`);if(!b||still)return;
+  b.animate([{transform:'none',filter:'none'},{transform:'scale(1.3) rotate(-14deg)',filter:'brightness(1.5)',offset:.3},{transform:'scale(1.15) rotate(10deg)',offset:.55},{transform:'none'}],{duration:600,easing:'ease-out'})}
 function checkOver(){if(C.puz)return puzCheck();
   if(C.lvl){const r=S.over?'':lvlEnd();if(!r||r==='room'&&S.items.rewind>0&&rw)return; // a custom level is over: a beat to see why, then the card
     const S0=S;busy=true;setTimeout(()=>{busy=false;if(S!==S0)return;S.res=r;S.over=true;sel=-1;render();save()},still?60:900);return}
@@ -4837,7 +4848,7 @@ function endStart(pre,n,cash,msg){ // after a merge (n merges, cash they paid): 
     if(S.ice[i]>pre.ice[i]||boss&&pre.ice[i]&&!S.ice[i]&&!msg.includes('Thawed'))if(!(i in ending.ice))ending.ice[i]=pre.ice[i]});
   ending.up=(ending.up||0)+S.cash-pre.cash-cash; // paid for the level, not for the merge: it comes with the next one
 }
-const FIELDS=['fu','bg','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','gf','fd','fz','open','pick','ench','duo','items','tb','drs','dr','dw','prz','eb','nh','nf','wr'];
+const FIELDS=['gl','fu','bg','gb','gx','gk','level','dealsLv','shop','xd','parx','sh','nz','nm','gf','fd','fz','open','pick','ench','duo','items','tb','drs','dr','dw','prz','eb','nh','nf','wr'];
 function lookOf(e){
   if(e.boss)return {...e.look,mk:e.count?GHOST:1e9};
   const o={...S};for(const k of FIELDS)o[k]=e.look[k];
