@@ -1,8 +1,10 @@
-# To-do, in order (Dec 22 2026, last changed Dec 26)
+# To-do, in order (Dec 22 2026, last changed Dec 30)
 
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
+- [ ] **The iPhone version** (Matt, Dec 30: next, release aimed at the first weeks of January 2027). Plan, what only Matt can do, and what to leave alone in the code until after the release: [iphone.md](iphone.md). First thing: the Apple Developer account.
+- [ ] **Ship when the friends' test allows** (*Claude*, Dec 30): live still has two bugs that are fixed on dev. After an update some phones run the new page with old scripts for a while; and in Endless the first merge breaks the game until you open it again.
 - [ ] **Test with friends** (Dec 29): live, writes to Matt's sheet. Send the link, keep live as it is meanwhile, then read the sheet together. [user-test.md](user-test.md)
 - [x] **Shipped to live** (Dec 29): everything on dev, Pools, Three prizes and Casual too; not the cheats, the glyphs, or Clear out. The "dev" in the points below is out of date. First shipped Dec 28. Then: speed and battery on a real phone, playing offline.
 - [ ] **Casual**, dev (Matt, Dec 29, after Liz's feedback): on Home, right under the campaign. What it is: [casual.md](casual.md). Then note, best with Liz playing:
