@@ -4187,7 +4187,8 @@ function render(add={},kind='in'){
   $('items').className='items'+(cp&&!cu?' five':'');
   $('items').innerHTML=cp&&!cu?campItems():(hasC('tray')&&!cu?spare:'')
     +(C.items?ITEMKEYS.filter(k=>S.items[k]>0).map(k=>`<button class="it${armed===k?' on':''}" data-it="${k}" aria-label="${ITEMS[k][0]}, ${S.items[k]}">${ico(k)}${cu?ITEMS[k][0]:''}${cu||S.items[k]>1?`<b>${S.items[k]}</b>`:''}</button>`).join(''):'');
-  if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');$('foot').style.display=fv?'':'none'}else $('foot').style.display='';
+  $('foot').style.display=''; // shown before asking: inside a hidden bar Safari goes on saying the buttons are hidden, and Deal never came back after level 1
+  if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');if(!fv)$('foot').style.display='none'}
   drawFriend();
   const win=S.won===1&&!S.over, res=pz&&S.pz.res;
   $('over').classList.toggle('on',S.over||win||!!res);
