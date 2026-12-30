@@ -1074,11 +1074,11 @@ const GLYART={ // L a line, C a line closed on itself, D a dot; x runs left to r
   spot:(L,C,D)=>{L([-.8,-.6],[-.8,.06],[.8,.06],[.8,-.6]);L([0,-.6],[0,.46],[.4,.46],[.4,.92],[-.4,.92],[-.4,.46],[-.24,.46]);for(const x of [-.8,0,.8])D(x,-.72,.2)}, // one eye, three trays
   bat:(L,C,D,n)=>{L([-.93,-.9],[-.93,.9],[-.31,.9],[-.31,-.9],[.31,-.9],[.31,.9],[.93,.9],[.93,-.9]);for(const j of [0,1,2])D((j-1)*.62,0,j<n?.17:.06)}, // three rooms, filled one by one
   match:(L,C,D)=>{L([-.46,.2],[-.46,-.72],[-.92,-.72],[-.92,.9],[0,.9],[0,-.9],[.92,-.9],[.92,.72],[.46,.72],[.46,-.2]);D(-.46,.26,.18);D(.46,-.26,.18)}, // two the same on one line
-  even:(L,C,D)=>{C([-.92,.66],[-.28,.66],[-.28,.2],[.28,.2],[.28,.66],[.92,.66],[.92,-.66],[.28,-.66],[.28,-.2],[-.28,-.2],[-.28,-.66],[-.92,-.66]);D(-.6,0,.15);D(.6,0,.15)},
-  odd:(L,C,D)=>{C([-.92,-.9],[-.92,.35],[-.54,.35],[-.54,-.3],[-.19,-.3],[-.19,.9],[.19,.9],[.19,-.3],[.54,-.3],[.54,.35],[.92,.35],[.92,-.9]);for(const x of [-.56,0,.56])D(x,-.6,.13)},
+  even:(L,C)=>C([-.92,-.9],[-.92,.9],[-.3,.9],[-.3,-.3],[.3,-.3],[.3,.9],[.92,.9],[.92,-.9]), // two posts
+  odd:(L,C)=>C([-.92,-.9],[-.92,.9],[-.54,.9],[-.54,-.3],[-.19,-.3],[-.19,.9],[.19,.9],[.19,-.3],[.54,-.3],[.54,.9],[.92,.9],[.92,-.9]), // three posts
   heavy:(L,C,D)=>{C([-.92,.9],[.92,.9],[.92,.22],[.58,.22],[.58,-.34],[.24,-.34],[.24,-.92],[-.24,-.92],[-.24,-.34],[-.58,-.34],[-.58,.22],[-.92,.22]);D(0,.52,.18);D(0,-.02,.18)}, // two more, pressing down
   fog:(L,C)=>{C([-.95,.28],[-.58,.28],[-.58,.68],[.58,.68],[.58,.28],[.95,.28],[.95,-.28],[.58,-.28],[.58,-.68],[-.58,-.68],[-.58,-.28],[-.95,-.28]);L([-.52,0],[.52,0])}, // an eye that's shut
-  low:(L,C,D)=>{C([-.92,-.92],[-.92,.72],[-.5,.72],[-.5,.18],[-.06,.18],[-.06,-.36],[.92,-.36],[.92,-.92]);D(.2,-.64,.12);D(.58,-.64,.12)}}; // steps going down, and the two lowest coins
+  low:(L,C,D)=>{C([-.92,-.92],[-.92,-.12],[0,-.12],[0,.52],[.92,.52],[.92,-.92]);D(-.46,-.52,.15);D(.46,-.5,.15);D(.46,0,.15)}}; // one and two: the two lowest numbers
 const glyKept={}, glyPath=(e,n)=>glyKept[e+n]??=(()=>{const l=new Path2D,o=new Path2D,L=(...p)=>p.forEach((q,i)=>i?l.lineTo(...q):l.moveTo(...q));GLYART[e]?.(L,(...p)=>{L(...p);l.closePath()},(x,y,q)=>{o.moveTo(x+q,y);o.arc(x,y,q,0,7)},n);return {l,o}})();
 const glyWk={}, glyIn={}, glyStone=()=>!temple?C.stone:ST?.F?.[1]||HALL[1]; // per wall: how far awake it's drawn (0–1); glyIn = {e, u}: the sign that's there and how far it has come in, so a new chapter's melts in
 const glyBox=k=>{const n=SIDES[k],[far]=half(k),t=[-n[1],n[0]],q=t[0]*r[0]+t[1]*r[1]>0?1:-1,at=(u,v)=>P(n[0]*far+t[0]*q*u*GLYH,n[1]*far+t[1]*q*u*GLYH,GLYMID+v*GLYH),o=at(0,0),a1=at(1,0),b=at(0,1);return [a1[0]-o[0],a1[1]-o[1],b[0]-o[0],b[1]-o[1],o[0],o[1]]}; // the sign's box on screen, as a transform
@@ -1508,9 +1508,12 @@ const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,fl
 // a picture of one coin, cut to the coin; COINPIC = which coin stands for its kind in the shop and the Guide
 const COINPIC={lucky:1002,twin:2005,bomb:4003,seed:5001,lead:6002,mimic:7000,copper:8006,wild:9000,ghost:13002};
 function coinPic(raw){const id='c'+raw;if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=144;aside(c.getContext('2d'),()=>{S1=164;ox=72;oy=86;ang=Math.PI/4;aim();coinOf(raw,0,0,0)});return pics[id]=c.toDataURL()}
+// a sign by itself, for the box that explains it: lit, or the dull carving (n = the Storm's filled rooms)
+function signPic(e,up,n){const id=['g',e,up?1:0,n].join();if(pics[id])return pics[id];const c=document.createElement('canvas');c.width=c.height=144;const x=c.getContext('2d'),{l,o}=glyPath(e,e==='bat'?Math.min(3,n):0),col=up?LIMITS[e]?'#cdb8ff':'#ffd257':'#8a7db0';
+  x.fillStyle='rgba(255,255,255,.09)';x.beginPath();x.roundRect(0,0,144,144,22);x.fill();x.translate(72,72);x.scale(54,-54);x.strokeStyle=x.fillStyle=col;x.lineWidth=GLYL;x.stroke(l);x.fill(o);return pics[id]=c.toDataURL()}
 const tint=v=>temple?[gemOf(v)[0],'#1c0d24',gemOf(v)[2]]:[PAL[(v-1)%PAL.length][0],'#4a0f16',PAL[(v-1)%PAL.length][2]];
 return {
-  coin:coinPic,object:k=>COINPIC[k]?coinPic(COINPIC[k]):IT?.has(k)?IT.object(k):'',act:(k,i,j)=>IT?.act(k,i,j)||0,itemAt:t=>{IT?.at(t);go()},
+  coin:coinPic,sign:signPic,object:k=>COINPIC[k]?coinPic(COINPIC[k]):IT?.has(k)?IT.object(k):'',act:(k,i,j)=>IT?.act(k,i,j)||0,itemAt:t=>{IT?.at(t);go()},
   tint,turn,size,go,
   setLook(t,paper){temple=t;A=t?TEMPLE:PLAIN;Object.assign(C,t?TC:MC);INK=t?'#1c0d24':'#4a0f16';LW=t?LINE_W:1;PAPER=paper;for(const k in pics)delete pics[k];go()},
   // a new picture of the board. v: the state; keep: trays still playing their last merge; add: new coins per tray, and how they arrive

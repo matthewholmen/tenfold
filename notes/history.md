@@ -566,3 +566,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 **Decay, louder** (Dec 30 2026, Matt: it's very strong and the cracks were too subtle). Of three (`sketches/decay.html`) he took the climbing rot; it then needed a clear end, so the pile bursts out with the lower numbers and a −1. For the tray itself (`sketches/decay-tray.html`) he took the rot on the block, but flipped: it starts at the dark top and runs down the block and up the coins. Both mock-ups run on copies of the old room.
 
 - Dec 30 2026: Thaw (the torch item) is gone for good. It had only left the campaign shop; other modes still handed it out. An old save that holds one drops it.
+
+**Glyph words** (Dec 30 2026, Matt: too much text, names all over the place): names, one-line rules and the sign beside them; even and odd are now two posts and three posts, no dots. Tried and passed over: tool names (Mint, Forge, Crowbar), dots in a coin for even/odd. `sketches/glyph-names.html`. Open: Ruin and the Crowbar charm do little now that obstacles leave with the level.

@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wall signs: names, symbols, words</title>
+<style>
+@font-face{font-family:'DM Sans';src:url(../dev/dm-sans.woff2)}
+body{margin:0;padding:22px;width:760px;background:#1d1435;color:#fdf1dc;font:15px/1.35 'DM Sans',system-ui,sans-serif}
+h2{font-size:17px;margin:20px 0 10px}h2:first-child{margin-top:0}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c{display:flex;gap:12px;align-items:center;background:#2e2150;border:2px solid #120b25;border-radius:12px;padding:10px 12px}
+.c svg,.s svg{flex:none;background:#453a5e;border-radius:8px;padding:6px}
+b{font-weight:800}.on{color:#ffd257}.lim{color:#cdb8ff}
+.was{color:#8f82b3;font-size:12px}
+.s{display:grid;grid-template-columns:150px repeat(2,86px) 1fr;gap:10px;align-items:center;margin-bottom:8px}
+.w{columns:2;column-gap:24px}.w p{margin:0 0 6px;break-inside:avoid}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:3px 10px 3px 0;font-size:14px}th{color:#8f82b3;font-weight:500;font-size:12px}
+</style>
+<div id="o"></div>
+<script>
+const G={ // the shapes in room.js today: L = loose line, C = closed line, D = dots. y up
+gold:{L:[[[.9,-.9],[-.9,-.9],[-.9,.9],[.9,.9],[.9,-.5],[-.5,-.5],[-.5,.5],[.5,.5],[.5,0],[0,0]]],D:[[0,0,.18]]},
+more:{L:[[[-.9,-.9],[-.9,-.42],[-.52,-.42],[-.52,.08],[.52,.08],[.52,-.42],[.9,-.42],[.9,-.9]]],D:[[0,-.45,.2],[0,.58,.25]]},
+crack:{L:[[[-.9,.9],[.12,.9],[.12,.45],[-.45,.45],[-.45,0],[.45,0],[.45,-.45],[-.12,-.45],[-.12,-.9],[.9,-.9]]],D:[[.66,.55,.18],[-.66,-.55,.18]]},
+spot:{L:[[[-.8,-.6],[-.8,.06],[.8,.06],[.8,-.6]],[[0,-.6],[0,.46],[.4,.46],[.4,.92],[-.4,.92],[-.4,.46],[-.24,.46]]],D:[[-.8,-.72,.2],[0,-.72,.2],[.8,-.72,.2]]},
+bat:{L:[[[-.93,-.9],[-.93,.9],[-.31,.9],[-.31,-.9],[.31,-.9],[.31,.9],[.93,.9],[.93,-.9]]],D:[[-.62,0,.17],[0,0,.17],[.62,0,.06]]},
+match:{L:[[[-.46,.2],[-.46,-.72],[-.92,-.72],[-.92,.9],[0,.9],[0,-.9],[.92,-.9],[.92,.72],[.46,.72],[.46,-.2]]],D:[[-.46,.26,.18],[.46,-.26,.18]]},
+even:{C:[[[-.92,.66],[-.28,.66],[-.28,.2],[.28,.2],[.28,.66],[.92,.66],[.92,-.66],[.28,-.66],[.28,-.2],[-.28,-.2],[-.28,-.66],[-.92,-.66]]],D:[[-.6,0,.15],[.6,0,.15]]},
+odd:{C:[[[-.92,-.9],[-.92,.35],[-.54,.35],[-.54,-.3],[-.19,-.3],[-.19,.9],[.19,.9],[.19,-.3],[.54,-.3],[.54,.35],[.92,.35],[.92,-.9]]],D:[[-.56,-.6,.13],[0,-.6,.13],[.56,-.6,.13]]},
+heavy:{C:[[[-.92,.9],[.92,.9],[.92,.22],[.58,.22],[.58,-.34],[.24,-.34],[.24,-.92],[-.24,-.92],[-.24,-.34],[-.58,-.34],[-.58,.22],[-.92,.22]]],D:[[0,.52,.18],[0,-.02,.18]]},
+fog:{C:[[[-.95,.28],[-.58,.28],[-.58,.68],[.58,.68],[.58,.28],[.95,.28],[.95,-.28],[.58,-.28],[.58,-.68],[-.58,-.68],[-.58,-.28],[-.95,-.28]]],L:[[[-.52,0],[.52,0]]]},
+low:{C:[[[-.92,-.92],[-.92,.72],[-.5,.72],[-.5,.18],[-.06,.18],[-.06,-.36],[.92,-.36],[.92,-.92]]],D:[[.2,-.64,.12],[.58,-.64,.12]]}};
+// odd and even: today's, and two more in the same family
+G.evenB={C:[[[-.92,-.9],[-.92,.9],[-.3,.9],[-.3,-.3],[.3,-.3],[.3,.9],[.92,.9],[.92,-.9]]],D:[[-.33,-.6,.13],[.33,-.6,.13]]};
+G.evenC={C:G.even.C,D:[[-.6,.28,.14],[-.6,-.28,.14],[.6,.28,.14],[.6,-.28,.14]]};
+// the Drought: three to choose from
+G.lowA={C:[[[-.92,-.92],[-.92,.92],[-.5,.92],[-.5,-.3],[.5,-.3],[.5,.92],[.92,.92],[.92,-.92]]],D:[[-.24,-.61,.13],[.24,-.61,.13]]};
+G.lowB={C:[[[-.92,-.92],[-.92,-.12],[0,-.12],[0,.52],[.92,.52],[.92,-.92]]],D:[[-.46,-.52,.15],[.46,-.5,.15],[.46,0,.15]]};
+G.lowC={C:[[[0,.95],[.68,.05],[.68,-.55],[.34,-.92],[-.34,-.92],[-.68,-.55],[-.68,.05]]],D:[[-.24,-.5,.14],[.24,-.5,.14]]};
+const sign=(k,lim,size=50)=>{const s=G[k],c=lim?'#cdb8ff':'#ffd257',P=(l,z)=>'M'+l.map(p=>p[0]+' '+-p[1]).join('L')+(z?'Z':'');
+  const d=(s.L||[]).map(l=>P(l)).join('')+(s.C||[]).map(l=>P(l,1)).join(''), dots=(s.D||[]).map(p=>`<circle cx="${p[0]}" cy="${-p[1]}" r="${p[2]}" fill="${c}"/>`).join('');
+  return `<svg viewBox="-1.12 -1.12 2.24 2.24" width="${size}" height="${size}"><path d="${d}" fill="none" stroke="${c}" stroke-width=".185"/>${dots}</svg>`};
+// key, limit, name, shares a name with, today's name, what it does
+const S=[
+['gold',0,'Mint','Mint tray','Gold glyph','Each merge pays you 2 gold.'],
+['more',0,'Forge','Forge tray','Extra glyph','Each merge makes 3 coins instead of 2.'],
+['crack',0,'Crowbar','Crowbar charm','Breaker glyph','Ice and stuck coins break twice as fast.'],
+['spot',0,'Lantern','','Spotlight','Each merge in a lit tray makes 3 coins instead of 2.'],
+['bat',0,'Hammer','Smash item','Battery','3 merges earn one free Smash.'],
+['match',0,'Magnet','Magnet tray','Matchmaker','One pile in each deal lands on matching coins.'],
+['even',1,'Scales','','No evens','Even numbers can’t merge.'],
+['odd',1,'Stray','','No odds','Odd numbers can’t merge.'],
+['heavy',1,'Burden','','Heavy deal','More coins are dealt.'],
+['fog',1,'Veil','','Fog','Coins are dealt face-down.'],
+['low',1,'Drought','','Low tide','Only the two lowest numbers are dealt.']];
+const card=([k,l,n,like,was,t])=>`<div class="c">${sign(k,l)}<div><b class="${l?'lim':'on'}">${n}</b> <span class="was">${like?'like the '+like:''}</span><br>${t}</div></div>`;
+const row=(name,a,b,cap)=>`<div class="s"><span>${name}</span>${sign(a,1,68)}${b?sign(b,1,68):'<i></i>'}<span class="was">${cap}</span></div>`;
+document.getElementById('o').innerHTML=
+`<h2>Helps (gold)</h2><div class="g">${S.filter(s=>!s[1]).map(card).join('')}</div>
+<h2>Limits (violet)</h2><div class="g">${S.filter(s=>s[1]).map(card).join('')}</div>
+<h2>Even and odd</h2>
+${row('1 · Today','even','odd','even · odd')}${row('2 · Two posts, three posts','evenB','odd','even · odd')}${row('3 · Two pairs','evenC','odd','even · odd')}
+<h2>Drought</h2>
+${row('1 · Empty well','lowA','','two coins at the bottom')}${row('2 · One and two','lowB','','the two lowest numbers')}${row('3 · Dry drop','lowC','','a drop with little left in it')}`;
+</script>
