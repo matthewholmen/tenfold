@@ -1095,12 +1095,12 @@ function newTrays(k){
   const all=Object.keys(CENCH).filter(e=>CENCH[e]<=k+1), at=mix(open()), n=CTRAYS[0]+rnd(Math.max(1,Math.min(CTRAYS[1],at.length-2)-CTRAYS[0]+1));
   const ks=mix(all).sort((a,b)=>on(a)-on(b)).concat(mix(all)).slice(0,n);
   S.ench=Array(N).fill('');S.bk=Array(N).fill(0);ks.forEach((e,n)=>{if(at[n]!=null)S.ench[at[n]]=e});return [...new Set(ks)].filter(e=>CENCH[e]===k+1)}
-const SHOPCH={hammer:1,up:1,sort:2,swap:4,rainbow:5,fuse:6,dyna:8,all:3,off:2,axe:3,piggy:1,tray:2,chain:2,insure:3,frost:4,heavy:6,undertaker:7,
-  lucky:1,wild:2,mimic:3,twin:4,seed:6,parx:3}; // (Dec 26 2026: Thaw left, the Off switch does ice too. Dec 22: Copper, Steady hand and Gambler left: a few coins of cash isn't a strong offer)
-// The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = the first chapter each is sold in.
+const SHOPCH={hammer:1,up:1,sort:1,swap:1,rainbow:1,fuse:1,dyna:1,all:1,off:1,axe:1,piggy:1,tray:1,chain:1,insure:1,frost:1,heavy:1,undertaker:1,
+  lucky:1,wild:1,mimic:1,twin:1,seed:1,parx:1}; // what the campaign sells: all of it from the first shop (Matt, Dec 30), the number is only kept for the Guide. (Thaw left for the Off switch; Copper, Steady hand and Gambler left: weak)
+// The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = what they add to the shop.
 // Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
 let NEWP=0;
-const NEWCH={copper:1,down:2,forecast:2,gambler:2,lead:3,rewind:3,lean:4,short:4}, ALSO={low:3,seesaw:6,cuffs:8}, SHORTMAX=2;
+const NEWCH={copper:1,down:1,forecast:1,gambler:1,lead:1,rewind:1,lean:1,short:1}, ALSO={low:3,seesaw:6,cuffs:8}, SHORTMAX=2;
 const NEWROW={10:{b:'thorn',o:['spikes','spikes'],mk:MK},13:{o:['trap']}}, OLDROW=Object.fromEntries(Object.keys(NEWROW).map(k=>[k,{...CHAPS[k]}]));
 function setNew(v){NEWP=v?1:0;
   for(const k in NEWCH)if(v)SHOPCH[k]=NEWCH[k];else delete SHOPCH[k];
@@ -2149,6 +2149,7 @@ function bagOk(t,v){
 const cost=k=>offerOf(k)[3]+(k==='groove'?8*(S.gbuy||0):k==='parx'&&C.camp?6*S.parx:k==='short'?6*S.sh:0)+vow('price')+(stepN()>=2?2:0);
 const shopOk=k=>{const t=SHOP[k][0];
   if(k==='second')return false;
+  if(k==='heavy'&&!S.bag.twin)return false; // it does nothing without a Twin coin
   if(C.camp&&!campShop(k)||(RARE[k]||k==='off')&&(!C.camp||C.run)&&!C.shopall)return false;
   return k==='parx'?C.par>0:k==='short'?!!C.camp&&S.sh<SHORTMAX:k==='ench'?canEnch():k==='groove'?canGain():
     t==='Item'?C.items:t==='Charm'?C.charms&&!hasC(k):true};
@@ -3350,7 +3351,7 @@ function goDoor(){
 function closeShop(){
   if(S.shop?.bt){ // on to the next chapter: deal its board, then say what it is
     const q=campGo();shopOn=false;offer=-1;undo=null;rw=null;document.activeElement?.blur();render(q.add);save();tell(q.msg);
-    if(C.camp&&!C.run){if(!teachTrays())teachGlyphs()}
+    if(C.camp&&!C.run){if(!teachTrays())teachGlyphs();if(S.tb.length){armed='tr_'+S.tb[0];sel=-1;render()}}
     if(!autoMerge(650))checkOver();return}
   shopOn=false;offer=-1;document.activeElement?.blur();render();save();checkOver()}
 // first tap picks a card, a second tap on the picked card buys it; taps in the first 350 ms after opening are ignored
@@ -4579,7 +4580,7 @@ function placeTray(k,i){
   if(!canPlace(i)){nope(i);return toast(i===TR?'It can’t go on the spare tray':frozen(i)?'That tray is frozen':isUsed(S.hz[i])?'A used trap stays a plain tray':'That one is already special')}
   const snap=JSON.stringify(S);doPlace(k,i);
   if(!C.run&&isOver()){S=norm(JSON.parse(snap));nope(i);return toast('Then no tray could take a deal')}
-  undo=snap;armed=null;sel=-1;render();save();
+  undo=snap;armed=!C.run&&S.tb.length?'tr_'+S.tb[0]:null;sel=-1;render();save(); // another one in hand: ask for that too
   mo(el(i),[[0,{y:-12}],[190,{y:3,e:FALL}],[330,{y:0,e:OUT}]]);toast(`${hzNameOf(ENCH[k][0])} ${trayFor()}`);if(!autoMerge(420))checkOver()}
 const offName=o=>o.ice?'Ice':hzName(o.h.t);
 // A friend's turn: tap it, then a tray (Sly: two trays, the first one's top coin comes up). A tray it can't use shakes, and the friend keeps waiting
