@@ -70,7 +70,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Is a climbing price tense, or just nagging?
   - Do you plan more, or stop tidying?
   - Do you save cash in the shop for the boss?
-  - The Deal button drains now (Dec 28): do you miss the exact number of free moves?
+  - The gold bar and the words on the Deal button (Dec 29): is it clear now that moves and late deals hurt you?
+  - Next, once Matt has played that: the room shakes and the red part breaks off when you pay, and a short message at each first (fight starts, paid move, merge that wins gold back, late deal). `sketches/gold-damage.html`
 - [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
 - [ ] **Spikes and the Thorn**, dev (Dec 27). Home → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
   - Can you tell which corners are up, also at the back behind a full pile?
