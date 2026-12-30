@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" data-room="0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Decay, louder</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<!-- A mock-up, not part of the game: the Decay obstacle as it is and three louder ones, in the game's real room (dev/room.js). The drawings are in decay.js.
+     #shroom, #rot, #peel, #now opens on that one · ?cave = in the Mushroom Cellar -->
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
+:root{--paper:#3c2745;--ink:#fff8f0;--sun:#ffd15c;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--line);color:var(--ink);font:600 15px/1.3 "DM Sans",system-ui,sans-serif;overflow:hidden}
+#backdrop{position:fixed;inset:0;image-rendering:pixelated}
+main{position:relative;z-index:1;height:100dvh;max-width:430px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+header{text-align:center;min-height:68px}h1{margin:0 0 2px;font:700 25px/1.1 Skranji,"DM Sans",sans-serif;text-shadow:var(--edge)}
+#hint{margin:0 auto;max-width:330px;text-wrap:balance}
+.stage{position:relative;flex:1;min-height:0;margin:0 -12px}#room{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation;cursor:pointer}
+#say{text-align:center;margin:0 0 8px;min-height:20px;text-shadow:var(--edge)}#say.hot{color:#ff9d8f}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button[aria-pressed=true]{background:var(--sun);color:var(--on)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#mv{width:100%;font-size:18px;background:var(--sun);color:var(--on);margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 7px}.pick button{font-size:14px;line-height:1.1}.two{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}.two button{font-size:14px}
+@media (max-height:600px){header{min-height:58px}h1{font-size:21px}#mv{margin-bottom:9px}button{min-height:40px}}
+</style></head><body><main>
+<header><h1 id="ti"></h1><p id="hint"></p></header>
+<div class="stage"><canvas id="room" role="img" aria-label="The room. Tap to make a move"></canvas></div>
+<p id="say" aria-live="polite"></p><button id="mv">Make a move</button>
+<div class="pick" id="pk"></div><div class="two"><button id="cv">Mushroom Cellar</button><button id="sl">Slow motion</button></div></main>
+<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="decay.js"></script>
+<script>
+const CLK={a:performance.now(),b:0,v:1,hold:null,now(){return this.hold??this.b+(performance.now()-this.a)*this.v},speed(v){this.b=this.now();this.a=performance.now();this.v=v},set(t){this.hold=t}};
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let ROOM,look='shroom',cave=new URLSearchParams(location.search).has('cave')?1:0,slow=0,B,D,moves,todo=[];
+// the room's own code, with a few hooks in this copy. If one no longer fits, say so instead of showing something wrong
+const HOOKS=[
+ [/performance\.now\(\)/g,'CLK.now()'],
+ ['function tick(now){','function tick(now){now=CLK.now();ticked(now);'],
+ ['const gemOf=v=>','const gemOf=v=>{const K=gemRaw(v);return window.DK?DK.tone(K):K},gemRaw=v=>'],
+ ["if(!rolling)for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)coinOf(","if(h?.t==='decay'&&show)DK.under(i,x,y,z0);if(!rolling)for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)DK.at(h?.t==='decay'?i:-1,j),coinOf("],
+ ['const tr=tar?tar[i]',"DK.at(-1);if(h?.t==='decay')DK.over(i,x,y,z0,c.slice(0,show));const tr=tar?tar[i]"],
+ ["if(h?.t==='decay'&&h.d&&n)","if(h?.t==='decay'&&h.d&&n&&DK.look()==='now')"],
+ ['const gv=give(i,now)','const gv=give(i,now)*DK.sq(i)'],
+ ['prizes(items,now);IT?.extra','DK.items(items);prizes(items,now);IT?.extra'],
+ ['if(more||IT?.busy()','if(DK.busy())more=true;if(more||IT?.busy()'],
+ ['const tint=v=>','const DK=window.DK=makeDecay({P,T,R,rr,pos,zOf,depth,shape,poly,gemRaw,tumble,go:()=>go(),clock:()=>CLK.now(),vars:()=>({g,S1,d,r,VW})});const tint=v=>']];
+function ticked(t){const l=todo.filter(a=>a.t<=t);todo=todo.filter(a=>a.t>t);l.forEach(a=>a.f())}
+const after=(ms,f)=>{todo.push({t:CLK.now()+ms,f});setTimeout(()=>ticked(CLK.now()),ms/CLK.v+12)}; // the room only ticks while something moves
+const E=()=>Array(9).fill(null),W=()=>cave?[0,2,6,8]:[8,1];
+const START=[[[5,5,3],[1],[6,4,4],[1,1,2,2],[4,2],[3,3],[6,6,5,5,5],[4],[5,5,5,4,4]],[[2],[6,5,5,4],[3,1],[1,1,2,2],[4,2],[3,3],[4,4],[5,1],[5,5,5,4,4,4]]];
+const view=(o={})=>({slots:B.map(s=>s.slice()),ench:cave?Array(9).fill(''):['','','gold','','','','forge','',''],hz:E().map((_,i)=>W().includes(i)?{t:'decay',d:D,...(cave?{b:1}:{next:4})}:null),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:Array(9).fill(10),held:-1,run:-1,up:0,pick:null,hall:0,set:cave?16:0,base:0,paper:cave?'#1a1f0d':'#3c2745',bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,boss:cave?'rot':'',...o});
+const TX={now:['Now','One crack a move, then a shake.'],shroom:['Mushrooms','They grow out of the pile. At the third move they burst and it sags.'],rot:['The rot climbs','The colour goes, from the bottom up. When it’s at the top, the pile caves in.'],peel:['It peels','You see the next colour underneath. At the third move the whole skin drops.']};
+const SAY=['3 moves left','2 moves left','Next move, every coin here drops by one'];
+const say=()=>{$('say').textContent=SAY[D];$('say').className=D===2?'hot':''};
+let auto=0,busyTill=0;
+function move(){if(CLK.now()<busyTill)return;const [f,t]=[[3,4],[4,5],[5,3]][moves++%3],s=B[f],v=s.at(-1);let n=0;while(n<s.length&&s.at(-1-n)===v)n++;
+  busyTill=CLK.now()+520;ROOM.show(view({held:f,up:n}),[],{});after(130,()=>{B[t]=B[t].concat(s.slice(-n));B[f]=s.slice(0,-n);
+    const land=260+35*n,next=(D+1)%3;if(next){D=next;ROOM.show(view(),[],{});ROOM.moved(f,t,n);for(const i of W())DK.step(i,D,land-60);say();return}
+    if(look==='now')D=3;ROOM.show(view(),[],{});ROOM.moved(f,t,n);
+    const down=()=>{D=0;for(const i of W())B[i]=B[i].map(x=>Math.max(1,x-1));ROOM.show(view(),[],{})};
+    busyTill+=look==='now'?500:260;
+    after(look==='now'?620:land,()=>{say();if(look==='now'){down();$('say').textContent='Every coin dropped by one';for(const i of W()){ROOM.shake(i);ROOM.bits(i,['#cfc3b4','#a89a8c'])}return}
+      let ms=0;for(const i of W())ms=DK.bite(i,B[i]);$('say').className='';$('say').textContent='Every coin dropped by one';if(ms)after(ms,down);else down()})})}
+function play(l=look){look=l;clearInterval(auto);todo=[];B=START[cave].map(s=>s.slice());D=0;moves=0;busyTill=0;DK.set(look,cave);document.documentElement.dataset.mood=cave?'rot':'';document.documentElement.style.setProperty('--paper',cave?'#1a1f0d':'#3c2745');ROOM.setLook(true,cave?'#1a1f0d':'#3c2745');ROOM.show(view(),[],{});
+  $('ti').textContent=TX[l][0];$('hint').textContent=TX[l][1];say();for(const b of $('pk').children)b.setAttribute('aria-pressed',b.dataset.k===l);$('cv').setAttribute('aria-pressed',!!cave);$('sl').setAttribute('aria-pressed',!!slow);history.replaceState(0,'',(cave?'?cave':location.pathname)+'#'+l)
+  if(still||window.NOAUTO)return;let k=0;auto=setInterval(()=>{if(k++>=3)return clearInterval(auto);move()},1150/CLK.v)}
+$('pk').innerHTML=['now','shroom','rot','peel'].map(k=>`<button data-k="${k}">${{now:'Now',shroom:'Mush&shy;rooms',rot:'Rot climbs',peel:'It peels'}[k]}</button>`).join('');
+$('pk').onclick=e=>{const b=e.target.closest('button');if(b)play(b.dataset.k)};
+const hand=()=>{clearInterval(auto);move()};$('mv').onclick=hand;
+$('cv').onclick=()=>{cave=1-cave;play()};$('sl').onclick=()=>{slow=1-slow;CLK.speed(slow?.3:1);play()};
+(async()=>{try{
+ let s=await (await fetch('../dev/room.js')).text();for(const [a,b] of HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
+ const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
+ makeBackdrop($('room'),still,$('hint'));
+ ROOM=makeRoom($('room'),{clear:true,merged(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still:false,wake:()=>!document.hidden,tap(){hand()},door(){},ask(){hand();return false},view(){},glyph(){}});
+ const k=location.hash.slice(1);play(TX[k]?k:look)}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
+</script></body></html>
