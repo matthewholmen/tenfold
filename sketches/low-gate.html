@@ -20,7 +20,7 @@ const LIST=[['D. Arrows','Red arrows slide in and out at the corners: coins can 
   ['C. Spikes','From last time. They sink in after your move.',3],['A. Block','From last time. The block turns red, then dark.',1],['B. Chain','From last time. The chain drops.',2],['Today','Two tall posts with a bar on top.',0]];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let on=1,open=1,ang=Math.PI/4,goal=ang;window.GV=0;
 // runs inside makeRoom, so it can use the room's own drawing functions
-const PATCH=`(()=>{const st=TEMPLE.stand,ar=TEMPLE.around,DK=TC.dark,RED=TC.red;
+const PATCH=`(()=>{const st=TEMPLE.stand,ar=TEMPLE.around,DK=C.dark,RED=C.red;
 const blk=(x,y,z,red,face)=>slab(x,y,.46,.46,z,z+HB,red?RED:DK,face);
 const face=(x,y,z,n)=>{for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]){if(a*d[0]+b*d[1]<.1)continue;const [X,Y]=P(x+a*.47,y+b*.47,z);skull(X,Y,S1*.1,n?'#ffe14d':'')}};
 TEMPLE.stand=(e,h,x,y,z,n)=>{if(!GV||h?.t!=='gate')return st(e,h,x,y,z,n);const u=window.ON;
@@ -35,7 +35,7 @@ TEMPLE.stand=(e,h,x,y,z,n)=>{if(!GV||h?.t!=='gate')return st(e,h,x,y,z,n);const 
   return st(e,h,x,y,z,n)};
 // a low lamp: a dark foot and a round glass, no higher than two coins
 const lamp=(X,Y,z,u)=>()=>{const [a,b]=P(X,Y,z),q=S1*.062;shape(()=>g.ellipse(a,b,q*1.25,q*.8,0,0,7),'#43354f',1.3);if(u>.05)glow(a,b-q*.9,S1*.34,'255,70,50',.75*u);shape(()=>g.arc(a,b-q*.9,q,0,7),u>.5?'#ff5a4a':'#5b4a66',1.4);shape(()=>g.arc(a-q*.25,b-q*1.2,q*.3,0,7),u>.5?'#ffd9b0':'#8f7f98',0)};
-const post=(X,Y,z,u)=>()=>{slab(X,Y,.05,.05,z,z+.34,u>.5?RED:['#8f7f98','#6b5b76','#43354f']);slab(X,Y,.07,.07,z+.34,z+.4,u>.5?TC.yellow:['#b3a5ba','#8f7f98','#5b4a66'])};
+const post=(X,Y,z,u)=>()=>{slab(X,Y,.05,.05,z,z+.34,u>.5?RED:['#8f7f98','#6b5b76','#43354f']);slab(X,Y,.07,.07,z+.34,z+.4,u>.5?C.yellow:['#b3a5ba','#8f7f98','#5b4a66'])};
 const chain=(A,B,z,u)=>()=>{const n=7,p=[...Array(n+1).keys()].map(k=>{const t=k/n,s=4*t*(1-t);return P(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,z+.02+u*(.27-.11*s))});for(const [w,c] of [[S1*.085,INK],[S1*.05,u>.5?'#ff6a5c':'#8f7f98']])shape(()=>p.forEach((q,k)=>k?g.lineTo(...q):g.moveTo(...q)),0,w,c);p.slice(1,-1).forEach(([X,Y])=>shape(()=>g.arc(X,Y,S1*.022,0,7),u>.5?'#ffd34a':'#b3a5ba',1))};
 const spike=(X,Y,z,u)=>()=>{const [a,b]=P(X,Y,z),q=S1*.062,h=S1*(.02+.2*u);shape(()=>g.ellipse(a,b,q*1.25,q*.75,0,0,7),'#1a0c14',1);if(u<.08)return;shape(()=>{g.moveTo(a-q,b);g.lineTo(a,b-h);g.lineTo(a+q,b);g.quadraticCurveTo(a,b+q*.6,a-q,b);g.closePath()},'#d8303a',1.4);shape(()=>{g.moveTo(a-q*.15,b);g.lineTo(a,b-h);g.lineTo(a+q,b);g.closePath()},'#ff8a72',0)};
 TEMPLE.around=(i,h,x,y,z,t)=>{if(!GV||h?.t!=='gate')return ar(i,h,x,y,z,t);const u=window.ON,l=[],c=[[-1,-1],[1,-1],[1,1],[-1,1]],m=.41,Z=z;
@@ -52,7 +52,7 @@ fetch('../dev/room.js').then(r=>r.text()).then(async src=>{
   const R=makeRoom(document.getElementById('room'),{V:v=>v,K:()=>0,hidden:()=>false,opp:i=>i,still:calm,wake:()=>false,tap(){},door(){},traps:()=>null,key:()=>'',run:s=>{let n=0;for(let i=s.length-1;i>=0&&s[i]===s.at(-1);i--)n++;return n}});
   R.setLook(true,'#120a20');R.art(PATCH);window.ON=1;
   window.draw=R.art(`(c,n,A1,now)=>{const q=Math.min(2,devicePixelRatio||1),w=c.clientWidth,h=c.clientHeight;if(!w)return;if(c.width!==Math.round(w*q)){c.width=w*q;c.height=h*q}window.GV=n;
-    aside(c.getContext('2d'),()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;VW=view();CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=A1;tm=now/1000;aim();setRoom(VW.set,VW.paper);A.back();A.room();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));A.front(now)});window.GV=0}`);
+    aside(c.getContext('2d'),()=>{g.setTransform(q,0,0,q,0,0);W=w;H=h;VW=view();CAP=10;grid(3,3,3);walls=true;const m=3*GAP*Math.SQRT2,all=m*KY+(HIGH+.2)*KZ;S1=Math.min((w-8)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(HIGH*KZ+m*KY/2)*S1;ang=A1;tm=now/1000;aim();setRoom(VW.set,VW.paper);TEMPLE.back();TEMPLE.room();ALL.slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>pile(i,now));TEMPLE.front(now)});window.GV=0}`);
   const cs=LIST.map(([t,p,n])=>{const s=document.createElement('section');s.innerHTML=`<h2>${t}</h2><p>${p}</p><canvas role="img" aria-label="${t}"></canvas>`;document.getElementById('g').append(s);s.lastChild.n=n;return s.lastChild});
   let dirty=1,last=0;const step=now=>{if(now-last>32&&(!calm||dirty)){last=now;dirty=0;window.ON+=calm?on-window.ON:(on-window.ON)*.2;ang+=calm?goal-ang:(goal-ang)*.16;cs.forEach(c=>{const b=c.getBoundingClientRect();if(b.bottom>-50&&b.top<innerHeight+50)draw(c,c.n,ang,now)})}requestAnimationFrame(step)};requestAnimationFrame(step);
   use.onclick=()=>{on=1-on;dirty=1;use.textContent=on?'Use the Gate':'Deal again'};turn.onclick=()=>{goal+=Math.PI/2;dirty=1};onresize=onscroll=()=>dirty=1});

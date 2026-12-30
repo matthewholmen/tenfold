@@ -12,9 +12,9 @@
 //   drift(i,f): under a pile · trim: the near edges of trays and floor · under: the block below · air: what floats by
 // What's behind it all is the page's own (backdrop.js)
 window.makeBossRooms=a=>{
-const {P,SIDES,half,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,glow,wg,cog,mix,bricks,pulse}=a,pi=Math.PI,cos=Math.cos,sin=Math.sin;
-let g,s,ox,oy,W,H,tm,t,BG,d; // t = seconds, still with reduced motion
-const sync=()=>{({g,s,ox,oy,W,H,tm,t,BG,d}=a.vars())};
+const {P,SIDES,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,wg,mix,bricks,pulse}=a,pi=Math.PI,cos=Math.cos,sin=Math.sin;
+let g,s,W,H,tm,t,d; // t = seconds, still with reduced motion
+const sync=()=>{({g,s,W,H,tm,t,d}=a.vars())};
 // ---- pieces the rooms share
 // bands along the near edges of a block: draw(f,w,l,v,k) hangs from 0 down; top = a rim on the upper side
 const trimOf=(T,x,y,hx,hy,z,l,seed)=>{if(T.top){const b=.05;floorPlane(x,y,z,f=>f.path(()=>{g.rect(-hx,-hy,hx*2,hy*2);[[-1,-1],[-1,1],[1,1],[1,-1]].forEach(([u,v],j)=>{const X=u*(hx-b),Y=v*(hy-b);j?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()},T.top,0))}
@@ -31,7 +31,7 @@ const wallDrips=(f,n,k,HH,c,l,p=4)=>along(n,HH,(x0,x1,z,j)=>f.path(()=>{const q=
 const row=(n,m,fn)=>{for(let j=0;j<m;j++)fn((j+.5)*n/m,j,n/m)};
 // under the floor: things hanging from its edge. q(u,z) = a place on that side
 const hangers=(m,fn)=>(k,q,w,n,z)=>{for(let j=0;j<m;j++)fn(u=>q((j+.5)/m*n-w+u,z),(u,l)=>q((j+.5)/m*n-w+u,z-l),rnd(j*3+k*8),j)};
-const line=(p,w,c)=>{g.beginPath();p();g.strokeStyle=c;g.lineWidth=w;g.stroke()}, fill=(p,c)=>{g.beginPath();p();g.fillStyle=c;g.fill()};
+const line=(p,w,c)=>{g.beginPath();p();g.strokeStyle=c;g.lineWidth=w;g.stroke()};
 // what floats through the air: n of them, colours c, up or down, shape
 const drift=o=>()=>{for(let k=0;k<o.n;k++){const v=(o.v||.05)*(1+rnd(k)),u0=(tm*v+rnd(k+20))%1,u=o.up?1-u0:u0,X=((rnd(k+40)+.05*sin(tm*.8+k)+1)%1)*W,Y=u*H,q=(o.q||1.4)*(.7+rnd(k+5));g.globalAlpha=(o.al||.8)*sin(u*pi);g.fillStyle=o.c[k%o.c.length];g.save();g.translate(X,Y);g.beginPath();g.arc(0,0,q,0,7);g.fill();g.restore()}g.globalAlpha=1};
 const tint=(f,n,c)=>f.rect(0,0,n,2.4,c,0);
@@ -42,8 +42,6 @@ const fern=(f,x,y,w,l,c='rgba(240,252,255,.75)')=>ln(f,()=>{const X=cos(w),Y=sin
 const mushroom=(f,x,y,q,c)=>{f.path(()=>{g.moveTo(x-q*.25,y);g.lineTo(x-q*.16,y+q*.8);g.lineTo(x+q*.16,y+q*.8);g.lineTo(x+q*.25,y);g.closePath()},'#e4d8b8',1);f.path(()=>{g.moveTo(x-q*.7,y+q*.7);g.bezierCurveTo(x-q*.7,y+q*1.7,x+q*.7,y+q*1.7,x+q*.7,y+q*.7);g.closePath()},c,1.1);f.dot(x-q*.2,y+q*1.1,q*.12,'#f5ecd0',0);f.dot(x+q*.25,y+q*.95,q*.09,'#f5ecd0',0)};
 const web=(f,x,y,w0,w1,R,c,n=5,m=5)=>{const at=(j,q)=>[x+q*cos(w0+(w1-w0)*j/n),y+q*sin(w0+(w1-w0)*j/n)];ln(f,()=>{for(let j=0;j<=n;j++){g.moveTo(x,y);g.lineTo(...at(j,R))}for(let k=1;k<=m;k++)for(let j=0;j<n;j++){const q=R*k/m*.95;g.moveTo(...at(j,q));g.quadraticCurveTo(...at(j+.5,q*.84),...at(j+1,q))}},1.2,c)};
 
-// a moon carved in the wall; u = how far through its phases (0 = new, .5 = full)
-const moon=(f,x,y,q,u)=>{f.dot(x,y,q,'#1d1729',1.2);const c=cos(u*2*pi),e=u<.5?1:-1;if(u%1>.02)f.path(()=>{g.ellipse(x,y,q*.9,q*.9,0,-pi/2*e,pi/2*e);g.ellipse(x,y,Math.abs(c)*q*.9,q*.9,0,pi/2*e,-pi/2*e,c>0);g.closePath()},'#d9d0ea',0)};
 // an upright copper pipe, or a green one
 const pipe=(f,x,z0,z1,w,old)=>{f.rect(x-w,z0,w*2,z1-z0,old?'#4f786e':'#a9663f',1.1);f.rect(x-w*.62,z0,w*.5,z1-z0,old?'#83ab9f':'#dc9a6c',0);f.rect(x+w*.5,z0,w*.42,z1-z0,'rgba(20,10,20,.24)',0)};
 const GEM=['#c93f66','#2f96a0','#8250c8','#d29a40','#a83355','#277a84'];
@@ -117,7 +115,7 @@ const ROOMS={
   wallSide({k,w,h,c,raise,F,bx}){raise(k,bx(.03,.03,w-.06,h-.2),.05,c('#5e1f24','#3d1218'),c('#8f3234','#5f1f26'),1.5);F(k,-.05,f=>{courses(f,.03,.03,w-.06,h-.2,4,(r1,j)=>{const q=rnd(r1*5+j*3+k)*2|0;return c(['#93353a','#a5413f'][q],['#602029','#6e2a2e'][q])},c('#f3d6b6','#a87a66'),1.6)});raise(k,bx(.01,h-.25,w-.02,.22),.09,c('#d9b594','#8d6a60'),c('#fff3df','#cdb0a4'),1.8)},
   wallTop(x,y,s1,along1,z,l,ends){const o=s1*.47,to=Math.sign(along1?d[1]:d[0])*.035,at=(q,b,v)=>along1?P(x+q,y+o+b,v):P(x+o+b,y+q,v),up=l.filter(q=>q[1]>.04).sort((p,q)=>(p[0]-q[0])*(along1?d[0]:d[1])),near1=Math.sign(along1?d[0]:d[1])||1;
     for(const [q0,u] of up){const end1=l.length<5&&Math.abs(q0)>.2,q=end1?q0*.9:q0,hw=end1?.058:.086, // the end ones are short, or they hide a pile's lowest number
-        H=.19*u,C=.105*u,z1=z+H,z2=z1+C,p=q+hw*near1,box=(b,h1,v0,v1,col,top,end)=>{poly([at(q-h1,b,v0),at(q+h1,b,v0),at(q+h1,b,v1),at(q-h1,b,v1)],col,1.3);const e=q+h1*near1;poly([at(e,b,v0),at(e,-b,v0),at(e,-b,v1),at(e,b,v1)],end,1.3);if(top)poly([at(q-h1,b,v1),at(q+h1,b,v1),at(q+h1,-b,v1),at(q-h1,-b,v1)],top,1.3)};
+        H=.19*u,C=.105*u,z1=z+H,z2=z1+C,box=(b,h1,v0,v1,col,top,end)=>{poly([at(q-h1,b,v0),at(q+h1,b,v0),at(q+h1,b,v1),at(q-h1,b,v1)],col,1.3);const e=q+h1*near1;poly([at(e,b,v0),at(e,-b,v0),at(e,-b,v1),at(e,b,v1)],end,1.3);if(top)poly([at(q-h1,b,v1),at(q+h1,b,v1),at(q+h1,-b,v1),at(q-h1,-b,v1)],top,1.3)};
       box(to,hw,z,z1,'#a5413f','','#74272c');const m=z+H*.5;line(()=>{g.moveTo(...at(q-hw,to,m));g.lineTo(...at(q+hw,to,m));g.moveTo(...at(q,to,z));g.lineTo(...at(q,to,m))},1.4,'#f3d6b6');box(to*1.5,hw+.004,z1,z2,'#f1d9bf','#fffaf0','#cdb0a4')}},
   trim:{draw:blocks('#f6dfc4','#c4603f',0,8)},col:['#4b2620','#9c5a46'],
   air:drift({n:10,c:['#e8cdb4'],q:1.2,al:.5})},

@@ -2,8 +2,8 @@
 // light and drawing tools as R; the pictures for item slots, shop and Guide come from the same objects. Tried out in sketches/items.html.
 // A new item needs a row in OBJ (its parts), maybe a POSE, and an act in ACTS. MATS = what things are made of.
 window.makeItems=R=>{
-const {P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,rnd,gemOf,GEMS,PAL,RAIN,face,same,A}=R;
-let g,S1,ox,oy,d,r,ang,VW,tm,hk,temple,INK,burst,pop;const sync=()=>{({g,S1,ox,oy,d,r,ang,VW,tm,hk,temple,INK,burst,pop}=R.vars())}; // the room's own variables, read again at every picture
+const {P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,rnd,gemOf,GEMS,RAIN,face,same,A}=R;
+let g,S1,ox,oy,d,r,ang,VW,tm,hk,INK,burst,pop;const sync=()=>{({g,S1,ox,oy,d,r,ang,VW,tm,hk,INK,burst,pop}=R.vars())}; // the room's own variables, read again at every picture
 const EV=()=>[d[0]*KZ,d[1]*KZ,KY]; // from the board to the camera
 const h2=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)), mh=(a,b,t)=>{a=h2(a);b=h2(b);return '#'+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,'0')).join('')};
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cb=(X,a,Y,b)=>[0,1,2].map(i=>X[i]*a+Y[i]*b);
@@ -27,7 +27,7 @@ let EW=1.5,GL=1; // line weight; how far glows reach (less in icons)
 // Draws solids into a small picture of their own with a depth for every pixel, so nothing behind can ever show through, however
 // parts sit inside or around each other. Lines go wherever two surfaces meet or one passes in front of another.
 // l: solids and {at0,fn} extras (light, flames), which show only where nothing is in front. floor: cut off below the floor
-const tmpC=document.createElement('canvas');let BZ=new Float32Array(0),BI=new Int32Array(0),BC=new Uint32Array(0),BO=new Uint32Array(0);
+const tmpC=document.createElement('canvas');let BZ=new Float32Array(0),BI=new Int32Array(0),BC=new Uint32Array(0);
 const u32=h=>{const n=parseInt(h.slice(1),16);return (255<<24|(n&255)<<16|n&0xff00|n>>16)>>>0};
 const discs={},disc=q=>{const k=Math.round(q*4)/4;return discs[k]||=(()=>{const o=[],n=Math.ceil(k);for(let y=-n;y<=n;y++)for(let x=-n;x<=n;x++)if(x*x+y*y<=k*k+.01)o.push([x,y]);return o})()};
 function things(f,l,o={}){
@@ -44,7 +44,7 @@ function things(f,l,o={}){
   const back=l.filter(p=>p.fn&&p.back),front=l.filter(p=>p.fn&&!p.back),draw=p=>p.fn(P(...pt3(f,p.at0)),S1*f.s);back.forEach(draw);
   if(!FC.length)return front.forEach(draw);
   x0=Math.floor((x0-pad)/ss)*ss;y0=Math.floor((y0-pad)/ss)*ss;const w=Math.ceil((x1+pad-x0)/ss)*ss,h=Math.ceil((y1+pad-y0)/ss)*ss,N=w*h;
-  if(BZ.length<N){BZ=new Float32Array(N);BI=new Int32Array(N);BC=new Uint32Array(N);BO=new Uint32Array(N)}BZ.fill(-1e9,0,N);BI.fill(0,0,N);BC.fill(0,0,N);
+  if(BZ.length<N){BZ=new Float32Array(N);BI=new Int32Array(N);BC=new Uint32Array(N)}BZ.fill(-1e9,0,N);BI.fill(0,0,N);BC.fill(0,0,N);
   for(const F of FC){const I=F.I,v=F.w,[a,b,e]=F.n,o0=v[I[0]];let lo=1e9,hi=-1e9;for(const i of I){lo=Math.min(lo,-v[i][1]);hi=Math.max(hi,-v[i][1])}
     for(let y=Math.max(0,Math.ceil(lo-y0-.5)),ye=Math.min(h-1,Math.floor(hi-y0-.5));y<=ye;y++){const vy=-(y+y0+.5),xs=[];
       for(let i=0;i<I.length;i++){const s=v[I[i]],t=v[I[(i+1)%I.length]];if(s[1]<=vy!==t[1]<=vy)xs.push(s[0]+(vy-s[1])/(t[1]-s[1])*(t[0]-s[0]))}xs.sort((a,b)=>a-b);
@@ -147,7 +147,7 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
 // ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
 const FRIEND=/^(sly|nibble|hop|fuss|peek|snooze)_?$/;
 {  const F=.8, BODY=['#5d4a7e','#2c2040','#130b1d'], LID=['#a592d6','#7d68b0','#4e3c78'], WH=['#ffffff','#fbf5ff','#c9bce0'], DK=['#2b1a3a','#170c22','#0b0510'], MO=['#d02a4a','#a81838','#5e0c22'], PALE=['#fff4e2','#f1e2d0','#b9a690'];
-  const BOW=['#ff6a5f','#e8323f','#8f1230'], LEA=['#e9a765','#bd763c','#6f3d1c'], TAN=['#ffd9a0','#dca365','#8d5a2c'];
+  const BOW=['#ff6a5f','#e8323f','#8f1230'];
   const IR={o:['#ffc25a','#ff9420','#b04e08'],t:['#5cf0d4','#1fc7a8','#0b7a6c'],g:['#b6f25e','#7fd32a','#3d8412'],b:['#7cc6ff','#2f8df0','#1a4fae'],r:['#ff8a6a','#f4452e','#96180f'],l:['#d9c4ff','#a987f0','#5f3fb0']};
   const oval=(x,y,a,b=a,n=30)=>[...Array(n).keys()].map(k=>{const t=k/n*Math.PI*2;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
   const arc=(x,y,a,b,t0,t1,n=16)=>[...Array(n+1).keys()].map(k=>{const t=t0+(t1-t0)*k/n;return [x+a*Math.cos(t),y+b*Math.sin(t)]});
@@ -211,11 +211,11 @@ function object(k){const id=k;if(pics[id])return pics[id];const fine=FRIEND.test
 // soon as the player does something that changes the board, the room simply shows the real board
 let act=null,pend=null,frozenAt=null;
 const eo=u=>1-(1-u)**3,ei=u=>u*u,io=u=>u*u*(3-2*u),seg=(t,a,b)=>Math.max(0,Math.min(1,(t-a)/(b-a))),back=u=>1+2.7*(u-1)**3+1.7*(u-1)**2;
-const TH=()=>T*hk, shine=v=>temple?gemOf(face(v)):PAL[((typeof face(v)==='object'?7:face(v))-1)%PAL.length], coin=(v,...q)=>R.coin(v,...q), tag=(v,...q)=>A().tag(face(v),...q);
+const TH=()=>T*hk, shine=v=>gemOf(face(v)), coin=(v,...q)=>R.coin(v,...q), tag=(v,...q)=>A().tag(face(v),...q);
 function stack(l,x,y,z,q=1){l.forEach((v,j)=>coin(v,x,y,z+j*TH(),q,j<l.length-1,j>0&&same(l[j-1],v),j<l.length-1&&same(l[j+1],v)));for(let p=0;p<l.length;){let b=p+1;while(b<l.length&&same(l[b],l[p]))b++;if(b<l.length)tag(l[p],b-p,x,y,z+p*TH());p=b}}
 const held=(f,k,w)=>{const old=EW;EW=w;try{things(f,OBJ[k]())}finally{EW=old}}; // an object in the room
 const chip=(p,v,q,w)=>{const old=EW;EW=Math.max(1,S1/80);things(rx(rz(roomF(p,q),w),w*.7),[lat([[.5,-.5],[1,0],[.4,.8]],4,shine(v).slice(0,3))],{ss:1});EW=old};
-const wave=(x,y,z,R2,al,c)=>{const [X,Y]=P(x,y,z);shape(()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7),0,Math.max(.5,5*al),`rgba(${temple?c:'90,20,30'},${al})`)};
+const wave=(x,y,z,R2,al,c)=>{const [X,Y]=P(x,y,z);shape(()=>g.ellipse(X,Y,S1*R2,S1*R2*KY,0,0,7),0,Math.max(.5,5*al),`rgba(${c},${al})`)};
 const thud=n=>R.cv.animate?.([{transform:'none'},{transform:`translateY(${n}px)`,offset:.2},{transform:`translateY(${-n*.4}px)`,offset:.5},{transform:'none'}],{duration:260});
 const spray=(i,v,n,z,sp=1)=>[...Array(n).keys()].map(k=>({v:v[k%v.length],a:k/n*Math.PI*2+rnd(k+i)*.7,q:(.7+rnd(k*3)*1.1)*sp,u:(1.6+rnd(k*7)*1.8)*Math.sqrt(sp),s:.05+.05*rnd(k*5),w:4+rnd(k)*8,z}));
 const flyBits=(l,i,t,push)=>{const [x,y]=pos(i),s=t/1000;if(t<=720)for(const b of l){const X=x+Math.cos(b.a)*b.q*s,Y=y+Math.sin(b.a)*b.q*s,z=Math.max(.04,b.z+b.u*s-4.4*s*s);push(depth(X,Y),()=>{g.globalAlpha=1-seg(t,480,720);chip([X,Y,z],b.v,b.s,b.w*s);g.globalAlpha=1})}};
@@ -239,7 +239,7 @@ const ACTS={
   // (−1 is the same from the top down)
   up(b,v,i,_,dn){const s=b.slots[i],n=R.run(s),m=s.length-n,nw=v.slots[i].slice(-n),z0=zOf(i)+m*TH(),[x,y]=pos(i);v.slots[i]=v.slots[i].slice(0,m);return {ms:850,draw(t,push){const u=io(seg(t,80,560)),k=u*n,D=depth(x,y);
       push(D+.02,()=>{for(let j=0;j<n;j++){const e=dn?n-1-j:j,w=k-e,p=w>0?Math.max(0,1-(t-80-480*(e/n))/260):0;coin(w>.5?nw[j]:s[m+j],x,y,z0+j*TH()+p*.05,1+.2*p,j<n-1,j>0,j<n-1)}});
-      if(t<700)push(D+.04,()=>{const [X,Y]=P(x,y,z0+(dn?n-k:k)*TH()),R2=S1*.56,on=seg(t,0,140)*(1-seg(t,540,700));glow(X,Y,S1*1.1,'255,225,130',.6*on);g.globalAlpha=on;g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle=temple?'#fff2b8':'#fbc40f';g.lineWidth=S1*.07;g.stroke();g.globalAlpha=1});
+      if(t<700)push(D+.04,()=>{const [X,Y]=P(x,y,z0+(dn?n-k:k)*TH()),R2=S1*.56,on=seg(t,0,140)*(1-seg(t,540,700));glow(X,Y,S1*1.1,'255,225,130',.6*on);g.globalAlpha=on;g.beginPath();g.ellipse(X,Y,R2,R2*KY,0,0,Math.PI);g.strokeStyle='#fff2b8';g.lineWidth=S1*.07;g.stroke();g.globalAlpha=1});
       if(t>520)push(8,()=>{const w=seg(t,520,850);for(let q=0;q<7;q++){const a=q*.9,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z0+n*TH()+w*.7+(q%3)*.1);star(X,Y,S1*.13*(1-w),dn?'#ffd8d0':'#e8ffd8')}})}}},
   down(b,v,i){return ACTS.up(b,v,i,0,1)},
   // two piles rise, circle each other and land in each other's place
@@ -277,7 +277,7 @@ const ACTS={
       if(t<610)push(D+.02,()=>{const j=t<400?Math.sin(t*.09)*.02*hot:0;run.forEach((q,k)=>coin(q,x+r[0]*j,y+r[1]*j,z0+k*TH()*(1-c*.8),1+.08*c,k<n-1,k>0,k<n-1));glow(...P(x,y,z0+n*TH()*.5),S1*(.7+.8*hot),'255,240,190',.75*hot)});
       else if(made.length)push(D+.02,()=>{const w=t-610,q=1+.35*Math.exp(-w/90)*Math.cos(w/45);made.forEach((c2,k)=>coin(c2,x,y,z0+k*TH(),q,k<made.length-1,k>0,k<made.length-1))});
       [[70,-.7],[200,.6],[330,.05]].forEach(([at,e],k)=>{const u=seg(t,at,at+130);if(u<=0||u>=1)return;push(9,()=>{const [X,Y]=P(x,y,z0+n*TH()),X0=X+e*S1*1.4,Y0=Y-S1*2.2,pt=[[X0,Y0]];for(let q=1;q<7;q++)pt.push([X0+(X-X0)*q/7+(rnd(q+k*9)-.5)*S1*.36,Y0+(Y-Y0)*q/7]);pt.push([X,Y]);g.globalAlpha=1-u*u;for(const [w,c2] of [[S1*.15,INK],[S1*.1,'#ffc93c'],[S1*.045,'#fff']]){g.beginPath();pt.forEach((p,q)=>q?g.lineTo(...p):g.moveTo(...p));g.strokeStyle=c2;g.lineWidth=w;g.stroke()}g.globalAlpha=1;glow(X,Y,S1*.9,'255,220,110',.8*(1-u))})});
-      once(o,'a',t>610,()=>{thud(4);if(temple&&made.length)burst.push({i,t:act.now,v:face(made[0]),z:z0+2*TH()})})}}},
+      once(o,'a',t>610,()=>{thud(4);if(made.length)burst.push({i,t:act.now,v:face(made[0]),z:z0+2*TH()})})}}},
   // it lands on the pile, the fuse burns down, and the tray is empty
   dyna(b,v,i){const s=b.slots[i],[x,y]=pos(i),z0=zOf(i),top=z0+s.length*TH(),o={},boom=860,dust=spray(i,s,18,.4,1.5);return {ms:1700,draw(t,push){const D=depth(x,y);
       if(t<boom){push(D+.02,()=>stack(s,x,y,z0));const u=seg(t,0,240),z=top+.4+1.7*(1-ei(u))+(t>240?.16*Math.abs(Math.sin(seg(t,240,480)*Math.PI))*(1-seg(t,240,480)):0),j=t>480?Math.sin(t*.12)*.025*seg(t,480,boom):0,sw=t>700?1+.18*seg(t,700,boom):1;push(D+.2,()=>held(rz(ry(roomF([x+r[0]*j,y+r[1]*j,z],.42*sw),-.4),.12),'dyna',Math.max(1.2,S1/58)))}

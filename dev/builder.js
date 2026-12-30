@@ -29,13 +29,13 @@ function commit(){L=G.fixLevel(L);const s=JSON.stringify(L);
 function step(d){if(!hist[hat+d])return;hat+=d;L=JSON.parse(hist[hat]);if(pickd>=L.trays.length)pickd=-1;ci=-1;cur().L=clone(L);saveDB();paint();draw()}
 
 // ---- the board: the game's own room (room.js) shows the level as designed. The canvas moves between the game's screen and this one
-const cv=$('room'), home=cv.parentNode, R=G.ROOM;
+const cv=$('room'), R=G.ROOM;
 function paint(){G.C=G.lvlCfg(L);G.applyCfg();G.setLook()} // the page takes the colours of the level's room
 function setUp(l){G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true)}
 function drawBoard(){setUp(L);G.showRoom({},'in',{pick:pickd,drop})}
 const pics={};
 function thumb(l){const k=JSON.stringify([l.trays,l.cols,l.rows,l.cap,l.look]);if(pics[k])return pics[k];
-  G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const u=R.snap(G.viewOf(l),72,72,l.look.room!==G.PLAINROOM);return pics[k]=`<img src="${u}" alt="">`}
+  G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const u=R.snap(G.viewOf(l),72,72);return pics[k]=`<img src="${u}" alt="">`}
 
 // ---- things worth knowing about this level (the first one shows under the board)
 function issue(){
@@ -72,7 +72,7 @@ const pal=(t,two)=>`<div class="pal${two?' two':''}">${t.join('')}</div>`;
 // a spot on the floor, for the pieces that aren't a tray you can photograph
 const spot=(inner,dash)=>`<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M28 2 54 22 28 42 2 22Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"${dash?' stroke-dasharray="4 5" opacity=".6"':''}/>${inner}</svg>`;
 const WIPE=mi('<path d="M8 20h11M5 14l8.500-8.500a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 3L11 20H8l-3-3a2 2 0 0 1 0-3z"/>');
-const PLAIN='#fffdf2', name=k=>G.hzNameOf(ENCH[k][0]), hname=k=>G.nameCase(HAZ[k][0]);
+const name=k=>G.hzNameOf(ENCH[k][0]), hname=k=>G.nameCase(HAZ[k][0]);
 
 const PANEL={
   board:()=>pal([tile({k:'s',v:0},spot('<ellipse cx="28" cy="22" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="2"/>'),'Open tray'),tile({k:'s',v:1},spot(`<svg x="17" y="8" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830" stroke="${INK}"/></svg>`),'Locked'),
@@ -110,7 +110,7 @@ const PANEL={
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
     +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k==='frost'?'crowbar':k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
     +(L.deal.on?head('Special coins the dealer has')+'<p class="note">One comes with each deal until they run out.</p>'+Object.keys(DECK).map(k=>num('bag.'+k,`${ico(k)}${SHOP[k][1]}`,0,20)).join(''):'')},
-  look:()=>`<div class="rms">${[...G.ROOMN,'Plain'].map((n,k)=>`<button data-room="${k}" class="${k===L.look.room?'on':''}" aria-pressed="${k===L.look.room}">${roomPic(k)}<span>${n}</span></button>`).join('')}</div><p class="note">Swipe the room to turn it.</p>`};
+  look:()=>`<div class="rms">${G.ROOMN.map((n,k)=>`<button data-room="${k}" class="${k===L.look.room?'on':''}" aria-pressed="${k===L.look.room}">${roomPic(k)}<span>${n}</span></button>`).join('')}</div><p class="note">Swipe the room to turn it.</p>`};
 const roomPic=k=>thumb({...G.newLevel(3,3),look:{room:k}});
 function fxRow(k){const [n,say,max,,by]=LVFX[k], f=L.fx[k];
   return `<div class="fx1${f?' on':''}"><button class="fxt" data-fx="${k}" aria-pressed="${!!f}">${ico(FXIC[k])}<span><b>${n}</b><small>${say(f?.n||LVFX[k][3])}${f?`, ${f.e===1?'every deal':`every ${f.e} deals`}`:''}</small></span><i>${f?'On':'Off'}</i></button>`
