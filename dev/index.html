@@ -856,7 +856,7 @@ const newEnch=()=>{const l=enchLeft();return l.length?pick(l):''};
 const canEnch=()=>!!C.ench&&enchLeft().length>0&&open().some(i=>!S.ench[i]);
 // Consumable items: [button label, hint while armed]. INSTANT ones act on tap, with no groove to pick.
 const ITEMS={hammer:['Smash','Tap a tray to smash the matching coins on top'],up:['+1','Tap a tray: its top coins go up by one'],
-  torch:['Thaw','Tap a frozen tray to thaw it'],rainbow:['Rainbow',`Tap a tray. For ${RBN} moves it takes any coin`],
+  rainbow:['Rainbow',`Tap a tray. For ${RBN} moves it takes any coin`],
   down:['−1','Tap a tray: its top coins go down by one'],swap:['Swap','Tap two trays to swap their coins'],
   sort:['Sort','Tap a tray to group its coins by number'],siphon:['Gather','Tap a tray: matching coins on top of other trays jump onto it'],
   all:['Sort all','Tap any tray to sort the whole board'],off:['Off switch','Tap a tray to turn its obstacle off'],axe:['Pickaxe','Tap a tray to break its obstacle for good'],
@@ -865,7 +865,7 @@ const ITEMS={hammer:['Smash','Tap a tray to smash the matching coins on top'],up
   second:['2nd chance','Stuck, or no gold for a deal: it empties 3 trays. It works by itself']};
 const ITEMKEYS=Object.keys(ITEMS).filter(k=>k!=='second'); // the second chance only comes in the bag
 const INSTANT=['forecast','hold','rewind'];
-const STARTITEMS=['hammer','up','torch','rainbow'];
+const STARTITEMS=['hammer','up','rainbow'];
 // Charms: always on while you hold them, 3 slots. [name, what it does]
 const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you hold (up to 5).'],
   chain:['Chain','Between deals, each merge pays 1 gold more than the last.'],
@@ -1971,6 +1971,7 @@ const par=st=>{if(C.cas)return 0;const b=bossOf(st.level,st);return b?bossLim(b,
 const overtime=st=>{const d=st.dealsLv-(hasC('insure',st)?1:0);return par(st)&&d>=par(st)?Math.min(3,d-par(st)+1):0};
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>rng()-.5)};
 function norm(st){
+  if(st.items)delete st.items.torch;if(st.shop?.offers)st.shop.offers=st.shop.offers.map(k=>k==='torch'?'off':k); // Thaw is gone (Dec 30 2026): an old save may still hold one
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
@@ -2074,7 +2075,6 @@ const SHOP={
   hammer:['Item','Smash','Remove a tray’s top coins.',4],
   up:['Item','+1','A tray’s top coins go up by one: 3s become 4s.',7],
   down:['Item','−1','A tray’s top coins go down by one: 4s become 3s.',5],
-  torch:['Item','Thaw','Clear the ice off a tray.',3],
   rainbow:['Item','Rainbow',`A tray takes any coin for ${RBN} moves.`,5],
   swap:['Item','Swap','Two trays swap their coins. Special trays stay put.',5],
   sort:['Item','Sort','Group a tray’s coins by number, biggest group on top.',8],
@@ -2538,7 +2538,6 @@ function doItem(k,i,j){
     const s=S.slots[i];
     if(i==null||!isOpen(i)||i===TR)return null;
     if(k==='all'){if(!sortBoard())return null}
-    else if(k==='torch'){if(!frozen(i))return null;S.ice[i]=0;if(hasC('frost')&&C.shop){S.cash+=2;out.push('Crowbar +2 gold')}}
     else if(k==='off'){if(!canOff(i))return null;turnOff(i);if(isTrap(S.off[i]?.h))S.off[i].h.s=1}
     else if(k==='axe'){if(!canBreak(i))return null;breakObs(i)}
     else if(frozen(i))return null;
@@ -2562,7 +2561,7 @@ function doItem(k,i,j){
       else return null}
   }
   if(zap)S.gb=0;else S.items[k]--;S.over=false;refill();reveal();fixFire();
-  out.push(...goalEv(k==='torch'?{thawed:1}:{}));unspike();return out;
+  out.push(...goalEv({}));unspike();return out;
 }
 const mergeable=()=>open().filter(i=>!frozen(i)&&primed(i));
 // would a hazard stop coins landing on t from neighbour f outside a pour (Spring, Echo)? Walls and Lanes do.
@@ -2688,7 +2687,7 @@ function isOver(noGly,noFr){ // noGly, noFr: leaving out what only a glyph, or a
   if(C.lvl&&C.lvl.stop&&canXd()&&S.cash>=xdCost()&&free.some(i=>dealable(i)))return false; // one more deal can be bought
   if(hasC('tray')&&free.some(i=>pourCount(i,TR)))return false;
   if(!noGly&&(batFull()&&free.some(i=>S.slots[i].length)||feedable()))return false;
-  if(C.items&&(it.hammer>0||it.up>0||it.dyna>0||it.torch>0&&open().some(frozen)
+  if(C.items&&(it.hammer>0||it.up>0||it.dyna>0
     ||it.down>0&&free.some(i=>top(S.slots[i])>1)||it.fuse>0&&free.some(i=>top(S.slots[i])&&runLen(S.slots[i])>=7&&!noMerge(i)&&!cuffed(i))))return false;
   if(S.shop&&S.shop.offers.some((k,n)=>!S.shop.sold.includes(n)&&cost(k)<=S.cash&&['hammer','up','dyna','groove'].includes(k)))return false;
   if(C.items&&it.all>0){ // would Sort all get the board going again?
@@ -3486,7 +3485,6 @@ const ICO={
   axe:'<path d="M5 20 14.5 9.500"/><path d="M6.500 5.500C11 2.500 17.500 4 20 6.500c2 2.500 2.500 7.500.5 11.500C20 13 18.500 10.500 16 8.500S10.500 5 6.500 5.500z" fill="#d9cbb6"/>',
   hammer:'<path d="M4.5 19.5l8-8"/><path d="M9.6 6.4l4-4 8 8-4 4z" fill="#d9cbb6"/><path d="M13.6 10.4l-2.8-2.8"/>',
   up:'<circle cx="12" cy="12" r="9" fill="#b5dc9e"/><path d="M12 17V7.5M7.5 11.5 12 7l4.5 4.5"/>',
-  torch:'<path d="M12 21.5c-4 0-6.5-2.6-6.5-6.3 0-4.4 4.2-6.2 4.4-11.7 3.4 2.2 8.6 6.6 8.6 11.7 0 3.7-2.5 6.3-6.5 6.3z" fill="#f7c58f"/><path d="M12 21.5c-1.8 0-2.7-1.2-2.7-2.8 0-2 2.7-3.2 2.7-5.5 1.6 1.4 2.7 3.2 2.7 5.5 0 1.6-.9 2.8-2.7 2.8z" fill="#f6e38c"/>',
   rainbow:'<path d="M2.5 18a9.5 9.5 0 0 1 19 0" stroke="#e46b5c" stroke-width="3"/><path d="M6.5 18a5.5 5.5 0 0 1 11 0" stroke="#e8b93a" stroke-width="3"/><path d="M10.3 18a1.7 1.7 0 0 1 3.4 0" stroke="#5b8fd6" stroke-width="3"/>',
   parx:'<rect x="3.5" y="7" width="11" height="14" rx="2" fill="#fffaf2"/><path d="M8 4h10.5a2 2 0 0 1 2 2v12"/><path d="M9 11v6M6 14h6"/>',
   ench:'<path d="M12 2.5l2.3 6.7 6.7 2.3-6.7 2.3L12 20.5l-2.3-6.7-6.7-2.3 6.7-2.3z" fill="#f2cf6b"/><path d="M19.5 3v3.5M17.75 4.75h3.5"/>',
@@ -4621,9 +4619,9 @@ function useItem(k,i,j){
   const ms=roomOn()?ROOM.act(k,i,j):0; // how long the room takes to play it
   render(k==='all'?Object.fromEntries(open().filter(q=>!frozen(q)&&hz(q)!=='disp').map(q=>[q,S.slots[q].length])):k==='up'||k==='down'?{[i]:runLen(S.slots[i])}:{},k==='all'?'in':'pop');save();
   said(ending?m.filter(x=>typeof x==='string'):m,1);
-  if(!ms){if(k==='hammer')smash(i,hit,len-n,len,col);if(k==='torch')melt(i,ice);if(k==='axe')shatter(i,ice?['#bfe4f6','#8fcbe8','#e6f5fc']:[INK])}
+  if(!ms){if(k==='hammer')smash(i,hit,len-n,len,col);if(k==='axe')shatter(i,ice?['#bfe4f6','#8fcbe8','#e6f5fc']:[INK])}
   if(ending)return hold(()=>finish(),ms||420);
-  if(!autoMerge(ms||k==='hammer'?ms||1000:k==='torch'?1500:k==='all'?900:420))checkOver();
+  if(!autoMerge(ms||k==='hammer'?ms||1000:k==='all'?900:420))checkOver();
 }
 // Rewind: back to the state before the last deal, minus the Rewind used
 function rewind(){
@@ -4972,17 +4970,6 @@ function smash(i,run,a,b,col){
   mo(el(i),[[0,{}],[hit+50,{}],[hit+100,{y:6,e:OUT}],[hit+330,{y:0,e:BACK}]]);
   const [x,y]=P(o,c,WD/2,6), s=fx(i,Array.from({length:8},(_,k)=>shard(x,y+(k*7%5)*5-10,5+k%3,col[k%2?2:0])).join(''),1100);
   [...s.children].forEach((e,k)=>{const u=(k+.5)/4-1;mo(e,[[0,{o:0,x:u*24}],[hit+55,{o:0}],[hit+56,{o:1}],[hit+230,{x:u*58,y:-(12+k*5%4*9)*(1-Math.abs(u)*.4),r:u*90,e:OUT}],[hit+460,{x:u*76,y:26,r:u*160,e:FALL}],[hit+600,{o:0}]],'both')})}
-// Thaw: a flame settles on the ice, which sinks into a puddle
-function melt(i,num){
-  if(still)return;
-  const Z=HC+5, [x,y]=P([0,0],L/2,WD/2,Z), [mx,my]=MID(), t=430, e=1300;
-  const g=fx(i,iceSVG(num,Math.max(0,breakN()-num))+`<g class="fl"><g class="fbb"><g transform="translate(${x-26},${y-46}) scale(2.2)" fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round">${ICO.torch}</g></g></g>`,1500);
-  const lane=el(i)?.firstElementChild;lane?.insertAdjacentHTML('afterbegin',`<ellipse class="fb" cx="${mx}" cy="${my+10}" rx="82" ry="45" fill="#bfe4f6" stroke="${INK}" stroke-width="1.6" opacity="0"/>`);
-  mo(lane?.firstElementChild,[[0,{o:0,s:.7}],[t+250,{o:0}],[t+450,{o:1}],[e+100,{s:1,e:OUT}],[e+400,{}],[e+1100,{o:0,s:.93}]]);
-  mo(g.querySelector('.fl'),[[0,{o:0,y:-50}],[90,{o:1}],[t-120,{y:0,e:FALL}],[t,{}],[e-100,{y:Z*.62,e:'ease-in-out'}],[e+60,{o:0}]],'both');
-  mo(g.querySelector('.fl>.fbb'),Array.from({length:9},(_,q)=>[q*170,{sy:q%2?1.13:.95,sx:q%2?.95:1.04,e:'ease-in-out'}]));
-  mo(g.querySelector('.itop'),[[0,{}],[t,{}],[e,{y:Z-1,e:'ease-in-out'}],[e+60,{o:0}]],'both');mo(g.querySelector('.itop text'),[[0,{}],[t+80,{}],[t+350,{o:0}],[e+60,{}]],'both');
-  g.querySelectorAll('.wall').forEach(w=>mo(w,[[0,{}],[t,{}],[e,{sy:.02,e:'ease-in-out'}],[e+60,{o:0}]],'both'))}
 // one more deal in a boss fight, for cash: the first tap says what it does, a second one within 3 s pays
 let xdAsk=0;
 $('xdb').onclick=()=>{hurry();

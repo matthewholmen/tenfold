@@ -59,7 +59,7 @@ const fill = G => { let c = 0; const o = G.open(); for (const i of o) c += G.S.s
 function itemActs(G, all) {
   const it = G.S.items, out = [];
   for (const i of G.open()) {
-    if (G.frozen(i)) { if (it.torch > 0) out.push({ type: 'item', k: 'torch', i }); continue; }
+    if (G.frozen(i)) continue;
     const s = G.S.slots[i]; if (!s.length) continue;
     for (const k of all ? ['hammer', 'up', 'dyna', 'fuse', 'sort'] : ['up', 'fuse']) if (it[k] > 0 && (k !== 'fuse' || G.runLen(s) >= 7 && !G.noMerge(i))) out.push({ type: 'item', k, i });
   }
@@ -79,8 +79,7 @@ function choose(G) {
   return { type: 'deal' };
 }
 const stuck = G => pickBest(G, moves(G).concat(itemActs(G, true)), val)[0];
-const taughtIce = (G, j) => j.random || G.chIdx(G.S.level) >= 2;
-const LAST = ['parx', 'heavy', 'insure', 'chain', 'piggy', 'undertaker', 'frost', 'wild', 'twin', 'seed', 'lucky'], ITEM = ['up', 'fuse', 'dyna', 'hammer', 'torch', 'sort'];
+const LAST = ['parx', 'heavy', 'insure', 'chain', 'piggy', 'undertaker', 'frost', 'wild', 'twin', 'seed', 'lucky'], ITEM = ['up', 'fuse', 'dyna', 'hammer', 'sort'];
 function shopping(G, c, j, st) {
   const S = G.S, ch = G.chIdx(S.level) + 1, rnd = seeded(j.s * 977 + ch * 31 + 5), pool = Object.keys(KINDS).filter(k => j.random || KINDS[k][0] <= ch), keep = 4;
   st.shops++;
@@ -93,7 +92,7 @@ function shopping(G, c, j, st) {
       if (kind === 'Charm' && S.charms.length >= c.c) { blockedC = 1; return; }
       if (G.doBuy(n)) st.bought[kind] = (st.bought[kind] || 0) + 1; };
     const trays = () => { if (c.game) return G.S.shop.offers.filter(G.trayKey).forEach(buy); for (const k of off) { if (S.cash - KINDS[k][1] < keep) continue; if ((S.tb || []).length >= c.t) { blockedT = 1; continue; } S.cash -= KINDS[k][1]; S.tb = [...(S.tb || []), k]; st.bought.Tray = (st.bought.Tray || 0) + 1; } };
-    buy('parx'); LAST.filter(k => G.SHOP[k][0] === 'Charm').forEach(buy); trays(); ITEM.filter(k => k !== 'torch' || taughtIce(G, j)).forEach(buy); LAST.forEach(buy);
+    buy('parx'); LAST.filter(k => G.SHOP[k][0] === 'Charm').forEach(buy); trays(); ITEM.forEach(buy); LAST.forEach(buy);
     if (!round) { st.fullI += blockedI; st.fullT += blockedT; st.fullC += blockedC; }
     const room = G.itemsHeld() < c.i || !c.today && (S.tb || []).length < c.t || S.charms.length < c.c;
     if (round >= 3 || !room || S.cash < 14 + S.shop.rr || !G.doReroll()) break;
