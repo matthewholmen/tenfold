@@ -5,6 +5,7 @@ Matt's brain-dump, Dec 18 2026, sorted into themes. The game loop is sticky and 
 | File | What's in it |
 |---|---|
 | [todo.md](todo.md) | **Start here.** The one current to-do list, in order, with what Matt decided on Dec 22 |
+| [naming.md](naming.md) | Dec 30: what everything in the game is called: blocks, bonuses, traps, runes, perks, and how to keep coins, gold and gems apart |
 | [meta-progression.md](meta-progression.md) | Dec 28: progress between runs, a proposal: gems, a Workshop on Home, friends with a small power, Challenges, Endless, and what the bots say about it. Research in [meta-research/](meta-research/), screens in `sketches/meta.html` |
 | [dark-side.md](dark-side.md) | Dec 29: the board's other side as a bonus round, the pipe that fills it, and hills like Q*bert. Rules, bot numbers and a playable sketch; not in the game |
 | [pieces.md](pieces.md) | Dec 28: every tray, item, charm, coin, upgrade and obstacle: in the campaign, built but unused, on paper, and new ideas to double the set. Nothing decided |
