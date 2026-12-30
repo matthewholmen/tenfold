@@ -3,7 +3,7 @@
 <title>Two-way trays</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
 <!-- A mock-up, not part of the game: trays at the edge that are one special tray from this side and another after a quarter turn, in the game's real room (two-way-room.js, a copy).
-     The drawing is in two-way.js. ?set=0–5 the room · ?view=0–3 how it starts (3 = Underneath in front) · ?empty no coins · #fine, #slats, #big the look -->
+     The drawing is in two-way.js. ?set=0–5 the room · ?view=0–3 how it starts (3 = Underneath in front) · ?empty no coins · #next, #knob, #slats, #fine, #big the look -->
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
 :root{--paper:#3c2745;--ink:#fff8f0;--sun:#ffd15c;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
@@ -24,9 +24,9 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button:fo
 <header><h1 id="ti">Two-way trays</h1><p id="hint">Three trays here change each time you turn the room.</p></header>
 <div class="stage"><canvas id="room" role="img" aria-label="The room. Drag to turn it, tap a tray's side to read what it does"></canvas></div>
 <p id="say" aria-live="polite"></p>
-<div class="row pk" id="pk"><button data-k="slats">Flat slats</button><button data-k="fine">Fine folds</button><button data-k="big">Big folds</button></div>
+<div class="row pk" id="pk"><button data-k="next">Next block</button><button data-k="knob">Switch</button><button data-k="slats">Flat slats</button></div>
 <div class="row"><button id="tn">Turn</button><button id="mg">Merge 3s</button><button id="dl">Deal</button></div></main>
-<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="two-way.js?2"></script>
+<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="two-way.js?4"></script>
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches,SET=Math.min(5,+(q.get('set')||0)),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][SET];
 document.documentElement.dataset.room=SET;document.documentElement.style.setProperty('--paper',PAPER);
@@ -46,12 +46,12 @@ $('mg').onclick=()=>{if(busy)return;const i=8,add=B[i][0]===3?10-B[i].length:10;
 $('dl').onclick=()=>{if(busy)return;busy=true;const add={};B.forEach((s,i)=>{const e=now(i);if(e==='safe'||s.length>7||i===8||i%2&&s.length>4)return;const c=e==='magnet'?s.at(-1):1+Math.floor(Math.random()*5),n=e==='magnet'?2:1+Math.floor(Math.random()*2);
   if(e==='under')B[i]=[...Array(n).fill(c),...s];else B[i]=s.concat(Array(n).fill(c));add[i]=n});
  ROOM.show(view(),[],add,'in');if(now(6)==='safe')ROOM.work(6,120);say(now(6)==='safe'?'Safe: the deal passed it by.':add[6]?'Magnet: the deal matched its top coin.':'The Magnet is nearly full.');after(700,()=>{busy=false;if(B.some(s=>s.length>7))B=B0.map((s,i)=>i===8?B[8]:s.slice())})};
-const look=k=>{FOLD=FOLDS[k];for(const b of $('pk').children)b.setAttribute('aria-pressed',b.dataset.k===k);history.replaceState(0,'',location.search+'#'+k);if(ROOM)ROOM.show(view(),[],{}),ROOM.go()};
+const look=k=>{FOLD=FOLDS[k];for(const b of $('pk').children)b.setAttribute('aria-pressed',b.dataset.k===k);history.replaceState(0,'',location.search+'#'+k);if(ROOM)ROOM.show(view(),[],{}),ROOM.size()};
 $('pk').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.k)};
 (async()=>{try{
  let s=await (await fetch('two-way-room.js')).text();for(const [a,b] of FOLD_HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
  const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
  makeBackdrop($('room'),still,$('hint'));
  ROOM=makeRoom($('room'),{clear:true,merged(){},seen,V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still,wake:()=>!document.hidden,tap(i){if(DUO[i])tell(i)},door(){},ask(i){if(!DUO[i])return false;tell(i);return true},view(){},glyph(){}});
- ROOM.setLook(true,PAPER);look(FOLDS[location.hash.slice(1)]?location.hash.slice(1):'slats');{const k=+(q.get('view')??3)%4;ROOM.at(k);seen(k)}idle()}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
+ ROOM.setLook(true,PAPER);look(FOLDS[location.hash.slice(1)]?location.hash.slice(1):'next');{const k=+(q.get('view')??3)%4;ROOM.at(k);seen(k)}idle()}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
 </script></body></html>

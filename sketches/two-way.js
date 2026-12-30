@@ -5,8 +5,11 @@
 // This text goes into the room's own code: FOLD_BL inside BL, FOLD_TOP next to BASE. VW.duo[i] = [the one from views 0 and 2, the one from views 1 and 3]
 // three looks: big = the first try, fine = more and deeper folds, so less of the other one shows and the steps in the picture are small,
 // slats = flat, the picture whole, and only the turn flips it, slat by slat, like the top. n = how many, out = how far a fold stands out (in fold widths; .5 = the other one is out of sight)
-const FOLDS={big:{n:3,out:.29,top:3},fine:{n:5,out:.38,top:3},slats:{n:3,top:3}};
-let FOLD=FOLDS.fine;
+const FOLDS={big:{n:3,out:.29,top:3},fine:{n:5,out:.38,top:3},slats:{n:3,top:3},
+// Matt, Dec 30: those are hard to read standing still, and the button's turn is too fast to see them change. So these two change by themselves, just after the turn (swaps()):
+// next = the other one hangs under this one as a small block; it pushes up and the two change places. knob = a switch with both colours; it clicks over and the new picture comes in from below
+next:{n:7,swap:1,mini:.62},knob:{n:8,swap:1}};
+let FOLD=FOLDS.next;
 const FOLD_COL={gold:'#ffd548',forge:'#e2401c',safe:'#7ea4d6',magnet:'#e0454f',under:'#1fb58f'};
 const FOLD_BL=`
   const folds={};
@@ -29,7 +32,28 @@ const FOLD_BL=`
       g.save();g.beginPath();for(const v of [b0,b1,b3,b2])g.lineTo(...v);g.closePath();g.clip();slice(foldPic(duo[e],k,!e),j,N,b0,b1,b2);const dk=.35*(1-Math.abs(s));if(dk>.01){g.fillStyle='rgba(20,8,30,'+dk.toFixed(3)+')';g.fillRect(-9999,-9999,19999,19999)}g.restore();
       if(u>0&&u<1)poly([b0,b1,b3,b2],0,1.2)}
     const e=tt<.02?1:tt>.98?0:-1;if(e>=0)for(let j=1;j<N;j++)F(k,0,f=>{f.line(j*p,0,j*p,h,1.1);for(const [y,s] of [[h,-1],[0,1]])f.path(pg([[j*p-.045,y],[j*p+.045,y],[j*p,y+s*.26]]),FOLD_COL[duo[e]],1)});F(k,0,f=>f.rect(0,0,w,h,0,1.9))};
-  const foldSide=(k,duo)=>{if(!FOLD.out)return slatSide(k,duo);const [n,t]=nt(k),N=FOLD.n,p=w/N,out=p*FOLD.out,l=[];
+  // picture e of face k on another flat piece of that face: u, v = its bottom left corner, a × b its size, q = how far out. Between two views it fades from the one's light to the other's
+  const piece=(e,k,u,v,a,b,q=0)=>{const b0=pt(k,u,v,-q),b1=pt(k,u+a,v,-q),b2=pt(k,u,v+b,-q),t=duoTurn(),z=t*t*(3-2*t);if(Math.abs(b1[0]-b0[0])<.5)return;slice(foldPic(e,k,z<.999),0,1,b0,b1,b2);if(z>.001&&z<.999){g.save();g.globalAlpha*=z;slice(foldPic(e,k,false),0,1,b0,b1,b2);g.restore()}};
+  const quad=(k,u,v,a,b,q=0)=>[pt(k,u,v,-q),pt(k,u+a,v,-q),pt(k,u+a,v+b,-q),pt(k,u,v+b,-q)];
+  const swapSide=(k,duo)=>{const [n,t]=nt(k),{to,u}=swapOf(X0,Y0),eN=duo[to],eO=duo[1-to];
+    if(FOLD.mini){const sm=.44,gap=.1,lo=-gap-h*sm,al=KS.includes((k+1)%4)?1:KS.includes((k+3)%4)?0:.5, // the small one hangs flush with the board's corner
+      at=x=>{const s=sm+(1-sm)*x;return [al*(w-w*s),lo*(1-x),w*s,h*s]};
+      F(k,0,f=>f.rect(0,0,w,h,'#1d1025',1.9));
+      // a small block's other side, where no edge of the board is: only the part under the board's bottom shows
+      const side2=(e,a,b,c1,d1,x)=>{if(x>.6)return;for(const [s,U] of [[1,a+c1],[-1,a]]){if((KS.includes((k+(s>0?1:3))%4))||depth(t[0]*s,t[1]*s)<.02)continue;const A0=pt(k,0,0),B0=pt(k,w,0),X=v=>A0[1]+(B0[1]-A0[1])*(v-A0[0])/(B0[0]-A0[0]);
+        g.save();g.beginPath();g.moveTo(-999,X(-999));g.lineTo(9999,X(9999));g.lineTo(9999,9999);g.lineTo(-999,9999);g.closePath();g.clip();const lt=Math.max(0,Math.min(1,((t[0]*s*r[0]+t[1]*s*r[1])/.7071+1)/2));
+        poly([pt(k,U,b),pt(k,U,b,c1),pt(k,U,b+d1,c1),pt(k,U,b+d1)],mix(mix(FOLD_COL[e],'#1d1025',.55).replace(/rgb[(](.*)[)]/,(_,q)=>'#'+q.split(',').map(v=>(+v).toString(16).padStart(2,'0')).join('')),FOLD_COL[e],lt*.7),1.6);g.restore()}};
+      const u1=Math.max(0,(u-.22)/.78),x=u1<1?1+2.2*(u1-1)**3+1.2*(u1-1)**2:1,put=(e,x,q)=>{const [a,b,c1,d1]=at(x);if(q>.005)for(const j of [0,.5]){const L=quad(k,a,b,c1,d1,q*j);poly(L,'#1c0d24',2)}side2(e,a,b,c1,d1,x);piece(e,k,a,b,c1,d1,q);poly(quad(k,a,b,c1,d1,q),0,x>.5?1.9:1.6)};
+      // the old one shrinks on its way down, then the new one grows up in front of it. Both stay flush with the board, so at a corner it's one solid block
+      const y=Math.min(1,u/.6);put(eO,1-y*y*(3-2*y),0);put(eN,x,0);
+      return}
+    // the switch: a track with a half in each colour under the picture, the knob on the one that's on
+    const bh=.36,ph=h-bh-.05,x=u*u*(3-2*u),kx=to?x:1-x;F(k,0,f=>{f.rect(0,0,w,h,c('#4a3866','#2c203c'),0)});
+    g.save();F(k,0,f=>f.path(bx(.05,bh,w-.1,ph),'#1d1025',0));g.clip();for(const [e,o] of [[eO,x*ph],[eN,(x-1)*ph]])if(Math.abs(o)<ph){piece(e,k,.05,bh+o,w-.1,ph);poly(quad(k,.05,bh+o,w-.1,ph),0,1.3)}g.restore();
+    F(k,0,f=>{f.rect(.05,bh,w-.1,ph,0,1.5);const y=.185,q=.115;f.path(()=>g.roundRect(.1,y-q,w-.2,q*2,q),'#1d1025',1.6);
+      for(const j of [0,1]){f.path(()=>g.roundRect(j?m+.01:.12,y-q+.02,m-.13,q*2-.04,q-.02),FOLD_COL[duo[j]],0);if(j!==to||u<1){g.save();g.globalAlpha*=j===to?.5*(1-x):.5*x;f.path(()=>g.roundRect(j?m+.01:.12,y-q+.02,m-.13,q*2-.04,q-.02),'#1d1025',0);g.restore()}}});
+    raise(k,circ(m-.25+.5*kx,.185,q0),.07,c('#a996bd','#75648a'),c('#ffffff','#d8cfe2'),1.7);F(k,0,f=>f.rect(0,0,w,h,0,1.9))}, q0=.095;
+  const foldSide=(k,duo)=>{if(FOLD.swap)return swapSide(k,duo);if(!FOLD.out)return slatSide(k,duo);const [n,t]=nt(k),N=FOLD.n,p=w/N,out=p*FOLD.out,l=[];
     for(let j=0;j<N;j++)for(const s of [-1,1]){const u0=s<0?j*p:(j+.5)*p,u1=u0+p/2,o0=s<0?0:-out,o1=s<0?-out:0,m=[n[0]*(p/2)+t[0]*s*out,n[1]*(p/2)+t[1]*s*out],z=Math.hypot(...m),f=depth(m[0]/z,m[1]/z);
       if(f>.01)l.push({j,s,u0,u1,o0,o1,f,A1:(n[0]+t[0]*s)*(n[1]+t[1]*s)>0,at:depth(t[0]*(u0+u1)/2,t[1]*(u0+u1)/2)})}
     l.sort((a,b)=>a.at-b.at);
@@ -46,7 +70,19 @@ const FOLD_TOP=`
 const duoOf=(x,y)=>VW.duo?.[ALL.find(i=>{const p=pos(i);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01})];
 const duoTurn=()=>{const a=((ang/(Math.PI/2)-.5)%2+2)%2;return 1-Math.abs(a-1)}; // 0 = you see the first, 1 = the second
 const slatAt=(j,N,t)=>{const u=Math.max(0,Math.min(1,(t-.12-.4*j/(N-1))/.34));return u*u*(3-2*u)};
-function foldTop(x,y,z,duo){const N=FOLD.top,t=duoTurn(),p=GAP/N,k=edgeSides(x,y)[0]??0,n=SIDES[k],c=[-n[1],n[0]],at=(u,v)=>P(x+c[0]*u+n[0]*v,y+c[1]*u+n[1]*v,z);
+// the change after a turn: each tray has a clock of its own, so it plays whole however fast you turn. It starts when the room has nearly landed; two trays never start together
+const SWAPMS=460,SWAPLAG=230,swp={};let held=null;
+const swapsAt=(x,y)=>ALL.find(i=>{const p=pos(i);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01});
+function swaps(now){if(!VW.duo||!FOLD.swap)return;const to=((Math.round((turnTo??ang)/(Math.PI/2)-.5)%2)+2)%2;let n=0;
+  for(const i of ALL){if(!VW.duo[i])continue;const s=swp[i]??={to,t:-9e9,u:1};if(s.to!==to){s.to=to;s.t=still.matches?-9e9:now+(turnTo===null?0:SWAPLAG)+n*70;thumps.push({i,a:.3,t:s.t+SWAPMS*.5});s.u=0}n++;
+    const u=held??Math.max(0,Math.min(1,(now-s.t)/SWAPMS));s.u=u;if(held!==null)continue;if(u<1)go()}}
+const swapOf=(x,y)=>swp[swapsAt(x,y)]||{to:duoTurn()<.5?0:1,u:1};
+const foldKey=()=>FOLD.n+Object.values(swp).map(s=>s.to+':'+s.u.toFixed(3)).join();
+// the top: the old plate drops into the block, the new one comes up and stops with a small bump under the coins
+function swapTop(x,y,z,duo){const {to,u}=swapOf(x,y),a=[[-ES,-ES],[ES,-ES],[ES,ES],[-ES,ES]].map(([p,q])=>P(x+p,y+q,z));if(u>=1){(BASE[duo[to]]||BASE.bank)(x,y,z);return}
+  poly(a,'#1d1025',1.8);const old=u<.42,v=old?u/.42:(u-.42)/.58,D=old?v*v*.8:.8*(1-(1+2.4*(v-1)**3+1.4*(v-1)**2)),e=duo[old?1-to:to];
+  g.save();if(D>0){g.beginPath();a.forEach(p=>g.lineTo(...p));g.closePath();g.clip()}(BASE[e]||BASE.bank)(x,y,z-D);if(D>0){g.fillStyle='rgba(20,8,30,'+Math.min(.75,D).toFixed(3)+')';g.fillRect(-9999,-9999,19999,19999)}g.restore();poly(a,0,1.8)}
+function foldTop(x,y,z,duo){if(FOLD.swap)return swapTop(x,y,z,duo);const N=FOLD.top,t=duoTurn(),p=GAP/N,k=edgeSides(x,y)[0]??0,n=SIDES[k],c=[-n[1],n[0]],at=(u,v)=>P(x+c[0]*u+n[0]*v,y+c[1]*u+n[1]*v,z);
   poly([at(-ES,-ES),at(ES,-ES),at(ES,ES),at(-ES,ES)],'#1d1025',1.8);
   for(let j=0;j<N;j++){const u=slatAt(j,N,t);const e=duo[u<.5?0:1],o=duo[u<.5?1:0],s=Math.abs(Math.cos(Math.PI*u)),m=-ES+(j+.5)*p,q=p/2*s,g0=.016;if(s<.04)continue;
     const E0=at(m,0),ex=[at(m+1,0)[0]-E0[0],at(m+1,0)[1]-E0[1]],ey=[at(m,1)[0]-E0[0],at(m,1)[1]-E0[1]],D=ex[0]*ey[1]-ex[1]*ey[0];
@@ -62,7 +98,10 @@ function foldTop(x,y,z,duo){const N=FOLD.top,t=duoTurn(),p=GAP/N,k=edgeSides(x,y
 const FOLD_HOOKS=[
  ['  const OB={\n',FOLD_BL+'  const OB={\n'],
  ['}else M.side(k);if((e||ob||SG!==5)','}else{const du=duoAt(x,y);if(du){foldSide(k,du);continue}M.side(k)}if((e||ob||SG!==5)'],
- ['ang,temple,bees()].join(),k=kept.sides','ang,temple,bees(),FOLD.n].join(),k=kept.sides'],
+ ['ang,temple,bees()].join(),k=kept.sides','ang,temple,bees(),foldKey()].join(),k=kept.sides'],
  ['const BASE={};',FOLD_TOP+'const BASE={};'],
  ['  stand(e,h,x,y,z,n){\n    if(e){(BASE[e]||BASE.bank)(x,y,z)','  stand(e,h,x,y,z,n){\n    if(e){const du=duoOf(x,y);if(du)foldTop(x,y,z,du);else (BASE[e]||BASE.bank)(x,y,z)'],
- ['  tint,turn,size,go,','  tint,turn,size,go,at(u){ang=(u+.5)*Math.PI/2;turnTo=null;go()},']]; // at: stop halfway a turn, for checking
+ ['  tint,turn,size,go,','  tint,turn,size,go,at(u){ang=(u+.5)*Math.PI/2;turnTo=null;for(const i in swp)delete swp[i];go()},hold(u=null){held=u;go()},'], // for checking: at = stop halfway a turn, hold = draw a swap at u
+ ['dressedSides(now);askMark(now)','swaps(now);dressedSides(now);askMark(now)'],
+ // the small blocks need room under the board
+ ['BD=Math.min(FULL,((H-14)/S1-low0)/KZ);const all=low0+BD*KZ','BD=Math.min(FULL,((H-14)/S1-low0)/KZ-(FOLD.mini||0));const all=low0+(BD+(FOLD.mini||0))*KZ']];
