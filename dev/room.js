@@ -235,7 +235,9 @@ function lies(h,e,x,y,z,n){
   if(h.t==='even'||h.t==='odd')lamps(h,e,x,y,z);if(h.t==='gate')beat(x,y,z,ES-.09,gu??(h.n?1:0));if(h.t==='narrow'||h.t==='shrink')BL.iron(x,y,z);
   if(h.t==='sticky'){BL.top(x,y,z);if(e==='spring')snakeHead(x,y,z);if(temple)for(let k=0;k<3;k++){const u=still.matches?.6:(tm*.45+k*.37)%1,a=k*2.1+.6,[X,Y]=P(x+.5*Math.cos(a),y+.5*Math.sin(a),z);shape(()=>g.arc(X,Y-u*S1*.03,S1*.045*u,0,7),HL(),1)}}}
 // what Decay and the Dispenser put under the pile
-const rotten=(x,y,z)=>slab(x,y,.42,.42,z,z+.16,ironOf('decay'),(f,w,q)=>{for(const [a,b] of [[.2,.06],[.6,-.07]])f.path(()=>{g.moveTo(a,q);g.lineTo(a+b,q*.6);g.lineTo(a-b*.4,q*.35);g.lineTo(a+b*.6,0)},0,2.4)});
+// (Decay: the whole top is rotten, and the pile stands on a lump of it)
+const rotten=(x,y,z)=>{const K=rotK(),q=S1*.035;floorPlane(x,y,z-HB+.004,f=>{f.rect(-ES,-ES,ES*2,ES*2,K[1],1.6);for(let j=0;j<26;j++){const a1=(rnd(j*3+1)-.5)*1.02,b1=(rnd(j*5+2)-.5)*1.02;if(Math.hypot(a1,b1)>.47)f.dot(a1,b1,.012+.018*rnd(j),K[3],0)}});
+  bump(x,y,z-HB,HB+.16,OCT.flatMap((t,j)=>[[.455*Math.cos(t),.455*Math.sin(t)],[.45*Math.cos(t+Math.PI/8),.45*Math.sin(t+Math.PI/8)]]),K);floorPlane(x,y,z+.16,f=>f.path(()=>{OCT.forEach((t,j)=>g[j?'lineTo':'moveTo'](.435*Math.cos(t),.435*Math.sin(t)));g.closePath()},0,q,K[3]))};
 const hopper=(x,y,z)=>slab(x,y,.45,.45,z,z+.36,ironOf('disp'),(f,w,q)=>f.rect(.07,.07,w-.14,q-.14,0,1.1),f=>f.dot(0,0,.43,'#120a1a',1.4));
 // An obstacle quiets the tray under it: the tray keeps its colour, but the marks on its top go (hush = how far, 0–1), so only one thing on it is a picture
 let hush=0;const hs=[]; // hs[i] = that of tray i, on its way
@@ -245,7 +247,7 @@ const loud=h=>!h||h.trap||h.t==='plinth'||h.t==='mirror'; // the Mirror leaves t
 function stand(e,h,x,y,z,n){
   if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
   if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
-  if(FLAT[h.t])lies(h,e,x,y,z,n);else{slab(x,y,.46,.46,z,z+HB,IRON,h.b||h.next!==undefined?null:pips(h.lv));z+=HB}const up=lift0(h,n);
+  if(FLAT[h.t])lies(h,e,x,y,z,n);else{if(h.t!=='decay')slab(x,y,.46,.46,z,z+HB,IRON,h.b||h.next!==undefined?null:pips(h.lv));z+=HB}const up=lift0(h,n);
   if(h.t==='narrow'||h.t==='shrink')drum(x,y,z,up);
   if(h.t==='lode')shoe(x,y,z,.14,IRON,h.n?C.red:C.white);
   if(h.t==='decay')rotten(x,y,z);if(h.t==='disp')hopper(x,y,z);
@@ -528,10 +530,10 @@ const BL=(()=>{
     // the Magnet's shoe in black iron; its ends go red when the next deal comes here
     lode(k,M,h0,e){bare(k,M,e);const on=h0.n,U=()=>{g.arc(m,.52,.41,Math.PI,Math.PI*2);g.lineTo(m+.41,h);g.lineTo(m+.15,h);g.lineTo(m+.15,.52);g.arc(m,.52,.15,0,Math.PI,true);g.lineTo(m-.15,h);g.lineTo(m-.41,h);g.closePath()};
       raise(k,U,.06,su('deep','#241833','#140d1d'),su('mid','#43335a','#261a35'),1.7);F(k,-.06,f=>{for(const a of [-.41,.15])f.rect(m+a,h-.27,.26,.27,on?c('#ff4a4a','#c42c3a'):su('pale','#a996bd','#75648a'),1.5)})},
-    // it cracks, and the bottom has fallen out
-    decay(k,M,h0,e){bare(k,M,e);const J=k%2?[[0,.5],[.16,.34],[.3,.44],[.46,.2],[.62,.36],[.8,.16],[.94,.3],[w,.24]]:[[0,.24],[.14,.34],[.32,.14],[.5,.38],[.66,.22],[.84,.46],[w,.36]];
-      clip(k,whole,()=>F(k,0,f=>{f.path(pg([[0,-.1],...J,[w,-.1]]),su('deep','#241833','#140d1d'),2);
-        for(const l of [[[m-.3,h],[m-.16,h-.24],[m-.34,h-.46],[m-.2,h-.86]],[[m+.34,h],[m+.2,h-.3],[m+.38,h-.52],[m+.3,h-.8]]])f.path(()=>l.forEach((p,j)=>g[j?'lineTo':'moveTo'](...p)),0,dim(e)?2:4,dim(e)?EDGE:SUI?.deep[1]||'#1d1429');if(dim(e))f.path(()=>J.forEach((p,j)=>g[j?'lineTo':'moveTo'](...p)),0,1.4,EDGE)}))},
+    // the rot runs out from under the pile: down the block here, up the coins in rot() (Matt, Dec 30 2026). Jagged with a pale edge, so it isn't Sticky's tar
+    decay(k,M,h0,e){bare(k,M,e);const K=rotK(),N=9,l=[...Array(N+1).keys()].map(j=>[j*w/N,h*(j%2?.14+.34*rnd(j*3+k*5):.46+.16*rnd(j*7+k*3))]),run=f=>{g.moveTo(0,h+.1);l.forEach(([x,y])=>g.lineTo(x,h-(h-y)*f));g.lineTo(w,h+.1);g.closePath()};
+      clip(k,whole,()=>F(k,0,f=>{f.path(()=>run(1),c(K[1],K[2]),0);f.path(()=>l.forEach((p,j)=>g[j?'lineTo':'moveTo'](...p)),0,S1*.05,K[3]);f.path(()=>run(.5),K[4],0);
+        for(let j=0;j<30;j++){const x=.05+rnd(k*9+j*3)*(w-.1),y=h*(.36+.62*rnd(k*4+j*7+1)),n=Math.min(N-1,Math.floor(x/w*N)),u=x/w*N-n;if(y>l[n][1]+(l[n+1][1]-l[n][1])*u+.06)f.dot(x,y,.013+.024*rnd(j+k),K[3],0)}}))},
     // a black hatch: the coins wait inside and come up
     disp(k,M,h0,e){bare(k,M,e);const A=bx(m-.31,.16,.62,h-.34);
       recess(k,A,.13,su('deep','#241833','#160e20'),su('lip','#7b688f','#4a3b5c'),[m-.31,m+.31,.16],()=>{F(k,.13,f=>f.rect(-.2,-.2,w+.4,h+.4,su('mid','#33254a','#20162f'),0));
@@ -666,7 +668,7 @@ const TEMPLE={
   stand(e,h,x,y,z,n){
     if(e){(BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+TB}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
-    if(FLAT[h.t])lies(h,e,x,y,z,n);else{slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
+    if(FLAT[h.t])lies(h,e,x,y,z,n);else{if(h.t!=='decay')slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);blanks(x,y,z,up);skulls(x,y,z,up,true)}
     if(h.t==='lode'){shoe(x,y,z,.14,ironOf('lode'),h.n?TC.red:TC.white);if(h.n){const [X,Y]=P(x,y,z+.1);glow(X,Y,S1*.8,'255,40,50',.32+.12*Math.sin(tm*4))}}
     if(h.t==='decay'){rotten(x,y,z);for(let k=0;k<5;k++){const a=k*1.3+.4,u=still.matches?.4:(tm*.7+k*.23)%1,[X,Y]=P(x+.45*Math.cos(a),y+.45*Math.sin(a),z+.1-u*.12);shape(()=>g.rect(X,Y,3,3),`rgba(232,215,190,${1-u})`,0)}}
@@ -941,7 +943,7 @@ const lively=now=>{waves=waves.filter(w=>now<w.t+800);leaps=leaps.filter(w=>now<
 let rots={},caves={};
 const ROTTO=[0,.36,.72,1],ROTMS=130,DARKMS=170,CAVEMS=1000,RIDMS=130; // ROTMS: the last stretch, once the moved coins are down; DARKMS: how long it lies there dark; CAVEMS: the burst and its −1; RIDMS: the dark is gone
 const rotTo=i=>VW.hz[i]?.t==='decay'&&VW.slots[i]?.length?ROTTO[VW.hz[i].d||0]??1:0;
-const rotK=()=>SG===16?['#5d6b26','#46521a','#2f3911','#d9ee7a']:['#43324f','#2f2140','#1b1029','#d5c2ec']; // top, lit side, dark side, its edge and tufts. The Mushroom Cellar has its own
+const rotK=()=>SG===16?['#4a5a1c','#323e10','#1f2909','#e4ff6a','#121805']:['#43324f','#2f2140','#1b1029','#d5c2ec','#0d0716']; // top, lit side, dark side, its edge and tufts, its deepest. The Mushroom Cellar has its own
 function rotting(dt,now){let more=false;for(const i in caves)if(now>caves[i]+CAVEMS)delete caves[i];else more=true;
   for(const i of ALL){if(!VW.slots[i])continue;const w=rotTo(i),v=rots[i]??=w;if(v===w)continue;if(still.matches){rots[i]=w;continue}more=true;if(w>v&&fly.some(f=>now<f.t+f.ms))continue; // the coins land first
     const s=dt/(w===1?ROTMS/.28:w>v?680:420);rots[i]=w>v?Math.min(w,v+s):Math.max(w,v-s)}return more}
