@@ -582,3 +582,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 **Coin pouch** (Dec 30 2026, Matt): the charm Spare tray is renamed (key still `tray`) and drawn as a pouch. It takes a charm slot, so no gold plus, and "Spare block" sounded like one more block on the board. Sketches: `sketches/spare-tray.html`.
 
 **Charms** (Dec 30 2026, Matt): pouch coins now join the next deal, so you don't forget them and it can't be farmed; new Good luck charm (the threshold, 1 empty block, is Claude's first pick); thematic names for Scrap, Heavy pockets, Gambler, Extra deal, Lean deals, Insurance (the exact names are Claude's picks).
+
+**Pouch** (Dec 30 2026, Matt: it should look like a bag they slip into, and you can't see the order): drawn as the bag with a dot a coin, and nothing comes back out by hand. That second half is Claude's reading of it.

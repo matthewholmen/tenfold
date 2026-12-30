@@ -248,9 +248,10 @@ html.bootin.bootby::before,html.bootin.bootby::after{animation-name:bootgo,none;
 .fc{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:-4px 0}
 .fc span{display:flex;gap:2px}
 .chip{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border:1.2px solid var(--line);border-radius:4px;font-size:11px;font-weight:700;font-style:normal}
-.spare{flex:none;width:108px;height:46px;padding:0;border:0;background:none;transition:opacity .15s,transform .15s}.spare svg{display:block;width:108px;height:46px;overflow:visible;font-weight:800}
-.temple .spare svg{font-family:Skranji,"DM Sans",sans-serif;font-weight:700}.sps,.spt{stroke:var(--line);stroke-width:2}.sps{fill:color-mix(in srgb,var(--tile) 50%,#2a1208)}.spt{fill:var(--tile)}.spw{fill:#2a1a30;fill-opacity:.62;stroke:#2a1a30;stroke-opacity:.5;stroke-width:1.5}
-.spc.up{transform:translateY(-8px)}.spare.dim{opacity:.5;transform:translateY(3px)}@media(prefers-reduced-motion:reduce){.spare{transition:none}}
+.spare{flex:none;position:relative;width:52px;height:52px;padding:0;border:0;background:none;display:grid;place-items:center;transition:opacity .15s,transform .15s}.spare .ico{width:42px;height:42px;transform-origin:50% 90%}
+.spn{position:absolute;left:0;right:0;bottom:-2px;display:flex;justify-content:center;gap:3px}.spn i{width:8px;height:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);background:var(--veil);transition:background .25s .3s}.spn i.on{background:var(--sun)}
+.spfly{position:fixed;z-index:60;width:18px;height:14px;border-radius:50%;border:1.5px solid var(--line);pointer-events:none}
+.spare.dim{opacity:.5;transform:translateY(3px)}@media(prefers-reduced-motion:reduce){.spare{transition:none}}
 .shopb{position:relative}
 .undo.shopb{display:none}
 .undo.shopb.on{display:grid;background:var(--sun);color:var(--on);animation:shopb 1.2s ease-in-out infinite}
@@ -875,7 +876,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   lean:['Feather','Piles have 1 fewer coin, but big numbers come sooner.'],
   collector:['Collector','Merging your biggest number gives double points.'],
   undertaker:['Jade idol','Every coin you smash or blow up pays 1 gold.'],
-  tray:['Coin pouch','Holds 3 coins. They come back out with the next deal.'],
+  tray:['Coin pouch','Drop in up to 3 coins. They come back with the next deal.'],
   echo:['Echo','A merge on a Mint also drops a free coin of the new number next to it.'],
   insure:['Golden horseshoe','Each level, your first deal past the limit is a normal one.'],
   heavy:['Twin totem','Twin coins make 4 coins, not 3.'],
@@ -2323,10 +2324,11 @@ function blocked(f,t){
   if(g.length&&!g.includes(f)&&!g.includes(t))return 'gate';
   return '';
 }
-// how many coins a pour from f to t moves; 0 = not allowed. f or t may be the tray (TR).
+// how many coins a pour from f to t moves; 0 = not allowed. t may be the Coin pouch (TR); nothing comes back out of it
+// by hand (Matt, Dec 30), only with the next deal.
 // Wild coins on top of a run can go on their own where the run can't.
 function pourCount(f,t){
-  if(f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t)||blocked(f,t))return 0;
+  if(f===TR||f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t)||blocked(f,t))return 0;
   const src=leave(f),s=slot(t),rm=roomOf(t), mx=grab();let n=lift(src,Math.min(rm,mx)), mv=top(src.slice(-n));
   if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&w<mx&&isW(src[src.length-1-w]))w++;if(w&&w<=rm){n=w;mv=0}}
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
@@ -3417,7 +3419,7 @@ $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset
 $('own').onclick=e=>{const b=e.target.closest('[data-own]');if(!b)return;own=own===b.dataset.own?'':b.dataset.own;offer=-1;render()};
 $('shopd').onclick=e=>{const b=e.target.closest('.act');if(!b)return;const {sell,drop}=b.dataset;
   if(b.dataset.buy!=null)return buy(offer);
-  if(sell){if(sell==='tray'&&S.tray.length)return toast('Empty the pouch first');if(!doSell(sell))return;toast(`Sold ${CHARMS[sell][0]}`)}
+  if(sell){if(sell==='tray'&&S.tray.length)return toast('Sell it after the next deal, when it’s empty');if(!doSell(sell))return;toast(`Sold ${CHARMS[sell][0]}`)}
   else{if(!doDrop(drop))return;toast(`Dropped ${offerOf(drop)[1]}`)}
   undo=null;own='';offer=-1;render();save()};
 $('reroll').onclick=()=>{if(doReroll()){offer=-1;render();save()}};
@@ -4331,25 +4333,23 @@ function putGoal(g,made,had){
     const x=a.left+a.width/2-b.left-b.width/2, y=a.top+a.height*.3-b.top-b.height/2;
     d.animate([{transform:`translate(${x}px,${y}px) scale(1.3)`,opacity:0},{transform:`translate(${x*.96}px,${y-26}px) scale(1.7)`,opacity:1,offset:.25,easing:'cubic-bezier(.5,0,.3,1)'},{transform:'none',opacity:1}],{duration:620,delay:k*110,fill:'both'}).onfinish=()=>d.remove();
     t.style.setProperty('--d',560+k*110+'ms')})}
-// the Coin pouch (charm): a little tray of its own with three places, seen from above like the goal's coins. Picked coins lift,
-// and it's pale while the coins in your hand can't go in
-let spN=0, spSel=0;
+// the Coin pouch (charm): the bag itself under or beside the board. You see how many coins are in it, not which or in what
+// order. It's pale while the coins in your hand can't go in
+let spN=0;
 const putHTML=(e,h)=>{if(e._h!==h||e.innerHTML===''&&h)e.innerHTML=e._h=h}; // the same picture isn't drawn again, so its coins finish moving
 function spareTray(){
-  const t=S.tray, up=sel===TR?runLen(t):0, dim=sel>=0&&sel!==TR&&!armed&&!pourCount(sel,TR);
-  const k=(x,y,$r)=>skin?`<polygon points="${[...Array(8)].map((_,i)=>{const a=(i*45+22.5)*Math.PI/180;return (x+Math.cos(a)*$r).toFixed(1)+','+(y+Math.sin(a)*$r).toFixed(1)}).join(' ')}"`:`<circle cx="${x}" cy="${y}" r="${$r}"`;
-  const coin=(x,q)=>{const v=V(x), [c,f,d]=v?pal(v):['#fffaf2',INK,'#c9bfb0'], X=20+q*34;
-    return `<g class="spc${q>=t.length-up?' up':''}">${k(X,22,13)} fill="${d}" stroke="${INK}" stroke-width="2"/>${k(X,18,13)} fill="${c}" stroke="${INK}" stroke-width="2"/><text x="${X}" y="18.800" text-anchor="middle" dominant-baseline="central" font-size="${v>9?13:16}" ${skin?'fill="#fff" stroke="#1c0d24" stroke-width="3" paint-order="stroke" stroke-linejoin="round"':`fill="${f}"`}>${v||(K(x)===7?'?':'★')}</text></g>`};
-  return `<button class="spare${dim?' dim':''}" data-tray aria-pressed="${sel===TR}" aria-label="Coin pouch, ${t.length} of ${TRAYCAP} coins"><svg viewBox="0 0 108 46" aria-hidden="true"><rect x="1" y="10" width="106" height="35" rx="9" class="sps"/><rect x="1" y="2" width="106" height="35" rx="9" class="spt"/>`
-    +[0,1,2].map(q=>`${k(20+q*34,19.5,14.5)} class="spw"/>`).join('')+t.map(coin).join('')+'</svg></button>'}
-// coins that just went in fly there from their pile (spFrom, set by move()); picking up and putting down is a short hop
+  const t=S.tray, dim=sel>=0&&!armed&&!pourCount(sel,TR);
+  return `<button class="spare${dim?' dim':''}" data-tray aria-label="Coin pouch, ${t.length} of ${TRAYCAP} coins">${chIco('tray')}<span class="spn">${[0,1,2].map(q=>`<i class="${q<t.length?'on':''}"></i>`).join('')}</span></button>`}
+// coins that just went in fly from their pile (spFrom, set by move()) into the mouth of the bag, and it gives as they land
 let spFrom=null;
 function spareFx(){
-  const n=S.tray.length, on=sel===TR?1:0, c=[...document.querySelectorAll('main .spc')], from=spFrom;
-  if(!still&&n>spN&&from)c.slice(spN).forEach((e,k)=>{const b=e.getBoundingClientRect();
-    e.animate([{transform:`translate(${from.left+from.width/2-b.left-b.width/2}px,${from.top-b.top}px)`},{transform:'none'}],{duration:320,delay:k*40,easing:'cubic-bezier(.3,.75,.3,1)',fill:'backwards'})});
-  else if(!still&&n===spN&&on!==spSel)c.filter(e=>on?e.classList.contains('up'):true).forEach(e=>e.animate([{transform:on?'none':'translateY(-8px)'},{transform:on?'translateY(-8px)':'none'}],{duration:140,easing:'ease-out'}));
-  spN=n;spSel=on;spFrom=null}
+  const n=S.tray.length, from=spFrom, b=document.querySelector('main .spare'), pic=b?.querySelector('.ico');
+  if(!still&&pic&&n!==spN){const r=pic.getBoundingClientRect(), k=n>spN&&from?n-spN:0;
+    for(let j=0;j<k;j++){const v=V(S.tray[spN+j]), c=document.createElement('i');c.className='spfly';c.style.background=v?pal(v)[0]:'#fffaf2';
+      c.style.left=from.left+from.width/2-9+'px';c.style.top=from.top+'px';document.body.append(c);
+      c.animate([{transform:'none'},{transform:`translate(${(r.left+r.width/2-from.left-from.width/2)*.5}px,${Math.min(0,r.top-from.top)-24}px)`,offset:.55},{transform:`translate(${r.left+r.width/2-from.left-from.width/2}px,${r.top+8-from.top}px) scale(.4)`}],{duration:340,delay:j*60,easing:'ease-in-out',fill:'both'}).onfinish=()=>c.remove()}
+    pic.animate([{transform:'none'},{transform:k?'scale(1.18,.84)':'scale(.86,1.16)'},{transform:k?'scale(.95,1.06)':'scale(1.05,.95)'},{transform:'none'}],{duration:320,delay:k?280+60*(k-1):0,easing:'ease-out'})}
+  spN=n;spFrom=null}
 // your gold, top right. The number counts to its new value
 let pShow=null, pGoal=0, pT=0;
 function drawPurse(poor){
@@ -4590,6 +4590,10 @@ function tap(i){
   hurry();endLag(i);if(atPrize())return;
   if(busy||S.over||shopOn||newsOn()||atStop())return;
   if(!S.tp){S.tp=1;if(nudge)nudge=false}
+  if(i===TR&&!S.pick.length){
+    if(armed)return toast('That can’t reach into the pouch');
+    if(sel<0){const l=S.tray.map(x=>V(x)||'?').sort((a,b)=>a-b);return toast(l.length?`In the pouch: ${l.join(', ')}. ${l.length>1?'They come':'It comes'} back with the next deal.`:'Drop up to 3 coins in. They come back with the next deal.',3200)}
+    const n=pourCount(sel,TR);if(n)return move(sel,TR,n);nope(TR);return toast(S.tray.length<TRAYCAP?'Those can’t go in the pouch':'The pouch is full')}
   if(S.pick.length){ // a new groove to place; Undo takes the choice back
     if(!locked().includes(i)){nope(i);return toast('Open your new block first')}
     undo=JSON.stringify(S);sel=-1;openGroove(i);render();save();if(C.camp&&S.ench[i])toast(enchSays(S.ench[i]),3000);
