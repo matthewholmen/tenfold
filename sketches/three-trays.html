@@ -2,7 +2,7 @@
 <html lang="en" data-room="0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Three new trays</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
-<!-- A mock-up, not part of the game: the Maw, the Pedestal and the Deadfall in the game's real room (two-way-room.js, a copy). The drawing is in three-trays.js.
+<!-- A mock-up, not part of the game: the Maw, the Pedestal and the Deadfall in the game's real room (three-trays-room.js, a copy). The drawing is in three-trays.js.
      ?set=0–5 the room · ?view=0–3 how it starts -->
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
@@ -33,31 +33,33 @@ h2{margin:0;font:700 23px/1.1 Skranji,"DM Sans",sans-serif}article p{margin:4px 
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches,SET=Math.max(0,Math.min(5,+(q.get('set')||0))),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][SET];
 document.documentElement.dataset.room=SET;document.documentElement.style.setProperty('--paper',PAPER);
-const MAW=8,PED=6,TRAP=2,NEXT=5; // where they lie; NEXT = where the Deadfall's pile lands
-const TEXT={maw:'Every deal, it eats the bottom coin.',ped:'It counts as a coin, so nine make a merge here.',dead:'Take its last coin and a full pile of the lowest number drops next door.'};
+const MAW=8,PED=6,TRAP=2,NEXT=[1,5]; // where they lie; NEXT = the trays next to the Deadfall
+const TEXT={maw:'Every deal, it eats the bottom coin.',ped:'It counts as a coin, so nine make a merge here.',dead:'Take its last coin and a boulder rolls next door. It breaks into a pile of 1s and 2s.'};
 let ROOM,busy=false,set=0,B; // set: 0 the trap is waiting, 1 it goes off, 2 used
 const B0=()=>[[5,3,3],[2],[4,4],[1,1],[],[5,5],[3,3,3],[4],[2,5,4,4]];B=B0();
-const E=()=>Array(9).fill(null),hz=()=>B.map((_,i)=>i===MAW||i===PED?null:i===TRAP?set===1?{t:'dead',trap:1,b:1,lv:0,n:0,d:0,v:0}:set===2?{t:'plinth',used:'dead'}:{t:'plinth',c:'dead'}:{t:'plinth'});
+const E=()=>Array(9).fill(null),hz=()=>B.map((_,i)=>i===MAW||i===PED?null:i===TRAP?set?{t:'dead',trap:1,b:1,lv:0,n:0,d:0,v:0}:{t:'plinth',c:'dead'}:{t:'plinth'});
 const view=(o={})=>({slots:B.map(s=>s.slice()),ench:B.map((_,i)=>i===MAW?'maw':i===PED?'ped':''),hz:hz(),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:B.map((_,i)=>i===PED?9:10),held:-1,run:-1,up:0,pick:null,hall:0,set:SET,base:SET,paper:PAPER,bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...o});
-const say=t=>{$('say').textContent=t},after=(ms,f)=>setTimeout(f,ms),COL=[,'#ff5a5f','#4fb0ff','#ffc93c','#46dd7c','#c078ff'];
-const tell=i=>say(i===MAW?'Maw: '+TEXT.maw:i===PED?'Pedestal: '+TEXT.ped:i===TRAP?set===2?'Used trap: nothing more happens here.':'Deadfall: '+TEXT.dead+' It looks plain; its sign is on the back.':'A plain tray.');
+const say=t=>{$('say').textContent=t},after=(ms,f)=>setTimeout(f,ms);
+const tell=i=>say(i===MAW?'Maw: '+TEXT.maw:i===PED?'Pedestal: '+TEXT.ped:i===TRAP?set===2?'Used trap: nothing more happens here.':'Deadfall: '+TEXT.dead+' The boulder waits in its back.':'A plain tray.');
 $('tn').onclick=()=>{if(!busy)ROOM.turn(1)};
 $('dl').onclick=()=>{if(busy)return;busy=true;const add={};B.forEach((s,i)=>{if(s.length>(i===PED?6:7)||i%2&&s.length>4)return;const n=1+Math.floor(Math.random()*2);B[i]=s.concat(Array(n).fill(1+Math.floor(Math.random()*5)));add[i]=n});ROOM.show(view(),[],add,'in');
- after(560,()=>{if(!B[MAW].length){busy=false;return}ROOM.work(MAW);after(340,()=>{const c=B[MAW].shift();ROOM.show(view(),[],{});ROOM.feed({[MAW]:-1});ROOM.bits(MAW,[COL[c],'#fff3dc']);say(`The Maw ate the bottom coin, a ${c}.`);after(500,()=>{busy=false;if(B.some(s=>s.length>7)){const t=set;B=B0();if(t===2)B[TRAP]=[]}})})})};
+ after(560,()=>{if(!B[MAW].length){busy=false;return}const hit=ROOM.bite(MAW);after(hit+270,()=>ROOM.quake(.25));after(hit,()=>{const c=B[MAW].shift();ROOM.quake(.6);ROOM.shake(MAW);ROOM.show(view(),[],{});ROOM.feed({[MAW]:-1});say(`The Maw ate the bottom coin, a ${c}.`);after(620,()=>{busy=false;if(B.some(s=>s.length>7)){const t=set;B=B0();if(t===2)B[TRAP]=[]}})})})};
 $('mg').onclick=()=>{if(busy)return;busy=true;const n=B[PED].every(c=>c===3)?9-B[PED].length:9;B[PED]=Array(9).fill(3);ROOM.show(view(),[],{[PED]:n},'in');say('Nine coins, and the stone one makes ten.');
  after(1150,()=>{ROOM.squash(PED,0,260);after(260,()=>{B[PED]=[4,4];ROOM.show(view(),[],{[PED]:2},'mg');after(1300,()=>{B[PED]=[3,3,3];ROOM.show(view(),[],{[PED]:3},'in');busy=false})})})};
 $('tk').onclick=()=>{if(busy)return;busy=true;if(set){set=0;B=B0();ROOM.show(view(),[],{});$('tk').textContent='Set off';tell(TRAP);busy=false;return}
  const c=B[TRAP];B[TRAP]=[];B[1]=B[1].concat(c).slice(-10);ROOM.show(view(),[],{});ROOM.moved(TRAP,1,c.length);say('You take the last coins off…');
- after(520,()=>{set=1;const n=10-B[NEXT].length;B[NEXT]=B[NEXT].concat(Array(n).fill(1));ROOM.show(view(),[],{[NEXT]:n},'in');ROOM.shake(TRAP);say('Deadfall! A pile of 1s fills the tray next door.');
-  after(420,()=>ROOM.quake(.55));after(2300,()=>{set=2;ROOM.show(view(),[],{});$('tk').textContent='Reset';busy=false})})};
+ after(380,()=>{set=1;const to=NEXT[Math.floor(Math.random()*2)],n=10-B[to].length;ROOM.show(view(),[],{});const m=ROOM.boulder(TRAP,to);say('The plate sinks…');after(m.land||0,()=>ROOM.quake(.6));
+  after(m.hit||0,()=>{B[to]=B[to].concat(rubble(n,B[to].at(-1)));ROOM.show(view(),[],{[to]:n},'pop');ROOM.quake(1);say('Deadfall! The boulder breaks into 1s and 2s.');after(700,()=>{set=2;$('tk').textContent='Reset';busy=false})})})};
+// the two lowest numbers, well mixed: never more than two alike in a row
+function rubble(n,last){const l=[last];while(l.length<=n){const v=1+Math.floor(Math.random()*2);if(l.length>1&&l.at(-1)===v&&l.at(-2)===v)continue;l.push(v)}return l.slice(1)}
 const cards=()=>{const P=(s,t)=>`<figure><img alt="" src="${s}">${t}</figure>`,L=(...a)=>ROOM.look(...a),C=(n,k,t,also,p)=>`<article><h2>${n}</h2><p>${t}</p><div class="pics">${p}</div><p class="also">${also}</p></article>`;
- $('cards').innerHTML=C('Maw','maw',TEXT.maw,'You called it the trash compactor. Other names: Millstone, Offering.',P(L('maw',null,[]),'Empty')+P(L('maw',null,[2,4,4]),'Waiting')+P(L('maw',null,[2,4,4],.5),'At a deal'))
+ $('cards').innerHTML=C('Maw','maw',TEXT.maw,'You called it the trash compactor. Other names: Millstone, Offering.',P(L('maw',null,[]),'Empty')+P(L('maw',null,[2,4,4]),'Waiting')+P(L('maw',null,[2,4,4],.4),'At a deal'))
  +C('Pedestal','ped',TEXT.ped,'You called it the short stack. Other names: Keystone, Head start.',P(L('ped',null,[]),'Empty')+P(L('ped',null,[3,3,3]),'Three coins')+P(L('ped',null,Array(9).fill(3)),'Nine: merges'))
- +C('Deadfall','dead',TEXT.dead,'You called it the plate trap. A deadfall is a real trap: move the trigger and a weight comes down. Other names: Counterweight, Rockfall.',P(L('',{t:'plinth',c:'dead'},[4,4],null,2),'From the back')+P(L('',{t:'dead',trap:1,b:1},[]),'Goes off')+P(L('',{t:'plinth',used:'dead'},[]),'Used'))};
+ +C('Deadfall','dead',TEXT.dead,'You called it the plate trap. A deadfall is a real trap: move the trigger and a weight comes down. Other names: Counterweight, Rockfall.',P(L('',{t:'plinth',c:'dead'},[4,4],null,2),'From the back')+P(L('',{t:'dead',trap:1,b:1},[],null,0,3,1),'Goes off')+P(L('',{t:'dead',trap:1,b:1},[]),'Used'))};
 (async()=>{try{
- let s=await (await fetch('two-way-room.js')).text();for(const [a,b] of NEW_HOOKS){const n=s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
+ let s=await (await fetch('three-trays-room.js')).text();for(const [a,b,all] of NEW_HOOKS){const n=all?s.split(a).join(b):s.replace(a,()=>b);if(n===s)throw Error('hook: '+a);s=n}
  const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
  makeBackdrop($('room'),still,$('hint'));
- ROOM=makeRoom($('room'),{clear:true,merged(){},seen(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:k=>k==='dead'?DEADSIGN:null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still,wake:()=>!document.hidden,tap(i){tell(i)},door(){},ask(i){tell(i);return true},view(){},glyph(){}});
+ ROOM=makeRoom($('room'),{clear:true,merged(){},seen(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still,wake:()=>!document.hidden,tap(i){tell(i)},door(){},ask(i){tell(i);return true},view(){},glyph(){}});
  ROOM.setLook(true,PAPER);ROOM.show(view(),[],{});for(let k=+(q.get('view')||0);k>0;k--)ROOM.turn(1);tell(MAW);cards();document.title='ready'}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent=x.message;console.error(x)}})();
 </script></body></html>
