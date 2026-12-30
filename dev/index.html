@@ -828,7 +828,7 @@ const modeCfg=m=>({...DEF,...MODES[m][2],mode:m});
 let C={...DEF};
 let CAP,N,COLS,ROWS,START,ORDER,S;
 const RBN=3; // moves a Rainbow groove stays wild (every move you make counts)
-const TR=99; // the Spare tray charm's slot: S.tray, 3 coins, never dealt to, never merges
+const TR=99; // the Coin pouch charm's slot: S.tray, 3 coins, never dealt to, never merges
 const TRAYCAP=3;
 // Groove enchantments: [label, floor colour, rule (the hint when you pick the groove up)]
 // (Wild used to be a permanent enchantment; Matt found it far too easy to offload onto, so it's now the Rainbow item.)
@@ -875,7 +875,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   lean:['Lean deals','Piles have 1 fewer coin, but big numbers come sooner.'],
   collector:['Collector','Merging your biggest number gives double points.'],
   undertaker:['Scrap','Every coin you smash or blow up pays 1 gold.'],
-  tray:['Spare block','A small extra block that holds 3 coins. Deals skip it, and nothing merges on it.'],
+  tray:['Coin pouch','Holds 3 extra coins. Deals skip it, and nothing merges in it.'],
   echo:['Echo','A merge on a Mint also drops a free coin of the new number next to it.'],
   insure:['Insurance','Each level, your first deal past the limit is a normal one.'],
   heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
@@ -1013,7 +1013,7 @@ const corner=(c,r)=>(c===0||c===COLS-1)&&(r===0||r===ROWS-1);
 const edge=(c,r)=>c===0||c===COLS-1||r===0||r===ROWS-1;
 function layAll(f){const m={};for(const i of open()){const t=f(i%COLS,rowOf(i));if(t)m[i]=t}return m}
 // The Fire. A burning pile is the topmost block of value S.fr[i] on tray i: [first, end) in the pile, or null. Coins it lands on
-// and coins that land on it join the block, so they burn too. A merge puts it out, and so does the Spare tray (nothing burns there).
+// and coins that land on it join the block, so they burn too. A merge puts it out, and so does the Coin pouch (nothing burns there).
 // Whatever still burns at the next deal is gone: burnt[i] = {at, cs} for the UI.
 let burnt={};
 function fireAt(i){
@@ -2220,7 +2220,7 @@ function doBuy(n){
 // drop an item you don't want (Campaign holds at most ITEMMAX); false if you have none
 function doDrop(k){const t=trayKey(k);if(t){const n=S.tb.indexOf(t);if(n<0)return false;S.tb=S.tb.filter((_,q)=>q!==n);return true}
   if(!(S.items[k]>0))return false;S.items[k]--;return true}
-// sell a charm for half its price; the Spare tray has to be empty first
+// sell a charm for half its price; the Coin pouch has to be empty first
 const sellPrice=k=>Math.floor(SHOP[k][3]/2);
 function doSell(k){
   if(!hasC(k)||S.bc===k||k==='tray'&&S.tray.length)return false; // the bag's charm isn't yours to sell: it would come back
@@ -3410,7 +3410,7 @@ $('offers').onclick=e=>{const b=e.target.closest('[data-o]');if(b)buy(+b.dataset
 $('own').onclick=e=>{const b=e.target.closest('[data-own]');if(!b)return;own=own===b.dataset.own?'':b.dataset.own;offer=-1;render()};
 $('shopd').onclick=e=>{const b=e.target.closest('.act');if(!b)return;const {sell,drop}=b.dataset;
   if(b.dataset.buy!=null)return buy(offer);
-  if(sell){if(sell==='tray'&&S.tray.length)return toast('Empty the block first');if(!doSell(sell))return;toast(`Sold ${CHARMS[sell][0]}`)}
+  if(sell){if(sell==='tray'&&S.tray.length)return toast('Empty the pouch first');if(!doSell(sell))return;toast(`Sold ${CHARMS[sell][0]}`)}
   else{if(!doDrop(drop))return;toast(`Dropped ${offerOf(drop)[1]}`)}
   undo=null;own='';offer=-1;render();save()};
 $('reroll').onclick=()=>{if(doReroll()){offer=-1;render();save()}};
@@ -4324,7 +4324,7 @@ function putGoal(g,made,had){
     const x=a.left+a.width/2-b.left-b.width/2, y=a.top+a.height*.3-b.top-b.height/2;
     d.animate([{transform:`translate(${x}px,${y}px) scale(1.3)`,opacity:0},{transform:`translate(${x*.96}px,${y-26}px) scale(1.7)`,opacity:1,offset:.25,easing:'cubic-bezier(.5,0,.3,1)'},{transform:'none',opacity:1}],{duration:620,delay:k*110,fill:'both'}).onfinish=()=>d.remove();
     t.style.setProperty('--d',560+k*110+'ms')})}
-// the Spare tray (charm): a little tray of its own with three places, seen from above like the goal's coins. Picked coins lift,
+// the Coin pouch (charm): a little tray of its own with three places, seen from above like the goal's coins. Picked coins lift,
 // and it's pale while the coins in your hand can't go in
 let spN=0, spSel=0;
 const putHTML=(e,h)=>{if(e._h!==h||e.innerHTML===''&&h)e.innerHTML=e._h=h}; // the same picture isn't drawn again, so its coins finish moving
@@ -4333,7 +4333,7 @@ function spareTray(){
   const k=(x,y,$r)=>skin?`<polygon points="${[...Array(8)].map((_,i)=>{const a=(i*45+22.5)*Math.PI/180;return (x+Math.cos(a)*$r).toFixed(1)+','+(y+Math.sin(a)*$r).toFixed(1)}).join(' ')}"`:`<circle cx="${x}" cy="${y}" r="${$r}"`;
   const coin=(x,q)=>{const v=V(x), [c,f,d]=v?pal(v):['#fffaf2',INK,'#c9bfb0'], X=20+q*34;
     return `<g class="spc${q>=t.length-up?' up':''}">${k(X,22,13)} fill="${d}" stroke="${INK}" stroke-width="2"/>${k(X,18,13)} fill="${c}" stroke="${INK}" stroke-width="2"/><text x="${X}" y="18.800" text-anchor="middle" dominant-baseline="central" font-size="${v>9?13:16}" ${skin?'fill="#fff" stroke="#1c0d24" stroke-width="3" paint-order="stroke" stroke-linejoin="round"':`fill="${f}"`}>${v||(K(x)===7?'?':'★')}</text></g>`};
-  return `<button class="spare${dim?' dim':''}" data-tray aria-pressed="${sel===TR}" aria-label="Spare block, ${t.length} of ${TRAYCAP} coins"><svg viewBox="0 0 108 46" aria-hidden="true"><rect x="1" y="10" width="106" height="35" rx="9" class="sps"/><rect x="1" y="2" width="106" height="35" rx="9" class="spt"/>`
+  return `<button class="spare${dim?' dim':''}" data-tray aria-pressed="${sel===TR}" aria-label="Coin pouch, ${t.length} of ${TRAYCAP} coins"><svg viewBox="0 0 108 46" aria-hidden="true"><rect x="1" y="10" width="106" height="35" rx="9" class="sps"/><rect x="1" y="2" width="106" height="35" rx="9" class="spt"/>`
     +[0,1,2].map(q=>`${k(20+q*34,19.5,14.5)} class="spw"/>`).join('')+t.map(coin).join('')+'</svg></button>'}
 // coins that just went in fly there from their pile (spFrom, set by move()); picking up and putting down is a short hop
 let spFrom=null;
@@ -4621,7 +4621,7 @@ function tap(i){
 const tellCoins=i=>{const l=coinSays(i);if(l.length)says(l,12000);else if(deadUp())teach('deadup','Move these away and a boulder rolls onto the next block.')};
 // put a special tray you hold on tray i. A Safe or a Magnet that would end the game (the last tray a deal can reach) isn't placed
 function placeTray(k,i){
-  if(!canPlace(i)){nope(i);return toast(i===TR?'It can’t go on the spare block':frozen(i)?'That block is frozen':isUsed(S.hz[i])?'A sprung trap stays a plain block':'That’s a bonus block already')}
+  if(!canPlace(i)){nope(i);return toast(i===TR?'It can’t go on the Coin pouch':frozen(i)?'That block is frozen':isUsed(S.hz[i])?'A sprung trap stays a plain block':'That’s a bonus block already')}
   const snap=JSON.stringify(S);doPlace(k,i);
   if(!C.run&&isOver()){S=norm(JSON.parse(snap));nope(i);return toast('Then no block could take a deal')}
   undo=snap;armed=!C.run&&S.tb.length?'tr_'+S.tb[0]:null;sel=-1;render();save(); // another one in hand: ask for that too
