@@ -3,7 +3,7 @@
 <title>Two-way trays</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
 <!-- A mock-up, not part of the game: trays at the edge that are one special tray from this side and another after a quarter turn, in the game's real room (two-way-room.js, a copy).
-     The drawing is in two-way.js. ?set=0–5 the room · ?view=0–3 how it starts (3 = Underneath in front) · ?empty no coins · #knob, #pics, #next, #slats, #fine, #big the look -->
+     The drawing is in two-way.js. ?set=0–5 the room · ?view=0–3 how it starts (3 = Underneath in front) · ?empty no coins · #knob, #pics, #next, #slats, #fine, #big the look, ?looks = buttons for the first three -->
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
 :root{--paper:#3c2745;--ink:#fff8f0;--sun:#ffd15c;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
@@ -18,15 +18,15 @@ header{text-align:center}h1{margin:0 0 2px;font:700 25px/1.1 Skranji,"DM Sans",s
 button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
 button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #tn{background:var(--sun);color:var(--on)}.row{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
-#pk{margin-bottom:11px}#pk button[aria-pressed=true]{outline:2.5px solid var(--sun);outline-offset:-1px}
+#pk{margin-bottom:11px}#pk[hidden]{display:none}#pk button[aria-pressed=true]{outline:2.5px solid var(--sun);outline-offset:-1px}
 @media (max-height:600px){button{min-height:38px}#hint{display:none}h1{font-size:21px}#say{margin-bottom:6px}}
 </style></head><body><main>
 <header><h1 id="ti">Two-way trays</h1><p id="hint">Three trays here change each time you turn the room.</p></header>
 <div class="stage"><canvas id="room" role="img" aria-label="The room. Drag to turn it, tap a tray's side to read what it does"></canvas></div>
 <p id="say" aria-live="polite"></p>
-<div class="row pk" id="pk"><button data-k="knob">Switch</button><button data-k="pics">Pictures</button><button data-k="next">Next block</button></div>
+<div class="row pk" id="pk" hidden><button data-k="knob">Switch</button><button data-k="pics">Pictures</button><button data-k="next">Next block</button></div>
 <div class="row"><button id="tn">Turn</button><button id="mg">Merge 3s</button><button id="dl">Deal</button></div></main>
-<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="two-way.js?7"></script>
+<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="two-way.js?8"></script>
 <script>
 const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches,SET=Math.min(5,+(q.get('set')||0)),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][SET];
 document.documentElement.dataset.room=SET;document.documentElement.style.setProperty('--paper',PAPER);
@@ -36,7 +36,7 @@ const DUO={8:['gold','forge'],6:['safe','magnet'],2:['forge','under']};
 const B0=[[5,3,3],[2],[4,4,1],[1,1],[],[5,5,2],[2,2,4],[3],[3,3,3,3]];let B=q.has('empty')?B0.map(()=>[]):B0.map(s=>s.slice());
 const E=()=>Array(9).fill(null),now=i=>DUO[i]?DUO[i][v%2]:'';
 const view=(o={})=>({slots:B.map(s=>s.slice()),ench:B.map((_,i)=>now(i)),duo:DUO,hz:E(),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:Array(9).fill(10),held:-1,run:-1,up:0,pick:null,hall:0,set:SET,base:SET,paper:PAPER,bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...o});
-const say=t=>{$('say').textContent=t},tell=i=>{const [a,b]=[DUO[i][v%2],DUO[i][1-v%2]];say(`${NAME[a]} from here: ${DOES[a]}. Turn for ${NAME[b]}: ${DOES[b]}.`)};
+const say=t=>{$('say').textContent=t},tell=i=>{const [a,b]=[DUO[i][v%2],DUO[i][1-v%2]];say(`${NAME[a]}: ${DOES[a]}. Turn for ${NAME[b]}.`)};
 const after=(ms,f)=>setTimeout(f,ms),FRONT=()=>[8,6,0,2][v]; // the corner nearest to you
 const seen=x=>{if(x===v||!ROOM)return;v=x;ROOM.show(view(),[],{});idle()};
 const idle=()=>{const i=FRONT();DUO[i]?tell(i):say('Drag to turn. Tap a tray to see what it does from here.')};
@@ -53,5 +53,5 @@ $('pk').onclick=e=>{const b=e.target.closest('button');if(b)look(b.dataset.k)};
  const e=document.createElement('script');e.textContent=s;document.head.append(e);try{await document.fonts.load('700 20px Skranji')}catch(x){}
  makeBackdrop($('room'),still,$('hint'));
  ROOM=makeRoom($('room'),{clear:true,merged(){},seen,V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still,wake:()=>!document.hidden,tap(i){if(DUO[i])tell(i)},door(){},ask(i){if(!DUO[i])return false;tell(i);return true},view(){},glyph(){}});
- ROOM.setLook(true,PAPER);look(FOLDS[location.hash.slice(1)]?location.hash.slice(1):'knob');{const k=+(q.get('view')??3)%4;ROOM.at(k);seen(k)}idle()}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
+ ROOM.setLook(true,PAPER);if(q.has('looks'))$('pk').hidden=false;look(FOLDS[location.hash.slice(1)]?location.hash.slice(1):'knob');{const k=+(q.get('view')??3)%4;ROOM.at(k);seen(k)}idle()}catch(x){$('ti').textContent='This mock-up doesn’t work any more';$('hint').textContent='The room has changed since. '+x.message;console.error(x)}})();
 </script></body></html>
