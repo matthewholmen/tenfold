@@ -4786,7 +4786,7 @@ function endDrop(){ending=null;$('vic').className='';vicT?.stop()}
 // the merges are done. The last coin lands in the goal, the goal shines and so do the coins that met it
 function finish(){
   const e=ending;gFrom=null;
-  hold(()=>{if(e.boss)return bossWin(e);cheer();word('Level done');goOn(e,350,900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
+  hold(()=>{if(e.boss)return bossWin(e);const ms=cheer();word('Level done');goOn(e,Math.max(350,ms),900)},Math.max(60,allDown(),still?0:gDown-performance.now()))}
 // The room next door slides in for the next level (Matt, Dec 29 2026: ROOM.next in room.js), while the word is still up, so it costs hardly more time than the wait it
 // replaces. wait = ms before it, or = ms to wait when it can't: reduced motion, the small first board, a prize, a door or a tray to place first
 const WALK=1050;
@@ -4796,9 +4796,9 @@ function goOn(e,wait,or){
     const was=[room,mood], at=placeOf(), m=MOOD[bossOf(S.level)]?bossOf(S.level):'';[room,mood]=[at,m];const b=roomView(null);[room,mood]=was;
     if(!ROOM.next(a,b,WALK))return hold(()=>endDone(e),Math.max(0,or-wait));
     hold(()=>{if(at!==room||m!==mood){room=at;mood=m;paintLook()}hold(()=>endDone(e),WALK/2)},WALK/2)},ok?wait:or)} // the page's colours change halfway
-function cheer(){ // the goal's gems hop one after another, and the trays that hold the coins
+function cheer(){ // the goal's gems hop one after another, and a wave goes round the room (ROOM.done). Returns how long that takes
   $('cgoal').classList.add('full');
-  inLook(()=>{const v=goalV();open().forEach(i=>{if(S.slots[i].some(x=>V(x)===v)&&roomOn()){ROOM.squash(i,0,260);ROOM.bits(i,ROOM.tint(v).filter((_,k)=>k!==1).concat('#fff3d6'))}})})}
+  return inLook(()=>{const v=goalV();return roomOn()?ROOM.done(open().filter(i=>S.slots[i].some(x=>V(x)===v)).map(i=>{const c=S.slots[i];let n=0;while(n<c.length&&V(c[c.length-1-n])===v&&!hidden(c[c.length-1-n]))n++;return [i,n]})):0})}
 function word(t){ // a word or two over the back of the room. It goes by itself
   const d=document.createElement('div'), b=document.querySelector('.stage').getBoundingClientRect();d.className='vword';d.setAttribute('role','status');d.textContent=t;d.style.top=b.top+4+'px';document.body.append(d);setTimeout(()=>d.remove(),1000)}
 function endDone(e){
@@ -4871,6 +4871,8 @@ const shard=(x,y,z,c)=>`<g class="fb"><path d="M${x.toFixed(1)} ${y.toFixed(1)}l
 
 // a merge: the next value runs through the pile coin by coin, then it closes up into the coins it makes (in the middle on a
 // Spring, ready to jump). Returns how long it takes
+// this merge makes a number higher than any this run has made or has on the board (Matt, Dec 30 2026: only then the slam, other merges stay as they were)
+const newHigh=(i,p)=>!C.puz&&p.sp<0&&!pastGoal(p.v)&&p.v>S.best&&open().every(j=>S.slots[j].every(x=>V(x)<p.v));
 function ripple(i,lead=0){
   const e=el(i), n=S.slots[i].length, p=planOf(i), v=p.v, m=p.made, b=p.sp>=0?Math.max(0,Math.floor((n-m)/2)):0, end=n*34+230;
   if(still){e.classList.add('merging');return 0}
@@ -4881,7 +4883,7 @@ function ripple(i,lead=0){
     mo(c.nextElementSibling,[[0,{o:0}],[t+100,{o:0,y:-13}],[t+101,{o:1}],[t+225,{y:0,e:FALL}],[end,{}],[end+180,{x:d*STEPX,y:d*STEPY,e:FALL}]],'both')})};
   if(roomOn())lead=Math.max(lead,ROOM.landing(i));
   if(lead)setTimeout(go,lead);else go();
-  if(roomOn()){ROOM.squash(i,lead,lead+260);return lead+260} // the room has no ripple to wait for, only the squash
+  if(roomOn()){const ms=newHigh(i,p)&&ROOM.slam(i,lead,m);if(ms)return lead+ms;ROOM.squash(i,lead,lead+260);return lead+260} // the room has no ripple to wait for, only the squash
   return lead+end+190}
 
 // echoed and sprung coins, each drawn over the board until it lands on the groove it went to

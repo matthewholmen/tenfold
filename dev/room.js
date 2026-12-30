@@ -842,11 +842,11 @@ function buzz(now){let busy=false;for(const [n,b] of hum.entries()){const t=stil
 // In small pictures (tar = null) it's simply all there
 let tar={},tarNew=true;
 const LETGO=430, TARWAIT=140, stuck=h=>h?.t==='sticky'&&h.n||h?.trap&&h.g, tarry=h=>h?.t==='sticky'||h?.trap&&h.g;
-const landed=i=>VW.slots[i].length-fly.filter(f=>f.b===i).length;
+const landed=i=>VW.slots[i].length-airOf(i);
 function tars(dt,ease){let more=false;for(const i of ALL){const h=VW.hz[i],on=VW.open[i]&&ooze[i]==null&&tarry(h);let t=tar[i];if(!VW.slots[i]||!on&&!t)continue;const n=landed(i);
     if(on){const w=stuck(h)?n:0;if(!t)t=tar[i]={l:tarNew?w:0,c:tarNew?1:0};t.a=1.3;t.p=h.t==='sticky';if(runs[i]!=null||still.matches){t.l=w;t.c=1}
       else if(!stuck(h)){t.q=0;t.l=Math.min(t.l,n);if(t.l>0){t.c=ease(t.c,0,50,.02);t.l=ease(t.l,0,130,.1);more=true}} // loose: it slides back down
-      else if(fly.some(f=>f.b===i)){t.q=TARWAIT;t.l=Math.min(t.l,w);more=true} // coins on their way: it waits till the last one is down (Matt, Dec 29)
+      else if(airOf(i)){t.q=TARWAIT;t.l=Math.min(t.l,w);more=true} // coins on their way: it waits till the last one is down (Matt, Dec 29)
       else if(t.q>0){t.q-=dt;more=true}
       else{t.l=Math.min(t.l,w);if(t.l<w){t.l=ease(t.l,w,150,.15);t.c=0;more=true}else if(t.c<1&&w){t.c=ease(t.c,1,80,.02);more=true}}}
     else{t.a=Math.min(t.a,ooze[i]!=null?1:9)-dt/LETGO;t.p=t.p&&ooze[i]==null;t.l=Math.min(t.l,n);if(t.a<=0||still.matches||tarNew||!VW.open[i])delete tar[i];more=true}}
@@ -881,7 +881,7 @@ const edge=i=>{const c=VW.marks?.[i]?.c;if(c)floorPlane(...pos(i),0,f=>f.rect(-.
 // A tray you can't use now sinks into the floor and goes into the shade (Matt, Dec 27 2026: empty ones used to turn black at once, the others only dipped).
 // sink[i] = 0–1, DIP = how deep; sag() = how far its coins are from where zOf() says: sunk, or still rising or falling because what's under them changed (ft)
 const DIP=.27,SHADE=.36,SINKMS=210,ease3=u=>u*u*(3-2*u),footOf=i=>ebOf(VW.ench[i])+(VW.hz[i]?hbOf(VW.hz[i])+lift0(VW.hz[i],VW.slots[i].length):0),step=i=>ft[i]==null||ooze[i]!=null?0:ft[i]-footOf(i),dip=i=>ease3(sink[i])*(1-grows(i))*(1-aloft(i)),press=i=>.66*ease3(sink[i])*grows(i),sag=i=>step(i)-(dip(i)+press(i))*DIP; // 0–1: dip = how far down the tray is, press = only its coins, between the spikes (any deeper and the hole's edge cuts the bottom number)
-const sits=i=>VW.slots[i].length>fly.filter(f=>f.b===i).length; // coins lie on it, not just on their way
+const sits=i=>VW.slots[i].length>airOf(i); // coins lie on it, not just on their way
 // the hole it sinks into: its own piece of floor at the bottom, the two walls you can see, m = half its width
 function pit(i,x,y,m,h){const u=Math.min(1,h/DIP),F=floorOf(),at=(a,b,z)=>P(x+a*m,y+b*m,z),rim=()=>{g.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](...at(a,b,0)));g.closePath()};
   g.save();rim();g.clip();floorPlane(x,y,-h,f=>A.tile(i,f,false));rim();g.fillStyle=`rgba(14,6,24,${.42*u})`;g.fill();
@@ -896,6 +896,44 @@ function wellCut(x,y,z){const co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(x+
   g.beginPath();g.moveTo(L[0]-w,L[1]-S1*4);g.lineTo(L[0]-w,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Q);g.lineTo(Q[0]+w,Q[1]);g.lineTo(Q[0]+w,L[1]-S1*4);g.closePath();g.clip()}
 // a sunk tray is drawn apart first, so the shade falls on it, its coins and its obstacle alike and on nothing round it
 let shadeC=null;
+// ---- COINS IN THE AIR (Dec 30 2026, Matt picked them from sketches/juice.html): moved coins turn over on the way, dealt ones land tray after tray and the
+// last one rattles flat, a merge into the run's highest number slams down so the other piles jump, and a finished level sends a wave round the room.
+// No particles: only coins and piles move, and each movement ends exactly as the pile lies. None of it may take longer than play waits for.
+// waves: a blow at tray i, t = when, a = how hard. leaps: one pile jumps. thumps: something lands on a pile, it gives a little. flips: the top n coins of a tray turn a somersault. fresh: coins fresh from a slam
+let waves=[],leaps=[],thumps=[],flips={},fresh={};
+const SLAMMS=400,HOTMS=420,TOP3=3,rigid=i=>VW.ice[i]>0||!!tar?.[i]?.p||['sticky','low','decay'].includes(VW.hz[i]?.t); // rigid: what's stuck, frozen or carries something on its coins doesn't jump
+const HOTK=['#fffdf0','#ffeab0','#ffc46a','#ffffff'];
+const dressed1=raw=>!!DRESS[a.K(raw)]&&!a.hidden(raw), flipsAt=(i,now)=>!apart&&flips[i]&&now>=flips[i].t&&now<flips[i].t+flips[i].ms?flips[i]:null;
+const airOf=i=>{const now=performance.now();return fly.filter(f=>f.b===i&&!(f.rest&&now>=f.t+f.ms)).length}; // coins still on their way; one that rattles is down
+// how high coin j of pile i has been thrown. The higher coins fly a little higher, so the pile opens and claps shut
+function hop(i,j,now){if(apart||!waves.length&&!leaps.length||rigid(i))return 0;let z=0;const [x,y]=pos(i),toss=(t,h)=>{if(t<=0||h<.004)return;h*=1+j*.07;const D=215*Math.sqrt(h/.16);if(t<D){const u=t/D;z+=4*u*(1-u)*h}else{const u=(t-D)/(D*.5);if(u<1)z+=4*u*(1-u)*h*.2}};
+  for(const w of waves){if(w.i===i)continue;const [p,q]=pos(w.i),D=Math.hypot(x-p,y-q);toss(now-w.t-D*52,w.a/(1+D*.45))}
+  for(const w of leaps)if(w.i===i)toss(now-w.t,w.a);return z}
+function give(i,now){if(apart||!thumps.length||rigid(i))return 1;let q=1;for(const w of thumps)if(w.i===i&&now>w.t){const t=now-w.t;q-=w.a*Math.exp(-t/75)*Math.cos(t/30)}return Math.max(.6,q)}
+// a slam: the pile crouches, springs open, hangs, and comes down as m coins. How far coin j is above the foot of the pile, e ms in
+function slamZ(sl,e,j){const c=u=>Math.max(0,Math.min(1,u)),crouch=ease3(c(e/90)),o=1-(1-c((e-90)/200))**3,f=c((e-315)/(SLAMMS-315))**2.6,up=.24*o*Math.min(1,.4+j/10)+j*T*(1-.24*crouch*(1-o)+.35*o);return up+(Math.min(j,sl.m-1)*T-up)*f}
+const dip1=q=>cv.animate?.([{transform:'none'},{transform:`translateY(${5*q}px)`,easing:'ease-out'},{transform:`translateY(${-1.6*q}px)`},{transform:'none'}],{duration:230}); // the room takes a blow: one short dip
+// n coins on top of each other, really turned in space by th round the lying axis (ux, uy), so you see their edges and backs. zc = the height of their middle
+function tumble(v,x,y,zc,ux,uy,th,n=1,q=1){
+  const rot=(p,w)=>{const c=Math.cos(w),s=Math.sin(w),o=(ux*p[0]+uy*p[1])*(1-c);return [p[0]*c+uy*p[2]*s+ux*o,p[1]*c-ux*p[2]*s+uy*o,p[2]*c+(ux*p[1]-uy*p[0])*s]},dot=(p,b)=>p[0]*b[0]+p[1]*b[1]+p[2]*b[2],eye=[d[0]*KZ,d[1]*KZ,KY];
+  const N=rot([0,0,1],th),up=dot(N,eye)>=0,m=R*q,K=gemOf(v),k=up?1:-1,w=up?th:th-Math.PI,E=Math.PI/4,out=OCT.map(t=>[Math.cos(t+E/2),Math.sin(t+E/2),0]),list=[...Array(n).keys()];if(!up)list.reverse();
+  for(const j of list){const o=(j-(n-1)/2)*T,at=p=>P(x+N[0]*o+p[0],y+N[1]*o+p[1],zc+N[2]*o+p[2]),pt=(t,e,h)=>at(rot([Math.cos(t)*m*e,Math.sin(t)*m*e,h*T/2],th));
+    OCT.forEach((t,c)=>{const f=rot(out[c],th);if(dot(f,eye)>.01)poly([pt(t,1,-1),pt(t+E,1,-1),pt(t+E,1,1),pt(t,1,1)],mix(K[2],K[1],Math.max(0,Math.min(1,(f[0]*r[0]+f[1]*r[1]+.8)/1.3+f[2]*.25))),1.2)});
+    if(j!==list.at(-1))continue;
+    poly(OCT.map(t=>pt(t,1,k)),K[0],1.4);
+    OCT.forEach((t,c)=>{const f=rot(out[c],w),l=(f[0]*(r[0]-d[0])+f[1]*(r[1]-d[1]))*.5;poly([pt(t,.97,k),pt(t+E,.97,k),pt(t+E,.72,k),pt(t,.72,k)],l>0?mix(K[0],K[3],Math.min(1,l*1.1)):mix(K[0],K[1],Math.min(1,-l*1.5)),0)});
+    poly(OCT.map(t=>pt(t,.72,k)),K[0],.7);
+    const C0=at(rot([0,0,k*T/2],th)),O=P(0,0,0),X=P(...rot([r[0],r[1],0],w)),Y=P(...rot([d[0],d[1],0],w)); // the number lies on the coin; flat it's just as coin() writes it
+    g.save();g.transform((X[0]-O[0])/S1,(X[1]-O[1])/S1,(Y[0]-O[0])/(S1*KY),(Y[1]-O[1])/(S1*KY),...C0);big(v.t??v,0,R*S1*.03,m*S1*(v>9?.7:.82),.84);g.restore()}}
+// a coin on its way to a tray: moved ones turn over once, dealt ones come down a little tilted (spinning ones were a mess) and the last rattles flat. Coins with a dress of their own stay level
+function airborne(f,now,u,e,x,y,z,q){const flat=!temple||!u||dressed1(f.c)||!f.turn&&!f.tilt;
+  if(f.tilt&&u<1&&u>.4){g.globalAlpha=.18*u*u;shape(()=>{OCT.forEach(t=>g.lineTo(...P(x+Math.cos(t)*R*.98,y+Math.sin(t)*R*.98,f.q[2]+.01)));g.closePath()},'#10061a',0);g.globalAlpha=1}
+  if(flat)return coinOf(f.c,x,y,z,q);const v=face(f.c);
+  if(f.turn)return tumble(v,x,y,z+T/2,...f.turn,Math.PI*e);
+  const t=now-f.t-f.ms;if(t<0)return tumble(v,x,y,z+T/2,Math.cos(f.tilt),Math.sin(f.tilt),-(1-u)*.5,1,q);
+  const th=.36*Math.exp(-t/95)*Math.max(0,1-t/f.rest),w=f.tilt+t*t/2100+t/60;tumble(v,x,y,z+T/2+R*Math.sin(th)*.8,Math.cos(w),Math.sin(w),th)}
+const settle=i=>{const now=performance.now();fly=fly.filter(f=>!(f.b===i&&f.rest&&now>=f.t+f.ms));delete flips[i]}; // that pile is needed: stop fooling around
+const lively=now=>{waves=waves.filter(w=>now<w.t+800);leaps=leaps.filter(w=>now<w.t+600);thumps=thumps.filter(w=>now<w.t+400);for(const i in flips)if(now>=flips[i].t+flips[i].ms)delete flips[i];for(const i in fresh)if(now>fresh[i]+HOTMS)delete fresh[i];return waves.length||leaps.length||thumps.length||Object.keys(flips).length||Object.keys(fresh).length};
 function pile(i,now){ac=working(i,now);try{pile0(i,now)}finally{ac=null}}
 function pile0(i,now){const u=ease3(sink[i]);if(u<.01)return pile1(i,now);if(!stepOf(i)&&dip(i)>.01)BL.shade(...pos(i),dip(i),edgeSides(...pos(i)));
   const m=g.getTransform().a,[X,Y]=P(...pos(i),0),x0=Math.floor((X-S1*1.5)*m),y0=Math.floor((Y-(Math.max(1.6,topZ(i)+.7)*KZ+.6)*S1)*m),w=Math.ceil(S1*3*m),h=Math.ceil((Y+S1*1.3)*m)-y0,c=shadeC||=document.createElement('canvas'),to=g;
@@ -910,12 +948,13 @@ function rolls(i,now){const u=rollU(i,now);if(!u)return;const {n,len}=roll[i],c=
   const out=()=>part(0,Math.min(n,show),x+d[0]*o,y+d[1]*o,j=>z0+(j+(len-n)*(1-e))*TT), rest=()=>part(n,show,x,y,j=>z0+(j-n*(1-e))*TT);
   if(u>.7){out();rest()}else{rest();out()}}
 function pile1(i,now){
-  const s=VW,c=s.slots[i],oz=ooze[i],h=oz!=null?null:s.hz[i],[X,Y]=pos(i);let x=X,y=Y,sq=1,q=1,hop=0;
+  const s=VW,c=s.slots[i],oz=ooze[i],h=oz!=null?null:s.hz[i],[X,Y]=pos(i);let x=X,y=Y,sq=1,q=1,hp=0;
   if(shake[i]){const t=(now-shake[i])/320;if(t>=1)delete shake[i];else if(t>0){const w=Math.sin(t*18)*.05*(1-t);x+=r[0]*w;y+=r[1]*w}}
-  if(squash[i]){const t=(now-squash[i].t)/squash[i].ms;if(t>0){const u=Math.min(1,t);sq=1-.8*u*u}}
+  const sl=squash[i]?.slam&&now>=squash[i].slam.t?squash[i].slam:null;
+  if(squash[i]&&!squash[i].slam){const t=(now-squash[i].t)/squash[i].ms;if(t>0){const u=Math.min(1,t);sq=1-.8*u*u}}
   if(pop[i]){const t=(now-pop[i])/420;if(t<1)q=1+.22*Math.exp(-4*t)*Math.cos(t*12);else delete pop[i]}
-  if(s.nudge===i&&!still.matches){const t=(now/1000)%3.2;if(t<.8)hop=Math.abs(Math.sin(t/.8*Math.PI*2))*.12}
-  const show=c.length-fly.filter(f=>f.b===i).length,up=lifts[i]>0?Math.min(ups[i]||0,c.length):0,dz=PANS[h?.t]?0:step(i),down=Math.min(0,dz)-dip(i)*DIP,n=show;
+  if(s.nudge===i&&!still.matches){const t=(now/1000)%3.2;if(t<.8)hp=Math.abs(Math.sin(t/.8*Math.PI*2))*.12}
+  const fp=flipsAt(i,now),show=c.length-fly.filter(f=>f.b===i).length-(fp?fp.n:0),up=lifts[i]>0?Math.min(ups[i]||0,c.length):0,dz=PANS[h?.t]?0:step(i),down=Math.min(0,dz)-dip(i)*DIP,n=show;
   g.save();const st=stepOf(i);if(st)riser(i,X,Y,st);su=spk(h)?gt[i]??(h.n?1:0):0;if(!baseOf(i)){if(s.ench[i]&&st)skirt(s.ench[i],i,st);else if(spk(h)&&su>.02){g.globalAlpha=su;skirt('spikes',i,st);g.globalAlpha=1}}edge(i);
   const brim=lit?lit[i]||0:s.caps?.[i]&&n>=s.caps[i]?1:0;
   if(down<-.004){const wide=s.ench[i]||spk(h)||FLAT[h?.t]||s.rb[i]>0||brim;if(!baseOf(i))pit(i,X,Y,wide?ES:.48,-down);const m=wide?ES+.02:.48,co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(X+a*m,Y+b*m,0)),hull=co.slice().sort((a,b)=>a[0]-b[0]),L=hull[0],Rr=hull[3],mid=[hull[1],hull[2]].sort((a,b)=>b[1]-a[1])[0];
@@ -931,14 +970,15 @@ function pile1(i,now){
   if(inn>.004)well(x,y,zs,inn);g.save();parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());if(inn>.004)wellCut(x,y,zs);
   let slide=0;if(feed[i]){const t=Math.max(0,(now-feed[i].t)/(feed[i].ms||320));if(t<1)slide=feed[i].k*T*hk*(1-t)**2;else delete feed[i]}
   const raw=j=>c[j], rolling=!!rollU(i,now);
-  const z=j=>z0+j*T*hk*sq-slide+(j>=c.length-up?lifts[i]*.32:0)+hop*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
+  const gv=give(i,now),loft=!!(sl||hop(i,0,now)>0),z=j=>sl?z0+slamZ(sl,Math.min(SLAMMS,now-sl.t),j):z0+hop(i,j,now)+j*T*hk*sq*gv-slide+(j>=c.length-up?lifts[i]*.32:0)+hp*(j>=c.length-(s.nudge===i?a.run(c):0)?1:0);
   const cut=j=>j===c.length-up-1; // coins above this one are lifted off it
   if(brim&&show)behind(x,y,z0,z(show-1)+T*hk*sq,brim,q);
-  if(!rolling)for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)coinOf(raw(j),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hop,j>0&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
+  if(!rolling)for(let j=0;j<show;j++)if(!slide||z(j)>z0-T*hk*.6)coinOf(raw(j),x,y,Math.max(z(j),slide?z0:-9),q,j<show-1&&hk===1&&!cut(j)&&sq===1&&!hp&&!loft,j>0&&same(raw(j-1),raw(j))&&!cut(j-1),j<show-1&&same(raw(j+1),raw(j))&&!cut(j));
   const tr=tar?tar[i]:stuck(h)&&n?{l:n,c:1,a:9}:null;if(tr&&n&&tr.l>.05){const u=ease3(Math.min(1,tr.a)),up1=Math.min(tr.l,n-up); // letting go: it closes back to the edge, then slides down the pile
     slime(x,y,z0-slide,z0-slide+up1*u*T*hk*sq,i,runs[i]??1,(up1>=n?tr.c:0)*Math.max(0,Math.min(1,(tr.a-1)/.3)),Math.min(1,tr.a*3),q)} // every coin lies on top of the tar, so a pile's height is its number of coins
-  if(sq===1&&!slide&&!rolling&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up))b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
+  if(sq===1&&!sl&&!slide&&!rolling&&hk>.85)for(let p=0;p<show;){let b=p+1;while(b<show&&same(raw(b),raw(p))&&(b<c.length-up)===(p<c.length-up))b++;if(b<show)A.tag(face(raw(p)),b-p,x,y,z(p));p=b} // the top block has its number on top
   if(sq===1&&!rolling&&hk>.85)for(let j=0;j<show;j++)if(j===show-1||!same(raw(j+1),raw(j)))extras(c[j],x,y,z(j));
+  if(fresh[i]&&!apart&&show){const u=now-fresh[i],m=Math.min(show,2);g.globalAlpha=Math.exp(-u/105)*Math.max(0,1-u/HOTMS);for(let j=show-m;j<show;j++){gem(x,y,z(j),z(j)+T,R*q,HOTK,true)}cap(x,y,z(show-1)+T,R*q,HOTK);g.globalAlpha=1;const [A1,B1]=P(x,y,z(show-1)+T),v=face(raw(show-1));if(!dressed1(raw(show-1)))big(v.t??v,A1,B1+R*S1*.03,R*S1*q*(v>9?.7:.82),.84)}
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
   if(h?.t==='decay'&&h.d&&n){const H=n*T*hk;for(let k=0;k<4;k++){const t=k*Math.PI/2;if(k%2>=h.d||seen1(t)<.15)continue;g.beginPath();for(const [u,v] of [[0,1],[.13,.7],[-.1,.45],[.08,.15]])g.lineTo(...rimAt(x,y,t+u,1,z0+H*v));ink(2.6)}}
   g.restore();parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
@@ -1042,7 +1082,8 @@ function drawAll(now){
   fenceRun(items);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
-      coinOf(f.c,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])} // dealt coins grow out of the air instead of being there at once
+      airborne(f,now,u,e,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])}
+  for(const i in flips){const f=flipsAt(+i,now);if(!f)continue;const [x,y]=pos(+i),u=(now-f.t)/f.ms,z=zOf(+i)+sag(+i)+(VW.slots[i].length-f.n)*T;items.push([depth(x,y)+.03,()=>tumble(f.v,x,y,z+f.n*T/2+4*u*(1-u)*1.05,r[0],r[1],-2*Math.PI*(u+.06*Math.sin(2*Math.PI*u)),f.n)])} // dealt coins grow out of the air instead of being there at once
   prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
   if(creep){creeping(now);go()}
   bits=bits.filter(b=>now-b.t<650);for(const b of bits){const u=(now-b.t)/650;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);g.globalAlpha=1-u*u;for(let k=0;k<11;k++){const w=k*.571+b.i,m=S1*(.3+.75*Math.sqrt(u)),q=S1*(.05+.02*(k%3));g.save();g.translate(X+Math.cos(w)*m,Y+Math.sin(w)*m*.6-S1*1.1*u*(1-u)+S1*.35*u*u);g.rotate(w+u*4);g.beginPath();g.rect(-q,-q*.7,q*2,q*1.4);g.fillStyle=b.c[k%b.c.length];g.fill();ink(1);g.restore()}g.globalAlpha=1}}
@@ -1059,9 +1100,10 @@ function tick(now){
   for(const i of ALL){if(!VW.slots[i])continue;const w=VW.open[i]&&VW.caps?.[i]&&landed(i)>=VW.caps[i]?1:0;if((lit[i]||0)!==w){lit[i]=ease(lit[i]||0,w,90,.02);if(lit[i]!==w)more=true}}
   for(const i of ALL){const on=VW.run===i,f=reach[i];if(!on&&!f)continue;const v=still.matches?1:dt/RUNMS;if(on)reach[i]={a:VW.hz[i]?.t==='wall',u:Math.min(1,(f?.u||0)+v)};else if((f.u-=v*1.3)<=0){delete reach[i];more=true}if(reach[i]&&(!on||reach[i].u<1))more=true}
   if(VW.base2)VW.base2.forEach((b,i)=>{if(!b)return;rz[i]=ease(rz[i]??b.h,b.h,90,.004);if(rz[i]!==b.h)more=true});else rz.length=0;
-  if(fly.length){fly=fly.filter(f=>now<f.t+f.ms);more=true}
+  if(fly.length){fly=fly.filter(f=>now<f.t+f.ms+(f.rest||0));more=true}
   if(VW.gly)for(const k of [0,1,2,3]){const w=VW.glyUp?.[k]===false?0:1;glyWk[k]??=w;if(glyWk[k]!==w){if(w&&!glyWk[k])glyT[k]=now;glyWk[k]=still.matches?w:ease(glyWk[k],w,150,.02);if(glyWk[k]!==w)more=true}
     const e=VW.gly[k],q=glyIn[k]??={e,u:1};if(q.e!==e){q.u=still.matches||!q.e?0:ease(q.u,0,90,.03);if(!q.u)q.e=e;more=true}else if(q.u<1){q.u=still.matches?1:ease(q.u,1,150,.02);if(q.u<1)more=true}}
+  if(lively(now))more=true;
   for(const i in works)if(now>works[i].t+works[i].ms)delete works[i];
   for(const i in roll)if(now>roll[i].t+ROLLMS)delete roll[i];
   draw(now);
@@ -1086,7 +1128,8 @@ function pick(px,py){
 function quake(s=.5){if(still.matches||!(s>0)||!cv.animate)return;s=Math.min(1,s);const m=1.5+4.5*s,n=5,at=k=>`translate(${(Math.sin(k*2.4+1)*m*.7*(1-k/n)).toFixed(1)}px,${((k%2?-1:1)*m*(1-k/n)).toFixed(1)}px)`;
   cv.animate([{transform:'none'},...[...Array(n).keys()].map(k=>({transform:at(k)})),{transform:'none'}],{duration:180+160*s})}
 function shock(old,v,add,keep){const l=ALL.filter(i=>squash[i]&&add[i]&&!keep.includes(i));if(!l.length)return;a.merged?.();const num=c=>a.key(c)||a.hidden(c)?0:a.V(c),most=(s,f)=>Math.max(0,...s.flatMap((c,i)=>f(i)?c.map(num):[]));
-  const made=Math.max(...l.map(i=>num(v.slots[i].at(-1)))),high=most(old.slots,i=>old.open[i]);quake((l.length-1)*.35+(made>high?.5:made===high&&made>2?.25:0))}
+  const made=Math.max(...l.map(i=>num(v.slots[i].at(-1)))),high=most(old.slots,i=>old.open[i]);const s1=l.filter(i=>squash[i].slam),now=performance.now();for(const i of s1){fresh[i]=now;waves.push({i,t:now,a:.24});dip1(1.4)}
+  quake((l.length-1)*.35+(s1.length?0:made>high?.5:made===high&&made>2?.25:0))}
 // a tap on the side of the board asks what that tray does
 let asked=null;
 const sideAt=(px,py)=>{aim();return VW.door!=null?-1:cells().slice().sort((a,b)=>depth(...pos(b))-depth(...pos(a))).find(i=>BL.hit(...pos(i),px,py,rise(i)))??-1};
@@ -1444,7 +1487,7 @@ return {
     if(v.hz.some(h=>h?.t==='plinth')&&(jump||!old.hz.some(h=>h?.trap||h?.t==='plinth')))tback=backs();
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&(kind==='mg'||v.wear))for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
     if(kind==='mg'&&!jump)shock(old,v,add,keep);
-    VW=v;if(v.door!=null&&old.door==null)faceDoor();if(jump){fly=[];ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
+    VW=v;if(v.door!=null&&old.door==null)faceDoor();for(const i of ALL)if(i===v.held||old.slots[i]?.length!==v.slots[i]?.length)settle(i);if(jump){fly=[];waves=[];leaps=[];thumps=[];flips={};fresh={};ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
     if(bees())swarm(now);
     for(const i in roll)if(jump||v.slots[i].length<=roll[i].n||v.slots[i].slice(0,roll[i].len).some((x,j)=>x!==old.slots[i][j]))delete roll[i]; // the pile has become another one
     if(!jump&&!still.matches)for(const k in v.rolled)if(!keep.includes(+k)&&v.slots[k].length>v.rolled[k]){roll[k]={n:v.rolled[k],len:v.slots[k].length-(add[k]||0),t:now};work(+k)}
@@ -1452,14 +1495,15 @@ return {
     if(!jump)for(const i of ALL){const e=v.ench[i],n=add[i];if(!n||keep.includes(i))continue; // Mint and Forge at a merge, the Magnet when a deal matches its top coin
       if(kind==='mg'?squash[i]&&(e==='gold'||e==='forge'):kind==='in'&&e==='magnet'&&old.slots[i]?.length&&same(v.slots[i].at(-1),old.slots[i].at(-1)))work(i)}
     for(const i of ALL)if(squash[i]&&!keep.includes(i))delete squash[i];
+    const across=i=>{const [x,y]=pos(i);return x*r[0]+y*r[1]+(x*d[0]+y*d[1])*.3},sweep=kind==='in'?Object.keys(add).map(Number).filter(i=>add[i]&&!keep.includes(i)).sort((p,q)=>across(p)-across(q)):[]; // a deal lands across the room, left to right
     if(!still.matches)for(const k in add){const i=+k,c=v.slots[i],n=add[i];if(keep.includes(i)||!n)continue;
       if(kind==='in'&&v.ench[i]==='under'&&!jump&&old.slots[i]?.length&&c.length===old.slots[i].length+n){feed[i]={k:n,t:now+150,ms:420};work(i);continue} // Underneath: they come up from below and lift the pile
-      if(kind==='in'){const z=zOf(i),w=Math.random()*110;for(let j=0;j<n;j++){const p=c.length-n+j,q=z+p*T*hk;fly.push({c:c[p],k:j,b:i,p:[...pos(i),q+2.6],q:[...pos(i),q],t:now+w+j*42+(roll[i]?ROLLMS-120:0),ms:250,drop:1,wait:1})}}
-      else{pop[i]=now;if(kind==='mg'&&temple)burst.push({i,t:now,v:face(c.at(-1)),z:topZ(i)})}}
+      if(kind==='in'){const z=zOf(i),w=sweep.length>1?sweep.indexOf(i)/(sweep.length-1)*150:0,late=roll[i]?ROLLMS-120:0,rest=temple&&!rigid(i)&&!dressed1(c.at(-1))&&!late?300:0;for(let j=0;j<n;j++){const p=c.length-n+j,q=z+p*T*hk;fly.push({c:c[p],k:j,b:i,p:[...pos(i),q+2.6],q:[...pos(i),q],t:now+w+j*42+late,ms:250,drop:1,wait:1,tilt:1+(i*2.4+j*1.7)%6,...(rest&&j===n-1?{rest}:{})});if(!late)thumps.push({i,a:.13,t:now+w+j*42+250})}}
+      else{pop[i]=now;if(kind==='mg'&&temple&&fresh[i]!==now)burst.push({i,t:now,v:face(c.at(-1)),z:topZ(i)})}}
     go()},
   moved(f,t,n,h){if(still.matches||!ALL.includes(t))return;for(const b of hum)if(b.i===t)b.t=-9e9; // you're ahead of the bee: that tray is full at once
-    const now=performance.now(),c=VW.slots[t],z=zOf(t),A0=!ALL.includes(f)?[d[0]*2.4,d[1]*2.4]:pos(f),h0=!ALL.includes(f)?0:topZ(f)+n*T*hk;
-    for(let j=0;j<n;j++){const p=c.length-n+j;fly.push({c:c[p],k:n-j,b:t,p:[...A0,h0-(j+1)*T*hk+.32],q:[...pos(t),z+p*T*hk],t:now+j*35,ms:260})}if(ALL.includes(f))lifts[f]=0;go()},
+    const now=performance.now(),c=VW.slots[t],z=zOf(t),A0=!ALL.includes(f)?[d[0]*2.4,d[1]*2.4]:pos(f),h0=!ALL.includes(f)?0:topZ(f)+n*T*hk,[qx,qy]=pos(t),ql=Math.hypot(qx-A0[0],qy-A0[1])||1,turn=[-(qy-A0[1])/ql,(qx-A0[0])/ql];
+    for(let j=0;j<n;j++){const p=c.length-n+j;fly.push({c:c[p],k:n-j,b:t,p:[...A0,h0-(j+1)*T*hk+.32],q:[...pos(t),z+p*T*hk],t:now+j*35,ms:260,turn});thumps.push({i:t,a:.1,t:now+j*35+260})}if(ALL.includes(f))lifts[f]=0;go()},
   // a finished level's coins are handed in: [tray, place in the pile, coin]. They rise out of the room and are gone
   left(list){if(still.matches)return;const now=performance.now();list.forEach(([i,k,c],n)=>{const z=zOf(i)+k*T*hk;fly.push({c,k,b:-1,out:1,p:[...pos(i),z],q:[...pos(i),z+2.4],t:now+300+Math.min(n,12)*45,ms:620})});go()},
   // Echo's free coin and Spring's throw: [from, to, coins]
@@ -1467,6 +1511,13 @@ return {
   landing(i){const now=performance.now();return Math.max(0,...fly.filter(f=>f.b===i).map(f=>f.t+f.ms-now))}, // ms until the last coin on its way to tray i is down
   quake,
   squash(i,lead,ms){if(!still.matches){squash[i]={t:performance.now()+lead+Math.max(0,ms-lead-260),ms:260};go()}},
+  // a merge into the run's highest number: the pile slams down into m coins instead of sinking. Returns how long until it hits (then show() must follow), 0 = not here
+  slam(i,lead,m){if(still.matches||!temple||m<1||rigid(i))return 0;settle(i);const now=performance.now();squash[i]={t:now+lead+SLAMMS,ms:1,slam:{t:now+lead,m}};go();return SLAMMS},
+  // the level is done: the piles jump one after another round the room, and the coins that met the goal ([tray, how many lie on top]) turn a somersault in their turn. Then all jump at once. Returns ms until that
+  done(goals){if(still.matches||!temple)return 0;const now=performance.now(),G=Object.fromEntries(goals),round=i=>{const [x,y]=pos(i);return Math.hypot(x,y)<.1?9:(Math.atan2(x*d[0]+y*d[1],x*r[0]+y*r[1])+Math.PI*2.01)%(Math.PI*2)};let end=0;
+    const l=cells().filter(i=>VW.open[i]&&VW.slots[i].length&&!rigid(i)).sort((p,q)=>round(p)-round(q));
+    l.forEach((i,k)=>{const t=now+k*28,c=VW.slots[i],n=Math.min(TOP3,G[i]||0),ok=n&&!c.slice(-n).some(dressed1);settle(i);if(ok){flips[i]={t,ms:420,n,v:face(c.at(-1))};thumps.push({i,a:.13,t:t+420})}else leaps.push({i,t,a:i in G?.42:.26});end=Math.max(end,k*28+(ok?420:300))});
+    for(const i of l)leaps.push({i,t:now+end,a:.15});if(l.length)setTimeout(()=>dip1(1.4),end);go();return end},
   feed(f){const now=performance.now();for(const i in f)if(f[i])feed[i]={k:f[i],t:now};go()},
   shake(i,wait=0){if(ALL.includes(i)&&!still.matches){shake[i]=performance.now()+wait;go()}},
   work(i,wait){if(ALL.includes(i)){work(i,wait);go()}}, // a special tray does its thing (the Safe, when a deal passes it by)

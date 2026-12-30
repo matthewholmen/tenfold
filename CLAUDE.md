@@ -120,7 +120,8 @@ Plain words for someone who has never played a game like this: short sentences, 
 - A tray you can't use sinks into a pit and goes into the shade, coins and all, with no other mark on it. **Spikes that are up are the exception** (Matt, Dec 28, a first try): the tray stays level, only its coins sink into a hole (`press()`, `well()`) and the spikes shoot up tall round them (`grows()`, `taller()`), in front too, except the middle one: the numbers show through that gap. If he likes it, every obstacle gets its own.
 - Selecting lifts only the picked coins. No outlines.
 - **Nothing jumps**: what appears, goes or changes height does so over a few frames. An item's act leaves the ordinary piles in place as its coins land (`v.slots` in `ACTS`), so the end of the act can't be seen.
-- Animations act out the rule and never block play (`hold()`, `hurry()`). Honour reduced motion.
+- Animations act out the rule and never block play (`hold()`, `hurry()`). Honour reduced motion. **The game is fast-paced: a livelier version may not take longer than the old one** (Matt, Dec 30), and excitement comes from coins, piles and light moving, not from more particles.
+- **Coins in the air** (Dec 30; dev; `COINS IN THE AIR` in `room.js`): moved coins turn over (`tumble()`), a deal lands across the room and each pile's last coin rattles flat, `ROOM.done()` is the wave when a level is done. **The slam (`ROOM.slam()`) only for a merge into the run's highest number yet** (`newHigh()`); every other merge keeps the squash and stars (Matt). Stuck, frozen and decaying piles don't jump (`rigid()`).
 - Harder means more numbers to juggle, never bigger goals. Don't name or offer builds.
 - Offers in the shop stay random; no guaranteed answer before a boss.
 
