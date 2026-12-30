@@ -54,13 +54,19 @@ Object.assign(BASE,{
 `;
 const DEAD=`
 const ROCK=['#c9ad8c','#a0825f','#5f4738'],SUNK=.07;let sunkT={};
+// its last coins are in your hand: the plate trembles inside a red line, and the tray the boulder will hit gets its shadow. warn = {a: the trap, b: that tray, t}
+let warn=null;const warnU=now=>warn?Math.min(1,(now-warn.t)/160):0;
+function shadowOn(i,x,y,z){if(warn?.b!==i)return;const now=performance.now(),u=warnU(now),q=(.5+.035*(still.matches?0:Math.sin((now-warn.t)/170)))*(1.25-.25*u);
+  g.save();g.globalAlpha*=u;floorPlane(x,y,z+.015,f=>{f.dot(0,0,q,'rgba(14,6,20,.62)',0);f.path(()=>g.arc(0,0,q,0,7),0,S1*.04,'#ff4338')});
+  if(!still.matches)for(let k=0;k<5;k++){const t=((now-warn.t)/520+k*.37)%1,w=k*2.4,[X,Y]=P(x+.46*Math.cos(w),y+.46*Math.sin(w),1.5*(1-t*t));g.globalAlpha=u*(1-t*.5);g.fillStyle=ROCK[k%2];const m=S1*.03;g.fillRect(X-m,Y-m,m*2,m*2)} // grit comes down
+  g.restore()}
 // h.w = waiting: the plate in its iron platform is up. Without it the plate has sunk, cracked, no sign
-function deadBlock(x,y,z,h){const st=floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.12)),plateAt=(v,cracked)=>floorPlane(x,y,v,f=>{f.rect(-.37,-.37,.74,.74,'#120a1a',1.2);f.rect(-.33,-.33,.66,.66,st[0],1.2);
+function deadBlock(x,y,z,h){const st=floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.12)),plateAt=(v,cracked,red=0,jx=0,jy=0)=>floorPlane(x+jx,y+jy,v,f=>{f.rect(-.37-jx,-.37-jy,.74,.74,'#120a1a',1.2);if(red){g.save();g.globalAlpha*=red;f.path(()=>g.rect(-.365-jx,-.365-jy,.73,.73),0,S1*.05,'#ff4338');g.restore()}f.rect(-.33,-.33,.66,.66,st[0],1.2);
     if(cracked)for(const l of [[-.33,.1,-.16,.04,-.06,-.1,.08,-.08,.18,-.33],[-.06,-.1,-.13,-.24,-.08,-.33],[.08,-.08,.18,.1,.33,.16],[.18,.1,.12,.24,.16,.33]])f.path(()=>{for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](l[j],l[j+1])},0,1.7)});
   const i=ALL.find(j=>{const p=pos(j);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}),u=h.w?0:sunkT[i]&&!still.matches?Math.max(0,Math.min(1,(performance.now()-sunkT[i])/130)):1;
   slab(x,y,.46,.46,z,z+TB+(SUNK-TB)*u*u,IRON,u?null:(f,w,q)=>{const Y='#ffb02e'; // a boulder on a slope
     f.path(()=>{g.moveTo(w*.2,q*.5);g.lineTo(w*.8,q*.13);g.lineTo(w*.2,q*.13);g.closePath()},Y,0);f.dot(w*.52,q*.63,.078,Y,1.6)});
-  plateAt(z+TB+(SUNK-TB)*u*u,u===1)}
+  const now=performance.now(),red=h.w&&warn?.a===i?warnU(now):0,j=red&&!still.matches?.014:0;plateAt(z+TB+(SUNK-TB)*u*u,u===1,red,j*Math.sin(now/17),j*Math.cos(now/13))}
 // the boulder: a plain cracked stone (coins stuck in it looked like eyes). DROP, ROLL = ms for falling in and for rolling next door
 const DROP=300,ROLL=430,BR0=.6,onBall=(a,c)=>{const q=Math.sqrt(1-c*c);return [q*Math.cos(a),q*Math.sin(a),c]},
   // cracks that wander over the stone, and chips
@@ -72,7 +78,7 @@ function rock(x,y,z,q,way,roll){const [X,Y]=P(x,y,z+q),a=q*S1;shape(()=>g.arc(X,
   CHIPS.forEach((n,j)=>{const [x1,y1,see]=at(n);if(see<.15)return;const t=Math.atan2(y1-Y,x1-X),b=a*(.05+.025*(j%3));g.save();g.translate(x1,y1);g.rotate(t);g.beginPath();for(const [u,v] of [[0,-1.5],[.9,-.2],[.3,1.4],[-.8,.4]])g.lineTo(u*b*see,v*b);g.closePath();g.restore();g.fillStyle=ROCK[2];g.fill()});
   g.strokeStyle='#3a2620';g.lineWidth=Math.max(1.4,a*.05);for(const l of CRACKS){const q=l.map(at);g.beginPath();let on=false;for(const [x1,y1,see] of q){if(see<.05){on=false;continue}g[on?'lineTo':'moveTo'](x1,y1);on=true}g.stroke()}
   g.restore();shape(()=>g.arc(X,Y,a,0,7),0,2.2)}
-function boulder(items,now){
+function boulder(items,now){if(warn)go();
   if(bld){const t=bldAt??now-bld.t,[a,b]=[pos(bld.a),pos(bld.b)],way=[(b[0]-a[0])/GAP,(b[1]-a[1])/GAP];if(t>DROP+ROLL)bld=null;else if(t>0){
     const s0=.3,u=Math.min(1,t/DROP),v=Math.max(0,(t-DROP)/ROLL),e=v*v*.45+v*.55,go1=-s0+(t<DROP?0:(GAP+s0)*e),x=a[0]+way[0]*go1,y=a[1]+way[1]*go1,end=bld.top,z=t<DROP?SUNK+3.1*(1-u*u):SUNK+(end-SUNK)*e+Math.sin(Math.PI*Math.min(1,v*1.02))*.42*(1-.3*v);
     items.push([Math.max(depth(x,y),depth(...(v<.5?a:b)))+.02,()=>{const [X,Y]=P(x,y,.02+(end-.02)*e);g.save();g.globalAlpha=.45*(t<DROP?u:1);shape(()=>g.ellipse(X,Y,BR0*S1*.9,BR0*S1*.9*KY,0,0,7),'#120816',0);g.restore();
@@ -89,6 +95,7 @@ const NEW_HOOKS=[
  ['// the Forge at work: a tongue of fire',NEW_BASE+'// the Forge at work: a tongue of fire'],
  ['  fenceRun(items);\n','  fenceRun(items);boulder(items,now);\n'],
  ['const lift0=(h,n)=>h.trap?',"const lift0=(h,n)=>h.t==='dead'&&!h.w?SUNK-HB:h.trap?"],
+ ['const zs=A.stand(s.ench[i],h,x,y,down,n);','const zs=A.stand(s.ench[i],h,x,y,down,n);shadowOn(i,x,y,down);'],
  // both looks have this line: the plate has sunk, so its coins lie lower
  ["block(x,y,z,h);return z+TB}","block(x,y,z,h);return z+(h.t==='dead'&&!h.w?SUNK:TB)}",1],
  ['what=l.map(i=>[i,VW.ench[i],',"what=l.map(i=>[i,VW.ench[i],VW.ench[i]==='maw'?VW.slots[i][0]:'',"],
@@ -97,6 +104,7 @@ const NEW_HOOKS=[
   // the Maw on tray i takes its bite, and the boulder: from trap a to tray b. Both return when it hits, in ms
   bite(i){if(still.matches)return 0;bitK=gemOf(VW.slots[i][0]);work(i);go();return WORKMS.maw*.33},
   boulder(a,b){if(still.matches)return 0;const t=performance.now()+110;sunkT={[a]:t-110};bld={t,a,b,top:topZ(b)};wreck={t:t+DROP+ROLL,i:b,z:topZ(b)};go();return {land:110+DROP,hit:110+DROP+ROLL}},
+  warn(a,b){warn=a<0?null:{a,b,t:performance.now()};go()},
   stopAt(ms){bldAt=ms;go()},
   look(e,h,c,u=null,a=0,q=3,ball=0){const up=c.length*8+ball*80;lookK=c.length?gemOf(c[0]):null;const cv1=document.createElement('canvas');cv1.width=150*q;cv1.height=(172+up)*q;
     aside(cv1.getContext('2d'),()=>{g.scale(q,q);S1=74;BD=FULL;ox=75;oy=58+up;ang=Math.PI/4+a*Math.PI/2;aim();tm=.4;setRoom(VW.set,VW.paper,VW.base);BL.side(0,0,e,null,[0,1,2,3]);ac=u;if(u!==null)BL.side(0,0,e,null,[0,1,2,3]);
