@@ -17,8 +17,8 @@ G.doMove(I, J); A(!h().n); G.doMove(J, I); A(h().n && h().w === 3, 'stuck again'
 merge(G); G.S.slots[M] = [G.S.slots[I].at(-1)]; G.doMove(M, I); A.equal(h().w, 3, 'adding starts it over');
 // a merge on the tray itself counts too, and what it makes is stuck
 G.S.slots[I] = Array(10).fill(a); G.doMerge(); A(h().n && h().w === 2 && G.S.slots[I].length === 2);
-// a save from before has no w; the Crowbar counts double
-delete h().w; merge(G); A.equal(h().w, 2); G.S.charms = ['frost']; merge(G); A(!h().n);
+// a save from before has no w
+delete h().w; merge(G); A.equal(h().w, 2);
 // past the goal: two extra coins leave and pay, the goal doesn't count them, the goal's own coins stay
 G = camp(8, 2); const V = G.goalV(); let c = G.S.cash, mk = G.S.mk; G.S.slots[4] = Array(10).fill(V); G.doMerge(); A.equal(G.S.slots[4].length, 0); A.equal(G.S.cash, c + 5); A.equal(G.S.mk, mk);
 c = G.S.cash; G.S.slots[4] = Array(10).fill(V - 1); G.doMerge(); A.equal(G.S.slots[4].length, 2); A.equal(G.S.mk, mk + 2); A.equal(G.S.cash, c);

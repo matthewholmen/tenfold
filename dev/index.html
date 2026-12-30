@@ -876,7 +876,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   echo:['Echo','A merge on a Mint tray also drops a free coin of the new number next door.'],
   insure:['Insurance','Each level, your first deal past the limit is a normal one.'],
   heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
-  frost:['Crowbar','Obstacles and ice break twice as fast. Ice that breaks pays 2 gold.'],
+  frost:['Crowbar','A merge next to an obstacle breaks it.'],
   steady:['Steady hand','Every 5th move pays 1 gold. Undo resets the count.'],
   gambler:['Gambler','New offers are free once in every shop.']};
 const CHARMKEYS=Object.keys(CHARMS);
@@ -951,11 +951,11 @@ function setLife(v){HZLIFE=v;if(!staged()||bossOf(S.level))return; // what's on 
   for(const h of [...S.hz,...S.off.map(o=>o?.h)])if(h&&(!h.b||h.x)&&!isTrap(h)){if(lasts(h.t))Object.assign(h,{b:1,x:1,lv:0});else{delete h.x;Object.assign(h,{b:0,lv:hzN()})}}}
 // a deal wears every obstacle down by one, after its coins have landed. What it broke is in hzGone: {i, h}
 let hzGone=[];
-function dealWear(){hzGone=[];if(!life()||bossOf(S.level))return;const n=(hasC('frost')?2:1)*(sees('crack')?2:1);
-  for(const i of open()){const h=S.hz[i];if(wears(h)&&byDeal(h)&&(h.lv-=n)<=0){hzGone.push({i,h});S.hz[i]=null;if(isTrap(h))useUp(i,h)}}}
+function dealWear(){hzGone=[];if(!life()||bossOf(S.level))return;
+  for(const i of open()){const h=S.hz[i];if(wears(h)&&byDeal(h)&&--h.lv<=0){hzGone.push({i,h});S.hz[i]=null;if(isTrap(h))useUp(i,h)}}}
 const lvSweep=()=>{const was=[], ends=[2,4].includes(life());if(!ends)return was; // the kinds that went with the level
   for(const i of open()){const h=S.hz[i], o=S.off[i]?.h;for(const q of [h,o])if(q)was.push(q.t);
-    if(h&&(h.x||life()===4&&!h.b&&!isTrap(h)))S.hz[i]=null;if(o&&(o.x||life()===4&&!o.b))S.off[i].h=null}
+    if(h&&(h.x||life()===4&&!h.b&&!isTrap(h)))S.hz[i]=null;if(o&&(o.x||life()===4&&!o.b))S.off[i].h=null;if(S.off[i]?.r&&!S.off[i].h&&!S.off[i].ice)S.off[i]=null}
   if(life()===4){S.fd=0;for(const i of open()){if(frozen(i))was.push('ice');S.ice[i]=0;if(S.off[i])S.off[i].ice=0}}return was};
 const hzTurn=()=>{let b=-1;for(const i of open()){const h=S.hz[i];if(wears(h)&&!byDeal(h)&&(b<0||(h.a||0)<(S.hz[b].a||0)))b=i}return b};
 const waits=i=>staged()&&!!S.hz[i]&&!S.hz[i].b&&!byDeal(S.hz[i])&&(open().some(frozen)||hzTurn()!==i); // not its turn yet
@@ -1801,14 +1801,14 @@ const primed=i=>ready(S.slots[i],short1(i))&&!noMerge(i)&&!cuffed(i)&&!glyStop(t
 // so with bonuses on two facing walls and limits on the other two, every view gives one bonus and one limit.
 // The page keeps VIEW in step with the room (the bots turn it themselves): view v shows walls v+2 and v+3. A full pile a limit holds back merges once you turn away
 let GLYPHS=0, VIEW=0; // GLYPHS, dev, Menu → Wall glyphs: 0 off, 1 bonuses only, 2 limits too
-const GLYPAY=2, GBAT=3, GLY={gold:['Greed',`Each merge pays +${GLYPAY} gold.`],more:['Harvest','Each merge makes +1 coin.'],crack:['Ruin','Ice and stuck coins break twice as fast.'],
+const GLYPAY=2, GBAT=3, GLY={gold:['Greed',`Each merge pays +${GLYPAY} gold.`],more:['Harvest','Each merge makes +1 coin.'],crack:['Ruin','Obstacles from the back corner to the front don’t work.'],quake:['Quake','Each merge knocks the top coin off the trays next to it.'],
   spot:['Lantern','Each merge in a lit tray makes +1 coin.'],bat:['Storm',`${GBAT} merges earn one free Smash.`],
   low:['Drought','Only the two lowest numbers are dealt.'],match:['Kinship','Each deal puts one pile on a matching number.'],
   even:['Scales','Even numbers can’t merge.'],odd:['Stray','Odd numbers can’t merge.'],
   heavy:['Burden','More coins are dealt.'],fog:['Veil','Coins are dealt face-down.']};
 const GLIMIT={even:1,odd:1,heavy:1,fog:1,low:1}; // the others are bonuses
 // round the room, a chapter each: bonus, limit, bonus, limit. Turned a wall further every chapter.
-const GLYCH=['gold even more odd','spot heavy match even','bat odd gold heavy','more even match heavy','spot fog match low','gold odd bat heavy','match fog more low','crack heavy spot fog','bat odd more low','crack fog match heavy','gold odd bat fog','spot low crack even','more fog match odd','bat even gold low'].map(x=>x.split(' '));
+const GLYCH=['gold even more odd','spot heavy match even','bat odd gold heavy','more even quake heavy','spot fog match low','quake odd bat heavy','match fog more low','crack heavy spot fog','bat odd quake low','crack fog match heavy','gold odd bat fog','spot low crack even','more fog quake odd','bat even gold low'].map(x=>x.split(' '));
 // what's on walls 0–3 in this chapter ('' = nothing), or null. Not on the small first level
 function glyphs(){if(!GLYPHS||!C.camp||C.run||C.cas||C.lvl||S.level===1)return null;
   return glyAll().map(g=>GLYPHS<2&&GLIMIT[g]?'':g)}
@@ -1847,6 +1847,18 @@ let dealing=0; // 1 while a deal lands: the opening board of a chapter isn't tou
 const onWall=(i,k)=>k%2?rowOf(i)===(k===1?ROWS-1:0):i%COLS===(k===0?COLS-1:0); // does tray i lie along wall k?
 const spotOn=i=>sees('spot')&&onWall(i,glyphs().indexOf('spot'));
 const batFull=()=>S.gb>=GBAT&&!!glyphs()?.includes('bat'); // a tap on the Battery then smashes a pile (item 'zap')
+// Ruin (Dec 30 2026, Matt): while you see it, the three trays from the corner at the back to the one at the front have no obstacle or ice.
+// What was there waits in S.off like under the Off switch (r: it's Ruin's), and comes back when you turn away. Never in a boss fight
+const midLine=i=>VIEW%2?i%COLS===COLS-1-rowOf(i):i%COLS===rowOf(i);
+const ruinOn=()=>sees('crack')&&!bossOf(S.level);
+function ruin(){const on=ruinOn();if(!on&&!S.off?.some(o=>o?.r))return;
+  for(const i of open()){const h=S.hz[i]||S.off[i]?.h, want=on&&(midLine(i)||!!h&&!!LINK[h.t]&&midLine(h.p)), o=S.off[i];
+    if(want&&!o){const w=S.hz[i];if(w?!isTrap(w)&&!isUsed(w):frozen(i)){S.off[i]={n:0,r:1,h:w,ice:S.ice[i]};S.hz[i]=null;S.ice[i]=0}}
+    else if(!want&&o?.r){if(o.h?.t==='sticky')offEnd(i);else{S.off[i]=null;S.ice[i]=o.ice;if(o.h)S.hz[i]=o.h}}}}
+// could a turn that moves Ruin get a stuck board going?
+let ruining=0;
+function ruinHelps(){const k=glyphs()?.indexOf('crack');if(ruining||k==null||k<0||!awake(k)||bossOf(S.level))return false;
+  const was=VIEW;ruining=1;let ok=false;for(let v=0;v<4&&!ok;v++){if(v===was)continue;VIEW=v;ruin();ok=!isOver()}VIEW=was;ruin();ruining=0;return ok}
 const glyStop=v=>v&&sees(v%2?'odd':'even')?(v%2?'odd':'even'):''; // the limit that keeps this number from merging right now
 const heldBack=i=>!frozen(i)&&ready(S.slots[i],short1(i))&&!noMerge(i)&&!cuffed(i)&&!!glyStop(top(S.slots[i])); // full, and only waiting for you to turn
 // Odd, Even and Low trays keep the wrong coins out, Echo's and Spring's too (Matt, Dec 24 2026: everywhere). A builder level can still say "any coin can wait" (mv.o = 0)
@@ -2104,7 +2116,7 @@ const SHOP={
   piggy:['Charm',...CHARMS.piggy,6],chain:['Charm',...CHARMS.chain,7],lean:['Charm',...CHARMS.lean,8],
   collector:['Charm',...CHARMS.collector,6],undertaker:['Charm',...CHARMS.undertaker,5],tray:['Charm',...CHARMS.tray,8],
   echo:['Charm',...CHARMS.echo,6],insure:['Charm',...CHARMS.insure,5],heavy:['Charm',...CHARMS.heavy,5],
-  frost:['Charm',...CHARMS.frost,4],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
+  frost:['Charm',...CHARMS.frost,6],steady:['Charm',...CHARMS.steady,5],gambler:['Charm',...CHARMS.gambler,4],
 };
 // Bag mode: changes to one value, bought from the bag sheet at any time (Dec 19 2026: Matt wanted the bag always
 // there and the shop kept for the usual offers). Keyed "kind:value" (e.g. "short:4"); offerOf(k) = [kind, name, desc, price]
@@ -2241,7 +2253,7 @@ const cuffed=i=>links(i).some(([j,t])=>t==='cuffs'&&roomOf(j)>0&&!ready(S.slots[
 const obsAt=i=>i!==TR&&i!=null&&!S.hz[i]&&!S.off[i]&&!frozen(i)&&linkOver(i)>=0?linkOver(i):i; // an item meant for an obstacle also works through the other tray
 // Nothing to deal, merge or move, and only the spikes in the way: they go down, or the board would be stuck for good (the next deal is what lowers them)
 const canGo=()=>open().some(f=>open().some(t=>pourCount(f,t)));
-function unspike(){
+function unspike(){ruin();
   if(S.pick.length||!open().some(spiked)||mergeable().length||open().some(heldBack)||canDealNow()||canGo())return;
   const up=open().filter(spiked);for(const i of up)S.hz[i].n=0;
   if(!canGo())for(const i of up)S.hz[i].n=1}
@@ -2643,19 +2655,22 @@ function mergeNow(r=mergeable(),keep={}){trapped=[];const ham=S.items.hammer;
       if(l.length){p[p.length-1]=pick(l);goOff(i);if((C.camp||C.lvl?.goal.t==='make')&&v===goalV())S.mk--}}
     S.best=Math.max(S.best,v);S.merges++;if(S.nz)S.nm++;S.streak++;combo+=g*(S.streak-1);merged.push([i,v]);pays.push([i,g,cs]);
     if(has(3)){const kg=gainGroove();if(kg!==null)msg.push('Key',grooveRow(kg));else if(C.shop){cash+=5;msg.push('Key +5 gold')}}
-    if(has(4))bombs.push(i);
+    if(has(4)||sees('quake'))bombs.push(i);
   });
   if(S.pz){const p=S.pz;p.run+=r.length;p.ch=Math.max(p.ch,p.run);for(const [,v] of merged)p.mk=Math.max(p.mk,v);if(p.dn)for(const i of r)p.dn[i]=1}
   let boom=0;const hit=[];
   for(const i of bombs)for(const j of nbrs(i)){const s=S.slots[j];if(frozen(j)||r.includes(j)||!s.length)continue;const n=s[s.length-1]<0?3:1;s.splice(-n);boom+=n;hit.push(j);if(!s.length&&hz(j)==='sticky')S.hz[j].n=0}
-  if(bombs.length)msg.push('Boom',...pay(boom));
+  if(boom)msg.push('Boom',...pay(boom));
+  // the Crowbar: a merge breaks the obstacle or ice next to it. Not in a boss fight, and never a trap
+  if(hasC('frost')&&!bossOf(S.level))for(const i of r)for(const j of nbrs(i)){const at=!S.hz[j]&&linkOver(j)>=0?linkOver(j):j, h=S.hz[at];
+    if(h?isTrap(h)||isUsed(h):!frozen(at))continue;msg.push(`${h?hzName(h.t):'Ice'} broken`);S.hz[at]=null;S.ice[at]=0}
   S.xp+=gain;S.cash+=cash;S.score+=Math.round(gain*(100+VOWPT*vowPts())/100);if(C.camp){points(0,gain,1);points(1,combo)}
   if(sees('bat')&&S.gb<GBAT){S.gb=Math.min(GBAT,S.gb+r.length);if(S.gb===GBAT)msg.push('Storm ready: tap it')}
-  let thawed=0;const hits=r.length*(hasC('frost')?2:1)*(sees('crack')?2:1); // how much this wears ice and obstacles
+  let thawed=0;const hits=r.length; // how much this wears ice and obstacles
   const iced=open().some(frozen);
   // every merge cracks every frozen groove by one (two with Frostbite)
   // (not the groove the Frost just froze: the deal's own auto-merges would melt it before you saw it)
-  open().forEach(i=>{if(frozen(i)&&![].concat(S.fz).includes(i)){S.ice[i]=Math.max(0,S.ice[i]-hits);if(!S.ice[i]){thawed++;if(hasC('frost')&&C.shop)S.cash+=2}}});
+  open().forEach(i=>{if(frozen(i)&&![].concat(S.fz).includes(i)){S.ice[i]=Math.max(0,S.ice[i]-hits);if(!S.ice[i]){thawed++}}});
   // stuck coins on Sticky come loose the same way, but the tray stays Sticky
   for(const i of open()){const h=S.hz[i];if(stuckFor(h)&&S.slots[i].length&&(h.w=stuckFor(h)-hits)<=0){h.n=h.w=0;msg.push('Coins loose')}}
   // and wears every curse down by the same amount
@@ -2693,7 +2708,7 @@ function isOver(noGly,noFr){ // noGly, noFr: leaving out what only a glyph, or a
   if(C.items&&it.all>0){ // would Sort all get the board going again?
     const o=S.slots, f=S.fr, h=S.hz;S.slots=o.slice();S.fr=f.slice();S.hz=h.map(x=>x&&{...x});S.items={...it,all:0};
     const ok=sortBoard()&&!isOver();S.slots=o;S.fr=f;S.hz=h;S.items=it;if(ok)return false}
-  return !trayHelps()&&!offHelps()&&(noFr||!friendHelps(noGly));
+  return !trayHelps()&&!offHelps()&&(noFr||!friendHelps(noGly))&&!(!noGly&&ruinHelps());
 }
 // ---- Puzzles (Dec 20 2026, Matt: "almost like a way of tutorializing you through how these things work").
 // Chapters of small boards (3×2, no deals, a move limit), each teaching one groove. The first board of a chapter is
@@ -2893,7 +2908,7 @@ function glyWoke(){const w=glyphs(), up=w&&keys()?w.map((g,k)=>!!g&&awake(k)):nu
   if(up&&was?.c===S.gk.c&&up.some((x,k)=>x&&!was.up[k]&&seesWall(k))){const S0=S;setTimeout(()=>{if(S===S0&&!busy&&!S.over&&!shopOn&&!newsOn()&&!armed)teachGlyphs()},900)}}
 // a sign's box: its picture, name, what it does, and what wakes it (more = a last line)
 const glyCard=(k,more='')=>{const g=glyphs()[k], up=awake(k);return {pic:ROOM.sign(g,up,g==='bat'?S.gb||0:0),name:GLY[g][0],cls:!up?'z':GLIMIT[g]?'lim':'on',lines:[GLY[g][1],keySays(k),more].filter(Boolean)}};
-function turned(v){if(v===VIEW)return;VIEW=v;glyAsk.k=-1;if(!glyphs())return;noteAims();
+function turned(v){if(v===VIEW)return;VIEW=v;glyAsk.k=-1;if(!glyphs())return;noteAims();ruin();
   if(busy||S.over||S.pick.length||shopOn||newsOn()||atStop()||titleOn())return;
   render();save();if(!autoMerge(480))teachGlyphs()}
 function teachGlyphs(){const w=glyphs();if(!w)return;const l=w.map((g,k)=>g&&seesWall(k)&&awake(k)&&!(told['new_gl'+g]>=3)?k:-1).filter(k=>k>=0);if(!l.length)return;
@@ -2912,7 +2927,7 @@ function lockMarks(){const m={};if(!C.lvl)return m;const T=C.lvl.trays;
     else m[i]={c,...(sh?{lock:1}:{}),t:String(n)}}
   return m}
 function showRoom(add={},kind='in',edit=null){
-  const on=roomOn(), R=S.slots.map((_,i)=>i);document.querySelector('main').classList.toggle('room',on);if(!on)return;
+  ruin();const on=roomOn(), R=S.slots.map((_,i)=>i);document.querySelector('main').classList.toggle('room',on);if(!on)return;
   const at=placeOf(), m=!C.lvl&&!S.dr&&MOOD[bossOf(S.level)]?bossOf(S.level):'';if(at!==room||m!==mood){room=at;mood=m;paintLook();} // a new chapter can be a new room: the page changes with it
   const rl=rolled;rolled={}; // piles the Ouroboros has just turned
   ROOM.show({...roomView(edit),rolled:rl},R.filter(i=>lags.some(l=>i in l.st)),add,kind)}
@@ -2953,7 +2968,7 @@ function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const j=isOpen(i)&&!S.off[i]?linkOver(i):-1;return j<0?h:hz(j)!=='lift'?{t:hz(j),b:1,lv:0,d:0,...pr(hz(j),j)}:{t:'plate',b:1,lv:0,d:0,n:liftNeeds(j)?0:1,k:LIFTN-liftNeeds(j),of:LIFTN,to:go(j)}}
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {trup:S.up,wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>h?.t==='decay'&&h.d&&!S.off[i]&&!S.slots[i].some(x=>V(x)>rotLow())?{...h,d:0}:h).map((h,i)=>S.off[i]?{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {trup:S.up,wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),ruin:ruinOn()?R.filter(i=>isOpen(i)&&midLine(i)):null,glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>h?.t==='decay'&&h.d&&!S.off[i]&&!S.slots[i].some(x=>V(x)>rotLow())?{...h,d:0}:h).map((h,i)=>S.off[i]?S.off[i].r?null:{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,run:sel>=0&&sel!==TR&&!armed&&['wall','lane'].includes(hz(sel))?sel:-1,up:h<0?0:armed==='fr'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,prizes:atPrize()?S.prz.l.map(w=>picOf(prizeIco(w))):null,pon:psel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -4486,6 +4501,7 @@ $('modes').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const m
 // what a tray does, for a tap on its side (dev/room.js). A hidden trap says nothing: it reads as a plain tray
 const liftSays=i=>{const n=liftNeeds(i);return n?`The tray it’s chained to needs ${n} more coin${n>1?'s':''}`:'The lift is up'};
 const seeSays=i=>{const n=upBy(i);return `This end is up. Take ${n} coin${n>1?'s':''} off the other end to reach it.`};
+const offSays=i=>S.off[i].r?`${offName(S.off[i])} off while you see Ruin`:`${offName(S.off[i])} off for ${Math.abs(S.off[i].n)} more deal${Math.abs(S.off[i].n)>1?'s':''}`;
 function traySays(i){
   const h=S.hz[i], l=[], lk=C.lvl?lockSays(i):'';
   if(!isOpen(i))return [lk||'Locked. It can’t be used yet.'];
@@ -4496,7 +4512,7 @@ function traySays(i){
   const lo=liftOver(i);if(lo>=0)l.push(liftNeeds(lo)?`Works the lift. Put ${liftNeeds(lo)} more coin${liftNeeds(lo)>1?'s':''} here and the tray it’s chained to opens.`:`Works the lift. Keep ${LIFTN} coins here, or the tray it’s chained to shuts.`);
   const lp=linkOver(i);if(lp>=0&&lp!==lo)l.push(`${hzName(hz(lp))}: ${HAZ[hz(lp)][1]}`);if(upBy(i))l.push(seeSays(i));
   if(lk)l.push(lk);
-  if(S.off[i]&&(S.off[i].h||S.off[i].ice))l.push(`${offName(S.off[i])} off for ${Math.abs(S.off[i].n)} more deal${S.off[i].n>1?'s':''}.`);
+  if(S.off[i]&&(S.off[i].h||S.off[i].ice))l.push(offSays(i)+'.');
   if(!l.length)l.push(`Plain tray: ${NW[CAP]||CAP} matching coins merge into two of the next number.`);
   return l.concat(coinSays(i))}
 // The special coins in tray i, each with its picture: what a coin does shouldn't have to be remembered. Face-down coins keep quiet,
@@ -4543,7 +4559,7 @@ function tap(i){
   if(upBy(i)){nope(i);for(const [j,t] of links(i))if(t==='seesaw')nope(j,'hop');return toast(seeSays(i))}
   if(sel<0&&mergedOut(i)&&!s.length){nope(i);return toast('That tray has merged. It stays shut')}
   if(sel<0){const ns=noSource(i);if(ns&&s.length){tug(i);return toast(ns==='spikes'?WHY.spikes:ns==='tglue'?'Stuck until your next merge':stuckFor(S.hz[i])?`Stuck: ${stuckFor(S.hz[i])} more merge${stuckFor(S.hz[i])>1?'s':''} will loosen them`:'Stuck until this obstacle is gone')}
-    if(s.length){sel=i;render();tellCoins(i)}else if(S.off[i]&&(S.off[i].h||S.off[i].ice))toast(`${offName(S.off[i])} off for ${Math.abs(S.off[i].n)} more deal${S.off[i].n>1?'s':''}`);else if(C.lvl&&lockSays(i))toast(lockSays(i));else if(isUsed(S.hz[i]))toast('A used trap. The tray works as normal.');else if(isTrap(S.hz[i])&&S.hz[i].s)toast(hzRule(S.hz[i]));else if(S.ench[i])toast(hz(i)&&!dull(S.hz[i])?hzRule(S.hz[i]):enchSays(S.ench[i]));return}
+    if(s.length){sel=i;render();tellCoins(i)}else if(S.off[i]&&(S.off[i].h||S.off[i].ice))toast(offSays(i));else if(C.lvl&&lockSays(i))toast(lockSays(i));else if(isUsed(S.hz[i]))toast('A used trap. The tray works as normal.');else if(isTrap(S.hz[i])&&S.hz[i].s)toast(hzRule(S.hz[i]));else if(S.ench[i])toast(hz(i)&&!dull(S.hz[i])?hzRule(S.hz[i]):enchSays(S.ench[i]));return}
   if(sel===i){sel=-1;render();return}
   const src=leave(sel), n=pourCount(sel,i);
   if(n)return move(sel,i,n);

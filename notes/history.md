@@ -568,3 +568,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 - Dec 30 2026: Thaw (the torch item) is gone for good. It had only left the campaign shop; other modes still handed it out. An old save that holds one drops it.
 
 **Glyph words** (Dec 30 2026, Matt: too much text, names all over the place): names, one-line rules and the sign beside them; even and odd are now two posts and three posts, no dots. Tried and passed over: tool names (Mint, Forge, Crowbar), dots in a coin for even/odd. `sketches/glyph-names.html`. Open: Ruin and the Crowbar charm do little now that obstacles leave with the level.
+
+**New powers** (Dec 30 2026, Matt: Ruin and the Crowbar did little once obstacles left with the level): Crowbar breaks what's next to a merge, Ruin clears the middle line, and the old Bomb coin's knock is the Quake glyph. Passed over: an obstacle off until the next deal (too easy), corners (too good with Decay), one less obstacle a level. Bot, 32 runs, chapters 4, 6, 9: the Crowbar 91/81/75% first try, without 91/66/81%.

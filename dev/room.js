@@ -1071,6 +1071,7 @@ const GLYART={ // L a line, C a line closed on itself, D a dot; x runs left to r
   gold:(L,C,D)=>{L([.9,-.9],[-.9,-.9],[-.9,.9],[.9,.9],[.9,-.5],[-.5,-.5],[-.5,.5],[.5,.5],[.5,0],[0,0]);D(0,0,.18)}, // coins, wound up in the middle
   more:(L,C,D)=>{L([-.9,-.9],[-.9,-.42],[-.52,-.42],[-.52,.08],[.52,.08],[.52,-.42],[.9,-.42],[.9,-.9]);D(0,-.45,.2);D(0,.58,.25)}, // a pile, and one more on top
   crack:(L,C,D)=>{L([-.9,.9],[.12,.9],[.12,.45],[-.45,.45],[-.45,0],[.45,0],[.45,-.45],[-.12,-.45],[-.12,-.9],[.9,-.9]);D(.66,.55,.18);D(-.66,-.55,.18)}, // lightning between two pieces
+  quake:(L,C,D)=>{L([-.92,0],[-.56,0],[-.56,.5],[-.2,.5],[-.2,-.9],[.18,-.9],[.18,.9],[.56,.9],[.56,0],[.92,0]);D(-.56,-.5,.18);D(.62,-.55,.18)}, // the ground shaking, coins thrown off
   spot:(L,C,D)=>{L([-.8,-.6],[-.8,.06],[.8,.06],[.8,-.6]);L([0,-.6],[0,.46],[.4,.46],[.4,.92],[-.4,.92],[-.4,.46],[-.24,.46]);for(const x of [-.8,0,.8])D(x,-.72,.2)}, // one eye, three trays
   bat:(L,C,D,n)=>{L([-.93,-.9],[-.93,.9],[-.31,.9],[-.31,-.9],[.31,-.9],[.31,.9],[.93,.9],[.93,-.9]);for(const j of [0,1,2])D((j-1)*.62,0,j<n?.17:.06)}, // three rooms, filled one by one
   match:(L,C,D)=>{L([-.46,.2],[-.46,-.72],[-.92,-.72],[-.92,.9],[0,.9],[0,-.9],[.92,-.9],[.92,.72],[.46,.72],[.46,-.2]);D(-.46,.26,.18);D(.46,-.26,.18)}, // two the same on one line
@@ -1086,6 +1087,7 @@ function glyphs(now){if(!VW.gly)return;for(const k of [0,1,2,3]){const al=glyphF
   const wk=glyWk[k]??=VW.glyUp?.[k]===false?0:1,lim=LIMITS[e],full3=e==='bat'&&VW.glyN>=3&&wk===1||VW.glyPick===k,hot=lim&&VW.glyHot?.[k],u=still.matches?.6:.5+.5*Math.sin(now/170),n=SIDES[k],t=[-n[1],n[0]],[far,m]=half(k),used=glyT[k]&&now-glyT[k]<600?1-(now-glyT[k])/600:0;
   g.save();g.globalAlpha=al;
   if(e==='spot'&&wk&&glyOn(k)){g.save();g.globalAlpha=al*wk;const at=(q,o)=>P(n[0]*(far-o)+t[0]*q*m,n[1]*(far-o)+t[1]*q*m,.01);poly([at(-.98,.03),at(.98,.03),at(.98,GAP-.03),at(-.98,GAP-.03)],`rgba(255,226,122,${.4+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke();g.restore()} // the trays it lights
+  if(e==='crack'&&wk&&glyOn(k)&&VW.ruin){g.save();g.globalAlpha=al*wk;for(const i of VW.ruin){const [x,y]=pos(i);poly([[-.45,-.45],[.45,-.45],[.45,.45],[-.45,.45]].map(([a,b])=>P(x+a,y+b,.01+rise(i))),`rgba(255,226,122,${.25+.25*used})`,0);g.strokeStyle='#ffe27a';g.lineWidth=2.5*LWS();g.stroke()}g.restore()} // the trays it clears
   const S0=glyStone(),pale=temple&&SG===7,{l,o}=glyPath(e,e==='bat'?Math.min(3,VW.glyN||0):0),a0=g.globalAlpha,go1=(c,w,y=0,al1=1)=>{g.save();g.translate(0,y);g.globalAlpha=a0*al1;g.strokeStyle=g.fillStyle=c;g.lineWidth=GLYL+w;g.stroke(l);if(w>0){g.lineWidth=w;g.stroke(o)}g.fill(o);g.restore()};
   g.transform(...glyBox(k));g.lineJoin='miter';g.lineCap='butt';
   if(walls&&!(temple&&(SG===4||SG===5))){go1(mix(S0[0],'#ffffff',.3),.03,-.05,.8);go1(INK,boss()?.15:.05);go1(mix(S0[2],INK,.45),-.05,-.012)} // a groove: light on its lower edge, dark inside
