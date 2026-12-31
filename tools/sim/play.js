@@ -52,8 +52,9 @@ function apply(G, a) {
 
 // The Clock Tower deals on its own clock: `secs` go by, and it may deal. True = it did, so a move you were about to make is off
 function pass(G, secs) {
-  G.S.el += secs * 1000; if (G.lvlNext() > 0) return false;
-  if (!G.canDealNow()) { G.S.pd = G.S.el; return false; }
+  G.S.el += secs * 1000;
+  if (!G.canDealNow()) { G.jamEl ??= G.S.el; if (G.S.el - G.jamEl >= G.CLOCKJAM * 1000) G.S.over = true; return false; } // no room: a few seconds, then lost
+  G.jamEl = null; if (G.lvlNext() > 0) return false;
   G.doDeal(); const m = settle(G); G.S.el += m * 800; return true;
 }
 const TEMPO = +(process.env.TEMPO || 1.8); // seconds a move takes a person

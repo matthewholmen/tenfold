@@ -63,7 +63,7 @@ function runJob(j) {
     if (S.shop) { if (S.prz) { const l = S.prz.l, w = process.env.PRIZE || 'tray', t = l.indexOf('groove'); cur.pz = l.join(); G.takePrize(t >= 0 && w === 'tray' ? t : w === 'gold' && l.some(x => typeof x === 'number') ? l.findIndex(x => typeof x === 'number') : drnd() * l.length | 0); place(G); } door(); const keep = COST ? Math.min(S.cash, 15) : 0; S.cash -= keep; bot.shop(G, r); if (TRAYS) S.shop.offers.forEach((k, n) => { if (G.trayKey(k) && (TRAYS === 'any' || TRAYS.split(',').includes(G.trayKey(k)))) if (G.doBuy(n)) cur.bt = (cur.bt || 0) + 1; }); G.S.cash += keep; if (S.shop.bt) G.campGo(); else S.shop = null; place(G); for (const k of S.tb.slice()) { const o = G.open().filter(G.canPlace); if (!o.length) break; const t = JSON.stringify(G.S), i = o.reduce((a, b) => S.slots[b].length < S.slots[a].length ? b : a); G.doPlace(k, i); if (G.isOver()) G.S = JSON.parse(t); } continue; } // between chapters: leaving the shop deals the next board
     if (G.chIdx(S.level) >= j.to || Date.now() > j.deadline) break;
     if (!canDeal(G)) { useBattery(G); settle(G); if (!canDeal(G) && G.isOver(1)) { feedAny(G); settle(G); } if (G.S.shop) continue; }
-    let lost = G.isOver(), a = null;
+    let lost = G.clocked() && !!G.S.over || G.isOver(), a = null;
     if (!lost) {
       a = since < 60 ? bot.choose(G, r) : { type: 'deal' };
       if (a.type === 'deal' && !canDeal(G)) { a = bot.stuck(G, r); if (!a) lost = true; }
