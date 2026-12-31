@@ -1297,6 +1297,9 @@ const trayHelps=()=>{const tb=S.tb;if(!C.run||!tb.length)return false;
   return false};
 let lvAdd=null, swept=null; // for the UI: what a level-up dealt, and the board a chapter's end swept away (so the merge shows first)
 // can Deal drop coins now? (Campaign's first level has no deals: the board is fixed)
+// how near the end the board is: 1 = two blocks left that can still take a coin, 2 = one, 3 = none, 0 = room enough. A pile about to merge isn't full.
+// Bots: 45 of 56 losses came with one or two left, 14% of all deals start that way
+const jammed=()=>{if(C.puz||S.pick.length||S.draw||C.camp&&S.level===1)return 0;const o=open(), left=o.filter(i=>!frozen(i)&&(roomOf(i)>0||primed(i)||heldBack(i))).length;return left>2||o.length-left<o.length*.7?0:3-left};
 const canDealNow=()=>!(C.camp&&S.level===1)&&!(C.lvl&&!lvlDeals())&&open().some(i=>dealable(i));
 const taught=k=>!C.run&&S.pl?.[k]?Object.keys(OBFROM).filter(t=>OBFROM[t]<=k+1):[...new Set([...CHAPS.slice(0,k).flatMap((c,n)=>C.run?c.o:chap(n*CHL+1).o),...(NEWP&&!C.run?Object.keys(ALSO).filter(t=>ALSO[t]<=k+1):[])])];
 function freezeOne(msg,r){
@@ -3019,9 +3022,14 @@ function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const j=isOpen(i)&&!S.off[i]?linkOver(i):-1;return j<0?h:hz(j)!=='lift'?{t:hz(j),b:1,lv:0,d:0,...pr(hz(j),j)}:{t:'plate',b:1,lv:0,d:0,n:liftNeeds(j)?0:1,k:LIFTN-liftNeeds(j),of:LIFTN,to:go(j)}}
 // you hold the last coins of a Deadfall, so moving them would set it off
 const deadUp=()=>sel>=0&&sel!==TR&&!armed&&hz(sel)==='dead'&&lift(leave(sel),grab())===S.slots[sel].length&&deadAims(sel).length>0;
+// lost, so the room comes down (a beaten boss or a finished level isn't lost). cavePlay = Dev tools → Cave-in: 1–3 how full, 4 lost
+let cavePlay=0, fallT;const fellNow=()=>!!S.over&&!C.puz&&!S.bf?.res&&S.res!=='win';
+// the losing card waits until the room is down; a tap doesn't
+const falling=()=>{clearTimeout(fallT);const ms=S.over&&fellNow()&&roomOn()?ROOM.falling:0;if(ms>0)fallT=setTimeout(()=>{if(S.over)render()},ms);return ms>0};
+document.addEventListener('click',e=>{if(!S?.over||!fellNow()||!(ROOM?.falling>0)||titleOn())return;e.stopPropagation();e.preventDefault();ROOM.fallen();render()},true);
 // the board as room.js wants it
 function roomView(edit){const R=S.slots.map((_,i)=>i), gone=chIdx(S.level)-(S.dr?1:0), h=sel>=0&&sel!==TR?sel:armA;
-  return {trup:S.up,duo:S.duo?.slice(),wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),ruin:ruinOn()?R.filter(i=>isOpen(i)&&midLine(i)):null,glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>h?.t==='decay'&&h.d&&!S.off[i]&&!S.slots[i].some(x=>V(x)>rotLow())?{...h,d:0}:h).map((h,i)=>S.off[i]?S.off[i].r?null:{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
+  return {jam:edit?0:cavePlay&&cavePlay<4?cavePlay:jammed(),fell:cavePlay===4||!edit&&fellNow(),trup:S.up,duo:S.duo?.slice(),wear:HZLIFE,scn:S.wr,...(C.lvl?{cols:COLS,rows:ROWS,cap:CAP,gone:R.map(i=>C.lvl.trays[i].s===2),marks:lockMarks(),edit}:{cols:COLS,rows:ROWS,cap:CAP,...(C.puz?puzView():waitMarks())}),boss:bossOf(S.level),gly:glyphs(),ruin:ruinOn()?R.filter(i=>isOpen(i)&&midLine(i)):null,glyUp:glyphs()?.map((g,k)=>awake(k)),glyPick:armed==='gfeed'||armed==='gvise'?armK:-1,glyN:S.gb||0,glyArm:armed==='zap',glyHot:open().some(heldBack)?glyphs()?.map((g,k)=>(g==='even'||g==='odd')&&seesWall(k)&&open().some(i=>heldBack(i)&&glyStop(top(S.slots[i]))===g)):null,caps:R.map(i=>isOpen(i)?Math.max(0,capOf(i)):0),slots:R.map(i=>S.slots[i].slice()),ench:S.ench.slice(),hz:S.hz.map((h,i)=>h?.t==='decay'&&h.d&&!S.off[i]&&!S.slots[i].some(x=>V(x)>rotLow())?{...h,d:0}:h).map((h,i)=>S.off[i]?S.off[i].r?null:{t:'off',lv:Math.abs(S.off[i].n)}:trapView(i,liftView(i,h))??(h=>h&&(stuckFor(h)&&S.slots[i].length?{...h,next:stuckFor(h)}:staged()&&!h.b?{...h,next:isOpen(i)&&!waits(i)?h.lv:0}:{...h}))(liftView(i,h))),ice:S.ice.slice(),rb:S.rb.slice(),tt:S.tt?S.tt.slice():[],fire:R.map(i=>isOpen(i)&&fireAt(i)||null),
     open:R.map(i=>isOpen(i)),down:R.map(i=>isOpen(i)&&!S.pick.length&&!!was[i]?.down),held:h,warn:deadUp()?sel:-1,run:sel>=0&&sel!==TR&&!armed&&['wall','lane'].includes(hz(sel))?sel:-1,up:h<0?0:armed==='fr'?1:lift(S.slots[h]),pick:S.pick.length?S.pick[0]:null,
     hall:gone,set:MOOD[mood]?.set??room,base:room,tools:MOOD[mood]?.tools??room,paper:paperNow(),door:atDoor()?roomAt(chIdx(S.level),C.run):null,two:atDoor()&&S.drs?S.drs.map(q=>({b:picOf(ico(q.b)),w:q.w?picOf(prizeIco(q.w)):''})):null,on:dsel,prizes:atPrize()?S.prz.l.map(w=>picOf(prizeIco(w))):null,pon:psel,bare:!!C.camp&&!C.lvl&&S.level===1&&!S.pick.length&&open().every(i=>[0,1,3,4].includes(i)),
     nudge:nudge?S.order[0]:-1,keys:!PHONE&&finePtr.matches&&!edit&&(!C.lvl||COLS===3&&ROWS===3)?KEYS.map(k=>k.toUpperCase()):[]}}
@@ -4269,8 +4277,8 @@ function render(add={},kind='in'){
   $('foot').style.display=''; // shown before asking: inside a hidden bar Safari goes on saying the buttons are hidden, and Deal never came back after level 1
   if(cp){const fv=[...$('foot').children].some(b=>getComputedStyle(b).display!=='none');if(!fv)$('foot').style.display='none'}
   drawFriend();
-  const win=S.won===1&&!S.over, res=pz&&S.pz.res;
-  $('over').classList.toggle('on',S.over||win||!!res);
+  const win=S.won===1&&!S.over, res=pz&&S.pz.res, wait=falling();
+  $('over').classList.toggle('on',S.over&&!wait||win||!!res);
   $('overh').textContent=res?(res==='win'?C.tem?'You got through!':'Solved!':'Out of moves'):win?(cp?'You cleared it!':'Run won!'):'Out of room';
   $('again').textContent=res?(res==='win'?(pzLast(S.pz.n)?C.tem?'Back to room 1':'Back to puzzle 1':C.tem?'Next room':'Next puzzle'):'Try again'):win?'Keep going':'Play again';
   const rev=!!cp&&!cu&&S.over&&canRevive();$('revive').style.display=rev?'':'none';$('again').className='big '+(rev?'ghost':'deal');if(rev)$('revive').innerHTML=`Keep going ${au(revCost())}`;
@@ -4297,7 +4305,7 @@ function render(add={},kind='in'){
     $('overh').textContent={win:'Level cleared!',moves:'Out of moves',time:'Out of time'}[S.res]||'Stuck';$('overt').textContent=S.res==='win'?`It took ${by}.`:S.res==='time'?`You made ${by}. Goal: ${lvlGoal()}.`:S.res==='moves'?`The limit is ${C.lvl.moves}. Goal: ${lvlGoal()}.`:`There’s nothing left to do after ${by}. Goal: ${lvlGoal()}.`;
     $('ohome').style.display='none';$('again').textContent='Play again';$('again2').textContent='Back to the builder';$('again2').style.display=''}
   if(win&&C.chal)$('ohome').style.display='none';
-  drawSum(clean()&&(S.over||win),win);
+  drawSum(clean()&&(S.over&&!wait||win),win);
   const gl=S.over||win?gemLine():'';if($('overg').innerHTML!==gl)$('overg').innerHTML=gl;
   $('ows').style.display=S.over&&cp&&!C.run&&!C.cas&&!cu&&wsOpen()?'':'none';
   drawCard();
@@ -4456,7 +4464,7 @@ function drawMenu(){
       +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('lock'),'Unlock all',OPENALL?'On':'Off')+mrow('pools',ico('dice'),'Pools',POOLS?'On':'Off')+mrow('prz3',ico('groove'),'Three prizes',PRIZE3?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')+mrow('duos',ico('turn'),'Two-way blocks',TWOWAY?'On':'Off')+mrow('hzlife',ico('axe'),'Traps last',['6 merges',`${HZDEALS} deals`,'The level','Until the boss','Own layout'][HZLIFE])
         +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Runes',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping runes',GLYSLEEP?'On':'Off'):''):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
-      +mrow('sheet',ico('lucky'),'Illustrations')+(window.claude?'':mrow('tester',ico('records'),'Test link','Ask my name'))+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,oneLife()?'New run':'Start over'):'')
+      +(roomOn()?mrow('cave',ico('dead'),'Cave-in',['As you play','2 blocks left','1 block left','None left','Lost'][cavePlay]):'')+mrow('sheet',ico('lucky'),'Illustrations')+(window.claude?'':mrow('tester',ico('records'),'Test link','Ask my name'))+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,oneLife()?'New run':'Start over'):'')
     :mrow('guide',mi('<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.500 0 8.500 1.5 2-1.5 5-2 8.500-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/>'),'Guide')
       +(C.run||C.camp&&!C.cas&&!oneLife()?mrow('way',mi('<path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"/><path d="M9 4v13"/><path d="M15 7v13"/>'),'Map'):'')+(C.run?mrow('over',fresh,'New run')
         :oneLife()?mrow('over',fresh,'New run'):C.camp?mrow('chap',again,'Restart chapter')+(C.cas?mrow('over',fresh,'New game'):''):mrow(C.puz||S.bf?'over2':'again',again,'Restart'))
@@ -4501,6 +4509,7 @@ $('menu2').onclick=e=>{
   if(a==='pools'){POOLS=POOLS?0:1;try{localStorage.setItem(PFX+'pools',POOLS?'on':'off')}catch(e){}return drawMenu()}
   if(a==='newp'){setNew(!NEWP);try{localStorage.setItem(PFX+'newp',NEWP?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='duos'){TWOWAY=TWOWAY?0:1;try{localStorage.setItem(PFX+'twoway',TWOWAY?'on':'off')}catch(e){}if(!ending)addDuos();render();save();return drawMenu()}
+  if(a==='cave'){cavePlay=(cavePlay+1)%5;render();return drawMenu()}
   if(a==='hzlife'){setLife((HZLIFE+1)%5);try{localStorage.setItem(PFX+'hzlast',HZLIFE)}catch(e){}render();save();return drawMenu()}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);

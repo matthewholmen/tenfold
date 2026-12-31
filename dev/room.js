@@ -1232,19 +1232,19 @@ function arrows(){for(const {f,t,n,c,up} of VW.aims||[]){const p=pos(f),q=pos(t)
 function hole(i){const [x,y]=pos(i),c=temple?'#fff3d6':INK;g.globalAlpha=.55;g.setLineDash([4,6]);floorPlane(x,y,0,f=>f.path(()=>g.rect(-.4,-.4,.8,.8),0,.01,c));const o=[-.4,.4,.4,-.4].map((a,k)=>P(x+a,y+[-.4,-.4,.4,.4][k],0));g.beginPath();o.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.strokeStyle=c;g.lineWidth=2;g.stroke();g.setLineDash([]);
   const [X,Y]=P(x,y,0),q=S1*.12;g.lineWidth=3;g.beginPath();g.moveTo(X-q,Y);g.lineTo(X+q,Y);g.moveTo(X,Y-q);g.lineTo(X,Y+q);g.stroke();g.globalAlpha=1}
 // while an item plays (items.js), the board it shows stands in for the real one
-function draw(now){const real=VW;VW=IT?.view(real)||real;try{drawAll(now)}finally{VW=real}}
+function draw(now){const real=VW;CAVE.begin(now);VW=CAVE.view(IT?.view(real)||real);try{drawAll(now)}finally{VW=real}}
 function askMark(now){if(!asked)return;const s=(now-asked.t)/1000,u=Math.min(1,Math.max(0,s)/.12,(3.2-s)/.4);if(u<0||VW.door!=null){asked=null;return}BL.mark(...pos(asked.i),u,rise(asked.i));go()}
 function drawAll(now){
-  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();SCN.begin(now);if(!nextDoor(now)){A.room();if(!walls&&temple&&SCN.on())keep('stumps',1e9,[ang,BD,NX,NY,SCN.key()].join(';'),SCN.stumps)}duoClock(now);dressedSides(now);askMark(now);exitDoor();if(!WK)glyphs(now);beams();doorway();if(bees()){swarm(now);hive()}else{if(!WK)hum=[];ooze={};runs={}}const items=[];
+  const dpr=Math.min(3,devicePixelRatio||1);g.setTransform(dpr,0,0,dpr,0,0);g.lineJoin=g.lineCap='round';if(!still.matches)tm=now/1000;aim();setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4));A.back();SCN.begin(now);if(!nextDoor(now)){CAVE.sky(now);if(CAVE.down())CAVE.room(now);else A.room();if(!walls&&temple&&SCN.on())keep('stumps',1e9,[ang,BD,NX,NY,SCN.key()].join(';'),SCN.stumps)}duoClock(now);dressedSides(now);askMark(now);exitDoor();if(!WK&&!(CAVE.down()&&walls))glyphs(now);beams();doorway();if(bees()){swarm(now);if(!(CAVE.down()&&walls))hive()}else{if(!WK)hum=[];ooze={};runs={}}CAVE.back(now);const items=[];
   if(VW.door==null)for(const i of cells())items.push([depth(...pos(i)),()=>VW.gone?.[i]?VW.edit&&hole(i):WK&&!VW.open[i]?0:VW.open[i]?pile(i,now):VW.pick!==null?choose(i,now):(edge(i),A.lock(i,now))]);
   if(VW.door==null)for(const i in roll)items.push([depth(...pos(+i))+GAP*Q0+.01,()=>rolls(+i,now)]);
-  fenceRun(items);boulder(items,now);
+  fenceRun(items);boulder(items,now);CAVE.items(items,now);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
     if(f.w){items.push([inFront(f.w,u,x,y)+.01+f.k*.001,()=>airborne(f,now,u,e,x,y,foot(f.w,u)+f.k*T*hk+e*(zOf(f.b)+sag(f.b)-(f.z??=zOf(f.b)+sag(f.b))),1)]);continue}
     items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
       airborne(f,now,u,e,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])}
   for(const i in flips){const f=flipsAt(+i,now);if(!f)continue;const [x,y]=pos(+i),u=(now-f.t)/f.ms,z=zOf(+i)+sag(+i)+(VW.slots[i].length-f.n)*T;items.push([depth(x,y)+.03,()=>tumble(f.v,x,y,z+f.n*T/2+4*u*(1-u)*1.05,r[0],r[1],-2*Math.PI*(u+.06*Math.sin(2*Math.PI*u)),f.n)])} // dealt coins grow out of the air instead of being there at once
-  prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);minus(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
+  prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);minus(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();CAVE.front(now);if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
   if(creep){creeping(now);go()}
   bits=bits.filter(b=>now-b.t<650);for(const b of bits){const u=(now-b.t)/650;if(u<0)continue;const [X,Y]=P(...pos(b.i),b.z);g.globalAlpha=1-u*u;for(let k=0;k<11;k++){const w=k*.571+b.i,m=S1*(.3+.75*Math.sqrt(u)),q=S1*(.05+.02*(k%3));g.save();g.translate(X+Math.cos(w)*m,Y+Math.sin(w)*m*.6-S1*1.1*u*(1-u)+S1*.35*u*u);g.rotate(w+u*4);g.beginPath();g.rect(-q,-q*.7,q*2,q*1.4);g.fillStyle=b.c[k%b.c.length];g.fill();ink(1);g.restore()}g.globalAlpha=1}}
 function tick(now){
@@ -1605,7 +1605,7 @@ const soft=(u,a,b)=>{u=Math.max(0,Math.min(1,(u-a)/(b-a)));return u*u*(3-2*u)}, 
 // a kept picture of one part of a room: its walls (without wall skip) with what's on them, only the signs (hidden walls), or its floor with special trays, padlocks and pools of honey
 function layer(id,v,part,skip=-1){
   const o=[VW,walls,WL,WSKIP],sc=SCN.hold([v.scn,1]),dress=()=>{setRoom(VW.set,VW.paper,VW.base);TC.honey.splice(0,4,...GOO().slice(0,4))};VW=v;WL=part==='walls';WSKIP=skip;walls=WL;dress();
-  try{keep('next'+id,1e9,[ang,BD,part,skip,v.set,v.ench,duoKey()].join(';'),()=>{if(part!=='signs')A.room();else if(v.set<5)SCN.stumps();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();return}
+  try{keep('next'+id,id==='cave'?.6:1e9,[ang,BD,id==='cave'?CAVE.step():0,part,skip,v.set,v.ench,duoKey()].join(';'),()=>{if(part!=='signs')A.room();else if(v.set<5)SCN.stumps();if(part!=='floor'){if(v.gly)glyphs(performance.now());if(WL&&bees())hive();if(id==='cave')CAVE.cracked();return}
     dressedNow();for(const i of cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b)))){if(!v.open[i])A.lock(i,performance.now());else if(v.ench[i])A.stand(v.ench[i],null,...pos(i),0,0);if(v.pool?.[i])BL.top(...pos(i),0,1)}})}
   finally{[VW,walls,WL,WSKIP]=o;SCN.hold(sc);dress()}}
 // everything above the two back edges of the board: what's lower is behind the board
@@ -1625,6 +1625,84 @@ function fadeBees(now){const u=1-soft((now-WK.t)/WK.ms,0,.25);if(u<=0){hum=[];re
 // it's over, or you play on: the new room stands there at once. Its obstacles come with the show() that follows
 function nextEnd(){if(!WK)return;VW={...WK.b,slots:VW.slots};WK=null;calm=true;SG=VW.set;SCN.jump();for(const k in kept)if(k.startsWith('next'))delete kept[k];if(W&&H)draw(performance.now())}
 // ==== END OF THE ROOM NEXT DOOR
+// ==== THE ROOM COMES DOWN (Dec 31 2026, Matt: a cavern collapse shows that you're losing, and that you've lost). VW.jam = how near the end is: 1 = two blocks left
+// that take a coin, 2 = one, 3 = none. Cracks grow over the walls, rubble gathers at their foot and stones drop, all behind the board, so no number is ever covered.
+// VW.fell = lost: the walls come down in slabs, a rock lands on every tray and knocks coins off, dust rolls over it. The card waits for `falling`.
+// A new board or a revive mends it: the walls come up again and the rocks crumble. Reduced motion: cracks, rubble and the ruin, nothing that moves
+const CAVE=(()=>{
+  const CARDMS=1300,MEND=480,SLABS=5,clamp=u=>Math.max(0,Math.min(1,u)),back=k=>SIDES[k][0]*d[0]+SIDES[k][1]*d[1]<-.03,stone=()=>temple&&SG!==1?ST.F[1]:HALL[1],dusty=()=>rgb(stone()[0]).map(v=>Math.round(v+(225-v)*.3)).join();
+  let pend=null,jam=0,lv=0,next=0,rum=0,far=[],nextFar=0,drops=[],puffs=[],loose=[],fall=null,mend=null,seen=false;
+  // an odd stone with flat faces, lit from above; roll turns it
+  function stoneAt(X,Y,q,s,roll=0,al=1){const [a,b,c]=stone(),n=6+Math.floor(rnd(s)*2),l=[...Array(n).keys()].map(j=>{const w=roll+(j+.35*(rnd(s+j*3)-.5))/n*6.283,m=q*(.82+.3*rnd(s+j*7+2));return [X+Math.cos(w)*m,Y+Math.sin(w)*m*.86]}),C0=[X+q*.12,Y-q*.2];
+    g.save();g.globalAlpha*=al;poly(l,mix(b,c,.2),Math.min(5,1.6+q*.09));l.forEach((p,j)=>{const e=l[(j+1)%n],w=Math.atan2((p[1]+e[1])/2-Y,(p[0]+e[0])/2-X),u=.5-.42*Math.sin(w)+.12*Math.cos(w);poly([p,e,C0],u>.5?mix(b,a,clamp((u-.5)*2.6)):mix(c,b,clamp(u*1.7)),0)});poly(l,0,q>9?1.5:1);g.restore()}
+  // where along wall k something lies: u from 0 to 1, o = how far into the room
+  const foot=(k,u,o)=>{const s=SIDES[k],[h,w]=half(k);return [s[0]*(h-o)-s[1]*w*(u*2-1),s[1]*(h-o)+s[0]*w*(u*2-1)]};
+  const CR=[.07,.93,.2,.82,.32,.7]; // the middle of a wall stays free, for its sign
+  function cracks(k,much){if(SG===5||much<=0)return;const n=half(k)[1]*2,HH=temple&&SG!==1?tops(k):null;ofWall(k,f=>CR.forEach((c,j)=>{const u=clamp(much*2.6-j*.8);if(!u)return;const s=k*31+j*7,x0=c*n,z0=(HH?HH[Math.min(5,Math.floor(c*6))]:HIGH)-.02,len=(.75+.9*rnd(s))*u,m=7,l=[];
+    let x=x0;for(let i=0;i<=m;i++){l.push([x,z0-len*i/m]);x=Math.max(.04,Math.min(n-.04,x+(rnd(s+i)-.5)*.24));if(c<.5?x>n*.36:x<n*.64)x=c<.5?n*.36:n*.64}
+    const w=S1*(.04+.025*rnd(s+9));ln(f,pathOf(l.map(([p,z])=>[p+.028,z-.008])),1.6/LWS(),mix(stone()[1],stone()[0],.8));l.slice(1).forEach((p,i)=>ln(f,pathOf([l[i],p]),(w*(1-i/m*.75)+1)/LWS(),INK));if(u>.5)for(const i of [2,4]){const e=rnd(s+i)<.5?-1:1;ln(f,pathOf([l[i],[l[i][0]+e*.1,l[i][1]-.09],[l[i][0]+e*.14,l[i][1]-.2]]),(w*.45+.6)/LWS(),INK)}}))}
+  function heap(k,much){for(let j=0;j<16;j++){const u=clamp(much*8-j*.5);if(!u)continue;const s=k*19+j*5,e=rnd(s)<.5?rnd(s+1)*.42:1-rnd(s+1)*.42,q=(.07+.13*rnd(s+2)*(j%3?.7:1.2))*u,[x,y]=foot(k,e,.05+.07*rnd(s+3)),[X,Y]=P(x,y,q*.6);stoneAt(X,Y,q*S1,s)}}
+  const puff=(x,y,z,q,ms=700,wait=0)=>puffs.push({x,y,z,q,t:performance.now()+wait,ms});
+  function dust(now){puffs=puffs.filter(p=>now<p.t+p.ms);const c=dusty();for(const p of puffs){const u=(now-p.t)/p.ms;if(u<0)continue;for(let j=0;j<4;j++){const w=j*1.6+p.x*3+p.y,m=p.q*(.25+.5*Math.sqrt(u)),[X,Y]=P(p.x,p.y,p.z+.3*u*p.q),A1=X+Math.cos(w)*m*S1,B1=Y+Math.sin(w)*m*S1*.5,R2=S1*p.q*(.4+.6*Math.sqrt(u)),G2=g.createRadialGradient(A1,B1,0,A1,B1,R2),al=.42*(1-u)**1.4*Math.min(1,u*8);
+    G2.addColorStop(0,`rgba(${c},${al})`);G2.addColorStop(.55,`rgba(${c},${al*.6})`);G2.addColorStop(1,`rgba(${c},0)`);g.fillStyle=G2;g.fillRect(A1-R2,B1-R2,R2*2,R2*2)}}}
+  // while you're losing: a stone comes loose now and then
+  function stones(now){const vis=[0,1,2,3].filter(back);
+    if(jam&&!fall&&!still.matches&&vis.length&&a.wake()){if(now>next){next=now+[0,1500,800,380][jam]*(.6+.8*Math.random());const k=vis[Math.floor(Math.random()*vis.length)],u=Math.random();
+        drops.push({k,u:u<.5?u*.8:1-(1-u)*.8,q:(.05+.035*jam)*(.7+.7*Math.random()),s:Math.random()*99,t:now,e:Math.random()<.5?-1:1,o:.05+.08*Math.random()})}
+      if(jam>1&&now>rum){if(rum){quake(jam>2?.2:.08);rum0=now}rum=now+(jam>2?2600:5200)*(.8+.4*Math.random())}}
+    drops=drops.filter(p=>now<p.t+2300);
+    for(const p of drops){const t=now-p.t,F=430;if(t>=F&&!p.hit){p.hit=1;const [x,y]=foot(p.k,p.u,p.o);puff(x,y,.05,.16+p.q*1.4,520)}
+      const b=clamp((t-F)/260),b2=clamp((t-F-260)/150),z=t<F?3.3*(1-(t/F)**2):b<1?.28*4*b*(1-b):.07*4*b2*(1-b2),go1=.055*(b+b2*.35)*p.e,[x,y]=foot(p.k,Math.max(.02,Math.min(.98,p.u+go1)),p.o),[X,Y]=P(x,y,z+p.q*.6);stoneAt(X,Y,p.q*S1*(1-clamp((t-1900)/400)),p.s,t/F*2.4*p.e*(t<F?1:0)+(t<F?0:(2.4+(b+b2*.4)*2.2)*p.e),clamp(t/90))}
+    if(lv>1.2&&!still.matches&&!fall)for(const k of vis)for(const [j,c] of [CR[2],CR[5]].entries()){const c1=dusty();for(let i=0;i<9;i++){const u=(tm*1.15+i/9+rnd(i+k))%1,[x,y]=foot(k,c+(rnd(i*3+j)-.5)*.02*(1+u*2),.05),[X,Y]=P(x,y,1.75*(1-u*u));g.fillStyle=`rgba(${c1},${.75*clamp(lv-1.2)*(1-u*.6)})`;const q=S1*.017*(1+rnd(i));g.fillRect(X-q,Y-q,q*2,q*2.6)}}}
+  // big rocks falling through the dark behind the whole room, the only place that stays open when every pile is high. Drawn before the room, so it covers them
+  function sky(now){if(VW.door!=null||VW.prizes||WK||still.matches)return;const lost=fall&&now<fall.t+1000&&now>fall.t;
+    if((jam&&!fall||lost)&&a.wake()&&now>nextFar){nextFar=now+(lost?55:[0,650,300,150][jam]*(.6+.8*Math.random()));const near=Math.random();far.push({x:Math.random(),q:(.09+.17*near)*(lost?1.5:.75+.2*jam),n:near,s:Math.random()*99,t:now,ms:1250-450*near,w:(Math.random()-.5)*7})}
+    far=far.filter(p=>now<p.t+p.ms);if(far.length)go();const deep=mix(stone()[1],stone()[2],.3);
+    for(const p of far.sort((a,b)=>a.n-b.n)){const u=(now-p.t)/p.ms,Y=-S1*.4+(H+S1*.8)*(u*u*.75+u*.25),X=p.x*W,q=p.q*S1,G2=g.createLinearGradient(0,Y-q*7,0,Y),c=dusty();G2.addColorStop(0,`rgba(${c},0)`);G2.addColorStop(1,`rgba(${c},.2)`);g.fillStyle=G2;g.beginPath();g.moveTo(X-q*.25,Y-q*7);g.lineTo(X+q*.25,Y-q*7);g.lineTo(X+q*.85,Y);g.lineTo(X-q*.85,Y);g.closePath();g.fill();stoneAt(X,Y,q,p.s,p.w*u,.75+.25*p.n)}}
+  // ---- the end
+  function start(now,quiet){const l=cells().filter(i=>!VW.gone?.[i]).sort((p,q)=>rnd(p*7+3)-rnd(q*7+3)),lead=Math.max(0,...fly.map(f=>f.t+f.ms-now))+120,t=quiet?-9e9:now+lead;drops=[];if(quiet)puffs=[];loose=[];mend=null;
+    fall={t,hits:l.map((i,j)=>{const n=VW.slots[i]?.length||0;return {i,t:t+330+j*560/Math.max(1,l.length-1),q:.24+.2*rnd(i+4),s:i*13+5,keep:Math.min(n,Math.floor(n*(.25+.35*rnd(i+8)))),dx:(rnd(i+20)-.5)*.2,dy:(rnd(i+30)-.5)*.2}}),
+      small:[...Array(NX*NY+5).keys()].map(j=>({x:(rnd(j+50)-.5)*NX*GAP,y:(rnd(j+70)-.5)*NY*GAP,t:t+420+rnd(j+90)*620,q:.09+.1*rnd(j+11),s:j*9+2}))};
+    if(!quiet){for(const [w,q] of [[0,1],[420,1],[820,.8]])setTimeout(()=>fall?.t===t&&quake(q),lead+w);
+      for(let j=0;j<7;j++)puff((rnd(j+1)-.5)*NX*GAP,(rnd(j+5)-.5)*NY*GAP,.3,1.5,1500,lead+560+j*70)}}
+  // the board as it lies now: what a rock has hit has fewer coins
+  const view=v=>{if(!fall)return v;const now=performance.now(),s=v.slots.slice();for(const h of fall.hits)if(now>=h.t&&s[h.i])s[h.i]=s[h.i].slice(0,h.keep);return {...v,slots:s,caps:null,held:-1,run:-1}};
+  function hit(h){h.done=1;const [x,y]=pos(h.i),c=(VW.slots[h.i]||[]),z=zOf(h.i),was=fall.cs?.[h.i]||c;puff(x,y,z+.3,.75,800);
+    was.slice(h.keep).slice(-3).forEach((v,j)=>{if(a.hidden(v)||a.key(v))return;const w=Math.atan2(y,x)+(rnd(h.i*5+j)-.5)*2.4,m=1.7+1.6*rnd(h.i+j*3);loose.push({v:face(v),x,y,z:z+(h.keep+j)*T+.2,vx:Math.cos(w)*m,vy:Math.sin(w)*m,vz:2.4+1.8*rnd(h.i*3+j),w:(6+5*rnd(j+h.i))*(j%2?1:-1),th:0,ax:w+1.571})})}
+  function coins(dt){const X=NX*GAP/2+.05,Y=NY*GAP/2+.05;for(const c of loose){c.vz-=16*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.z+=c.vz*dt;c.th+=c.w*dt;if(c.z<.1&&c.vz<0&&Math.abs(c.x)<X&&Math.abs(c.y)<Y){c.z=.1;c.vz*=-.42}}loose=loose.filter(c=>c.z>-3.2)}
+  const coin1=c=>{g.save();g.globalAlpha*=clamp((c.z+3)/1.4);tumble(c.v,c.x,c.y,c.z,Math.cos(c.ax),Math.sin(c.ax),c.th);g.restore()};
+  // the two back walls, each in slabs with torn edges that sink behind the board, one after another; a stump of each stays
+  let rum0=-9e9;const sagTo=()=>.2*clamp((lv-1)/2)**1.3;
+  function wallsDown(now,u0,SAG=sagTo()){for(const k of [0,1,2,3])if(back(k)){const s=SIDES[k],[h,w]=half(k),n=w*2,pt=(x,z)=>P(s[0]*h-s[1]*(x-w),s[1]*h+s[0]*(x-w),z),edge=(j,i)=>j<=0?-.4:j>=SLABS?n+.4:j*n/SLABS+(rnd(k*9+j*5+i*3)-.5)*.3;
+    const HH=temple&&SG!==1?tops(k):null,top=x=>HH?HH[Math.max(0,Math.min(5,Math.floor(x/n*6)))]:HIGH,tilt=still.matches?0:clamp((rum0+420-now)/420)*Math.sin(now/22)*.012;
+    for(let j=0;j<SLABS;j++){const v=fall?clamp((now-fall.t-90-rnd(k*3+j)*430)/460):0,sg=SAG*(.35+1.1*rnd(k*5+j*3+1)),e=v*v*u0,down=sg*u0+e*(1.85-.55*rnd(k*7+j*3)-sg),[X,Y]=pt((j+.5)*n/SLABS,0),l=[],side=q=>[...Array(6).keys()].map(i=>[edge(q,i),i*.55-.02]),A1=side(j),B1=side(j+1);l.push(...A1,...B1.slice().reverse());
+      g.save();behindBoard();g.translate(X,Y+down*S1*KZ);g.rotate((rnd(k+j*7)-.5)*(.3*e+sg*.55*u0)+tilt*(j%2?1:-1));g.translate(-X,-Y);g.beginPath();l.forEach((p,i)=>i?g.lineTo(...pt(...p)):g.moveTo(...pt(...p)));g.closePath();g.clip();layer('cave',VW,'walls');
+      for(const [q,L] of [[j,A1],[j+1,B1]])if(q>0&&q<SLABS){g.beginPath();for(const [x,z] of L){const h1=top(q===j?x+.01:x-.01);g.lineTo(...pt(x,Math.min(z,h1)));if(z>h1)break}g.strokeStyle=INK;g.lineWidth=1.5+S1*.035*clamp(sg*5+e);g.stroke()}g.restore()}}}
+  let lastT=0;
+  const much=()=>fall||mend?1:Math.pow(Math.round(lv*8)/24,.8);
+  return {step:()=>fall||mend?99:Math.round(lv*8),cracked(){for(const k of [0,1,2,3])if(back(k))cracks(k,much())}, // the cracks are in the kept picture of the walls: ten slabs are cut from it every frame
+    show(v,jump){const now=performance.now(),j=v.fell?3:v.jam||0;if(v.fell)v.caps=null; // no light round what lies in ruins
+      if(v.fell&&!fall){const q=jump||still.matches;if(!q&&!VW.fell)seen=false;else seen=true;pend={quiet:q,cs:VW.slots.map(s=>s.slice())}}
+      else if(!v.fell&&(fall||pend)){pend=null;if(fall&&!still.matches){mend={t:now,f:fall};far=[];for(const h of fall.hits)puff(...pos(h.i),.35,.6,650)}fall=null;loose=[];lv=0}
+      if(j>jam&&!jump&&!v.fell){quake([0,.25,.4,.6][j]);rum=now+3500;next=now+80}if(jump&&!v.fell){drops=[];lv=j}jam=j},
+    view,
+    down:()=>!!(fall||mend||lv>1&&VW.door==null&&!VW.prizes),sky,
+    // ms until the card may come; skip() = now
+    get falling(){return seen||still.matches?0:pend?CARDMS:fall?Math.max(0,fall.t+CARDMS-performance.now()):0},skip(){seen=true},
+    // floor and walls while they're down
+    room(now){const w=walls;walls=false;try{A.room()}finally{walls=w}if(!w)return;const f=fall;if(mend)fall??=mend.f;try{wallsDown(now,mend?1-ease3(clamp((now-mend.t)/MEND)):1,mend?.2:sagTo())}finally{fall=f}},
+    begin(now){const dt=Math.min(.25,Math.max(0,(now-lastT)/1000));lastT=now;if(pend){const p=pend;pend=null;start(now,p.quiet);fall.cs=p.cs}
+      if(mend&&now>mend.t+MEND)mend=null;const to=fall?3:jam;if(lv!==to){lv=still.matches?to:lv<to?Math.min(to,lv+dt*2.2):Math.max(to,lv-dt*3);go()}
+      if(fall){for(const h of fall.hits)if(!h.done&&now>=h.t){if(now-h.t>500)h.done=1;else hit(h)}for(let q=dt;q>0;q-=.03)coins(Math.min(q,.03));if(now<fall.t+2200||loose.length)go()}
+      if(mend||puffs.length||drops.length)go()},
+    // behind the board
+    back(now){if(VW.door!=null||VW.prizes||WK||VW.pick!==null)return;const m=Math.pow(lv/3,.8);if(m>0)for(const k of [0,1,2,3])if(back(k)){if(walls&&!fall&&!mend&&lv<=1)cracks(k,m);heap(k,m)}
+      stones(now);for(const c of loose)if(c.z<0&&depth(c.x,c.y)<0){g.save();behindBoard();coin1(c);g.restore()}},
+    items(items,now){for(const c of loose)if(c.z>=0||depth(c.x,c.y)>=0)items.push([depth(c.x,c.y)+(c.z<0?2:.3),()=>coin1(c)]);const f=fall||mend?.f;if(!f)return;const e=mend?1-clamp((now-mend.t)/(MEND*.7)):1;if(e<=0)return;
+      for(const h of f.hits){const t=now-h.t,[x,y]=pos(h.i),L=230;if(t<-L)continue;const u=clamp((t+L)/L),b=clamp(t/200);items.push([depth(x,y)+.5,()=>{const z=fall?topZ(h.i):zOf(h.i)+h.keep*T,q=h.q*e,[X,Y]=P(x+h.dx,y+h.dy,z+q*.62+(1-u*u)*3.4+.09*4*b*(1-b));stoneAt(X,Y,q*S1,h.s,h.s+(u-1)*2+b*.35)}])}
+      for(const p of f.small){const t=now-p.t,L=230;if(t<-L)continue;const u=clamp((t+L)/L),b=clamp(t/180),i=cells().find(i=>{const [x,y]=pos(i);return Math.abs(x-p.x)<=GAP/2&&Math.abs(y-p.y)<=GAP/2});items.push([depth(p.x,p.y)+.35,()=>{const [X,Y]=P(p.x,p.y,p.q*.6*e+(1-u*u)*3.4+.14*4*b*(1-b));if(i!=null)stoneAt(X,Y,p.q*S1*e,p.s,p.s+(u-1)*3+b*.6)}])}},
+    front:now=>dust(now)}})();
+// ==== END OF THE ROOM COMES DOWN
 const pics={};
 // the items as solid objects and what they do in the room: items.js. It draws with what's handed over here
 const IT=window.makeItems?.({P,KY,KZ,T,ALL,pos,zOf,topZ,depth,glow,shape,star,flame,skull,big,rnd,gemOf,GEMS,TC,PAL,RAIN,face,same,coin:coinOf,floorPlane,cv,go:()=>go(),run:a.run,bits:(i,c)=>bits.push({i,t:performance.now(),z:.3,c}),A:()=>A,still:()=>still.matches,
@@ -1656,7 +1734,7 @@ return {
     if(jump||still.matches){boltT={};loose=[]}else for(const i of ALL){const p=old.hz[i],n=v.hz[i],m=n&&p&&n.t===p.t?n.next||0:0;if(m&&!p.next||n?.next&&p?.t!==n.t)boltT[i]=now;if(p?.next>m&&(kind==='mg'||v.wear))for(let k=m;k<Math.min(8,p.next);k++)loose.push({i,n:k,h:p,t:now})}
     if(jump){rots={};caves={}}else if(!still.matches)for(const i of ALL)if(old.hz[i]?.t==='decay'&&old.hz[i].d>2&&v.hz[i]?.t==='decay'&&!v.hz[i].d){caves[i]=now;rots[i]=0;quake(.3)} // the third move: it comes back a number lower
     if(kind==='mg'&&!jump)shock(old,v,add,keep);
-    VW=v;if(v.door!=null&&old.door==null)faceDoor();for(const i of ALL)if(i===v.held||old.slots[i]?.length!==v.slots[i]?.length)settle(i);if(jump){fly=[];waves=[];leaps=[];thumps=[];flips={};fresh={};ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
+    CAVE.show(v,jump);VW=v;if(v.door!=null&&old.door==null)faceDoor();for(const i of ALL)if(i===v.held||old.slots[i]?.length!==v.slots[i]?.length)settle(i);if(jump){fly=[];waves=[];leaps=[];thumps=[];flips={};fresh={};ft.length=0;lifts.fill(0);tar={};tarNew=true}for(const i of ALL)if(i!==v.held&&old.slots[i]?.length!==v.slots[i]?.length)lifts[i]=0;CAP=v.cap||10;if(v.bare?grid(2,2,3):grid(v.cols||3,v.rows||3,v.cols||3)){fly=[];pop={};shake={};squash={};feed={};works={};roll={};burst=[];bits=[];rz.length=0;size()} // another board: nothing of the old one plays on
     if(!!old.low!==v.low&&W)size();
     if(bees())swarm(now);
     for(const i in roll)if(jump||v.slots[i].length<=roll[i].n||v.slots[i].slice(0,roll[i].len).some((x,j)=>x!==old.slots[i][j]))delete roll[i]; // the pile has become another one
@@ -1704,6 +1782,8 @@ return {
       TC.honey.splice(0,4,...GOO().slice(0,4));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>A.tile(i,f,false)));else A.back(),A.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):A.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     [temple,A,INK]=was;Object.assign(C,was[3]);setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
   prizeTaken,get moving(){return !!WK},
+  // lost: ms until the ruin is down and the card may come; fallen() = don't wait for it
+  get falling(){return temple&&W&&H?CAVE.falling:0},fallen:()=>CAVE.skip(),
   // from the board as it is (a) to the next level (b), both as show() gets them. True = it plays; the next show() ends it
   next(a,b,ms){aim();const k=backRight();if(k<0||still.matches||!temple||!W||a.bare!==b.bare||(a.cols||3)!==(b.cols||3)||(a.rows||3)!==(b.rows||3))return false;const old=VW.hz;a={...NONE(a),pool:old.map((h,i)=>h?.t==='sticky'&&!!tar?.[i]?.p)};for(const i in tar)tar[i].p=false;b=NONE({...b,open:a.open,slots:a.slots});creep=null;
     WK={t:performance.now(),ms,k,a,b};VW={...a,ench:a.ench.map(()=>''),boss:'',caps:null,keys:[]};old.forEach((h,i)=>{if(h&&h.t!=='plinth'&&!h.trap)bits.push({i,t:performance.now(),z:.3,c:['#1c0d24','#4a3a5c']})});go();return true},
