@@ -11,7 +11,8 @@ for (let seed = 1; seed <= 12; seed++) for (let ch = 2; ch <= 15; ch++) {
   const i = l[0], j = l[1], hz = JSON.stringify(G.S.hz); ok(G.doPlace(a, i), w + ': placing'); ok(!G.doPlace(b, i), w + ': placed on a special tray'); if (!keep) ok(G.doPlace(b, j), w + ': placing the second');
   ok(JSON.stringify(G.S.hz) === hz, w + ': an obstacle changed'); const lv = G.chIdx(G.S.level);
   for (let d = 0, last = 0; d < 400 && G.chIdx(G.S.level) === lv; d++) { // win every level; the trays must stay
-    ok(G.S.ench[i] === a && (keep || G.S.ench[j] === b), w + `: gone on level ${G.lvIn(G.S.level) + 1}`);
+    ok(G.clocked() ? [a, ...(keep ? [] : [b])].every(k => G.S.ench.includes(k)) : G.S.ench[i] === a && (keep || G.S.ench[j] === b), // the Clock Tower moves what lay on a corner, but you keep it
+      w + `: gone on level ${G.lvIn(G.S.level) + 1}`);
     G.S.over = false; G.S.cash = 99; G.S.ice = G.S.ice.map(() => 0); G.S.hz = G.S.hz.map(() => null); G.S.slots = G.S.slots.map(() => []); if (d % 3 === 0 && last < 60) { G.doDeal(); last++; while (G.mergeable().length && G.chIdx(G.S.level) === lv) G.doMerge(); if (G.chIdx(G.S.level) !== lv) break; }
     G.S.slots = G.S.slots.map(() => []); G.S.hz = G.S.hz.map(() => null); G.S.ice = G.S.ice.map(() => 0); G.S.slots[l.at(-1)] = Array(G.CAP).fill(G.goalV() - 1); G.doMerge(); }
   ok(G.chIdx(G.S.level) === lv + 1, w + ': the chapter never ended');

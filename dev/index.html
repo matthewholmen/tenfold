@@ -946,7 +946,7 @@ const thornAt=(c,r)=>!corner(c,r)?0:!c===!r?1:2;
 // Dec 31 2026 (Matt): the Clock Tower deals by itself: once right away, so you see what it does, then sooner after every deal. No deal limit and no price on
 // moves: you lose when the board jams. Its corners are Drawers, the front one a Maw. Small deals, or nobody keeps up. CLOCK = per act: [the first wait, the
 // wait after that, how much sooner after each deal, the shortest], in seconds; tuned with tools/sim/clock.js
-const CLOCK=[[3,10,.5,5],[3,8,.5,4],[3,8,.5,4]], CLOCKPILES=3, CLOCKCOINS=[2,3];
+const CLOCK=[[3,10,.5,5],[3,9,.5,4.5],[3,9,.5,4.5]], CLOCKPILES=3, CLOCKCOINS=[2,3];
 const clocked=(st=S)=>!!st&&bossOf(st.level,st)==='clock', ticks=()=>C.lvl?!!C.lvl.pace:clocked();
 function clockPace(){const [first,from,by,end]=CLOCK[Math.min(2,C.camp?chap(S.level).a-1:(S.bf?.act||1)-1)];return S.dealsLv?Math.max(end,from-by*(S.dealsLv-1)-(stepN()>=2?1:0)):first}
 // its bonus blocks: what lay on a corner moves to a plain block. S.duo is only ever replaced whole

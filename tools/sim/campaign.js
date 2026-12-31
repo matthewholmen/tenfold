@@ -11,7 +11,7 @@
 // open, no items or cash). Without it every run plays chapters 1..14 in a row (+ --endless n more). 6 worker processes;
 // stops handing out runs after --budget seconds (default 100).
 const { fork } = require('child_process');
-const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, useBattery, feedAny } = require('./play.js'), { BOTS } = require('./bots.js');
+const { loadRules, seeded } = require('./load.js'), { settle, apply, canDeal, useBattery, feedAny, clockTurn } = require('./play.js'), { BOTS } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; };
 const MAXRETRY = process.argv.includes('--once') || process.env.ONCE ? 0 : 6; // --once: one try a chapter, for quick tuning
 const COST = !process.argv.includes('--nocost') && !process.env.NOCOST; // moves raise the price of deals in boss fights (the default on dev); --nocost: the old rule
@@ -89,14 +89,14 @@ function runJob(j) {
     if (isDeal) cur.fills.push(fill(G));
     since = isDeal ? 0 : since + 1;
     const hz0 = G.S.hz.map(h => h && h.t);
-    if (G.clocked()) { if (P.clockTurn(G, a) === 'wait') { since = 0; continue; } } else apply(G, a);
+    if (G.clocked()) { if (clockTurn(G, a) === 'wait') { since = 0; continue; } } else apply(G, a);
     if (G.lvIn(before.level) < 3) { const o = cur.ob ||= [0, 0, 0]; if (isDeal) o[0]++; G.S.hz.forEach((h, i) => { if (h && (!h.b || h.x) && !G.isTrap(h)) { if (isDeal) o[1]++; if (h.t !== hz0[i]) o[2]++; } }); }
     if (G.S.level !== before.level) {
       (cur.hs ||= [])[G.lvIn(before.level)] = { p: hs.p, n: hs.n, m: G.S.merges - hs.m0, mv: hs.mv, d: before.deals + (isDeal ? 1 : 0) };
       cur.deals[G.lvIn(before.level)] = before.deals + (isDeal ? 1 : 0);
       if (G.chIdx(G.S.level) !== G.chIdx(before.level)) { // the boss is done
         (cur.tr ||= []).push([G.bossOf(before.level), 0]);
-        cur.beat = (before.deals + (isDeal ? 1 : 0)) <= before.par ? 1 : 0; cur.cash = G.S.cash; cur.items = G.itemsHeld(); cur.open = G.S.open + G.S.pick.length;
+        cur.beat = (before.deals + (isDeal ? 1 : 0)) <= before.par || !before.par ? 1 : 0; cur.cash = G.S.cash; cur.items = G.itemsHeld(); cur.open = G.S.open + G.S.pick.length;
         recs.push(cur); cur = newRec(); acts = 0;
       }
     }

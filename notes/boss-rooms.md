@@ -37,3 +37,5 @@ A place, not a person (Matt). Old name = the key in the code.
 | Weaver | The Web | Fire | The Furnace |
 | Turnstile | The Slime Works | Jester | The Funhouse |
 | Tollkeeper | The Checkpoint | Thorn | The Briar |
+
+**The Clock Tower** (key `clock`, Dec 31 2026, room 23): blue stone with brass wheels in it. One big dial on each wall is the real clock: gold is the time left, the hand is back at the top when it deals. With the walls hidden the wheels in the blocks and the button carry it. Light: a pendulum's beam.
