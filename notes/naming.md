@@ -84,7 +84,7 @@ Leave for now: Echo is a block, a charm and a number, but only in old modes. Sca
 - Capital letter for a thing's own name (Mint, Gate, Greed), small letter for its kind (block, trap, rune).
 
 ## Changed on Dec 31 2026 (Matt)
-The name is what you see in the picture: Forecast is **Crystal ball**, Rainbow is **Prism**, Underneath is **Drawer**. Insurance (the horseshoe) is **Lucky deal**: "Once a level, a late deal costs nothing extra." Crystal ball is over 8 letters, but fits on two lines in the shop at 320 px.
+The name is what you see in the picture: Forecast is **Crystal ball**, Rainbow is **Prism**, Underneath is **Drawer**. The Good luck charm (the clover) is **Lucky deal**: "Low on room? Once a level, the deal matches." The horseshoe stays **Golden horseshoe**; its text now says "Once a level, a late deal costs nothing extra", with *late* as on the Deal button. Crystal ball is over 8 letters, but fits on two lines in the shop at 320 px.
 
 ## Before and after
 

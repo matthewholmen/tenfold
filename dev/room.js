@@ -129,18 +129,21 @@ const suitOf=t=>t&&temple&&SG>6&&ST.suit&&(ST.suit[t]||ST.suit['*'])||null, iron
 // The change plays just after a turn, so you see it however fast you turned: the new picture pushes the old one up and out, the top drops and comes back as the new one. The sign is a
 // switch under the block, so the picture keeps its whole side (Matt): one track in the color of the tray that's on. The knob slides over first, then the track fades to the new color.
 // Each tray has a clock of its own: swp[i] = {to, t, u: 0–1 over SWAPMS}; the pictures and the knob take the first SWAPIN of it, the fade the rest
-const SWAPMS=640,SWAPLAG=230,SWAPIN=.7,DUOBAR=.36,DUOROOM=.42,swp={},DUOCOL={gold:'#ffd548',forge:'#e2401c',safe:'#7ea4d6',magnet:'#e0454f',under:'#1fb58f'};let duoPic=null;
+const SWAPMS=640,SWAPLAG=230,SWAPIN=.7,DUOBAR=.36,DUOROOM=.42,swp={},DUOCOL={gold:'#ffd548',forge:'#f47a1f',safe:'#7ea4d6',magnet:'#e8305c',under:'#1fb58f',maw:'#9a63e6',ped:'#fff1dc'};let duoPic=null;
 const duoIdx=(x,y)=>VW.duo?ALL.find(i=>{if(!VW.duo[i])return false;const p=pos(i);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}):undefined, duoAt=(x,y)=>duoPic||VW.duo?.[duoIdx(x,y)], duoTo=()=>((Math.round((turnTo??ang)/(Math.PI/2)-.5)%2)+2)%2;
 const swapOf=(x,y)=>!duoPic&&swp[duoIdx(x,y)]||{to:duoPic?0:duoTo(),u:1};
 function duoClock(now){if(!VW.duo)return;const to=duoTo();let n=0;
   for(const i of ALL){if(!VW.duo[i]||!VW.ench[i]){delete swp[i];continue}const s=swp[i]??={to,t:-9e9,u:1};
     if(s.to!==to){const back=s.u<1?1-s.u:0;s.to=to;s.t=still.matches?-9e9:now+(turnTo===null?0:SWAPLAG)+n*70-back*SWAPMS;if(!still.matches)thumps.push({i,a:.3,t:Math.max(now,s.t+SWAPMS*.35)})}n++;
     s.u=Math.max(0,Math.min(1,(now-s.t)/SWAPMS));if(s.u<1)go()}}
+// how high the floor of tray i is: a Pedestal's stone lifts the pile by a coin, and between two trays the height goes over with the pictures
+const ebAt=i=>{const d=VW.duo?.[i],s=d&&swp[i];if(!s)return ebOf(VW.ench[i]);const u=Math.min(1,s.u/SWAPIN),x=u*u*(3-2*u);return ebOf(d[s.to])*x+ebOf(d[1-s.to])*(1-x)}, swapping=i=>!!VW.duo?.[i]&&swp[i]?.u<1;
 const duoKey=()=>VW.duo?ALL.filter(i=>VW.duo[i]).map(i=>{const s=swp[i];return i+VW.duo[i].join('-')+(s?s.to+':'+s.u.toFixed(3):'')}).join():'';
 // the top: the old plate drops into the block, the new one comes up with a small bump under the coins
 function duoTop(x,y,z,duo){const {to,u:u0}=swapOf(x,y),u=Math.min(1,u0/SWAPIN);if(u>=1){(BASE[duo[to]]||BASE.bank)(x,y,z);return}
   const a=[[-ES,-ES],[ES,-ES],[ES,ES],[-ES,ES]].map(([p,q])=>P(x+p,y+q,z)),old=u<.42,v=old?u/.42:(u-.42)/.58,D=Math.max(0,old?v*v*.8:.8*(1-(1+2.4*(v-1)**3+1.4*(v-1)**2)));
-  poly(a,'#1d1025',1.8);g.save();g.beginPath();a.forEach(p=>g.lineTo(...p));g.closePath();g.clip();(BASE[duo[old?1-to:to]]||BASE.bank)(x,y,z-D);g.fillStyle=`rgba(20,8,30,${Math.min(.75,D).toFixed(3)})`;g.fillRect(-9999,-9999,19999,19999);g.restore();poly(a,0,1.8)}
+  poly(a,'#1d1025',1.8);g.save();g.beginPath();const eb=ebOf(duo[old?1-to:to])*S1*KZ; // a Pedestal's stone stands up out of the floor
+  if(eb){const xs=a.map(p=>p[0]),L=a[xs.indexOf(Math.min(...xs))],Q=a[xs.indexOf(Math.max(...xs))],mid=a.filter(p=>p!==L&&p!==Q).sort((p,q)=>p[1]-q[1]);[L,[L[0],L[1]-eb],[mid[0][0],mid[0][1]-eb],[Q[0],Q[1]-eb],Q,mid[1]].forEach(p=>g.lineTo(...p))}else a.forEach(p=>g.lineTo(...p));g.closePath();g.clip();(BASE[duo[old?1-to:to]]||BASE.bank)(x,y,z-D);g.fillStyle=`rgba(20,8,30,${Math.min(.75,D).toFixed(3)})`;g.fillRect(-9999,-9999,19999,19999);g.restore();poly(a,0,1.8)}
 // ==== END OF TWO-WAY TRAYS
 const BASE={}; // the special trays, filled in below (flat tiles)
 // A special tray moves when it does something (Matt, Dec 27 2026). works[i] = {t: when it starts, ms}; ac = how far along the one being drawn is, 0–1 (null = at rest).
@@ -773,7 +776,7 @@ const TEMPLE={
     else if(G.isOpen(i)){f.dot(0,0,.45,mix(F[1],F[2],.35),1);for(let k=0;k<12;k++){const a=k*Math.PI/6;f.path(()=>{g.moveTo(.375*Math.cos(a),.375*Math.sin(a));g.lineTo(.43*Math.cos(a),.43*Math.sin(a))},0,1.6,'#ffcf6b')}f.dot(0,0,.34,F[1],1)}
     if(mir){f.rect(-.47,-.47,.94,.94,0,6);f.rect(-.47,-.47,.94,.94,0,3,'#6ff5ea')}},
   stand(e,h,x,y,z,n){
-    if(e){const du=duoAt(x,y);if(du)duoTop(x,y,z,du);else (BASE[e]||BASE.bank)(x,y,z);z+=ebOf(e)}
+    if(e){const du=duoAt(x,y);if(du)duoTop(x,y,z,du);else (BASE[e]||BASE.bank)(x,y,z);z+=du&&!duoPic?ebAt(duoIdx(x,y)):ebOf(e)}
     if(!h)return z;if(h.trap||h.t==='plinth'){block(x,y,z,h);return z+(h.t==='dead'&&!h.w?SUNK:TB)}if(spk(h)){spikeTile(h,e,x,y,z-(e==='magnet'?ebOf(e):0));return z}
     if(FLAT[h.t])lies(h,e,x,y,z,n);else{if(h.t!=='decay')slab(x,y,.46,.46,z,z+HB,ironOf(h.t),h.b||h.next!==undefined?null:(f,w,q)=>{for(let k=0;k<h.lv;k++){const a=w/2+(k-(h.lv-1)/2)*.17;f.dot(a,q/2,.042,'#ffb02e',1);f.dot(a,q/2,.018,'#fff3b8',0)}});z+=HB}const up=lift0(h,n);
     if(h.t==='narrow'||h.t==='shrink'){skulls(x,y,z,up,false);blanks(x,y,z,up);skulls(x,y,z,up,true)}
@@ -900,7 +903,7 @@ const EXTRA={m:'#fff3d6',e:'#c9a9ff',g:'#ffcf4b'};
 function extras(raw,x,y,z){const l=a.extra?.(raw);if(!l)return;const [X,Y]=P(x,y,z+T/2),q=S1*.09;l.forEach(([k,t],n)=>{const w=(38+n*27)*Math.PI/180,B=X-R*S1*Math.sin(w),D=Y+R*S1*KY*Math.cos(w);shape(()=>g.arc(B,D,q,0,7),EXTRA[k],1.2);
   if(k==='g')star(B,D,q*.9,'#2a1420');else if(k==='e'){g.strokeStyle='#2a1420';g.lineWidth=q*.24;for(const w of [.25,.62]){g.beginPath();g.arc(B-q*.25,D,q*w,-1,1);g.stroke()}}else{g.fillStyle='#2a1420';g.font=`800 ${q*1.45}px "DM Sans",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(t,B,D+q*.08)}})}
 const zOf=(i,n)=>rise(i)+zIn(i,n);
-const zIn=(i,n=VW.slots[i].length)=>{const h=VW.hz[i];if(ooze[i]!=null)return ebOf(VW.ench[i])+poolTop(ooze[i]);return ebOf(VW.ench[i])+(h?hbOf(h)+lift0(h,n):0)};
+const zIn=(i,n=VW.slots[i].length)=>{const h=VW.hz[i];if(ooze[i]!=null)return ebAt(i)+poolTop(ooze[i]);return ebAt(i)+(h?hbOf(h)+lift0(h,n):0)};
 const topZ=i=>zOf(i)+VW.slots[i].length*T*hk;
 function fires(x,y,z0,z1){for(let k=0;k<4;k++){const t=k*Math.PI/2,v=seen1(t);if(v<-.1)continue;const [X,Y]=rimAt(x,y,t,.98,z0+(z1-z0)*.15);flame(X,Y,S1*.12*Math.min(1,(v+.1)*2),k*2+x)}const [X,Y]=P(x,y,z1);flame(X,Y,S1*.1,x+4)}
 // a spot you can open now: the tray you won, waiting
@@ -989,7 +992,7 @@ function behind(x,y,z0,z1,u,q){const l=turnsOf(ang-Math.PI/2,ang+Math.PI/2),b=tu
 const edge=i=>{const c=VW.marks?.[i]?.c;if(c)floorPlane(...pos(i),0,f=>f.rect(-.52,-.52,1.04,1.04,0,3.5,c))};
 // A tray you can't use now sinks into the floor and goes into the shade (Matt, Dec 27 2026: empty ones used to turn black at once, the others only dipped).
 // sink[i] = 0–1, DIP = how deep; sag() = how far its coins are from where zOf() says: sunk, or still rising or falling because what's under them changed (ft)
-const DIP=.27,SHADE=.36,SINKMS=210,ease3=u=>u*u*(3-2*u),footOf=i=>ebOf(VW.ench[i])+(VW.hz[i]?hbOf(VW.hz[i])+lift0(VW.hz[i],VW.slots[i].length):0),step=i=>ft[i]==null||ooze[i]!=null?0:ft[i]-footOf(i),dip=i=>ease3(sink[i])*(1-grows(i))*(1-aloft(i)),press=i=>.66*ease3(sink[i])*grows(i),sag=i=>step(i)-(dip(i)+press(i))*DIP; // 0–1: dip = how far down the tray is, press = only its coins, between the spikes (any deeper and the hole's edge cuts the bottom number)
+const DIP=.27,SHADE=.36,SINKMS=210,ease3=u=>u*u*(3-2*u),footOf=i=>ebAt(i)+(VW.hz[i]?hbOf(VW.hz[i])+lift0(VW.hz[i],VW.slots[i].length):0),step=i=>ft[i]==null||ooze[i]!=null?0:ft[i]-footOf(i),dip=i=>ease3(sink[i])*(1-grows(i))*(1-aloft(i)),press=i=>.66*ease3(sink[i])*grows(i),sag=i=>step(i)-(dip(i)+press(i))*DIP; // 0–1: dip = how far down the tray is, press = only its coins, between the spikes (any deeper and the hole's edge cuts the bottom number)
 const sits=i=>VW.slots[i].length>airOf(i); // coins lie on it, not just on their way
 // the hole it sinks into: its own piece of floor at the bottom, the two walls you can see, m = half its width
 function pit(i,x,y,m,h){const u=Math.min(1,h/DIP),F=floorOf(),at=(a,b,z)=>P(x+a*m,y+b*m,z),rim=()=>{g.beginPath();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([a,b],k)=>g[k?'lineTo':'moveTo'](...at(a,b,0)));g.closePath()};
@@ -1100,12 +1103,12 @@ function pile1(i,now){
   const brim=lit?lit[i]||0:s.caps?.[i]&&n>=s.caps[i]?1:0;
   if(down<-.004){const wide=s.ench[i]||spk(h)||FLAT[h?.t]||s.rb[i]>0||brim;if(!baseOf(i))pit(i,X,Y,wide?ES:.48,-down);const m=wide?ES+.02:.48,co=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>P(X+a*m,Y+b*m,0)),hull=co.slice().sort((a,b)=>a[0]-b[0]),L=hull[0],Rr=hull[3],mid=[hull[1],hull[2]].sort((a,b)=>b[1]-a[1])[0];
     g.beginPath();g.moveTo(L[0]-S1*.2,L[1]-S1*4);g.lineTo(L[0]-S1*.2,L[1]);g.lineTo(...L);g.lineTo(...mid);g.lineTo(...Rr);g.lineTo(Rr[0]+S1*.2,Rr[1]);g.lineTo(Rr[0]+S1*.2,L[1]-S1*4);g.closePath();g.clip()}
-  const foot=ebOf(s.ench[i])+hbOf(h),tiled=s.ench[i]||spk(h);
+  const foot=ebAt(i)+hbOf(h),tiled=s.ench[i]||spk(h);
   if(s.rb[i]>0)RAIN.forEach((c,k)=>floorPlane(x,y,down,f=>{const m=.565-k*.03;f.rect(-m,-m,m*2,m*2,0,S1*.036,c)}));
   if(h?.t==='low')A.sign(h,x,y,foot,zIn(i,n)+n*T*hk);
   if(brim&&!tiled)full(x,y,down+.01,.505,brim);
   if(baseOf(i)){movable(baseOf(i),x,y,down,rise(i)-st);g.translate(0,-(rise(i)-st)*S1*KZ)}
-  gu=h?.t==='gate'?gt[i]??null:null;pu=PANS[h?.t]&&ft[i]!=null?Math.max(.03,ft[i]-ebOf(s.ench[i])):null;hush=hs[i]??(loud(h)?0:1);const zs=A.stand(s.ench[i],h,x,y,down,n);gu=pu=null;hush=0;const inn=press(i)*DIP;if(tar?.[i]?.p&&h?.t!=='sticky'&&oz==null)BL.top(x,y,down,Math.min(1,tar[i].a));if(brim&&tiled)full(x,y,down+EB+.01,ES-.02,brim); // a special tray fills its tile: the light runs round its top
+  gu=h?.t==='gate'?gt[i]??null:null;pu=PANS[h?.t]&&ft[i]!=null?Math.max(.03,ft[i]-ebAt(i)):null;hush=hs[i]??(loud(h)?0:1);const zs=A.stand(s.ench[i],h,x,y,down,n);gu=pu=null;hush=0;const inn=press(i)*DIP;if(tar?.[i]?.p&&h?.t!=='sticky'&&oz==null)BL.top(x,y,down,Math.min(1,tar[i].a));if(brim&&tiled)full(x,y,down+EB+.01,ES-.02,brim); // a special tray fills its tile: the light runs round its top
   if(worn()){if(h&&!spk(h)&&h.t!=='lode'&&!h.trap&&h.t!=='plinth'){const m=hbOf(h)?.46:ES-.02;BR.trim(SG,x,y,m,m,foot+down,.06,i+9)}}const z0=(oz!=null?pool(x,y,zs,oz):zs)+Math.max(0,dz)-inn,parts=A.around(i,h,x,y,foot+down,0),mine=depth(x,y);
   if(s.tt[i]>0)for(let k=0;k<s.tt[i];k++){const w=(k-(s.tt[i]-1)/2)*.15,[a1,b1]=P(x+d[0]*.68+r[0]*w,y+d[1]*.68+r[1]*w,0);g.beginPath();g.arc(a1,b1,S1*.042,0,7);g.fillStyle='#ffe27a';g.fill();ink(1.2)}
   if(inn>.004)well(x,y,zs,inn);g.save();parts.filter(p=>!p[3]&&depth(p[0],p[1])<mine-.01).forEach(p=>p[2]());if(inn>.004)wellCut(x,y,zs);
@@ -1125,7 +1128,7 @@ function pile1(i,now){
   if(fresh[i]&&!apart&&show){const u=now-fresh[i],m=Math.min(show,2);g.globalAlpha=Math.exp(-u/105)*Math.max(0,1-u/HOTMS);for(let j=show-m;j<show;j++){gem(x,y,z(j),z(j)+T,R*q,HOTK,true)}cap(x,y,z(show-1)+T,R*q,HOTK);g.globalAlpha=1;const [A1,B1]=P(x,y,z(show-1)+T),v=face(raw(show-1));if(!dressed1(raw(show-1)))big(v.t??v,A1,B1+R*S1*.03,R*S1*q*(v>9?.7:.82),.84)}
   const fr=s.fire[i];if(fr&&n>fr[0]&&sq===1)fires(x,y,z(fr[0]),z(Math.min(n,fr[1])-1)+T*hk);
   g.restore();parts.filter(p=>p[3]||depth(p[0],p[1])>=mine-.01).sort((a,b)=>(a[3]||0)-(b[3]||0)).forEach(p=>p[2]());
-  if(h?.next)bolts(i,h,x,y,down+ebOf(s.ench[i]),now);
+  if(h?.next)bolts(i,h,x,y,down+ebAt(i),now);
   if(s.ice[i]>0)A.iceBlock(x,y,down,Math.max(.8,zIn(i,n)+n*T*hk+.1)+down,s.ice[i]);
   g.restore();
   if(focus===i)floorPlane(x,y,st,f=>f.rect(-.53,-.53,1.06,1.06,0,3,temple?'#fff':INK));
@@ -1239,7 +1242,7 @@ function tick(now){
   if(turnTo!==null){ang=ease(ang,turnTo,75,.002);if(ang===turnTo)turnTo=null;else more=true}
   for(const i of ALL){const w=VW.held===i?1:0;if(w)ups[i]=VW.up;if(lifts[i]!==w){lifts[i]=ease(lifts[i],w,45,.02);if(lifts[i]!==w)more=true}} // each pile by itself: one goes down while the next comes up
   for(const i of ALL){const w=VW.down[i]?1:0;if(sink[i]!==w){const v=still.matches?1:dt/(grows(i)>.5?BRISTLEMS:SINKMS);sink[i]=w?Math.min(1,sink[i]+v):Math.max(0,sink[i]-v);more=true}}
-  {const real=VW;VW=IT?.view(real)||real;for(const i of ALL){if(!VW.slots[i])continue;const w=footOf(i);if(ooze[i]!=null)ft[i]=w;else if((ft[i]??=w)!==w){ft[i]=ease(ft[i],w,65,.004);if(ft[i]!==w)more=true}}if(tars(dt,ease))more=true;VW=real} // an obstacle comes up out of the floor, and coins come down when it goes
+  {const real=VW;VW=IT?.view(real)||real;for(const i of ALL){if(!VW.slots[i])continue;const w=footOf(i);if(ooze[i]!=null||swapping(i))ft[i]=w;else if((ft[i]??=w)!==w){ft[i]=ease(ft[i],w,65,.004);if(ft[i]!==w)more=true}}if(tars(dt,ease))more=true;VW=real} // an obstacle comes up out of the floor, and coins come down when it goes
   for(const i of ALL){if(!VW.slots[i])continue;const w=loud(VW.hz[i])?0:1;if((hs[i]??=w)!==w){hs[i]=ease(hs[i],w,80,.02);if(hs[i]!==w)more=true}}
   for(const i of ALL){const h=VW.hz[i];if(!turns(h)){delete gt[i];continue}const w=gtTo(h);if((gt[i]??=w)!==w){gt[i]=ease(gt[i],w,130,.01);if(gt[i]!==w)more=true}}
   for(const i of ALL){if(!VW.slots[i])continue;const w=VW.open[i]&&VW.caps?.[i]&&landed(i)>=VW.caps[i]?1:0;if((lit[i]||0)!==w){lit[i]=ease(lit[i]||0,w,90,.02);if(lit[i]!==w)more=true}}

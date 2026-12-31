@@ -164,12 +164,21 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
     return [ext([...L,...Q.slice().reverse()],0,.09,WHITE),ext([[0,-1.25],[-.43,-.86],[-.56,-.56],[0,-.72],[.59,-.5],[.43,-.86]],0,.11,TEAL),stick([0,.6,.12],[0,-1],.06,'b'),lat([[.16,.46],[.2,.6],[.15,.78]],14,'b'),hoop(0,1.0,.27,.13)]};POSE.lean=[.12,-.3,-.42];
   const rod=(a,b,w,c)=>{const D=b.map((v,i)=>v-a[i]),L=Math.hypot(...D),d=D.map(v=>v/L),u=[d[1],-d[0],0],m=Math.hypot(...u),e=u.map(v=>v/m),f=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]],n=14,v=[a,b].flatMap(p=>[...Array(n).keys()].map(k=>{const t=k/n*2*PI;return p.map((q,i)=>q+w*(e[i]*Math.cos(t)+f[i]*Math.sin(t)))}));
     return {v,f:[[...Array(n).keys()],[...Array(n).keys()].map(k=>2*n-1-k),...[...Array(n).keys()].map(k=>[k,k+n,(k+1)%n+n,(k+1)%n])].map(q=>q.reverse()),c}};
-  // how far box b must go from box a along dir until they only just touch: the dice never go through each other
-  const apart=(a,b,dir)=>{const X=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]],dt=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2],ax=v=>[[0,1],[1,2],[0,4]].map(([i,j])=>v[i].map((n,k)=>n-v[j][k])),A1=ax(a),B1=ax(b),l=[...A1,...B1,...A1.flatMap(p=>B1.map(q=>X(p,q)))].filter(n=>Math.hypot(...n)>1e-6);
-    return Math.min(...l.map(n=>{const s=dt(n,dir);if(Math.abs(s)<1e-6)return 1e9;const pa=a.map(v=>dt(v,n)),pb=b.map(v=>dt(v,n));return s>0?(Math.max(...pa)-Math.min(...pb))/s:(Math.min(...pa)-Math.max(...pb))/s}))};
-  OBJ.gambler=()=>{const q=.46,die=(c,dot,a,b)=>{const d=(ax,at)=>lat([[.17*q,-.02],[.17*q,.03]],12,dot,{ax,at:at.map(v=>v*q)});return [bx(0,0,0,q,q,q,c),d('z',[0,0,1]),d('z',[-.55,.55,1]),d('z',[.55,-.55,1]),d('x',[1,.45,.45]),d('x',[1,-.45,-.45]),d('x',[-1,0,0]),lat([[.12,0],[.12,.07]],14,'b',{at:[0,q,0]})].map(p=>tz(tw(p,a),b))};
-    const L=die(RED,WHITE,-.45,.24),R1=die(WHITE,DARK,-.75,-.2),dir=[.9,-.3,.32],t=apart(L[0].v,R1[0].v,dir)+.004,at=[-.46,-.3,-.16],to=at.map((v,i)=>v+dir[i]*t),top=(b,p)=>[p[0]-Math.sin(b)*(q+.06),p[1]+Math.cos(b)*(q+.06),p[2]];
-    return [...L.map(p=>mv(p,...at)),...R1.map(p=>mv(p,...to)),rod(top(.24,at),[-.06,.82,0],.075,RED),rod(top(-.2,to),[.06,.82,0],.075,RED),hoop(0,1,.26,.13)]};POSE.gambler=[.24,-.12,0];
+  // Fuzzy dice (key gambler): a plush cube. e = how square, bumps in the pile of its fur: gentle enough that no lines show inside, only a woolly edge
+  const plush=(x,y,z,e=3.7)=>{const n=(Math.abs(x)**e+Math.abs(y)**e+Math.abs(z)**e)**(-1/e),b=1+.026*(Math.sin(12*x+1)*Math.sin(12*y+2)+Math.sin(12*y+4)*Math.sin(12*z+1)+Math.sin(12*z+3)*Math.sin(12*x+5));return [x*n*b,y*n*b,z*n*b]};
+  const fuzz=(q,c)=>{const N=20,v=[],f=[];for(const [a,b] of [[0,1],[1,2],[2,0]])for(const s of [1,-1]){const o=v.length,k=3-a-b;for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const p=[0,0,0];p[a]=Math.tan((i/N*2-1)*PI/4);p[b]=Math.tan((j/N*2-1)*PI/4);p[k]=s;v.push(plush(...p).map(n=>n*q))}
+    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const A0=o+i*(N+1)+j,l=[A0,A0+N+1,A0+N+2,A0+1];f.push(s>0?l:l.reverse())}}return {v,f,c}};
+  OBJ.gambler=()=>{const q=.52,die=(c,dot,a,b)=>{const d=(ax,at)=>lat([[.27*q,-.14],[.27*q,.05],[.2*q,.08]],18,dot,{ax,at:at.map(v=>v*q)});return [fuzz(q,c),d('z',[-.42,.42,.97]),d('z',[.42,-.42,.97]),d('x',[1,0,0])].map(p=>tz(tw(p,a),b))};
+    // they lean on each other: the white one comes as close as it can before any of its fur would be inside the red one
+    const aL=-.3,bL=.24,aR=-.62,bR=-.2,L=die(RED,WHITE,aL,bL),W=die(WHITE,DARK,aR,bR),dir=[.9,-.3,.32],un=(p,a,b)=>{const c=Math.cos(b),n=Math.sin(b),x=p[0]*c+p[1]*n,y=p[1]*c-p[0]*n,C=Math.cos(a),S2=Math.sin(a);return [x*C-p[2]*S2,y,x*S2+p[2]*C]},
+      inn=(p,a,b)=>{const u=un(p,a,b).map(n=>n/q),m=Math.max(...u.map(Math.abs));return m<1.1&&(m<.05||Math.hypot(...u)<Math.hypot(...plush(...u.map(n=>n/m))))},hit=t=>W.some(o=>o.v.some(v=>inn(v.map((n,k)=>n+dir[k]*t),aL,bL)))||L.some(o=>o.v.some(v=>inn(v.map((n,k)=>n-dir[k]*t),aR,bR)));
+    let lo=0,t=2;for(let k=0;k<12;k++){const m=(lo+t)/2;if(hit(m))lo=m;else t=m}
+    const at=[-.48,-.34,-.16],to=at.map((v,k)=>v+dir[k]*t),top=(b,p)=>[p[0]-Math.sin(b)*q*.97,p[1]+Math.cos(b)*q*.97,p[2]];
+    return [...L.map(p=>mv(p,...at)),...W.map(p=>mv(p,...to)),rod(top(bL,at),[-.06,.82,0],.075,'b'),rod(top(bR,to),[.06,.82,0],.075,'b'),hoop(0,1,.26,.13)]};POSE.gambler=[.24,-.12,0];
+  // Lucky deal (key luck): a four-leaf clover on a gold ring
+  OBJ.luck=()=>{const half=[[.13,.12],[.32,.38],[.46,.6],[.5,.76],[.45,.9],[.33,.98],[.2,.97],[.08,.88]],heart=[[0,0],...half,[0,.7],...half.map(([x,y])=>[-x,y]).reverse()].map(([x,y])=>[x*.86,y*.86]),y=-.12,LEAF=['#8df58f','#2fc45f','#0b6a42'];
+    return [ext([[-.07,y],[.07,y],[.1,-.62],[.2,-.9],[.4,-1.08],[.3,-1.24],[.06,-1.04],[-.05,-.7]],-.06,.09,LEAF),...[1,3,5,7].map(n=>mv(tz(ext(heart,0,.15,LEAF),n*PI/4),0,y,0)),
+      stick([0,y+.2,-.04],[0,.74],.08,'b'),hoop(0,.94,.27,.13)]};POSE.luck=[.12,-.42,0];
   OBJ.heavy=()=>{const q=.66,L=VIO,G2=GOLD,f=[[p=>mv(p,0,0,q+.02),0],[p=>mv(tw(p,PI/2),q+.02,0,0),1]];
     return [bx(0,-.98,0,.8,.14,.8,'a'),bx(-.0,-.05,0,q-.02,.8,q-.02,L),ext([[-q,-.84],[q,-.84],[q,.74],[-q,.74]],q-.02,.03,L),tw(ext([[-q,-.84],[q,-.84],[q,.74],[-q,.74]],q-.02,.03,G2),PI/2),bx(0,.84,0,.76,.1,.76,'a'),
       ...f.flatMap(([put,m])=>[...[-1,1].map(s=>put(ext(oval(s*.3,.28,.17,.19,16),.01,.03,DARK))),put(ext([[-.09,.22],[.09,.22],[.17,-.16],[-.17,-.16]],.08,.08,m?G2:L)),put(ext(m?[[-.4,-.36],[.4,-.36],[.22,-.66],[-.22,-.66]]:[[-.4,-.66],[-.22,-.36],[.22,-.36],[.4,-.66]],.01,.03,DARK))])]};POSE.heavy=[.22,-PI/4,0];
@@ -185,7 +194,10 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
       cn(BLUE,-.33,.36,.36,-.16),cn(GOLD,.28,.42,.4,.04)]};POSE.tray=[.16,-.35,0];
   // upgrades: the thing they change, with a gold plus
   OBJ.bare=()=>[bx(0,-.3,0,.9,.45,.9,STONE),bx(0,.18,0,.74,.03,.74,CREAM)];POSE.bare=[.5,-.62,0]; // an empty tray: a level's goal in the builder
-  OBJ.parx=()=>[bx(0,-.78,0,.8,.16,.8,STONE),gm(1,-.3,-.62,.1,.46,.34),gm(1,-.3,-.28,.1,.46,.34),gm(3,.3,.42,-.2,.46,.34),tw(plus(.8,-.42,1.02,.44),.55)].map(p=>sc([p],.92)[0]);POSE.parx=[.5,-.55,0];
+  // Mine cart (key parx, one more deal each level): a cart with three big coins in it
+  OBJ.parx=()=>[ext([[-.62,-.62],[.62,-.62],[.9,.1],[-.9,.1]],0,.5,'h'),ext([[-.98,.04],[.98,.04],[.98,.24],[-.98,.24]],0,.58,'a'),
+      ...[-.42,.42].map(x=>lat([[.32,.5],[.32,.68],[.13,.7],[.13,.78]],18,'b',{ax:'z',at:[x,-.72,0]})),
+      gm(1,-.42,.16,0,.42,.34),gm(2,.42,.16,0,.42,.34),gm(3,0,.52,0,.44,.34),tw(plus(.86,-.5,1.0,.42),.5)].map(p=>sc([p],.9)[0]);POSE.parx=[.38,-.5,0];
 }
 // ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
 const FRIEND=/^(sly|nibble|hop|fuss|peek|snooze)_?$/;
