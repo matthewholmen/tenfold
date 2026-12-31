@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The Clock Tower: first its rules, then how often the careful bot clears it at a person's speed, per act.
 //   node tools/sim/clock.js [--runs 24] [--tempo 1.3,1.8,2.4] [--chs 6,8,13] [--rules]
-// PACE='[[3,9,.5,4.5],[3,9,.5,4],[3,8,.5,4]]' PILES=4 COINS=2,3 tries other settings.
+// PACE='[[5,14,.5,6.5],[5,13,.5,6],[5,12,.5,5.5]]' PILES=4 COINS=2,3 tries other settings.
 const { fork } = require('child_process'), A = require('assert'), os = require('os');
 const { loadRules } = require('./load.js'), P = require('./play.js'), { BOTS, score } = require('./bots.js');
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i < 0 ? d : process.argv[i + 1]; }, E = process.env;

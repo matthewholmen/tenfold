@@ -946,7 +946,7 @@ const thornAt=(c,r)=>!corner(c,r)?0:!c===!r?1:2;
 // Dec 31 2026 (Matt): the Clock Tower deals by itself: once right away, so you see what it does, then sooner after every deal. No deal limit and no price on
 // moves: you lose when the board jams: no free block means CLOCKJAM seconds to make room, whatever else you could still do (a friend, an item). Its corners are Drawers, the front one a Maw. Small deals, or nobody keeps up. CLOCK = per act: [the first wait, the
 // wait after that, how much sooner after each deal, the shortest], in seconds; tuned with tools/sim/clock.js
-const CLOCK=[[3,10,.5,5],[3,9,.5,4.5],[3,9,.5,4.5]], CLOCKPILES=3, CLOCKCOINS=[2,3], CLOCKJAM=6;
+const CLOCK=[[5,14,.5,6.5],[5,13,.5,6],[5,12,.5,5.5]], CLOCKPILES=3, CLOCKCOINS=[2,3], CLOCKJAM=6;
 const clocked=(st=S)=>!!st&&bossOf(st.level,st)==='clock', ticks=()=>C.lvl?!!C.lvl.pace:clocked();
 function clockPace(){const [first,from,by,end]=CLOCK[Math.min(2,C.camp?chap(S.level).a-1:(S.bf?.act||1)-1)];return S.dealsLv?Math.max(end,from-by*(S.dealsLv-1)-(stepN()>=2?1:0)):first}
 // its bonus blocks: what lay on a corner moves to a plain block. S.duo is only ever replaced whole
@@ -4562,15 +4562,17 @@ if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(
   if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+lvlPace()*1000&&S.el-mvEl<380))deal(true)},100)}
 // the Clock Tower in the campaign: the same clock. It runs by itself once the room is there, counts 3, 2, 1 to its first deal, and stands still while you
 // can't see the board or something lies over it. Coming back from Home you get the whole wait again
+let clkBeat=0;const beatTo=(k,again)=>{if(k!==clkBeat||again){clkBeat=k;HAZE?.beat?.(k)}}; // the background beats along on the last three seconds, red and stronger each time
 let clkBack=true, clkNum=0, clkJam=false; // clkJam: no block is free, and the clock is counting down to the end
 const clkHold=()=>document.hidden||shopOn||newsOn()||S.pick.length||S.draw||S.over||S.won===1||!!ending||atStop()||!!document.querySelector('.modal.on,#vic.on');
 function drawTick(){const p=clkJam?CLOCKJAM:clockPace(), l=Math.max(0,Math.min(p,lvlNext())), e=$('dlc'), x=clkJam?`Make room: ${Math.ceil(l)}s`:`Next in ${Math.ceil(l)}s`, b=$('deal');if(e&&e.textContent!==x)e.textContent=x;
   b.style.setProperty('--fl',l);b.style.setProperty('--fn',p);b.classList.toggle('low',clkJam||l<=2&&!b.disabled);b.classList.toggle('jam',clkJam);ROOM.clock?.(1-l/p)}
 {let last=performance.now();setInterval(()=>{const now=performance.now(), dt=Math.min(1000,now-last);last=now;
-  if(!S||C.lvl||!clocked())return;if(titleOn()){clkBack=true;return}if(clkHold())return;
+  if(!S||C.lvl||!clocked())return beatTo(0);if(titleOn()){clkBack=true;return beatTo(0)}if(clkHold())return beatTo(0);
   if(clkBack){clkBack=clkJam=false;S.pd=S.el}
   S.el+=dt;drawTick();const n=Math.ceil(lvlNext());
-  if(!S.dealsLv&&n!==clkNum&&n>0&&n<=WARN)word(String(n));clkNum=n;
+  if(!S.dealsLv&&n!==clkNum&&n>0&&n<=WARN)word(String(n));
+  if(clkJam)beatTo(3,n!==clkNum);else if(n>WARN)beatTo(0);else if(n>0)beatTo(WARN+1-n);clkNum=n;
   if(busy||held)return;
   if($('deal').disabled){ // nowhere to deal: a last few seconds to make room, then it's lost, even with a friend or an item left
     if(!clkJam){clkJam=true;S.pd=S.el+(CLOCKJAM-clockPace())*1000;drawTick();toast('No free block! Make room before the clock runs out.',2600)}
