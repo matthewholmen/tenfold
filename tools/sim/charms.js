@@ -13,4 +13,5 @@ for (let q = 0; q < 50; q++) { const G = board('luck'), o = fill(G, 1), was = G.
   for (const i of o) if (was[i].length && add[i] && G.S.slots[i].some(x => x !== was[i][0])) good = false; if (G.S.gl) spent++; }
 ok(good && spent === 50, 'Good luck charm: with 1 empty block, every pile lands on its own number, and it is spent');
 { const G = board('tray'), o = G.open(); G.S.tray = [3]; G.S.slots[o[0]] = [3]; ok(!G.pourCount(G.TR, o[0]) && G.pourCount(o[0], G.TR) === 1, 'coins go into the pouch and not back out by hand'); }
+{ const G = board('tray'), o = G.open(); G.S.tray = [3]; G.S.slots[o[0]] = [1]; ok(G.pourCount(o[0], G.TR) === 1, 'the pouch takes any coins, matching or not'); }
 { const G = board('luck'); fill(G, 3); G.doDeal(); ok(!G.S.gl, 'with 3 empty blocks it waits'); }

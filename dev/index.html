@@ -2325,11 +2325,12 @@ function blocked(f,t){
   return '';
 }
 // how many coins a pour from f to t moves; 0 = not allowed. t may be the Coin pouch (TR); nothing comes back out of it
-// by hand (Matt, Dec 30), only with the next deal.
+// by hand (Matt, Dec 30), only with the next deal. It takes any coins: nothing in it has to match.
 // Wild coins on top of a run can go on their own where the run can't.
 function pourCount(f,t){
   if(f===TR||f===t||!isOpen(f)||!isOpen(t)||frozen(f)||frozen(t)||blocked(f,t))return 0;
   const src=leave(f),s=slot(t),rm=roomOf(t), mx=grab();let n=lift(src,Math.min(rm,mx)), mv=top(src.slice(-n));
+  if(t===TR)return n;
   if(!fits(top(s),mv)&&!wild(t)){let w=0;while(w<src.length&&w<mx&&isW(src[src.length-1-w]))w++;if(w&&w<=rm){n=w;mv=0}}
   return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;
 }
