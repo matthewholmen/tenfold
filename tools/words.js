@@ -3,7 +3,8 @@ const fs=require('fs');const h=fs.readFileSync(process.argv[2]||require('path').
 const re=/groove|curse|hazard|vow|enchant|compendium|pour|overtime|lodestone|siphon|undertaker|top run|deck|\bxp\b/i;
 // words the game dropped on Dec 30 2026 (notes/naming.md). Code keys are single words, so only whole texts count
 const old=/\b(trays?|obstacles?|glyphs?|upgrades?|rewards?|xp|next door|neighbouring|melts?)\b|\bbeat(s|en)?\b(?! the clock)|(?<!hidden |sprung )\bspecial (tray|block)|\bused trap|\bsecond chance\b/i;
-const bad=t=>{const p=t.replace(/<[^>]*>/g,' ');return re.test(t)||(/[a-z,.] +[a-z{$]|^ [a-z]|^[A-Z][a-z]+s?$/i.test(p)&&!/^(Tray|tray|xp|beat|glyphs|obstacles)$/.test(p)&&!/^\s*[.#\[]|[a-z-]+:[^ ]+;/.test(p)&&old.test(p.replace(/\$\{[^}]*\}/g,'{}')))};
+const short=t=>old.test(t)&&/^\{\}s? [a-z ]+$|^[a-z ]+ \{\}$/i.test(t); // a name and one word, like `${name} tray`
+const bad=t=>{const p=t.replace(/<[^>]*>/g,' ');return re.test(t)||short(p.replace(/\$\{[^}]*\}/g,'{}').trim())||(/[a-z,.] +[a-z{$]|^ [a-z]|^[A-Z][a-z]+s?$/i.test(p)&&!/^(Tray|tray|xp|beat|glyphs|obstacles)$/.test(p)&&!/^\s*[.#\[]|[a-z-]+:[^ ]+;/.test(p)&&old.test(p.replace(/\$\{[^}]*\}/g,'{}')))};
 const out=[];
 // 1. HTML outside script/style
 let html=h.replace(/<script>[\s\S]*?<\/script>/g,'').replace(/<style>[\s\S]*?<\/style>/g,'');
