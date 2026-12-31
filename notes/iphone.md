@@ -61,7 +61,7 @@ Someone who played on the website starts fresh in the app. For the friends in th
 
 **Leave out next, if Matt agrees** (dev only, nobody else sees them):
 - Adventure, Bag, Classic, Sandbox: four old modes, spread thinly through the code. Out before the split, not before the release.
-- Switches under Dev tools for things that are settled: Traps last, Three prizes, Pools, New pieces, Moves cost, and Two-way blocks and Moving coins once Matt has picked. Each keeps an older set of rules or movements alive.
+- Switches under Dev tools for things that are settled: Traps last, Three prizes, Pools, New pieces, Moves cost, and Two-way blocks once Matt has picked. Each keeps an older set of rules alive.
 - Lift, Snake, Echo and the Bomb coin: only for older saves and the builder.
 
 **Big things in the folder, not in the game**: `sketches/` is 44 MB. Four mock-ups there were already broken before the clean-up: `dark-side`, `level-walk`, `scenery-kit`, `scenery-wear`. Seven old branches hold nothing that isn't in `main`.
