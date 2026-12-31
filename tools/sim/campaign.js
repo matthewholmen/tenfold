@@ -89,7 +89,7 @@ function runJob(j) {
     if (isDeal) cur.fills.push(fill(G));
     since = isDeal ? 0 : since + 1;
     const hz0 = G.S.hz.map(h => h && h.t);
-    apply(G, a);
+    if (G.clocked()) { if (P.clockTurn(G, a) === 'wait') { since = 0; continue; } } else apply(G, a);
     if (G.lvIn(before.level) < 3) { const o = cur.ob ||= [0, 0, 0]; if (isDeal) o[0]++; G.S.hz.forEach((h, i) => { if (h && (!h.b || h.x) && !G.isTrap(h)) { if (isDeal) o[1]++; if (h.t !== hz0[i]) o[2]++; } }); }
     if (G.S.level !== before.level) {
       (cur.hs ||= [])[G.lvIn(before.level)] = { p: hs.p, n: hs.n, m: G.S.merges - hs.m0, mv: hs.mv, d: before.deals + (isDeal ? 1 : 0) };

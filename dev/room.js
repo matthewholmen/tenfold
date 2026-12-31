@@ -1247,6 +1247,7 @@ let HUNG=1, SG=1, ST=null, WP=null, BG='#120a20'; // ST: the room's colours (SET
 // ln: a line without the ink outline; wg: light at a point of the wall being drawn
 const ln=(f,p,w,c)=>{f.path(p,0,0);g.strokeStyle=f.stone?f.stone(c):c;g.lineWidth=w*LWS();g.stroke()}, LWS=()=>Math.max(.55,Math.min(1.25,S1/85));
 const wg=(x,y,R2,c,al=1)=>{if(!WP)return;const [X,Y]=WP(x,y);glow(X,Y,R2*S1,c,al)};
+let clk=0; // the Clock Tower's hand: how far the wait for the next deal is, 0–1
 const T0=()=>still.matches?0:tm, pulse=(q=1,s=0)=>.5+.5*Math.sin(tm*q+s);
 const arch=(m,w,h,o=0)=>()=>{g.moveTo(m-w,o);g.lineTo(m-w,h);g.arc(m,h,w,Math.PI,0,true);g.lineTo(m+w,o);g.closePath()};
 const pathOf=l=>()=>l.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p)), shut=l=>()=>{pathOf(l)();g.closePath()};
@@ -1336,7 +1337,7 @@ const SKIN={
    for(const y of [.12,.22]){f.path(pathOf([[0,y],[n,y]]),0,3.6,y>.2?'#b97a2c':'#8f9aa5')}cog(f,.32,1.3,.26,10,T0()*.35+k,['#c98a33','#8a5a24']);cog(f,n-.3,.62,.22,9,-T0()*.4+k,['#a5b0ba','#6c7884'])},
  4:(f,n,k)=>{const w=n/6;for(let i=0;i<6;i++)f.rect(i*w,0,w,2.4,i%2?'#18203c':'#131a32',.7);for(let i=0;i<10;i++){const x=(i+.5)*n/10,u=(T0()*.28+rnd(i+k*9))%1,b=.5+rnd(i+k*5)*.9,e=(rnd(i+k)-.5)*.4,p=[[x,0],[x,b*.5],[Math.max(.1,Math.min(n-.1,x+e)),b*.5+Math.abs(e)],[Math.max(.1,Math.min(n-.1,x+e)),b+.3]];ln(f,pathOf(p),1.2,'#33509a');f.dot(...p[3],.028,'#5f8bff',0);const s=u*3,j=Math.min(2,Math.floor(s)),q=s-j,A1=p[j],B1=p[j+1];f.dot(A1[0]+(B1[0]-A1[0])*q,A1[1]+(B1[1]-A1[1])*q,.026,'#bff6ff',0)}}};
 function bricks(f,n,k,hi,lo){for(let row=0;row<7;row++){const z=row*.33,o=row%2*.25;for(let j=0;j<n*2+1;j++){const a1=Math.max(0,j*.5-o),b=Math.min(n,j*.5+.5-o),v=rnd(k*50+row*7+j);if(b<=a1)continue;f.rect(a1,z,b-a1,.33,v>.72?hi:v<.16?lo:0,.7)}}}
-const BR=window.makeBossRooms?.({P,SIDES,half,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,glow,wg,cog,mix,bricks,pulse,nx:()=>NX,vars:()=>({g,s:S1,ox,oy,W,H,tm,t:T0(),BG,d})})||{ROOMS:{}};
+const BR=window.makeBossRooms?.({P,SIDES,half,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,glow,wg,cog,mix,bricks,pulse,nx:()=>NX,vars:()=>({g,s:S1,ox,oy,W,H,tm,t:T0(),BG,d,clk})})||{ROOMS:{}};
 for(const k in BR.ROOMS){SETS[k]=BR.ROOMS[k];SKIN[k]=BR.ROOMS[k].skin}
 // the wall tops of the ruined, rough and smooth rooms, six heights along each wall
 const tops=k=>[2.3,[2.12,2.3,1.96,2.2][k],[2.3,2.02,2.14,2.3][k],[2.2,2.3,2.3,2.2][k],[2.16,2.06,2.3,1.92][k],2.3].map((z,j)=>{const w=z-.35;return SCN.level(k,j,glyTop(k,j,ST.top||(SG===4?1.98:SG===3?1.92:w*ST.H)))});
@@ -1388,7 +1389,7 @@ const kept={};
 function keep(id,every,key,draw){const m=g.getTransform().a,k=kept[id]||={c:document.createElement('canvas')},w=Math.round(W*m),h=Math.round(H*m);key=[SG,W,H,ox,oy,S1,m,key].join();
   if(key!==k.key||tm<k.t||tm-k.t>every){if(k.c.width!==w||k.c.height!==h){k.c.width=w;k.c.height=h}const to=g;g=k.c.getContext('2d');g.setTransform(m,0,0,m,0,0);g.lineJoin=g.lineCap='round';g.clearRect(0,0,W,H);try{draw()}finally{g=to}k.key=key;k.t=tm}
   g.drawImage(k.c,0,0,W,H)}
-const scene=()=>keep('room',.08,[ang,walls,WL,WSKIP,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD,SCN.key()].join(';'),room2);
+const scene=()=>keep('room',.08,[ang,walls,WL,WSKIP,NX,NY,VW.gone,VW.open,VW.slots.map((_,i)=>sits(i)),VW.hz.map(h=>h?.t==='mirror'),!!VW.two,[0,1,2,3].map(k=>VW.gly?.[k]?1:0),BD,SCN.key(),SG===23?Math.round(clk*60):0].join(';'),room2);
 // base: the room a boss's room was before (its walls keep what hung on them)
 const setRoom=(k,paper,base)=>{BG=paper;SG=SETS[k]===undefined?1:k;ST=SETS[SG];HUNG=SG>6?base||0:SG;tone(SG>6?ST:undefined)};
 const tone=m=>{if(m===toned)return;toned=m;for(const k in TC0)C[k].splice(0,9,...(m?.tc?.[k]||TC0[k]));JADE.splice(0,9,...(m?.jade||JADE0));FIRE=m?.fire||FIRE0};
@@ -1562,7 +1563,7 @@ function signPic(e,up,n){const id=['g',e,up?1:0,n].join();if(pics[id])return pic
 const tint=v=>[gemOf(v)[0],'#1c0d24',gemOf(v)[2]];
 return {
   coin:coinPic,sign:signPic,object:k=>COINPIC[k]?coinPic(COINPIC[k]):IT?.has(k)?IT.object(k):'',act:(k,i,j)=>IT?.act(k,i,j)||0,itemAt:t=>{IT?.at(t);go()},
-  tint,turn,size,go,
+  tint,turn,size,go,clock(u){clk=u;go()},
   // the Maw on tray i bites coin c off its pile, in `wait` ms, and the boulder: from trap a to tray b. Both return when it hits, in ms from now
   bite(i,c,wait=0){if(still.matches)return 0;bitK[i]=gemOf(face(c));work(i,wait);go();return wait+WORKMS.maw*.33},
   boulder(a,b){if(still.matches)return 0;const t=performance.now()+110;sunkT={[a]:t-110};bld={t,a,b,top:topZ(b)};wreck={t:t+DROP+ROLL,i:b,z:topZ(b)};setTimeout(()=>bld&&quake(.6),110+DROP);go();return 110+DROP+ROLL},

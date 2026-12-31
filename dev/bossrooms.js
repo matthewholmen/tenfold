@@ -13,8 +13,8 @@
 // What's behind it all is the page's own (backdrop.js)
 window.makeBossRooms=a=>{
 const {P,SIDES,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,wg,mix,bricks,pulse}=a,pi=Math.PI,cos=Math.cos,sin=Math.sin;
-let g,s,W,H,tm,t,d; // t = seconds, still with reduced motion
-const sync=()=>{({g,s,W,H,tm,t,d}=a.vars())};
+let g,s,W,H,tm,t,d,clk; // t = seconds, still with reduced motion
+const sync=()=>{({g,s,W,H,tm,t,d,clk}=a.vars())};
 // ---- pieces the rooms share
 // bands along the near edges of a block: draw(f,w,l,v,k) hangs from 0 down; top = a rim on the upper side
 const trimOf=(T,x,y,hx,hy,z,l,seed)=>{if(T.top){const b=.05;floorPlane(x,y,z,f=>f.path(()=>{g.rect(-hx,-hy,hx*2,hy*2);[[-1,-1],[-1,1],[1,1],[1,-1]].forEach(([u,v],j)=>{const X=u*(hx-b),Y=v*(hy-b);j?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()},T.top,0))}
@@ -63,6 +63,15 @@ const crater=(f,x,y,q,sq,dk,lt)=>{f.path(()=>g.ellipse(x,y,q,q*sq,0,0,7),lt,0);f
 // a big moon in the night, u = how far through its phases (0 = new, .5 = full)
 const fullMoon=(f,x,y,q,u)=>{u=((u%1)+1)%1;wg(x,y,q*2.6,'250,236,190',.1+.4*(1-Math.abs(u-.5)*2));f.dot(x,y,q*1.06,'#11122e',1.2);const c=cos(u*2*pi),e=u<.5?1:-1;if(u>.03&&u<.97){g.save();f.path(()=>{g.ellipse(x,y,q,q,0,-pi/2*e,pi/2*e,e<0);g.ellipse(x,y,Math.abs(c)*q,q,0,pi/2*e,-pi/2*e,(c>0)===(e>0));g.closePath()},'#fbf0cd',0);g.clip();
   for(const [a1,b,r1] of [[-.35,.3,.24],[.3,.42,.16],[.12,-.3,.3],[-.5,-.35,.14],[.62,-.02,.15]])f.dot(x+a1*q,y+b*q,r1*q,'rgba(196,172,140,.55)',0);g.restore()}};
+
+// a brass wheel cut flat: teeth, a lighter rim and a hub. a0 = how far it has turned
+const cut=(f,x,y,q,n,a0,c1,c2,hole)=>{f.path(()=>{for(let i=0;i<n*4;i++){const o=a0+i/(n*4)*pi*2,m=i%4<2?q:q*.8;g[i?'lineTo':'moveTo'](x+m*cos(o),y+m*sin(o))}g.closePath()},c1,1.3);f.dot(x,y,q*.6,c2,.8);f.dot(x,y,q*.38,hole,.8);f.dot(x,y,q*.15,c2,.6);for(let i=0;i<4;i++){const o=a0+i*pi/2;ln(f,pathOf([[x+q*.12*cos(o),y+q*.12*sin(o)],[x+q*.46*cos(o),y+q*.46*sin(o)]]),3.2,c2)}};
+const wheel=(f,x,y,q,n,a0,b)=>cut(f,x,y,q,n,a0,b?'#b07c32':'#7280bd',b?'#d9a348':'#93a1dc','#222a54');
+// the tower's dial: gold is the time that's left, and the hand comes back to the top at the next deal
+const dial=(f,x,y,q)=>{const o=pi/2-clk*pi*2,hot1=clk>.7;f.dot(x,y,q*1.16,'#b07c32',1.8);f.dot(x,y,q,'#f7edd2',1.2);
+  if(clk<.995)f.path(()=>{g.moveTo(x,y);g.arc(x,y,q*.8,pi/2,o+pi*2,false);g.closePath()},hot1?'#ef8a72':'#f2c866',0);
+  for(let j=0;j<12;j++){const w=j*pi/6,l=j%3?.86:.76;ln(f,pathOf([[x+q*l*cos(w),y+q*l*sin(w)],[x+q*.95*cos(w),y+q*.95*sin(w)]]),j%3?2:3.6,'#2a3360')}
+  ln(f,pathOf([[x-q*.14*cos(o),y-q*.14*sin(o)],[x+q*.72*cos(o),y+q*.72*sin(o)]]),6,'#232b58');f.dot(x,y,q*.1,'#b07c32',1.2)};
 
 const ROOMS={
 // ==== 7 the Frost
@@ -270,7 +279,17 @@ const ROOMS={
   tile(i,f,e,v){f.rect(-e+.05,-e+.05,e*2-.1,e*2-.1,0,1,'rgba(20,8,14,.5)');for(const [x,y] of [[-1,-1],[1,1]])f.dot(x*(e-.1),y*(e-.1),.03,'#a58a8a',.8);const q=i%2?1:-1;hot(f,[[-q*e,e*(.9-.3*v)],[-q*.42,.44],[-q*.3,e]],.62);hot(f,[[q*e,-e*(.5+.3*v)],[q*.44,-.46],[q*.2,-e]],.62)},
   side(f,w,h,k,c,v){f.rect(0,0,w,h,c('#5c454b','#2c1e25'),0);f.rect(0,h-.2,w,.2,c('#775c61','#3b2a31'),1.3);for(const x of [.08,w-.08])for(const y of [.1,h-.1])f.dot(x,y,.03,c('#b59694','#6d5257'),.8);const X=u=>(v+k)%2?w-u:u;boxed(f,w,h-.2,()=>{hot(f,[[X(.24),h],[X(.34),h*.68],[X(.2),h*.46],[X(.4),h*.2],[X(.34),0]]);hot(f,[[X(.2),h*.46],[X(0),h*.36]],.8);hot(f,[[X(.34),h*.68],[X(.62),h*.56],[X(.8),h*.66],[X(w),h*.5]],.9)})},
   trim:{draw:beads(['#ff8a3a','#ffc45a'],7)},col:['#1a1014','#4b373e'],
-  air:drift({n:16,c:['#ff9a4a','#ffd27a'],q:1.4,up:1,v:.06,al:.8})}
+  air:drift({n:16,c:['#ff9a4a','#ffd27a'],q:1.4,up:1,v:.06,al:.8})},
+// ==== 23 the Clock Tower (Dec 31 2026): blue stone with brass wheels in it. The big dial on each wall is the clock itself: its hand is back at the top when it deals
+23:{bare:1,F:[['#8a9adf','#5667a8','#2a3568'],['#5a6699','#3f4a78','#222a4c']],veil:'',top:1.96,tick:'#ffd98a',line:'255,214,130',lock:['#3a4678','#2a3360','#161c38','#f0c46a'],tc:{dark:['#38426e','#242c50','#12172e'],rock:['#aab2d4','#7a84ac','#4a5278']},
+  skin(f,n,k){bricks(f,n,k,'#46528a','#2a3364');wheel(f,.3,.5,.36,12,t*.3+k,1);wheel(f,n-.3,.42,.3,10,-t*.36+k,0)},
+  over(f,n,k){dial(f,n/2,1.24,.56)},
+  eaves(f,n,k,HH){const z=HH[0];f.rect(0,z-.09,n,.17,'#6f7fc4',1.5);row(n,14,(x,j,w)=>f.rect(x-w*.27,z+.08,w*.54,.08,'#d9a348',1))},
+  tile(i,f,e,v){f.rect(-e+.05,-e+.05,e*2-.1,e*2-.1,0,1,'rgba(12,16,44,.45)');for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])f.dot(x*(e-.02),y*(e-.02),.1,'#c08c3c',1.1),f.dot(x*(e-.02),y*(e-.02),.04,'#2a3360',0)},
+  side(f,w,h,k,c,v){f.rect(0,0,w,h,c('#5a6cb4','#2a3468'),0);boxed(f,w,h,()=>{const q=w*.36,o=(v+k)%2;cut(f,w/2,h*.56,q,12,.13,c('#d9a348','#8a6228'),c('#f3cf82','#ab7f3a'),c('#33407c','#1a2148'));cut(f,o?0:w,h*.1,w*.27,10,.1,c('#8796d8','#46538f'),c('#a5b2ec','#5a68a8'),c('#33407c','#1a2148'))})},
+  trim:{draw:blocks('#7a5522','#e0ad54',0,9)},col:['#161c38','#4a568e'],
+  under:hangers(5,(p,q,v,j)=>{const l=.35+.4*v,A=p(0),B=q(0,l);line(()=>{g.moveTo(...A);g.lineTo(...B)},s*.05+2.4,'#12172e');line(()=>{g.moveTo(...A);g.lineTo(...B)},s*.05,'#c08c3c');shape(()=>g.arc(...B,s*.09,0,7),'#e0ad54',1.2)}),
+  air:drift({n:8,c:['#ffe2a0','#aab8f4'],q:1.2,v:.03,al:.5})}
 };
 // every function starts with the room as it's drawn now (its size, its angle, the time)
 for(const R of Object.values(ROOMS))for(const k of ['skin','over','eaves','tile','drift','under','air','side','wallSide','wallTop'])if(R[k]){const f=R[k];R[k]=(...l)=>{sync();return f(...l)}}

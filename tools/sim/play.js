@@ -50,6 +50,20 @@ function apply(G, a) {
   settle(G);
 }
 
+// The Clock Tower deals on its own clock: `secs` go by, and it may deal. True = it did, so a move you were about to make is off
+function pass(G, secs) {
+  G.S.el += secs * 1000; if (G.lvlNext() > 0) return false;
+  if (!G.canDealNow()) { G.S.pd = G.S.el; return false; }
+  G.doDeal(); const m = settle(G); G.S.el += m * 800; return true;
+}
+const TEMPO = +(process.env.TEMPO || 1.8); // seconds a move takes a person
+// one action of the bot there: it waits instead of dealing by hand. Returns what happened: 'deal', 'wait' or 'act'
+function clockTurn(G, a, tempo = TEMPO) {
+  if (a.type === 'deal') return pass(G, .4) ? 'deal' : 'wait';
+  if (pass(G, tempo)) return 'deal';
+  const m = G.S.merges; apply(G, a); if (G.clocked()) G.S.el += (G.S.merges - m) * 800; return 'act';
+}
+
 // Try action a on a copy of the board and return the resulting state (G.S is put back after).
 // The game's RNG is swapped for a fixed dummy meanwhile, so looking ahead never changes the real deal.
 const DUMMY = () => 0.5;
@@ -96,4 +110,4 @@ function playGame(G, bot, { maxDeals = 1500, maxMovesPerDeal = 60 } = {}) {
   return r;
 }
 
-module.exports = { useBattery, feedAny, playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };
+module.exports = { pass, clockTurn, useBattery, feedAny, playGame, legalMoves, useful, settle, canDeal, peek, apply, clone };

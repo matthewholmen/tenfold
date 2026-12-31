@@ -9,7 +9,7 @@ const TONES={
  0:['#33203c','#603751'], 1:['#0f081b','#392566'], 2:['#05161e','#0f3847'], 3:['#0c1218','#222a32'], 4:['#03040b','#192752'], 5:['#010106','#21194a'],
  frost:['#0b1c33','#1a5f7c','#3fae9a'], miser:['#1c1207','#86581a','#c9932f'], bees:['#221304','#7c470a','#b06c14'], mason:['#231011','#75392a','#a9694c'], vise:['#0d131d','#34455f','#b06a2c'],
  trick:['#0d0a18','#38356a','#6663a0'], conductor:['#081614','#2b5a52','#7fa89c'], toll:['#170c1e','#54305f','#7d6590'], twins:['#110d2c','#40368a','#7a78c4'], rot:['#12170a','#4a5c1f','#92a83c'],
- turnstile:['#081510','#1f5c42','#4b8426'], checker:['#150c1c','#553a63','#a8876a'], weaver:['#100a20','#47348a','#9382c8'], jester:['#190b15','#6a2c50','#b04a78'], thorn:['#1f060f','#6e1a33','#93304a'], fire:['#160705','#6e260d','#a8480f']};
+ turnstile:['#081510','#1f5c42','#4b8426'], checker:['#150c1c','#553a63','#a8876a'], weaver:['#100a20','#47348a','#9382c8'], jester:['#190b15','#6a2c50','#b04a78'], thorn:['#1f060f','#6e1a33','#93304a'], fire:['#160705','#6e260d','#a8480f'], clock:['#0a0f26','#2c3a78','#a9823f']};
 const DOT=3,STEP=.19; // DOT: px on the page; the light itself is worked out once every CELL dots (8, or 4 for a boss unless the screen is big) and smoothed in between
 const BAYER=Array.from({length:16},(_,i)=>{const b=(x,y)=>(x*.5+y*y*.75)%1,x=i%4,y=i>>2;return b(x>>1,y>>1)*.25+b(x%2,y%2)});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,u)=>a+(b-a)*u,soft=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -59,6 +59,8 @@ const FX={
  // red mist that creeps up from below and sinks again
  thorn(x,y,t,e){const h=e.B-y,l=2.5+.9*sin(t*.22)+2.1*(fog(x*.75+t*.11,y*.55-t*.05)-.5);return soft(l+1.1,l-1.5,h)*(.5+.75*fog(x*1.2-t*.14,y*1.9+t*.05))+.04},
  // heat: tongues of light that lick up from below
+ // a pendulum's light: one wide beam from above that swings over and hangs a moment on each side
+ clock(x,y,t,e){const w=.62*sin(t*1.25);return .8*beam(x,y,0,e.T-2.4,w,.13)*(.75+.4*fog(x*1.6,y*1.6))+.55*beam(x,y,0,e.T-2.4,-w*.5,.05)*.5+.06},
  fire(x,y,t,e){const h=e.B-y,n=noise(x*2.1+.25*sin(h*2+t*1.5),y*.95+t*1.35),m=noise(x*4.3+7,y*2+t*2.1);return soft(.1,1,1.28-h*.235+(n-.5)*1.25+(m-.5)*.4)}
 };
 // the Funhouse's lamps change colour, all together and slowly

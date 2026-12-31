@@ -362,9 +362,10 @@ const TRIES=[
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];
   Object.assign(l,{name:BOSS[k][0],lim:BOSS[k][2][0],goal:{t:'make',v:5,n:4}});l.deal.hi=4;
+  if(k==='clock')return Object.assign(JSON.parse(JSON.stringify(TIMED.at(-1))),{name:BOSS[k][0]});
   if(k==='miser'){l.deal.pmin=1;l.deal.pmax=2;l.deal.hi=5;l.goal.v=6}
   else if(eff)for(const f in eff)l.fx[f]={n:eff[f][0],e:eff[f][1]};
-  else{G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const m=BOSS[k][3](0);for(const i in m)l.trays[i].h={t:m[i],k:0,v:m[i]==='spikes'?+(i%8===0):3}}
+  else{G.C=G.lvlCfg(l);G.applyCfg();G.lvlStart(true);const m=BOSS[k][3]?.(0)||{};for(const i in m)l.trays[i].h={t:m[i],k:0,v:m[i]==='spikes'?+(i%8===0):3}}
   return l}
 function drawList(){
   const box=$('lblist'), y=box.scrollTop;
