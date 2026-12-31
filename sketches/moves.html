@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Moving coins</title><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
-<!-- A mock-up, not part of the game: three ways for moved coins to travel, in the game's own room (dev/room.js, ROOM.flow). #0, #1, #2 opens on that one -->
+<!-- A mock-up, not part of the game: how moved coins travel, in the game's own room (dev/room.js). Flip and Lean were tried here too (Dec 31 2026, see git) -->
 <style>
 @font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
 :root{--ink:#fff8f0;--sun:#ffd15c;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
@@ -15,23 +15,24 @@ header{text-align:center;min-height:62px}h1{margin:0 0 2px;font:700 25px/1.1 Skr
 button{flex:1;font:inherit;font-size:16px;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:46px;padding:4px;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
 button[aria-pressed=true]{background:var(--sun);color:var(--on)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style></head><body><main>
-<header><h1 id="ti">Moving coins</h1><p id="hint"></p></header>
+<header><h1 id="ti">Moving coins</h1><p>The whole stack goes as one piece.</p></header>
 <div class="stage"><canvas id="room" role="img" aria-label="A room where stacks of coins move from block to block"></canvas></div>
-<div class="how" id="how"><button>Flip (now)</button><button>Lean</button><button>Together</button></div></main>
+<div class="how" id="how"><button id="tu">Turn the room</button><button id="sl" aria-pressed="false">Slow motion</button></div></main>
 <script src="../dev/room.js"></script>
 <script>
-const $=i=>document.getElementById(i),SAY=['One by one, each coin turning over.','No flips. The stack leans over, bottom coin first.','No flips. The whole stack goes as one piece.'];
+// a clock that can run slowly
+const real=performance.now.bind(performance),raw=requestAnimationFrame.bind(window);let v=1,b0=real(),t0=b0;const clk=()=>b0+(real()-t0)*v,speed=x=>{b0=clk();t0=real();v=x};performance.now=clk;window.requestAnimationFrame=cb=>raw(()=>cb(clk()));
+const $=i=>document.getElementById(i);
 const E=()=>Array(9).fill(null),PAPER='#3c2745',START=[[1,1,4,4],[2,2,2],[5,5,1,1],[4,4,2],[],[1,3,3],[2,5],[3,1,5,5,5,5,5,5],[4]];
 // a round of moves that ends as it began: [from, to, coins]. Big stacks, small ones and a single coin, at about the pace of play
 const MOVES=[[7,4,6],[5,8,2],[4,7,6],[0,4,2],[8,5,2],[4,0,2],[3,8,0],[7,6,6],[2,4,2],[6,7,6],[4,2,2]].filter(m=>m[2]);
 const view=(s,o={})=>({slots:s.map(x=>x.slice()),ench:Array(9).fill(''),hz:E(),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:Array(9).fill(10),held:-1,run:-1,up:0,pick:null,hall:0,set:0,base:0,paper:PAPER,bare:false,nudge:-1,keys:[],cap:10,cols:3,rows:3,...o});
 let ROOM,s=START.map(x=>x.slice()),k=0;
-const wait=ms=>new Promise(f=>setTimeout(f,ms));
-function pick(h){ROOM.flow=h;$('hint').textContent=SAY[h];[...$('how').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===h));history.replaceState(0,'','#'+h)}
+const wait=ms=>new Promise(f=>setTimeout(f,ms/v));
 async function loop(){for(;;){if(document.hidden){await wait(300);continue}
   const [f,t,n]=MOVES[k++%MOVES.length];ROOM.show(view(s,{held:f,up:n}),[],{});await wait(330);
   s[t].push(...s[f].splice(-n));ROOM.show(view(s),[],{});ROOM.moved(f,t,n);await wait(ROOM.landing(t)+420)}}
 (async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
  ROOM=makeRoom($('room'),{clear:true,merged(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},still:false,wake:()=>!document.hidden,tap(){},door(){},ask:()=>false,view(){},glyph(){}});
- ROOM.setLook(true,PAPER);[...$('how').children].forEach((b,i)=>b.onclick=()=>pick(i));pick(Math.min(2,+location.hash.slice(1)||0));ROOM.show(view(s),[],{});await wait(500);loop()})();
+ ROOM.setLook(true,PAPER);$('tu').onclick=()=>ROOM.turn(1);$('sl').onclick=()=>{speed(v===1?.15:1);$('sl').setAttribute('aria-pressed',v!==1)};ROOM.show(view(s),[],{});await wait(500);loop()})();
 </script></body></html>

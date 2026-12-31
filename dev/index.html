@@ -4431,7 +4431,6 @@ const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 
 const jump=()=>jumpTo(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{});
 const jumpTo=(k,n,cash,items)=>{const ch=S.ch, q=campJump(k,n,cash,items);if(C.chal){S.ch=ch||{a:0,s:1};S.ck=null}else if(C.endl)S.ck=null;if(C.run&&J.kit){S.tb=['gold','spring'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
   sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;handed=[];render(q.add);save();between()};
-const FLOWN=['Flip','Lean','Together']; // ROOM.flow, how moved coins travel
 const mrow=(a,ic,t,d='')=>`<button class="mt" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`; // a tile: d = a setting's value
 const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 function drawMenu(){
@@ -4452,7 +4451,7 @@ function drawMenu(){
     :mconf==='over'?ask(`Start again from Chapter 1? You lose everything: ${k>1?`your ${k-1} finished chapter${k>2?'s':''}, `:''}your blocks, items and gold. ${CHI>1?`Your furthest chapter (${CHI}) is remembered.`:''}`,'over2')
     :dev?mrow('jump',ico('jump'),'Jump to a chapter')+mrow('chaps',ico('map'),'Chapters')+mrow('modes',ico('adventure'),'All modes')+(window.claude?'':mrow('build',ico('groove'),'Level builder'))
       +(roomOn()?mrow('rlook',ico('groove'),'Room',skin?'Temple':'Plain')+mrow('walls',mi('<path d="M4 20V8l8-4 8 4v12"/><path d="M12 4v11"/><path d="M4 20l8-5 8 5"/>'),'Walls',ROOM.walls?'Shown':'Hidden'):'')
-      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('lock'),'Unlock all',OPENALL?'On':'Off')+mrow('pools',ico('dice'),'Pools',POOLS?'On':'Off')+mrow('prz3',ico('groove'),'Three prizes',PRIZE3?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')+mrow('duos',ico('turn'),'Two-way blocks',TWOWAY?'On':'Off')+mrow('flow',mi('<path d="M4 17c2-10 12-10 15-2"/><path d="M14 13l5 2.500l2-5"/>'),'Moving coins',FLOWN[ROOM.flow])+mrow('hzlife',ico('axe'),'Traps last',['6 merges',`${HZDEALS} deals`,'The level','Until the boss','Own layout'][HZLIFE])
+      +(C.camp&&!C.run?mrow('xnum',ico('deal'),'Extra number',XNUM?'On':'Off')+mrow('cost',ico('cash'),'Moves cost',MOVESCOST?'On':'Off')+mrow('ws',ico('bag'),'Workshop',WS?'On':'Off')+mrow('openall',ico('lock'),'Unlock all',OPENALL?'On':'Off')+mrow('pools',ico('dice'),'Pools',POOLS?'On':'Off')+mrow('prz3',ico('groove'),'Three prizes',PRIZE3?'On':'Off')+mrow('newp',ico('shop'),'New pieces',NEWP?'On':'Off')+mrow('duos',ico('turn'),'Two-way blocks',TWOWAY?'On':'Off')+mrow('hzlife',ico('axe'),'Traps last',['6 merges',`${HZDEALS} deals`,'The level','Until the boss','Own layout'][HZLIFE])
         +mrow('glyphs',mi('<path d="M5 21V8l7-5 7 5v13z"/><circle cx="12" cy="12" r="2.6"/>'),'Runes',['Off','Bonuses','All'][GLYPHS])+(GLYPHS?mrow('gsleep',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Sleeping runes',GLYSLEEP?'On':'Off'):''):'')
       +(skin?'':mrow('look',mi('<path d="M12 3h.4a7.5 7.5 0 0 0 7.9 12.500A9 9 0 1 1 12 3z"/>'),'Dark mode',look?look==='dark'?'On':'Off':'Auto'))
       +mrow('sheet',ico('lucky'),'Illustrations')+(window.claude?'':mrow('tester',ico('records'),'Test link','Ask my name'))+mrow('tune',ico('vows'),'Settings')+(C.camp?mrow('over',fresh,oneLife()?'New run':'Start over'):'')
@@ -4500,7 +4499,6 @@ $('menu2').onclick=e=>{
   if(a==='pools'){POOLS=POOLS?0:1;try{localStorage.setItem(PFX+'pools',POOLS?'on':'off')}catch(e){}return drawMenu()}
   if(a==='newp'){setNew(!NEWP);try{localStorage.setItem(PFX+'newp',NEWP?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='duos'){TWOWAY=TWOWAY?0:1;try{localStorage.setItem(PFX+'twoway',TWOWAY?'on':'off')}catch(e){}if(!ending)addDuos();render();save();return drawMenu()}
-  if(a==='flow'){ROOM.flow=(ROOM.flow+1)%3;try{localStorage.setItem(PFX+'flow',ROOM.flow)}catch(e){}return drawMenu()}
   if(a==='hzlife'){setLife((HZLIFE+1)%5);try{localStorage.setItem(PFX+'hzlast',HZLIFE)}catch(e){}render();save();return drawMenu()}
   if(a==='cost'){MOVESCOST=MOVESCOST?0:1;try{localStorage.setItem(PFX+'movescost',MOVESCOST?'on':'off')}catch(e){}render();return drawMenu()}
   if(a==='jump')J.ch=Math.min(chIdx(S.level)+1,C.run?RUNC.length:JMAX);
@@ -5220,7 +5218,6 @@ addEventListener('keydown',e=>{
 
 if(DEV){GLYPHS=2;try{GLYPHS=+(localStorage.getItem(PFX+'glyphs2')??2);GLYSLEEP=+(localStorage.getItem(PFX+'gsleep')??1)}catch(e){}} // dev only: all of them, unless you switch it. Live has none
 HZLIFE=4;if(DEV)try{const v=localStorage.getItem(PFX+'hzlast');if(v!=null)HZLIFE=Math.min(4,+v||0)}catch(e){} // every level its own layout, unless you switch it on dev
-if(DEV)try{if(ROOM)ROOM.flow=+(localStorage.getItem(PFX+'flow')??0)}catch(e){}
 if(DEV)try{XNUM=+(localStorage.getItem(PFX+'xnum')==='1')}catch(e){}
 {let on=1;if(DEV)try{on=localStorage.getItem(PFX+'newp')!=='off'}catch(e){}setNew(on)} // the same for the pieces of notes/pieces.md
 if(DEV){TWOWAY=1;try{if(localStorage.getItem(PFX+'twoway')==='off')TWOWAY=0}catch(e){}} // a try, so not on live
