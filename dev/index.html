@@ -883,7 +883,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   frost:['Thunder bell','A merge next to a trap breaks it.'],
   steady:['Steady hand','Every 5th move pays 1 gold. Undo resets the count.'],
   luck:['Lucky deal','Low on room? Once a level, the deal matches.'],
-  gambler:['Loaded die','Refresh the offers once for free in every shop.']};
+  gambler:['Loaded dice','Refresh the offers twice for free in every shop.']};
 const CHARMKEYS=Object.keys(CHARMS);
 const hasC=(c,st=S)=>!!st.charms?.includes(c);
 // Curses (HAZ in the code; notes/board-rules.md). One rule ends them all, ice included (Dec 20 2026, Matt): C.ice (3) merges
@@ -2231,8 +2231,9 @@ function doSell(k){
   if(!hasC(k)||S.bc===k||k==='tray'&&S.tray.length)return false; // the bag's charm isn't yours to sell: it would come back
   S.charms=S.charms.filter(c=>c!==k);S.cash+=sellPrice(k);return true;
 }
-const rerollCost=()=>hasC('gambler')&&!S.shop?.gf?0:S.shop?.rr||1; // gf: the Gambler's free one has been used in this shop
-function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false;S.cash-=c;S.shop={...newShop(),rr:sh.rr+(c?1:0),bt:sh.bt,gf:sh.gf||(c?0:1)};return true}
+const FREEROLL=2, freeRolls=()=>hasC('gambler')?Math.max(0,FREEROLL-(S.shop?.gf||0)):0; // Loaded dice; gf = free ones used in this shop
+const rerollCost=()=>freeRolls()?0:S.shop?.rr||1;
+function doReroll(){const sh=S.shop,c=rerollCost();if(!sh||S.cash<c)return false;S.cash-=c;S.shop={...newShop(),rr:sh.rr+(c?1:0),bt:sh.bt,gf:(sh.gf||0)+(c?0:1)};return true}
 // a fresh game: sets S, returns how many coins each groove got (for the deal-in animation)
 function newState(pn=0){
   if(C.puz)return puzStart(pn); // Puzzle mode: puzzle pn's board (returns S, not the deal counts)
@@ -3277,7 +3278,7 @@ function drawShop(){
   $('shopd').innerHTML=offer>=0?dtl('',offerOf(k)[1],RARE[k]?'Rare item':trayKey(k)&&!C.run?'One chapter':KINDW[offerOf(k)[0]]||offerOf(k)[0],offerOf(k)[2],`<button class="act" data-buy${S.cash<cost(k)||fullOf(k)?' data-no':''}>${fullOf(k)?'Full':S.cash<cost(k)?'Need '+cost(k):'Buy'}</button>`)
     :own?dtl('',offerOf(k)[1],own[0]==='b'?'×'+S.bag[k]:own[0]==='c'&&S.bc===k?'From your bag':'',own[0]==='c'?CHARMS[k][1]:offerOf(k)[2],own[0]==='b'||own[0]==='c'&&S.bc===k?'':own[0]==='c'?`<button class="act" data-sell="${k}">Sell ${au(sellPrice(k))}</button>`:`<button class="act" data-drop="${k}">Drop</button>`)
     :nb?dtl(ico(nb),BOSS[nb][0],'Next boss',BOSS[nb][1]):'<span>Tap something to see what it does.</span>';
-  const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?`<span>${au(rc)}</span>`:'Free');$('reroll').setAttribute('aria-label',rc?`New offers for ${rc} gold`:'New offers, free');$('reroll').disabled=S.cash<rc;
+  const rc=rerollCost();$('reroll').innerHTML=mi('<path d="M19.95 11a8 8 0 1 0 -.5 4"/><path d="M20 5v6h-6"/>')+(rc?`<span>${au(rc)}</span>`:`${freeRolls()} free`);$('reroll').setAttribute('aria-label',rc?`New offers for ${rc} gold`:`New offers, ${freeRolls()} free`);$('reroll').disabled=S.cash<rc;
 }
 function openShop(){if(!S.shop||S.over||atPrize())return;if(atDoor())return goDoor();if(S.pick.length)return toast('Open your new block first');shopOn=true;offer=-1;own='';shopT=Date.now();sel=-1;armed=null;armA=-1;S.shop.seen=1;render();save()}
 // between two chapters: place a new tray, the doors, then the shop, which opens by itself

@@ -589,4 +589,4 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 
 **Dec 31 2026: pictures and names (dev).** Matt: Sort looked like a dream catcher, the Hammer is the ideal (few lines, thick, nothing overlapping), blocks were small under their coins. Sort is a coin rack now; Prism, Fuse, Feather, Coin pouch and Mine cart have fewer and thicker parts; pictures of blocks and traps have one coin on top instead of three. New names: Prism, Crystal ball, Drawer, and the Good luck charm is Lucky deal. 
 
-**Loaded die** (Dec 31 2026): Matt didn't love the Fuzzy dice, so a fresh drawing: one big red die on a gold ring. Tried and dropped: two loose dice, a cup, a stack. The name is Claude's pick. The Golden horseshoe keeps its name (Matt).
+**Loaded dice** (Dec 31 2026): Matt didn't love the Fuzzy dice. A fresh drawing was picked from four: a red die on a white one (Matt; the others were a die on a ring, two loose dice and a cup). Name and two free sets of offers a shop instead of one are his too; the price stays 4 gold. The Golden horseshoe keeps its name (Matt).

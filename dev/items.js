@@ -162,14 +162,15 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
     return [ext([...o,...q],0,.14,'b'),...[-.18,.16,.5,.84,1.18].map(t=>{const a=t*PI;return ext(oval(.64*Math.cos(a),-.71*Math.sin(a),.075,.075,12),.15,.02,DARK)})]};POSE.insure=[.2,-.4,0];
   OBJ.lean=()=>{const L=[[0,.62],[-.3,.48],[-.52,.16],[-.6,-.2],[-.34,-.24],[-.58,-.5],[-.42,-.86],[0,-1.24]],Q=[[.3,.48],[.52,.16],[.6,-.2],[.58,-.5],[.42,-.86]];
     return [ext([...L,...Q.slice().reverse()],0,.09,WHITE),ext([[0,-1.25],[-.43,-.86],[-.56,-.56],[0,-.72],[.59,-.5],[.43,-.86]],0,.11,TEAL),stick([0,.6,.12],[0,-1],.06,'b'),lat([[.16,.46],[.2,.6],[.15,.78]],14,'b'),hoop(0,1.0,.27,.13)]};POSE.lean=[.12,-.3,-.42];
-  // Loaded die (key gambler): one big red die on a gold ring. cube = its edges and corners cut flat; pip = a dot on the front, right or top
+  // Loaded dice (key gambler): a red die on a white one. cube = its edges and corners cut flat; pip = a dot on the front, right or top
   const cube=(q,c,k=.16)=>{const e=q*(1-k),v=[],f=[],id={};const P0=p=>{const K=p.join();return id[K]??=(v.push(p),v.length-1)};const put=(l,n)=>{const [a,b,d]=l,u=b.map((x,i)=>x-a[i]),w=d.map((x,i)=>x-a[i]),x=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(x[0]*n[0]+x[1]*n[1]+x[2]*n[2]<0)l=l.slice().reverse();f.push(l.map(P0))};
     for(let a=0;a<3;a++)for(const s of [1,-1]){const b=(a+1)%3,d=(a+2)%3,m=(x,y)=>{const p=[0,0,0];p[a]=s*q;p[b]=x;p[d]=y;return p},n=[0,0,0];n[a]=s;put([m(e,e),m(-e,e),m(-e,-e),m(e,-e)],n);
       for(const t of [1,-1]){const g=(A,B,C)=>{const p=[0,0,0];p[a]=A;p[b]=B;p[d]=C;return p},n2=[0,0,0];n2[a]=s;n2[b]=t;put([g(s*q,t*e,e),g(s*q,t*e,-e),g(s*e,t*q,-e),g(s*e,t*q,e)],n2)}}
     for(const x of [1,-1])for(const y of [1,-1])for(const z of [1,-1])put([[x*q,y*e,z*e],[x*e,y*q,z*e],[x*e,y*e,z*q]],[x,y,z]);return {v,f,c}};
   const pip=(q,ax,u,w,c,r=.2)=>lat([[r*q,-.05],[r*q,.02]],18,c,{ax,at:(ax==='z'?[u,w,1]:ax==='x'?[1,w,u]:[u,1,w]).map(n=>n*q)});
   const die=(q,c,dot,pz,px,py,r)=>[cube(q,c),...[['z',pz],['x',px],['y',py]].flatMap(([ax,l])=>l.map(([u,w])=>pip(q,ax,u,w,dot,r)))];
-  OBJ.gambler=()=>[...die(.8,RED,WHITE,[[-.5,.5],[0,0],[.5,-.5]],[[-.42,.42],[.42,-.42]],[],.22).map(p=>mv(p,0,-.3,0)),lat([[.2,.48],[.2,.62]],16,'b'),hoop(0,.86,.3,.14)];POSE.gambler=[.42,-.62,0];
+  OBJ.gambler=()=>{const D1=[[0,0]],D2=[[-.42,.42],[.42,-.42]],D3=[[-.5,.5],[0,0],[.5,-.5]];
+    return [...die(.6,WHITE,DARK,D3,D1,[],.2).map(p=>mv(tw(p,.15),0,-.62,0)),...die(.6,RED,WHITE,D2,D3,D1,.22).map(p=>mv(tw(p,-.35),0,.6,0))]};POSE.gambler=[.4,-.62,0];
   // Lucky deal (key luck): a four-leaf clover on a gold ring
   OBJ.luck=()=>{const half=[[.13,.12],[.32,.38],[.46,.6],[.5,.76],[.45,.9],[.33,.98],[.2,.97],[.08,.88]],heart=[[0,0],...half,[0,.7],...half.map(([x,y])=>[-x,y]).reverse()].map(([x,y])=>[x*.86,y*.86]),y=-.12,LEAF=['#8df58f','#2fc45f','#0b6a42'];
     return [ext([[-.07,y],[.07,y],[.1,-.62],[.2,-.9],[.4,-1.08],[.3,-1.24],[.06,-1.04],[-.05,-.7]],-.06,.09,LEAF),...[1,3,5,7].map(n=>mv(tz(ext(heart,0,.15,LEAF),n*PI/4),0,y,0)),

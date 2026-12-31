@@ -12,7 +12,7 @@ for (let s = 1; s < 60; s++) { G = camp(5, s); clean(G); G.S.sh = 2; [lo] = G.ra
 G = camp(7); clean(G); [lo, hi] = G.range(G.S.level); A.equal(G.lowCap(), hi - 1); G.S.hz[0] = { t: 'low', b: 0, lv: 6, n: 0, d: 0, v: G.lowCap() };
 A(!G.keepOut(0, hi - 1) && G.keepOut(0, hi) && G.keepOut(0, hi + 1)); A(G.taught(2).includes('low') && !G.taught(1).includes('low'));
 // Gambler: one free set of offers a shop, prices as usual
-G = camp(5); G.S.shop = { offers: [], sold: [], rr: 2, bt: 1 }; G.S.charms = ['gambler']; A.equal(G.cost('hammer'), 4); A.equal(G.rerollCost(), 0); const c = G.S.cash; G.doReroll(); A.equal(G.S.cash, c); A.equal(G.rerollCost(), 2); G.doReroll(); A.equal(G.S.cash, c - 2); A.equal(G.rerollCost(), 3);
+G = camp(5); G.S.shop = { offers: [], sold: [], rr: 2, bt: 1 }; G.S.charms = ['gambler']; A.equal(G.cost('hammer'), 4); A.equal(G.rerollCost(), 0); const c = G.S.cash; G.doReroll(); A.equal(G.S.cash, c); A.equal(G.rerollCost(), 0); G.doReroll(); A.equal(G.S.cash, c); A.equal(G.rerollCost(), 2); G.doReroll(); A.equal(G.S.cash, c - 2); A.equal(G.rerollCost(), 3);
 // Lean deals: smaller piles, never none
 const drop = l => { let n = 0; for (let s = 1; s < 40; s++) { const G = camp(5, s); clean(G); G.S.charms = l; G.doDeal(); n += G.S.slots.flat().length; } return n; }; const a = drop([]), b = drop(['lean']); A(b < a && b > a * .4, `lean ${a} ${b}`);
 // Forecast tells the truth
