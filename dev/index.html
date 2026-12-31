@@ -1099,13 +1099,13 @@ const CENCH={gold:1,safe:2,forge:2,under:3,magnet:4,ped:5,maw:6}; // the Snake a
 const CTRAYS=[2,6];
 // Two-way trays (Dec 30 2026, Matt; the sketch: sketches/two-way.html), dev: Dev tools → Two-way trays. Some of a chapter's special trays at the edge are two in one:
 // S.duo[i] = [kind in views 0 and 2, kind in views 1 and 3]. S.ench[i] is always the one that's on, flip() keeps it so. Any two bonuses (Matt), never the middle tray, and only kinds
-// you've had on their own in an earlier chapter: one from chapter 3, one or two from chapter 5. S.duo is only ever replaced whole
-let TWOWAY=0;
+// you've had on their own in an earlier chapter: one or two from chapter DUOCH on (Matt, Dec 31 2026: 8, when every bonus has been met and nothing else is new). S.duo is only ever replaced whole
+let TWOWAY=0;const DUOCH=8;
 const isDuo=()=>!!S.duo?.some(Boolean), duoHas=(i,e)=>S.ench[i]===e||!!S.duo?.[i]?.includes(e);
 function addDuos(k=chIdx(S.level)){
-  S.duo=Array(N).fill(null);if(!TWOWAY||!C.camp||C.run||!C.ench)return;
+  S.duo=Array(N).fill(null);if(!TWOWAY||!C.camp||C.run||!C.ench||k<DUOCH-1)return;
   const l=Object.keys(CENCH).filter(e=>CENCH[e]<=k), at=open().filter(i=>l.length>1&&l.includes(S.ench[i])&&edge(i%COLS,rowOf(i))).map(i=>[rng(),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-  for(const i of at.slice(0,k<4?1:1+rnd(2))){const p=[S.ench[i],pick(l.filter(e=>e!==S.ench[i]))];S.duo[i]=rnd(2)?p.reverse():p}flip()}
+  for(const i of at.slice(0,1+rnd(2))){const p=[S.ench[i],pick(l.filter(e=>e!==S.ench[i]))];S.duo[i]=rnd(2)?p.reverse():p}flip()}
 function flip(){if(isDuo())S.duo.forEach((d,i)=>{if(d)S.ench[i]=d[VIEW%2]})}
 // could coins be dealt if you turned the room? (a Safe here can be a Magnet from the next side)
 const turnDeals=()=>isDuo()&&!canDealNow()&&!(C.camp&&S.level===1)&&open().some(i=>S.duo[i]&&dealable(i,{...S,ench:S.ench.map((e,j)=>S.duo[j]?.[1-VIEW%2]||e)}));
@@ -3796,7 +3796,7 @@ function campBook(){
       row(ico('shop'),'Gold and the shop','Mints, saved deals and some coins pay gold. The shop opens after every boss. '+(MOVESCOST?'In a boss fight your moves make the next deal cost more, and merges make it cheaper. If you can’t pay, you lose.':'In a boss fight you can also buy extra deals.')),
       row(ico('full'),'Running out of room','If every block is full and nothing can merge, you can pay gold to empty a few blocks and keep going. Or you start the chapter again with the blocks, items and gold you had then.')]],
     grooves:['Bonus blocks help you. Each has its own color and rule. They change after every boss. The shop sells more: tap one you bought, then a plain block.',
-      some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2],CAMPTRAY[k]?au(CAMPTRAY[k]):'')]).concat(TWOWAY?[[3,row(enchTile('two'),'Two-way block','Two bonus blocks in one. It changes each time you turn the room; the switch under it takes the color of the one that’s on.')]]:[]))],
+      some(Object.keys(CENCH).sort((a,b)=>CENCH[a]-CENCH[b]).map(k=>[CENCH[k],row(enchTile(k),nameCase(ENCH[k][0]),ENCH[k][2],CAMPTRAY[k]?au(CAMPTRAY[k]):'')]).concat(TWOWAY?[[DUOCH,row(enchTile('two'),'Two-way block','Two bonus blocks in one. It changes each time you turn the room; the switch under it takes the color of the one that’s on.')]]:[]))],
     hazards:[`Traps make blocks harder to use. ${[`Merges anywhere break them, one at a time: ${roomOn()?'the yellow bolts show':'the row of dots shows'} which is next.`,'Each goes after a few deals: the yellow bolts count down.','They stay until the level is done.','They stay until you reach the boss.','Each level has its own. They stay until it’s done.'][HZLIFE]} A boss’s traps stay until the chapter ends.`,some(obs)],
     items:['One-use tools from the shop. You can hold five.',
       shopL(ITEMKEYS,k=>row(ico(k),SHOP[k][1],SHOP[k][2],price(k)))],

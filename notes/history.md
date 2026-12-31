@@ -584,3 +584,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 **Charms** (Dec 30 2026, Matt): pouch coins now join the next deal, so you don't forget them and it can't be farmed; new Good luck charm (the threshold, 1 empty block, is Claude's first pick); thematic names for Scrap, Heavy pockets, Gambler, Extra deal, Lean deals, Insurance (the exact names are Claude's picks).
 
 **Pouch** (Dec 30 2026, Matt: it should look like a bag they slip into, and you can't see the order): drawn as the bag with a dot a coin, and nothing comes back out by hand. That second half is Claude's reading of it.
+
+**Two-way trays start in chapter 8** (Dec 31 2026, Matt; it was 3): you need to know both halves, by then every special tray has been met, and chapters 8 to 10 had nothing new. Chapter 5 is the early alternative. Difficulty left as it is.
