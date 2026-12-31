@@ -5,7 +5,7 @@ A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except
 ## Short
 - **Put the game as it is inside a small native app.** Don't rebuild it in Swift. All the drawing, rules and saves stay the same code, so the website and the app never drift apart.
 - **It works already**: a trial app (`tools/iphone-trial/`, about 50 lines of Swift) ran in the simulator on Dec 30: Home, level 1, a move, and the save was still there after a restart. 1.6 MB.
-- **Apple is the slow part, not the code.** The developer account is the one thing to start today: some people wait weeks for it.
+- **Apple is the slow part, not the code.** The developer account is the one thing to start today: some people wait weeks for it. A first test on Matt's own phone doesn't need it.
 - **It's a plan of its own**, apart from the clean-up. The clean-up only made the game smaller; the app can start with or without it.
 - **First decide what 1.0 is.** Live is still the version of Dec 29. The new names (block, trap, rune), the redone Decay, runes, two-way blocks, Maw, Pedestal, Deadfall, Coin pouch and Loaded dice are only on dev. The app gets the live files, so what should be in it goes live first.
 
@@ -27,7 +27,7 @@ A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except
 | 5 | TestFlight: Matt and family at once, the friends after Apple's short check | both |
 | 6 | Screenshots, text, privacy answers, age rating, submit | both |
 
-A week is possible only if step 1 is done early and step 4 shows no surprises. Two is safer.
+A week is possible only if Apple is quick with step 1 and step 4 shows no surprises. Two is safer. Steps 3 and 4 don't wait for step 1: an app can go on Matt's own phone with a free Apple account (it stops working after 7 days, then it's put on again), so speed and battery can be measured right away.
 
 ## What the app needs that the website doesn't
 - **Its own letters.** The Skranji font comes from Google each time. In the app it has to be in the files (its license, OFL, allows that; the license text goes along). Better for the website too: no wait, no call to Google.
@@ -48,6 +48,7 @@ Someone who played on the website starts fresh in the app. For the friends in th
 - TestFlight: up to 100 people on your own team, up to 10,000 others by link; the first build for others is checked by Apple; a build works for 90 days. ([Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/))
 - Checked Dec 31: $99 a year, no promise about how long enrolling takes. ([Apple](https://developer.apple.com/help/account/membership/program-enrollment/))
 - Checked Dec 31: guideline 4.2 asks for more than a repackaged website. On the forum, apps that did the same as a web page were turned down under it; a game whose files are all in the app is less at risk, not free of it. ([Apple](https://developer.apple.com/app-store/review/guidelines/))
+- Checked Dec 31: a free Apple account can put your own app on your own phone from Xcode, for 7 days at a time. ([Apple](https://developer.apple.com/support/compare-memberships/))
 - Not checked: how long a review takes now, and whether the name is free.
 
 # The code: what was done and what to leave
