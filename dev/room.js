@@ -1012,6 +1012,9 @@ let shadeC=null;
 // last one rattles flat, a merge into the run's highest number slams down so the other piles jump, and a finished level sends a wave round the room.
 // No particles: only coins and piles move, and each movement ends exactly as the pile lies. None of it may take longer than play waits for.
 // waves: a blow at tray i, t = when, a = how hard. leaps: one pile jumps. thumps: something lands on a pile, it gives a little. flips: the top n coins of a tray turn a somersault. fresh: coins fresh from a slam
+// flow = how moved coins travel (Dec 31 2026, a try: the flips were too much for something you do all the time). 0 = one by one, each flipping; 1 = the stack leans over, bottom coin
+// first; 2 = the stack goes as one piece (in = drawn like a pile, no lines between the coins). FLOWS: ms between two coins, ms on the way, how high the arc
+let flow=0;const FLOWS=[0,[13,230,.6],[0,210,.45]];
 let waves=[],leaps=[],thumps=[],flips={},fresh={};
 const SLAMMS=400,HOTMS=420,TOP3=3,rigid=i=>VW.ice[i]>0||!!tar?.[i]?.p||['sticky','low','decay'].includes(VW.hz[i]?.t); // rigid: what's stuck, frozen or carries something on its coins doesn't jump
 const HOTK=['#fffdf0','#ffeab0','#ffc46a','#ffffff'];
@@ -1040,7 +1043,7 @@ function tumble(v,x,y,zc,ux,uy,th,n=1,q=1){
 // a coin on its way to a tray: moved ones turn over once, dealt ones come down a little tilted (spinning ones were a mess) and the last rattles flat. Coins with a dress of their own stay level
 function airborne(f,now,u,e,x,y,z,q){const flat=!temple||!u||dressed1(f.c)||!f.turn&&!f.tilt;
   if(f.tilt&&u<1&&u>.4){g.globalAlpha=.18*u*u;shape(()=>{OCT.forEach(t=>g.lineTo(...P(x+Math.cos(t)*R*.98,y+Math.sin(t)*R*.98,f.q[2]+.01)));g.closePath()},'#10061a',0);g.globalAlpha=1}
-  if(flat)return coinOf(f.c,x,y,z,q);const v=face(f.c);
+  if(flat)return coinOf(f.c,x,y,z,q,...f.in||[]);const v=face(f.c);
   if(f.turn)return tumble(v,x,y,z+T/2,...f.turn,Math.PI*e);
   const t=now-f.t-f.ms;if(t<0)return tumble(v,x,y,z+T/2,Math.cos(f.tilt),Math.sin(f.tilt),-(1-u)*.5,1,q);
   const th=.36*Math.exp(-t/95)*Math.max(0,1-t/f.rest),w=f.tilt+t*t/2100+t/60;tumble(v,x,y,z+T/2+R*Math.sin(th)*.8,Math.cos(w),Math.sin(w),th)}
@@ -1229,7 +1232,7 @@ function drawAll(now){
   if(VW.door==null)for(const i in roll)items.push([depth(...pos(+i))+GAP*Q0+.01,()=>rolls(+i,now)]);
   fenceRun(items);boulder(items,now);
   for(const f of fly){const t=(now-f.t)/f.ms;if(t<0&&f.wait)continue;const u=Math.max(0,Math.min(1,t)),e=f.drop?u*u:u*u*(3-2*u),m=k=>f.p[k]+(f.q[k]-f.p[k])*e,x=m(0),y=m(1);
-    items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*.9); // the tray may be filling with honey under it
+    items.push([Math.max(depth(x,y),t<.5?depth(f.p[0],f.p[1]):-9)+.01+f.k*.001,()=>{if(f.b>=0)f.z??=zOf(f.b);const z=m(2)+(f.b>=0?e*(zOf(f.b)+sag(f.b)-f.z):0)+(f.drop?0:Math.sin(Math.PI*u)*(f.arc??.9)); // the tray may be filling with honey under it
       airborne(f,now,u,e,x,y,z,f.out?1-u*u:f.drop?.5+.5*Math.min(1,u*3.5):1);}])}
   for(const i in flips){const f=flipsAt(+i,now);if(!f)continue;const [x,y]=pos(+i),u=(now-f.t)/f.ms,z=zOf(+i)+sag(+i)+(VW.slots[i].length-f.n)*T;items.push([depth(x,y)+.03,()=>tumble(f.v,x,y,z+f.n*T/2+4*u*(1-u)*1.05,r[0],r[1],-2*Math.PI*(u+.06*Math.sin(2*Math.PI*u)),f.n)])} // dealt coins grow out of the air instead of being there at once
   prizes(items,now);IT?.extra(items,now);items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());if(bees()&&buzz(now))go();if(WK&&hum.length&&!bees())fadeBees(now);looseBolts(now);minus(now);if(VW.marks)for(const i of cells())if(VW.marks[i])badge(i,VW.marks[i]);arrows();if(VW.edit)for(const [i,c] of [[VW.edit.pick,'#ffe27a'],[VW.edit.drop,'#5fe08f']])if(i>=0)floorPlane(...pos(i),0,f=>f.rect(-.54,-.54,1.08,1.08,0,4,c));A.front(now);
@@ -1659,9 +1662,11 @@ return {
       if(kind==='in'){const z=zOf(i),w=sweep.length>1?sweep.indexOf(i)/(sweep.length-1)*150:0,late=roll[i]?ROLLMS-120:0,rest=temple&&!rigid(i)&&!dressed1(c.at(-1))&&!late?300:0;for(let j=0;j<n;j++){const p=c.length-n+j,q=z+p*T*hk;fly.push({c:c[p],k:j,b:i,p:[...pos(i),q+2.6],q:[...pos(i),q],t:now+w+j*42+late,ms:250,drop:1,wait:1,tilt:1+(i*2.4+j*1.7)%6,...(rest&&j===n-1?{rest}:{})});if(!late)thumps.push({i,a:.13,t:now+w+j*42+250})}}
       else{pop[i]=now;if(kind==='mg'&&temple&&fresh[i]!==now)burst.push({i,t:now,v:face(c.at(-1)),z:topZ(i)})}}
     go()},
+  get flow(){return flow},set flow(k){flow=FLOWS[k]?+k:0},
   moved(f,t,n,h){if(still.matches||!ALL.includes(t))return;for(const b of hum)if(b.i===t)b.t=-9e9; // you're ahead of the bee: that tray is full at once
     const now=performance.now(),c=VW.slots[t],z=zOf(t),A0=!ALL.includes(f)?[d[0]*2.4,d[1]*2.4]:pos(f),h0=!ALL.includes(f)?0:topZ(f)+n*T*hk,[qx,qy]=pos(t),ql=Math.hypot(qx-A0[0],qy-A0[1])||1,turn=[-(qy-A0[1])/ql,(qx-A0[0])/ql];
-    for(let j=0;j<n;j++){const p=c.length-n+j;fly.push({c:c[p],k:n-j,b:t,p:[...A0,h0-(j+1)*T*hk+.32],q:[...pos(t),z+p*T*hk],t:now+j*35,ms:260,turn});thumps.push({i:t,a:.1,t:now+j*35+260})}if(ALL.includes(f))lifts[f]=0;go()},
+    if(flow){const [gap,ms,arc]=FLOWS[flow];for(let j=0;j<n;j++){const p=c.length-n+j;fly.push({c:c[p],k:j,b:t,p:[...A0,h0-(n-j)*T*hk+.32],q:[...pos(t),z+p*T*hk],t:now+j*gap,ms,arc,...(gap?{}:{in:[j<n-1,j>0&&same(c[p-1],c[p]),j<n-1&&same(c[p+1],c[p])]})})}thumps.push({i:t,a:.1,t:now+(n-1)*gap+ms})}
+    else for(let j=0;j<n;j++){const p=c.length-n+j;fly.push({c:c[p],k:n-j,b:t,p:[...A0,h0-(j+1)*T*hk+.32],q:[...pos(t),z+p*T*hk],t:now+j*35,ms:260,turn});thumps.push({i:t,a:.1,t:now+j*35+260})}if(ALL.includes(f))lifts[f]=0;go()},
   // a finished level's coins are handed in: [tray, place in the pile, coin]. They rise out of the room and are gone
   left(list){if(still.matches)return;const now=performance.now();list.forEach(([i,k,c],n)=>{const z=zOf(i)+k*T*hk;fly.push({c,k,b:-1,out:1,p:[...pos(i),z],q:[...pos(i),z+2.4],t:now+300+Math.min(n,12)*45,ms:620})});go()},
   // Echo's free coin and Spring's throw: [from, to, coins]
