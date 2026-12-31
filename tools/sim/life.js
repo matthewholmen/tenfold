@@ -9,10 +9,9 @@ const next = G => { G.S.mk = 99; const l = G.S.level; merge(G); A.equal(G.S.leve
 let G;
 // merges: one at a time, six each; deals do nothing
 G = camp(0); G.dropObs('wall'); G.dropObs('gate'); for (let q = 0; q < 6; q++) { wipe(G); G.doDeal(); } A.equal(kinds(G), 'gate,wall'); for (let q = 0; q < 6; q++) merge(G); A.equal(kinds(G), 'gate');
-// deals: each its own clock, merges do nothing, nothing waits its turn, and the Crowbar counts double
+// deals: each its own clock, merges do nothing, nothing waits its turn; the Crowbar doesn't touch deals
 G = camp(1); G.dropObs('wall'); wipe(G); G.doDeal(); G.dropObs('gate'); for (let q = 0; q < 8; q++) merge(G); A.equal(kinds(G), 'gate,wall'); A(!G.open().some(G.waits));
 for (let q = 0; q < 3; q++) { wipe(G); G.doDeal(); } A.equal(kinds(G), 'gate'); wipe(G); G.doDeal(); A.equal(kinds(G), '');
-G = camp(1); G.S.charms = ['frost']; G.dropObs('wall'); for (let q = 0; q < 2; q++) { wipe(G); G.doDeal(); } A.equal(kinds(G), '');
 // the level: gone with it. Until the boss: into the next level, gone at the boss. A Dispenser goes by deals in both
 G = camp(2); G.dropObs('wall'); G.dropObs('disp'); for (let q = 0; q < 4; q++) { wipe(G); G.doDeal(); merge(G); } A.equal(kinds(G), 'wall'); next(G); A.equal(kinds(G), '');
 G = camp(3, 11, 2); G.dropObs('wall'); G.dropObs('disp'); for (let q = 0; q < 4; q++) { wipe(G); G.doDeal(); } A.equal(kinds(G), 'wall'); next(G); A(kinds(G).includes('wall')); A(G.S.hz.filter(h => h && h.t === 'wall').every(h => h.x)); next(G); A(!G.S.hz.some(h => h?.x));

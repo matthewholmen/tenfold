@@ -41,19 +41,19 @@ function thumb(l){const k=JSON.stringify([l.trays,l.cols,l.rows,l.cap,l.look]);i
 function issue(){
   const T=L.trays, on=T.filter(t=>!t.s), coins=T.flatMap(t=>t.s===2?[]:t.c||[]), g=L.goal, d=L.deal;
   if(!coins.length&&!(d.on&&(d.first||L.lim||!L.stop)))return 'There are no coins yet. Add some, or turn deals on.';
-  if(g.t==='clear'&&!T.some(t=>!t.s&&(t.h?.k||t.i)))return 'Nothing here can be broken, so the goal is met at once. Add ice, or an obstacle that breaks.';
-  if(g.t==='empty'&&!(d.on&&d.first)&&on.filter(t=>!t.c&&t.h?.t!=='disp').length>=g.n)return 'The goal is met at once: enough trays start empty.';
-  if(g.t==='empty'&&g.n>=T.filter(t=>t.s!==2).length)return 'The goal needs more empty trays than you can clear.';
+  if(g.t==='clear'&&!T.some(t=>!t.s&&(t.h?.k||t.i)))return 'Nothing here can be broken, so the goal is met at once. Add ice, or a trap that breaks.';
+  if(g.t==='empty'&&!(d.on&&d.first)&&on.filter(t=>!t.c&&t.h?.t!=='disp').length>=g.n)return 'The goal is met at once: enough blocks start empty.';
+  if(g.t==='empty'&&g.n>=T.filter(t=>t.s!==2).length)return 'The goal needs more empty blocks than you can clear.';
   if(g.t==='make'&&!d.on&&!T.some(t=>['forge','echo','spring'].includes(t.e)||['disp','mirror'].includes(t.h?.t))&&!coins.some(x=>G.K(x))&&!L.charms.length&&!Object.keys(L.items).length){
     const c={};for(const x of coins)c[G.V(x)]=(c[G.V(x)]||0)+1;let made=0;
     for(let v=1;v<g.v;v++){const q=2*Math.floor((c[v]||0)/L.cap);c[v+1]=(c[v+1]||0)+q;if(v+1===g.v)made=q}
     if(made<g.n)return `There aren’t enough coins on the board to make ${g.n===1?'a '+g.v:g.n+' '+g.v+'s'}.`}
-  if(lockLoop()>=0)return `Tray ${lockLoop()+1} can never open: its lock depends on itself.`;
+  if(lockLoop()>=0)return `Block ${lockLoop()+1} can never open: its lock depends on itself.`;
   const {w}=L.mv, lo=Math.min(L.cols,L.rows);
   if(w===2&&lo<2)return 'Diagonal moves need a room at least 2 by 2.';
   if(w===3&&(lo<2||Math.max(L.cols,L.rows)<3))return 'L-shaped moves need a room of at least 3 by 2.';
   const m=T.findIndex((t,i)=>t.s!==2&&t.h?.t==='mirror'&&(G.opp(i)<0||L.trays[G.opp(i)].s===2));
-  if(m>=0)return `The Mirror on tray ${m+1} has no tray opposite, so it does nothing.`;
+  if(m>=0)return `The Mirror on block ${m+1} has no block opposite, so it does nothing.`;
   return ''}
 
 // ---- controls. num / seg / tog write straight to a path in the level ("deal.hi", "trays.4.i"); one click handler does them all
@@ -75,13 +75,13 @@ const WIPE=mi('<path d="M8 20h11M5 14l8.500-8.500a2 2 0 0 1 3 0l3 3a2 2 0 0 1 0 
 const name=k=>G.hzNameOf(ENCH[k][0]), hname=k=>G.nameCase(HAZ[k][0]);
 
 const PANEL={
-  board:()=>pal([tile({k:'s',v:0},spot('<ellipse cx="28" cy="22" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="2"/>'),'Open tray'),tile({k:'s',v:1},spot(`<svg x="17" y="8" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830" stroke="${INK}"/></svg>`),'Locked'),
-      tile({k:'s',v:2},spot('',1),'No tray'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear tray')])
+  board:()=>pal([tile({k:'s',v:0},spot('<ellipse cx="28" cy="22" rx="15" ry="11" fill="none" stroke="currentColor" stroke-width="2"/>'),'Open block'),tile({k:'s',v:1},spot(`<svg x="17" y="8" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200"><path d="M7 11V8a5 5 0 0 1 10 0v3"/><rect x="4.500" y="11" width="15" height="10" rx="2.500" fill="#fad830" stroke="${INK}"/></svg>`),'Locked'),
+      tile({k:'s',v:2},spot('',1),'No block'),...Object.keys(ENCH).map(k=>tile({k:'e',v:k},G.enchTile(k),name(k))),tile({k:'x',v:'all'},WIPE,'Clear block')])
     +num('cols','Room width',1,G.LVMAX,{note:'Big rooms are easier to play on a big screen'})+num('rows','Room depth',1,G.LVROWS)+num('cap','Coins to merge',4,14),
   haz:()=>pal([tile({k:'i'},G.roomTile('ice'),'Ice'),tile({k:'f'},ico('fire'),'On fire'),...HAZKEYS.flatMap(k=>k==='spikes'?['A','B'].map(x=>tile({k:'h',v:k+x},x==='B'&&G.roomTile?G.roomTile(k+x):G.curseTile(k),'Spikes '+x)):[tile({k:'h',v:k},G.curseTile(k),hname(k))]),tile({k:'x',v:'haz'},WIPE,'Take off')],1)
-    +head('Traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A trap looks like any other tray until it goes off, once. Leak and Magpie go on until merges break them. The only clue is on the back: turn the room to see it.</p>'
+    +head('Hidden traps')+pal(Object.keys(TRAPS).map(k=>tile({k:'h',v:k},G.curseTile(k),hname(k))),1)+'<p class="note">A block with a hidden trap looks like any other until it goes off, once. Leak and Magpie go on until merges break them. The only clue is on the back: turn the room to see it.</p>'
     +onoff('mix','Hide the traps somewhere new each game')
-    +num('brk','Merges that break new ice and obstacles',1,9,{d:3,note:'Tap a tray to change it for that tray, or to make its obstacle stay'}),
+    +num('brk','Merges that break new ice and traps',1,9,{d:3,note:'Tap a block to change it for that block, or to make its trap stay'}),
   coins:()=>{const hi=Math.max(12,L.goal.v,L.deal.hi+1), ex=x=>mod==='tie'?-x:mod==='hid'?G.hide(x):x;
     return pal([...Array.from({length:Math.min(40,hi+3)},(_,n)=>tile({k:'c',v:n+1},coinPic(ex(n+1)),n+1)),tile({k:'x',v:'coin'},WIPE,'Take off')],1)
       +`<div class="tr sgr"><span>Coins each time</span><div class="sg">${[1,3,5,9,99].map(n=>`<button data-amt="${n}" class="${amt===n?'on':''}">${n===99?'Fill':n}</button>`).join('')}</div></div>`
@@ -89,7 +89,7 @@ const PANEL={
       +head('Special coins')+pal(Object.keys(DECK).map(k=>tile({k:'sc',v:k},coinPic(DECK[k]),SHOP[k][1].replace(' coin',''))))
       +(brush?.k==='sc'?`<p class="note">${SHOP[brush.v][2].replace(/ Dealt once a level\.$/,'')}</p>`:'')+(brush?.k==='sc'&&!['wild','mimic'].includes(brush.v)?`<p class="note">It takes the number of the coin it lands on.</p>`:'')},
   dealer:()=>{const d=L.deal;return onoff('deal.on','Deals',1)
-    +(d.on?num('deal.lo','Lowest number',1,90)+num('deal.hi','Highest number',1,99)+num('deal.pmin','Smallest pile',1,12)+num('deal.pmax','Biggest pile',1,12)+num('deal.share','Trays dealt to',10,100,{by:10,say:v=>v+'%'})+num('deal.first','Deals before you start',0,5)
+    +(d.on?num('deal.lo','Lowest number',1,90)+num('deal.hi','Highest number',1,99)+num('deal.pmin','Smallest pile',1,12)+num('deal.pmax','Biggest pile',1,12)+num('deal.share','Blocks dealt to',10,100,{by:10,say:v=>v+'%'})+num('deal.first','Deals before you start',0,5)
       +num('pace','Deals by itself',0,60,{by:2,say:v=>v?`Every ${v} s`:'No',note:L.pace?'The board thumps 3, 2, 1 before each one. You can still deal early':''})
       +head('What the dealer does')+Object.keys(LVFX).map(fxRow).join('')
       +head('Fine tuning')+num('deal.sw','Mixed piles',0,100,{by:5,say:v=>v+'%',note:'Chance the number changes from one coin to the next'})+num('deal.skew','Big numbers',20,150,{by:5,say:v=>v+'%',note:'How often each number comes up next to the one below it'})
@@ -98,17 +98,17 @@ const PANEL={
       +`<div class="tr sgr"><span>Coins<small>The same every time, or new each game</small></span><div class="sg"><button data-seed="0" class="${L.seed?'':'on'}">New each game</button><button data-seed="1" class="${L.seed?'on':''}">Same every time</button></div></div>`+(L.seed?`<div class="tr"><span>Deal set ${L.seed}</span><button class="lk" data-seed="1">Try another set</button></div>`:'')
     :'<p class="note">Deals are off: the level is only the coins you place, like a puzzle.</p>')},
   rules:()=>{const g=L.goal;return head('Goal')+seg('goal.t','To win',Object.entries(LVGOAL),'make')
-    +(g.t==='make'?num('goal.v','Number to make',2,99)+num('goal.n','How many',1,99,{note:'A merge makes two'}):g.t==='merge'?num('goal.n','Merges',1,99):g.t==='empty'?num('goal.n','Empty trays at once',1,47):'')
+    +(g.t==='make'?num('goal.v','Number to make',2,99)+num('goal.n','How many',1,99,{note:'A merge makes two'}):g.t==='merge'?num('goal.n','Merges',1,99):g.t==='empty'?num('goal.n','Empty blocks at once',1,47):'')
     +head('Limits')+(L.deal.on?num('lim','Deals',0,50,{say:v=>v||'No limit'})+(L.lim?seg('stop','After the last deal',[[0,'Piles get bigger'],[1,'No more deals']],0)+onoff('xd','Buy more deals with gold',0,'4 gold, then twice as much each time'):''):'')
     +num('moves','Moves',0,200,{say:v=>v||'No limit'})
     +num('time','Time',0,900,{by:15,say:v=>v?G.clock(v):'No limit',note:'The clock starts with the first tap'})+(L.time?num('tadd','Each merge gives back',0,30,{say:v=>v?v+' s':'Nothing'}):'')
-    +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two trays one way, one to the side':'')
-    +(L.mv.w===3?'':seg('mv.j','Crossing other piles',[[0,'Yes'],[1,'No']],0,L.mv.j?'Coins need empty trays all the way':'')+num('mv.d','How far',0,7,{say:v=>!v?'Anywhere':v===1?'Next door':v+' trays'}))
-    +seg('mv.o','Odd, Even and Low trays',[[1,'Keep others out'],[0,'Any coin can wait']],0)
+    +head('Moving coins')+seg('mv.w','Directions',LVWAY.map((t,n)=>[n,t]),0,L.mv.w===3?'Two blocks one way, one to the side':'')
+    +(L.mv.w===3?'':seg('mv.j','Crossing other piles',[[0,'Yes'],[1,'No']],0,L.mv.j?'Coins need empty blocks all the way':'')+num('mv.d','How far',0,7,{say:v=>!v?'Anywhere':v===1?'The next block':v+' blocks'}))
+    +seg('mv.o','Odd, Even and Low blocks',[[1,'Keep others out'],[0,'Any coin can wait']],0)
     +num('mv.n','Most coins in one move',0,L.cap,{say:v=>v||'No limit'})
     +head('Gold')+num('cash','Gold at the start',0,999,{by:5})
     +head('Items to start with')+ITEMKEYS.map(k=>num('items.'+k,`${ico(k)}${ITEMS[k][0]}`,0,9,{note:SHOP[k][2]})).join('')
-    +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k==='frost'?'crowbar':k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
+    +head('Charms')+LVCHARMS.map(k=>`<div class="tr"><span>${ico(k==='frost'?'bell':k)}${CHARMS[k][0]}<small>${CHARMS[k][1]}</small></span><div class="sg"><button data-ch2="${k}" class="${L.charms.includes(k)?'on':''}" aria-pressed="${L.charms.includes(k)}">${L.charms.includes(k)?'On':'Off'}</button></div></div>`).join('')
     +(L.deal.on?head('Special coins the dealer has')+'<p class="note">One comes with each deal until they run out.</p>'+Object.keys(DECK).map(k=>num('bag.'+k,`${ico(k)}${SHOP[k][1]}`,0,20)).join(''):'')},
   look:()=>`<div class="rms">${G.ROOMN.map((n,k)=>`<button data-room="${k}" class="${k===L.look.room?'on':''}" aria-pressed="${k===L.look.room}">${roomPic(k)}<span>${n}</span></button>`).join('')}</div><p class="note">Swipe the room to turn it.</p>`};
 const roomPic=k=>thumb({...G.newLevel(3,3),look:{room:k}});
@@ -120,20 +120,20 @@ function fxRow(k){const [n,say,max,,by]=LVFX[k], f=L.fx[k];
 // ---- locks: they sit on the tray they close and point at other trays. link = waiting for a tap on the board to say which one
 let link=null;
 const LOCKS={'':'None',scale:'Scales',plate:'Plate',num:'Numbers'};
-const lockNote={scale:'Of the two linked trays, the one with more coins is closed.',plate:'This tray is closed until its plate holds enough coins, and closes again when it doesn’t.',num:'This tray opens for good once all the numbers lie on top of their trays at the same time.'};
+const lockNote={scale:'Of the two linked blocks, the one with more coins is shut.',plate:'This block is shut until its plate holds enough coins, and shuts again when it doesn’t.',num:'This block opens for good once all the numbers lie on top of their blocks at the same time.'};
 const linkable=(i,skip=[])=>L.trays.findIndex((t,j)=>j!==i&&!t.s&&!skip.includes(j)&&!t.l);
 function newLock(i,k){const j=linkable(i);if(j<0)return null;
   if(k!=='num')return k==='plate'?{k,p:j,n:Math.min(L.cap,7)}:{k,p:j};
   const j2=linkable(i,[j]), q=[[j,L.deal.hi]];if(j2>=0)q.push([j2,Math.max(1,L.deal.hi-2)]);return {k,q}}
-function lockPanel(i){const l=L.trays[i].l, p=`trays.${i}.l`, pickb=(s,j)=>`<div class="tr"><span>${s}</span><button class="lk${link===s?' red':''}" data-link="${s}">${link===s?'Tap a tray above':'Tray '+(j+1)}</button></div>`;
-  let h=head('Lock')+`<div class="tr sgr"><span>What closes it</span><div class="sg" role="group" aria-label="Lock">${Object.entries(LOCKS).map(([k,t])=>`<button data-lock="${k}" class="${k===(l?.k||'')?'on':''}" aria-pressed="${k===(l?.k||'')}">${t}</button>`).join('')}</div></div>`;
+function lockPanel(i){const l=L.trays[i].l, p=`trays.${i}.l`, pickb=(s,j)=>`<div class="tr"><span>${s}</span><button class="lk${link===s?' red':''}" data-link="${s}">${link===s?'Tap a block above':'Block '+(j+1)}</button></div>`;
+  let h=head('Lock')+`<div class="tr sgr"><span>What shuts it</span><div class="sg" role="group" aria-label="Lock">${Object.entries(LOCKS).map(([k,t])=>`<button data-lock="${k}" class="${k===(l?.k||'')?'on':''}" aria-pressed="${k===(l?.k||'')}">${t}</button>`).join('')}</div></div>`;
   if(!l)return h;h+=`<p class="note">${lockNote[l.k]}</p>`;
   if(l.k==='scale')return h+pickb('Other side',l.p);
   if(l.k==='plate')return h+pickb('Plate',l.p)+num(p+'.n','Coins it needs',1,L.cap);
   l.q.forEach(([j,v],n)=>{h+=pickb('Number '+(n+1),j)+num(`${p}.q.${n}.1`,'has to be',1,99)});
   return h+`<div class="acts"><button class="lk" data-act="lqadd"${l.q.length<3?'':' disabled'}>Add a number</button><button class="lk" data-act="lqcut"${l.q.length>1?'':' disabled'}>Remove one</button></div>`}
 function setLink(j){const l=L.trays[pickd].l, s=link;link=null; // the tray tapped on the board becomes the lock's other end
-  if(j===pickd||!l||L.trays[j].s===2||l.q?.some((e,n)=>e[0]===j&&'Number '+(n+1)!==s)){G.toast('Pick a different tray');return draw()}
+  if(j===pickd||!l||L.trays[j].s===2||l.q?.some((e,n)=>e[0]===j&&'Number '+(n+1)!==s)){G.toast('Pick a different block');return draw()}
   if(l.q)l.q[+s.slice(7)-1][0]=j;else l.p=j;commit()}
 // trays have moved: f(old place) = the new one, or -1
 function relink(f){for(const t of L.trays){const l=t.l;if(!l)continue;if(l.q)l.q=l.q.map(([j,v])=>[f(j),v]);else l.p=f(l.p)}}
@@ -141,11 +141,11 @@ const lockLoop=()=>{const to=i=>{const l=L.trays[i].l;return !l||l.k==='scale'?[
 
 function trayPanel(){
   const i=pickd, t=L.trays[i], p=`trays.${i}`, c=t.c||[], chips=(k,l,v)=>`<div class="ics">${l.map(([x,pic,n])=>`<button data-set="${p}.${k}" data-v='${JSON.stringify(x)}' class="${x===v?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===v}">${pic}</button>`).join('')}</div>`;
-  let h=`<div class="tph"><b>Tray ${i+1}</b><small></small><button class="lk" data-act="done">Done</button></div>`+seg(p+'.s','Tray',[[0,'Open'],[1,'Locked'],[2,'None']],0);
+  let h=`<div class="tph"><b>Block ${i+1}</b><small></small><button class="lk" data-act="done">Done</button></div>`+seg(p+'.s','Block',[[0,'Open'],[1,'Locked'],[2,'None']],0);
   if(t.s===2)return h;
   if(t.s===1)h+=num(p+'.o','Opens after',0,99,{say:v=>v?plural(v,'merge'):'Never',note:t.o?'':'Only a Key coin can open it'});
-  h+=head('Special')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
-    +head('Obstacle')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
+  h+=head('Bonus')+chips('e',[['','–','Plain'],...Object.keys(ENCH).map(k=>[k,ico(k),name(k)])],t.e||'')+(t.e?`<p class="note"><b>${name(t.e)}.</b> ${ENCH[t.e][2]}</p>`:'')
+    +head('Trap')+`<div class="ics">${[['','–','None'],...[...HAZKEYS,...Object.keys(TRAPS)].map(k=>[k,ico(k),hname(k)])].map(([x,pic,n])=>`<button data-haz="${x}" class="${x===(t.h?.t||'')?'on':''}" title="${n}" aria-label="${n}" aria-pressed="${x===(t.h?.t||'')}">${pic}</button>`).join('')}</div>`;
   if(t.h)h+=`<p class="note"><b>${hname(t.h.t)}.</b> ${t.h.t==='shrink'?'Holds fewer coins.':t.h.t==='narrow'&&L.cap>6?HAZ.narrow[1]:t.h.t==='narrow'?'Holds only 6 coins.':!L.mv.o&&G.WAITS[t.h.t]?G.WAITS[t.h.t]({v:t.h.v||3}):HAZ[t.h.t][1]}</p>`+seg(p+'.h.k','Breaks',[[0,'Never'],[t.h.k||L.brk,'After merges']],0)+(t.h.k?num(p+'.h.k','Merges to break it',1,9):'')
     +(t.h.t==='disp'?num(p+'.h.n','Coins on show',1,8,{d:G.STOCK})+num(p+'.h.m','Coins in it',0,99,{say:v=>v||'Endless',note:t.h.m?'With the ones you placed. After that it stays empty':''})+num(p+'.h.v','Number it hands out',0,99,{say:v=>v||'Any',note:t.h.v?'':'Picked the way the dealer does'}):'')
     +(t.h.t==='spikes'?seg(p+'.h.v','Group',[[1,'A: up first'],[0,'B: down first']],0):['lift','seesaw','cuffs'].includes(t.h.t)?seg(p+'.h.v',t.h.t==='seesaw'?'Other end':'Chained to',[[0,'One side'],[1,'Other side']],0):t.h.t==='low'?num(p+'.h.v','Biggest number that merges',1,99):t.h.t==='shrink'?num(p+'.h.v','Coins it can’t hold',1,L.cap-1):'');
@@ -156,7 +156,7 @@ function trayPanel(){
     h+=(G.isW(x)?'':`<div class="tr"><span>Number</span><div class="st"><button data-cv="-1" aria-label="Less">−</button><b>${G.V(x)}</b><button data-cv="1" aria-label="More">+</button></div></div>`)+`<div class="acts"><button class="lk" data-act="cdn">Move down</button><button class="lk" data-act="cup">Move up</button><button class="lk" data-act="crm">Remove</button></div>`}
   return h+`<div class="acts"><button class="lk" data-act="cflip"${c.length>1?'':' disabled'}>Flip the pile</button><button class="lk" data-act="cclear"${c.length?'':' disabled'}>Remove all coins</button></div>`}
 
-const TABS={board:'Trays',haz:'Obstacles',coins:'Coins',dealer:'Dealer',rules:'Rules',look:'Look'};
+const TABS={board:'Blocks',haz:'Traps',coins:'Coins',dealer:'Dealer',rules:'Rules',look:'Look'};
 let shown='';
 function draw(){
   if(!editing())return;
@@ -165,7 +165,7 @@ function draw(){
   $('lbu').disabled=!hist[hat-1];$('lbr').disabled=!hist[hat+1];
   const w=issue(), fx=L.deal.on?Object.keys(L.fx).map(k=>LVFX[k][0]):[];
   $('lbn').className=w&&!brush?'warn':'';
-  $('lbn').textContent=brush?`${says(brush)} Tap trays to place it. Tap the piece again to let go.`:w||(pickd>=0?'Drag the yellow tray onto another to swap them.':fx.length?`The dealer brings: ${fx.join(', ')}.`:'Drag a piece into the room. Tap a tray to change it.');
+  $('lbn').textContent=brush?`${says(brush)} Tap blocks to place it. Tap the piece again to let go.`:w||(pickd>=0?'Drag the yellow block onto another to swap them.':fx.length?`The dealer brings: ${fx.join(', ')}.`:'Drag a piece into the room. Tap a block to change it.');
   $('lbt').innerHTML=Object.entries(TABS).map(([k,t])=>`<button data-tab="${k}" class="${k===tab&&pickd<0?'on':''}">${t}</button>`).join('');
   const c=$('lbc'), key=pickd>=0?'t'+pickd:tab, keep=key===shown?[c.scrollTop,...[...c.querySelectorAll('.pal,.ics')].map(e=>e.scrollLeft)]:null; // the same panel again: stay where you were
   const f=document.activeElement?.closest?.('#lbc button'), fi=f&&key===shown?[...c.querySelectorAll('button')].indexOf(f):-1;
@@ -173,7 +173,7 @@ function draw(){
   if(keep){c.scrollTop=keep[0];c.querySelectorAll('.pal,.ics').forEach((e,n)=>{e.scrollLeft=keep[n+1]||0})}else c.scrollTop=0;
   if(fi>=0)c.querySelectorAll('button')[fi]?.focus({preventScroll:true})}
 const SPK={spikesA:'Up first, then by turns with B.',spikesB:'Down first, then by turns with A.'}; // two groups of spikes: one is up while the other is down
-const says=b=>b.k==='e'?`${name(b.v)}: ${ENCH[b.v][2]}`:b.k==='h'&&SPK[b.v]?`Spikes ${b.v.slice(-1)}: ${SPK[b.v]}`:b.k==='h'?`${hname(b.v)}: ${b.v==='shrink'?'Holds fewer coins.':HAZ[b.v][1]}`:b.k==='c'?`${amt===99?'Fill with':plural(amt,'coin')+' of'} ${b.v}.`:({i:'Ice: the tray can’t be used until it melts.',f:'Fire: the top coins burn at the next deal.',sc:'A special coin.',s:['An open tray.','A locked tray: it opens after some merges.','No tray here at all.'][b.v],x:'Take things off.'})[b.k];
+const says=b=>b.k==='e'?`${name(b.v)}: ${ENCH[b.v][2]}`:b.k==='h'&&SPK[b.v]?`Spikes ${b.v.slice(-1)}: ${SPK[b.v]}`:b.k==='h'?`${hname(b.v)}: ${b.v==='shrink'?'Holds fewer coins.':HAZ[b.v][1]}`:b.k==='c'?`${amt===99?'Fill with':plural(amt,'coin')+' of'} ${b.v}.`:({i:'Ice: the block can’t be used until it thaws.',f:'Fire: the top coins burn at the next deal.',sc:'A special coin.',s:['An open block.','A locked block: it opens after some merges.','No block here at all.'][b.v],x:'Take things off.'})[b.k];
 
 // ---- putting a piece on a tray. toggle = a tap (the same piece twice takes it off); a drag always puts it on
 function apply(i,b,toggle){
@@ -185,7 +185,7 @@ function apply(i,b,toggle){
   else if(b.k==='h'){const n=newHaz(b.v);if(toggle&&t.h?.t===n.t&&(!SPK[b.v]||t.h.v===n.v))delete t.h;else t.h=n}
   else if(b.k==='i'){if(toggle&&t.i)delete t.i;else t.i=L.brk}
   else if(b.k==='f'){if(toggle&&t.f)delete t.f;else if(t.c?.length)t.f=1;else G.toast('Fire needs coins to burn')}
-  else{const c=t.c||=[], room=L.cap-c.length;if(room<=0)return G.toast('That tray is full');
+  else{const c=t.c||=[], room=L.cap-c.length;if(room<=0)return G.toast('That block is full');
     if(b.k==='sc'){const v=G.V(c.at(-1)||0)||L.deal.lo;c.push(b.v==='wild'?9000:b.v==='mimic'?7000:COINK[b.v]*1000+v)}
     else{let n=Math.min(room,amt);if(mod==='tie'){n=amt===99?room-room%3:Math.max(3,Math.ceil(amt/3)*3);if(n>room)n=room-room%3;if(!n)return G.toast('Tied coins need 3 spaces')}
       while(n--)c.push(mod==='tie'?-b.v:mod==='hid'?G.hide(b.v):b.v)}}}
@@ -238,7 +238,7 @@ function click(e){
   if(Date.now()-noClick<120)return;
   const b=e.target.closest('button');if(!b)return;const d=b.dataset, t=L.trays[pickd];
   if(d.b){const x=JSON.parse(d.b);brush=brush&&brush.k===x.k&&brush.v===x.v?null:x;return draw()}
-  if(d.lock!=null){link=null;const l=d.lock&&newLock(pickd,d.lock);if(d.lock&&!l)return G.toast('It needs another open tray');if(l)t.l=l;else delete t.l;return commit()}
+  if(d.lock!=null){link=null;const l=d.lock&&newLock(pickd,d.lock);if(d.lock&&!l)return G.toast('It needs another open block');if(l)t.l=l;else delete t.l;return commit()}
   if(d.link){link=link===d.link?null:d.link;return draw()}
   link=null;
   if(d.tab){tab=d.tab;pickd=ci=-1;brush=null;return draw()}
@@ -263,7 +263,7 @@ function click(e){
     case 'addc':{const c=t.c||=[], x=c.at(-1);c.push(x&&!G.isW(x)?G.V(x):L.deal.lo);ci=c.length-1;return commit()}
     case 'crm':t.c.splice(ci,1);ci=Math.min(ci,t.c.length-1);return commit();
     case 'cup':case 'cdn':{const q=ci+(d.act==='cup'?1:-1);if(t.c[q]==null)return;[t.c[ci],t.c[q]]=[t.c[q],t.c[ci]];ci=q;return commit()}
-    case 'lqadd':{const j=linkable(pickd,t.l.q.map(e=>e[0]));if(j<0)return G.toast('It needs another open tray');t.l.q.push([j,L.deal.lo]);return commit()}
+    case 'lqadd':{const j=linkable(pickd,t.l.q.map(e=>e[0]));if(j<0)return G.toast('It needs another open block');t.l.q.push([j,L.deal.lo]);return commit()}
     case 'lqcut':t.l.q.pop();return commit();
     case 'cflip':t.c.reverse();ci=-1;return commit();
     case 'cclear':delete t.c;ci=-1;return commit()}}
@@ -289,13 +289,13 @@ const TIMED=[
 const TRIES=[
   // movement limits + room against coins (Dec 23 2026): two Column only, a Row only, an Even and an Odd that keep the wrong coins out, a Safe, a Dispenser.
   // The Dispenser isn't endless on purpose: with endless coins the deal limit means nothing
-  {name:'Twelve trays',cols:3,rows:4,lim:6,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
+  {name:'Twelve blocks',cols:3,rows:4,lim:6,stop:1,mv:{o:1},goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
     {h:{t:'lane'}},{},{h:{t:'disp',m:30}},
     {},{h:{t:'even'}},{},
     {h:{t:'wall'}},{},{h:{t:'odd'}},
     {e:'safe'},{},{h:{t:'lane'}}]},
   // the basic trays (Dec 24 2026): one of each, the rest plain
-  {name:'Four new trays',cols:3,rows:3,lim:10,stop:1,goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
+  {name:'Four new blocks',cols:3,rows:3,lim:10,stop:1,goal:{t:'make',v:7,n:4},deal:{lo:1,hi:6,pmin:2,pmax:5,share:90,first:2},trays:[
     {e:'fill'},{},{e:'keep'},
     {},{},{},
     {e:'under'},{},{e:'queue'}]},

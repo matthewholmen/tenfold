@@ -6,6 +6,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **The iPhone version** (Matt, Dec 30: next, release aimed at the next week or so). Plan, what only Matt can do, and what to leave alone in the code until after the release: [iphone.md](iphone.md). First thing: the Apple Developer account.
 - [ ] **Ship when the friends' test allows** (*Claude*, Dec 30): live still has two bugs that are fixed on dev. After an update some phones run the new page with old scripts for a while; and in Endless the first merge breaks the game until you open it again.
 - [ ] **Test with friends** (Dec 29): live, writes to Matt's sheet. Send the link, keep live as it is meanwhile, then read the sheet together. [user-test.md](user-test.md)
+- [ ] **New names**, dev (Dec 30): blocks, bonus blocks, traps, runes, perks, and gold as a bar ([naming.md](naming.md)). Live still has the old ones: ship them between two rounds of testing, since the friends know "tray" and "obstacle". Then note: is bonus or trap clear at once? Does anyone still take gold for a coin?
 - [x] **Shipped to live** (Dec 29): everything on dev, Pools, Three prizes and Casual too; not the cheats, the glyphs, or Clear out. The "dev" in the points below is out of date. First shipped Dec 28. Then: speed and battery on a real phone, playing offline.
 - [ ] **Casual**, dev (Matt, Dec 29, after Liz's feedback): on Home, right under the campaign. What it is: [casual.md](casual.md). Then note, best with Liz playing:
   - Do the bosses belong, or are they in the way? Do you miss the special trays?
@@ -23,7 +24,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Two special trays a chapter, new ones each time: too few? Do you miss a favourite?
   - Menu → Dev tools → Extra number: On is one more low number on every board. Better, or too much?
   - Sticky now lands stuck, also on a mixed pile: fair?
-- [ ] **Every level its own layout of obstacles**, dev (Dec 28). Then note: one in act 1 and two after that, too few? Do two of a kind facing each other feel designed? Do you miss breaking them? The older rules are under Dev tools → Obstacles last.
+- [ ] **Every level its own layout of obstacles**, dev (Dec 28). Then note: one in act 1 and two after that, too few? Do two of a kind facing each other feel designed? Do you miss breaking them? The older rules are under Dev tools → Traps last.
   - *Claude:* make the Mirror a special tray: as an obstacle it does nothing (numbers at the end of [history.md](history.md)).
 - [ ] **Seesaw and Handcuffs**, dev: `/dev/?build#try11` and `#try12`, and in the campaign from chapter 6 and 7 on. The Lift is out; the Seesaw is a real plank now (Dec 29). Then note: does the plank make it clear why the light end is out of reach? Does the raised pile hide too much behind it? Is the Seesaw too hard for chapter 6? Are the Handcuffs too slow?
   - *Claude, not built:* two special trays that work as a pair: Twins (a merge in one adds a coin to the other), Tunnel (coins go straight between the two, past fences or a Gate).
@@ -52,7 +53,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Light mode** for the rooms, parked (Matt, Dec 28: looks good, not a priority). A first look: `sketches/meta.html?light`; what it takes is in [meta-progression.md](meta-progression.md).
 - [ ] **Sticky as gold honey everywhere**, not only at the Beekeeper's (Matt, Dec 28, not now).
 - [ ] **One bar for playing** (hammer, Deal, items), parked: third idea in `sketches/toolbar.html`, would suit the casual game.
-- [ ] **Wall glyphs** on dev only (Dec 27), all on since Dec 28; Menu → Dev tools → Wall glyphs switches them. Then note:
+- [ ] **Wall glyphs** on dev only (Dec 27), all on since Dec 28; Menu → Dev tools → Runes switches them. Then note:
   - Does turning feel like a choice, or like a chore before every merge?
   - Bonuses only, or limits too?
   - Is it clear why a full pile waits?
@@ -74,7 +75,8 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
   - Do you save cash in the shop for the boss?
   - The gold bar and the words on the Deal button (Dec 29): is it clear now that moves and late deals hurt you?
   - Next, once Matt has played that: the room shakes and the red part breaks off when you pay, and a short message at each first (fight starts, paid move, merge that wins gold back, late deal). `sketches/gold-damage.html`
-- [ ] **Decay, louder**, a mock-up (Dec 30 2026; `sketches/decay.html`, drawings in `sketches/decay.js`, in the game's own room): Matt finds the cracks too subtle for what it does. Three ways, each with a stage per move, a restless last move and a drop of under half a second (now the drop comes 0.6 seconds after the move): mushrooms on the pile's side, rot that climbs, a skin that peels and shows the next color. Ordinary rooms and the Mushroom Cellar. Nothing is built in yet: Matt picks.
+- [ ] **Decay, louder** is on dev (Dec 30 2026): rot from the tray's top down the block and up the coins, then a burst with a −1. To judge while playing: is the drop clear enough, and does the burst ever hold you up? Not live yet, not seen on a real phone.
+- [ ] **Coolie Mon and Insane Mon**, a sketch (Dec 30 2026): `sketches/mons.html`, [mons.md](mons.md). Then note: is drawing a stone at every deal exciting? Is Sleight of hand funny or annoying? Is the oasis a treat? And the name.
 - [ ] **Livelier moments**, a mock-up (Dec 30 2026): `sketches/juice.html`, now against livelier for moving, dealing, merging (slam or flip), three merges at once, a new highest number and level done. No particles: only coins, piles and light move. Matt picked (Dec 30), built on dev: the deal, the move at the old length, level done, and the slam only for a run's new highest coin. Then note: is the slam rare enough, or too rare? Is the wave worth the third of a second it adds? Is it smooth on the phone? Not picked: the flip, three merges at once, lights down (still in the mock-up).
 - [ ] **Smoother animations**, dev (Dec 27). Then note: is the shade on blocked trays right, or too dark while a Gate waits? Does it stay smooth on the phone?
 - [ ] **Spikes and the Thorn**, dev (Dec 27). Home → Bosses → The Thorn, and `/dev/?build#try10`. Then note:
@@ -218,6 +220,8 @@ The most design work, and what makes builds happen by themselves.
 - **Diagonal trays, concept only** (Matt, Dec 25): the middle column half a row lower, trays that trade only along a diagonal, and a faint floor grid. Playable sketch in both looks: [../sketches/temple.html](../sketches/temple.html), notes in [temple.md](temple.md).
 - **Glass look, concept only** (Matt, Dec 27): coins as soft coloured glass, obstacles black, special trays metal. Playable sketch: [../sketches/glass.html](../sketches/glass.html), notes in [glass-look.md](glass-look.md).
 - **Disc look, sketch only** (Dec 27): nine trays as wedges of a circle, coins as blocks you can count (laid out like dice), obstacles bend the lines, special trays colour them. On a circle each tray has two neighbours, so Row only and Column only become one rule, and there are no corners or middle for bosses. Playable: [../sketches/disc.html](../sketches/disc.html).
+- **Two-way trays** (Matt, Dec 30): built on dev, any two kinds (21 pairs), from chapter 8 on. Matt plays it first; difficulty stays as it is for now (with them the bot clears more on the first try: chapters 5 to 11, 16 to 20 runs each, about 85% against 67%). Open: try them on a real phone, whether they go live, a place in the level builder, how often they come, and whether they and the wall glyphs together ask for too much turning. The sketch: [../sketches/two-way.html](../sketches/two-way.html).
+- **Maw, Pedestal, Deadfall are on dev** (Matt, Dec 30), not live yet. Open: the Leak trap has the Maw's rule already (*Claude:* drop Leak); should Scrap pay for what the Maw eats? The mock-up: [../sketches/three-trays.html](../sketches/three-trays.html).
 - **Ouroboros, concept only** (Matt, Dec 29): at every deal the matching coins on top of a tray go to the bottom. Playable in the level builder (`/dev/?build#try13`). As a tray it hardly matters; on every tray at once it helps, so maybe a charm. Notes in [ouroboros.md](ouroboros.md).
 - **Hand-made puzzle maps:** make a batch in the level builder and see which are the most fun and the hardest. Good ones can become bosses or chapters.
 

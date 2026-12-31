@@ -28,7 +28,7 @@ for(let n=0;n<STEPS;n++){
     if(!B.length&&A.length>run(A))mv=[f,t];}
   if(mv&&n%8!==7){click(mv[0]);await w(2);click(mv[1]);}
   else if(n%11===10&&Object.values(s.items||{}).some(x=>x>0)){
-    const k=Object.keys(s.items).find(k=>s.items[k]>0&&k!=='torch');if(k){document.querySelector(`[data-it="${k}"]`)?.click();await w(2);const t=[...openSet].find(i=>s.slots[i].length&&!(s.ice[i]>0));if(t!=null)click(t);}}
+    const k=Object.keys(s.items).find(k=>s.items[k]>0);if(k){document.querySelector(`[data-it="${k}"]`)?.click();await w(2);const t=[...openSet].find(i=>s.slots[i].length&&!(s.ice[i]>0));if(t!=null)click(t);}}
   else{document.getElementById('deal').click()}
   await w(40);
   trace.push(localStorage.getItem('coinsort.v3'));
