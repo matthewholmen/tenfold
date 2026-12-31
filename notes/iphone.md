@@ -1,14 +1,16 @@
-# The iPhone version, and what to tidy first (Dec 30 2026)
+# The iPhone version, and what to tidy first (Dec 30 2026, last changed Dec 31)
 
 A plan by Claude, written overnight. Matt hasn't agreed to any of it yet, except that the iPhone version is next and that he aims to release in the next week or so.
 
 ## Short
 - **Put the game as it is inside a small native app.** Don't rebuild it in Swift. All the drawing, rules and saves stay the same code, so the website and the app never drift apart.
 - **It works already**: a trial app (`tools/iphone-trial/`, about 50 lines of Swift) ran in the simulator on Dec 30: Home, level 1, a move, and the save was still there after a restart. 1.6 MB.
-- **Apple is the slow part, not the code.** The developer account is the one thing to start today.
+- **Apple is the slow part, not the code.** The developer account is the one thing to start today: some people wait weeks for it.
+- **It's a plan of its own**, apart from the clean-up. The clean-up only made the game smaller; the app can start with or without it.
+- **First decide what 1.0 is.** Live is still the version of Dec 29. The new names (block, trap, rune), the redone Decay, runes, two-way blocks, Maw, Pedestal, Deadfall, Coin pouch and Loaded dice are only on dev. The app gets the live files, so what should be in it goes live first.
 
 ## Only Matt can do these
-1. **Apple Developer Program**, $99 a year. No signing identity was found on this Mac, so either there's no membership or Xcode isn't signed in. Enrolling can take days. *Start here.*
+1. **Apple Developer Program**, $99 a year. No signing identity was found on this Mac, so either there's no membership or Xcode isn't signed in. Use your exact legal name; Apple says to write to them if nothing has come 24 hours after paying, and on its forum some waited weeks. *Start here.*
 2. **Reserve the name** in App Store Connect. "Tenfold" may be taken; have a second choice ready ("Tenfold: Coin Sort").
 3. **Try it on your own phone.** Speed, heat and battery have never been measured on one.
 4. Decide: free or paid, which countries, and whether the friends' test ends before the release.
@@ -44,7 +46,9 @@ Someone who played on the website starts fresh in the app. For the friends in th
 ## Checked on Apple's pages, Dec 30 2026
 - Uploads must be built with Xcode 26 or later. This Mac has 26.6. ([Apple](https://developer.apple.com/news/upcoming-requirements/?id=04282026a))
 - TestFlight: up to 100 people on your own team, up to 10,000 others by link; the first build for others is checked by Apple; a build works for 90 days. ([Apple](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/))
-- Not checked: the price and time of enrolling, how long a review takes now, and the exact words of 4.2 as they stand.
+- Checked Dec 31: $99 a year, no promise about how long enrolling takes. ([Apple](https://developer.apple.com/help/account/membership/program-enrollment/))
+- Checked Dec 31: guideline 4.2 asks for more than a repackaged website. On the forum, apps that did the same as a web page were turned down under it; a game whose files are all in the app is less at risk, not free of it. ([Apple](https://developer.apple.com/app-store/review/guidelines/))
+- Not checked: how long a review takes now, and whether the name is free.
 
 # The code: what was done and what to leave
 
@@ -57,7 +61,7 @@ Someone who played on the website starts fresh in the app. For the friends in th
 
 **Leave out next, if Matt agrees** (dev only, nobody else sees them):
 - Adventure, Bag, Classic, Sandbox: four old modes, spread thinly through the code. Out before the split, not before the release.
-- Switches under Dev tools for things that are settled: Obstacles last, Three prizes, Pools, New pieces, Moves cost. Each keeps an older set of rules alive.
+- Switches under Dev tools for things that are settled: Traps last, Three prizes, Pools, New pieces, Moves cost, and Two-way blocks and Moving coins once Matt has picked. Each keeps an older set of rules or movements alive.
 - Lift, Snake, Echo and the Bomb coin: only for older saves and the builder.
 
 **Big things in the folder, not in the game**: `sketches/` is 44 MB. Four mock-ups there were already broken before the clean-up: `dark-side`, `level-walk`, `scenery-kit`, `scenery-wear`. Seven old branches hold nothing that isn't in `main`.

@@ -598,3 +598,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 **Two old bugs found while tidying** (Dec 30 2026). Endless: starting a game that far on "wins" its way there in the rules, and what that left behind (`swept`) made the page take the first merge for a beaten boss and stop; `newGame()` now clears it, as the Jump tool did. Dev tools → All modes didn't open since Casual came along, which had no picture.
 
 **A trial iPhone app** (Dec 30 2026): the files of `dev/` in a small native app (`tools/iphone-trial/`), run in the simulator (iPhone 17, iOS 26.2). It plays and keeps its save after a restart. `#topedge` shows as a seam there and has to go in the app. Never run on a real phone.
+
+**Calmer moves, a try** (Dec 31 2026, dev): feedback that the flipping stacks distract; merges are fine (Matt). Two without flips to choose from: Lean (bottom coin first, close together) and Together (the stack in one piece). Six coins take 0.44 s with the flip, 0.3 s and 0.21 s without. Flip stays the default until he picks.
