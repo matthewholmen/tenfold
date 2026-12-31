@@ -587,4 +587,6 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 
 **Two-way trays start in chapter 8** (Dec 31 2026, Matt; it was 3): you need to know both halves, by then every special tray has been met, and chapters 8 to 10 had nothing new. Chapter 5 is the early alternative. Difficulty left as it is.
 
-**Dec 31 2026: pictures and names (dev).** Matt: Sort looked like a dream catcher, the Hammer is the ideal (few lines, thick, nothing overlapping), blocks were small under their coins. Sort is a coin rack now; Prism, Fuse, Feather, Coin pouch and Mine cart have fewer and thicker parts; pictures of blocks and traps have one coin on top instead of three. New names: Prism, Crystal ball, Drawer, and the Good luck charm is Lucky deal. The Golden horseshoe keeps its name for now (Matt wonders if it should say something about the deal).
+**Dec 31 2026: pictures and names (dev).** Matt: Sort looked like a dream catcher, the Hammer is the ideal (few lines, thick, nothing overlapping), blocks were small under their coins. Sort is a coin rack now; Prism, Fuse, Feather, Coin pouch and Mine cart have fewer and thicker parts; pictures of blocks and traps have one coin on top instead of three. New names: Prism, Crystal ball, Drawer, and the Good luck charm is Lucky deal. 
+
+**Loaded die** (Dec 31 2026): Matt didn't love the Fuzzy dice, so a fresh drawing: one big red die on a gold ring. Tried and dropped: two loose dice, a cup, a stack. The name is Claude's pick. The Golden horseshoe keeps its name (Matt).

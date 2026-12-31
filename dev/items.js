@@ -162,19 +162,14 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
     return [ext([...o,...q],0,.14,'b'),...[-.18,.16,.5,.84,1.18].map(t=>{const a=t*PI;return ext(oval(.64*Math.cos(a),-.71*Math.sin(a),.075,.075,12),.15,.02,DARK)})]};POSE.insure=[.2,-.4,0];
   OBJ.lean=()=>{const L=[[0,.62],[-.3,.48],[-.52,.16],[-.6,-.2],[-.34,-.24],[-.58,-.5],[-.42,-.86],[0,-1.24]],Q=[[.3,.48],[.52,.16],[.6,-.2],[.58,-.5],[.42,-.86]];
     return [ext([...L,...Q.slice().reverse()],0,.09,WHITE),ext([[0,-1.25],[-.43,-.86],[-.56,-.56],[0,-.72],[.59,-.5],[.43,-.86]],0,.11,TEAL),stick([0,.6,.12],[0,-1],.06,'b'),lat([[.16,.46],[.2,.6],[.15,.78]],14,'b'),hoop(0,1.0,.27,.13)]};POSE.lean=[.12,-.3,-.42];
-  const rod=(a,b,w,c)=>{const D=b.map((v,i)=>v-a[i]),L=Math.hypot(...D),d=D.map(v=>v/L),u=[d[1],-d[0],0],m=Math.hypot(...u),e=u.map(v=>v/m),f=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]],n=14,v=[a,b].flatMap(p=>[...Array(n).keys()].map(k=>{const t=k/n*2*PI;return p.map((q,i)=>q+w*(e[i]*Math.cos(t)+f[i]*Math.sin(t)))}));
-    return {v,f:[[...Array(n).keys()],[...Array(n).keys()].map(k=>2*n-1-k),...[...Array(n).keys()].map(k=>[k,k+n,(k+1)%n+n,(k+1)%n])].map(q=>q.reverse()),c}};
-  // Fuzzy dice (key gambler): a plush cube. e = how square, bumps in the pile of its fur: gentle enough that no lines show inside, only a woolly edge
-  const plush=(x,y,z,e=3.7)=>{const n=(Math.abs(x)**e+Math.abs(y)**e+Math.abs(z)**e)**(-1/e),b=1+.026*(Math.sin(12*x+1)*Math.sin(12*y+2)+Math.sin(12*y+4)*Math.sin(12*z+1)+Math.sin(12*z+3)*Math.sin(12*x+5));return [x*n*b,y*n*b,z*n*b]};
-  const fuzz=(q,c)=>{const N=20,v=[],f=[];for(const [a,b] of [[0,1],[1,2],[2,0]])for(const s of [1,-1]){const o=v.length,k=3-a-b;for(let i=0;i<=N;i++)for(let j=0;j<=N;j++){const p=[0,0,0];p[a]=Math.tan((i/N*2-1)*PI/4);p[b]=Math.tan((j/N*2-1)*PI/4);p[k]=s;v.push(plush(...p).map(n=>n*q))}
-    for(let i=0;i<N;i++)for(let j=0;j<N;j++){const A0=o+i*(N+1)+j,l=[A0,A0+N+1,A0+N+2,A0+1];f.push(s>0?l:l.reverse())}}return {v,f,c}};
-  OBJ.gambler=()=>{const q=.52,die=(c,dot,a,b)=>{const d=(ax,at)=>lat([[.27*q,-.14],[.27*q,.05],[.2*q,.08]],18,dot,{ax,at:at.map(v=>v*q)});return [fuzz(q,c),d('z',[-.42,.42,.97]),d('z',[.42,-.42,.97]),d('x',[1,0,0])].map(p=>tz(tw(p,a),b))};
-    // they lean on each other: the white one comes as close as it can before any of its fur would be inside the red one
-    const aL=-.3,bL=.24,aR=-.62,bR=-.2,L=die(RED,WHITE,aL,bL),W=die(WHITE,DARK,aR,bR),dir=[.9,-.3,.32],un=(p,a,b)=>{const c=Math.cos(b),n=Math.sin(b),x=p[0]*c+p[1]*n,y=p[1]*c-p[0]*n,C=Math.cos(a),S2=Math.sin(a);return [x*C-p[2]*S2,y,x*S2+p[2]*C]},
-      inn=(p,a,b)=>{const u=un(p,a,b).map(n=>n/q),m=Math.max(...u.map(Math.abs));return m<1.1&&(m<.05||Math.hypot(...u)<Math.hypot(...plush(...u.map(n=>n/m))))},hit=t=>W.some(o=>o.v.some(v=>inn(v.map((n,k)=>n+dir[k]*t),aL,bL)))||L.some(o=>o.v.some(v=>inn(v.map((n,k)=>n-dir[k]*t),aR,bR)));
-    let lo=0,t=2;for(let k=0;k<12;k++){const m=(lo+t)/2;if(hit(m))lo=m;else t=m}
-    const at=[-.48,-.34,-.16],to=at.map((v,k)=>v+dir[k]*t),top=(b,p)=>[p[0]-Math.sin(b)*q*.97,p[1]+Math.cos(b)*q*.97,p[2]];
-    return [...L.map(p=>mv(p,...at)),...W.map(p=>mv(p,...to)),rod(top(bL,at),[-.06,.82,0],.075,'b'),rod(top(bR,to),[.06,.82,0],.075,'b'),hoop(0,1,.26,.13)]};POSE.gambler=[.24,-.12,0];
+  // Loaded die (key gambler): one big red die on a gold ring. cube = its edges and corners cut flat; pip = a dot on the front, right or top
+  const cube=(q,c,k=.16)=>{const e=q*(1-k),v=[],f=[],id={};const P0=p=>{const K=p.join();return id[K]??=(v.push(p),v.length-1)};const put=(l,n)=>{const [a,b,d]=l,u=b.map((x,i)=>x-a[i]),w=d.map((x,i)=>x-a[i]),x=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];if(x[0]*n[0]+x[1]*n[1]+x[2]*n[2]<0)l=l.slice().reverse();f.push(l.map(P0))};
+    for(let a=0;a<3;a++)for(const s of [1,-1]){const b=(a+1)%3,d=(a+2)%3,m=(x,y)=>{const p=[0,0,0];p[a]=s*q;p[b]=x;p[d]=y;return p},n=[0,0,0];n[a]=s;put([m(e,e),m(-e,e),m(-e,-e),m(e,-e)],n);
+      for(const t of [1,-1]){const g=(A,B,C)=>{const p=[0,0,0];p[a]=A;p[b]=B;p[d]=C;return p},n2=[0,0,0];n2[a]=s;n2[b]=t;put([g(s*q,t*e,e),g(s*q,t*e,-e),g(s*e,t*q,-e),g(s*e,t*q,e)],n2)}}
+    for(const x of [1,-1])for(const y of [1,-1])for(const z of [1,-1])put([[x*q,y*e,z*e],[x*e,y*q,z*e],[x*e,y*e,z*q]],[x,y,z]);return {v,f,c}};
+  const pip=(q,ax,u,w,c,r=.2)=>lat([[r*q,-.05],[r*q,.02]],18,c,{ax,at:(ax==='z'?[u,w,1]:ax==='x'?[1,w,u]:[u,1,w]).map(n=>n*q)});
+  const die=(q,c,dot,pz,px,py,r)=>[cube(q,c),...[['z',pz],['x',px],['y',py]].flatMap(([ax,l])=>l.map(([u,w])=>pip(q,ax,u,w,dot,r)))];
+  OBJ.gambler=()=>[...die(.8,RED,WHITE,[[-.5,.5],[0,0],[.5,-.5]],[[-.42,.42],[.42,-.42]],[],.22).map(p=>mv(p,0,-.3,0)),lat([[.2,.48],[.2,.62]],16,'b'),hoop(0,.86,.3,.14)];POSE.gambler=[.42,-.62,0];
   // Lucky deal (key luck): a four-leaf clover on a gold ring
   OBJ.luck=()=>{const half=[[.13,.12],[.32,.38],[.46,.6],[.5,.76],[.45,.9],[.33,.98],[.2,.97],[.08,.88]],heart=[[0,0],...half,[0,.7],...half.map(([x,y])=>[-x,y]).reverse()].map(([x,y])=>[x*.86,y*.86]),y=-.12,LEAF=['#8df58f','#2fc45f','#0b6a42'];
     return [ext([[-.07,y],[.07,y],[.1,-.62],[.2,-.9],[.4,-1.08],[.3,-1.24],[.06,-1.04],[-.05,-.7]],-.06,.09,LEAF),...[1,3,5,7].map(n=>mv(tz(ext(heart,0,.15,LEAF),n*PI/4),0,y,0)),
