@@ -91,6 +91,7 @@ const PANEL={
   dealer:()=>{const d=L.deal;return onoff('deal.on','Deals',1)
     +(d.on?num('deal.lo','Lowest number',1,90)+num('deal.hi','Highest number',1,99)+num('deal.pmin','Smallest pile',1,12)+num('deal.pmax','Biggest pile',1,12)+num('deal.share','Blocks dealt to',10,100,{by:10,say:v=>v+'%'})+num('deal.first','Deals before you start',0,5)
       +num('pace','Deals by itself',0,60,{by:2,say:v=>v?`Every ${v} s`:'No',note:L.pace?'The board thumps 3, 2, 1 before each one. You can still deal early':''})
+      +(L.pace?num('pby','Faster after each deal',0,10,{say:v=>v?`${v} s sooner`:'No'})+(L.pby?num('pend','Never faster than',3,60,{say:v=>`Every ${v} s`}):''):'')
       +head('What the dealer does')+Object.keys(LVFX).map(fxRow).join('')
       +head('Fine tuning')+num('deal.sw','Mixed piles',0,100,{by:5,say:v=>v+'%',note:'Chance the number changes from one coin to the next'})+num('deal.skew','Big numbers',20,150,{by:5,say:v=>v+'%',note:'How often each number comes up next to the one below it'})
       +num('deal.mercy','Help when it’s crowded',0,300,{by:25,say:v=>v+'%',note:'Deals more of the numbers already on top'})+num('deal.bund','Tied coins',0,100,{by:10,say:v=>v+'%',note:'Piles that start with three coins tied together'})
@@ -283,7 +284,11 @@ const TIMED=[
   {name:'Dodge',cols:3,rows:2,cap:8,pace:6,goal:{t:'merge',n:8},deal:{lo:1,hi:3,pmin:4,pmax:5,share:30,sw:30,first:2}},
   {name:'Rising tide',cols:3,rows:3,cap:8,pace:12,goal:{t:'merge',n:14},deal:{lo:1,hi:3,pmin:2,pmax:3,share:60,sw:30,first:1},fx:{grow:{n:1,e:3}}},
   {name:'Clean sweep',cols:3,rows:2,cap:8,pace:16,goal:{t:'empty',n:3},deal:{lo:1,hi:2,pmin:2,pmax:3,share:100,sw:20,first:2}},
-  {name:'Borrowed time',cols:3,rows:3,cap:8,pace:10,time:45,tadd:6,goal:{t:'merge',n:10},deal:{lo:1,hi:3,pmin:2,pmax:4,share:60,sw:20,first:2}}];
+  {name:'Borrowed time',cols:3,rows:3,cap:8,pace:10,time:45,tadd:6,goal:{t:'merge',n:10},deal:{lo:1,hi:3,pmin:2,pmax:4,share:60,sw:20,first:2}},
+  // the Clock Tower (Dec 31 2026, Matt: a boss that deals by itself, slowly at first, then faster and faster). One board, three ways: Drawers on the corners (coins come up
+  // from below), a Maw at the front that never fills up, or both. No deal limit: you lose when the board jams
+  ...[['Clock Tower: Drawers','under','under'],['Clock Tower: Maw','','maw'],['Clock Tower: both','under','maw']].map(([name,a,b])=>({name,cols:3,rows:3,pace:16,pby:1,pend:5,mv:{o:1},goal:{t:'make',v:5,n:4},
+    deal:{lo:1,hi:4,pmin:2,pmax:3,share:40,sw:20,first:2},trays:[{e:a},{},{e:a},{},{},{},{e:a},{},{e:b}]}))];
 // END TIMED
 // TRIES ─ levels that test an idea (notes/research.md). tools/sim/gap.js plays them: --configs "@Twelve trays"
 const TRIES=[
@@ -388,7 +393,7 @@ function listClick(e){
   else if(a==='share')share();
   else if(a==='paste'){const v=decode($('lbin').value);if(!v)return G.toast('That isn’t a level link');v.name=freeName(v.name);load(addLevel(v));closeList()}}
 function fromHash(){
-  const t=location.hash.match(/^#try(\d+)$/), l=t&&TRIES[t[1]]; // ?build#try0 opens that level, a fresh copy unless you already have it
+  const t=location.hash.match(/^#(try|timed)(\d+)$/), l=t&&(t[1]==='try'?TRIES:TIMED)[t[2]]; // ?build#try0 or #timed0 opens that level, a fresh copy unless you already have it
   if(l){history.replaceState(null,'',location.pathname+location.search);const had=DB.l.find(x=>x.L.name===l.name);if(had)DB.cur=had.id;else addLevel(clone(l));return true}
   if(!location.hash.startsWith('#l='))return false;const v=decode(location.hash);history.replaceState(null,'',location.pathname+location.search);
   if(!v){G.toast('That level link is broken');return false}

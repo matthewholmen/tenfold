@@ -158,6 +158,7 @@ Plain words for someone who has never played a game like this: short sentences, 
 - `node tools/sim/pieces.js`: the rules of the new pieces. `campaign.js` plays with them; `OLDPIECES=1` before it: without.
 - `node tools/sim/charms.js`: the Coin pouch and Lucky deal.
 - `node tools/sim/glyphs.js`: the rules of the wall glyphs. `GLYPHS=2` before `campaign.js` plays with them.
+- `node tools/sim/timed.js --only "Clock Tower: both"`: the levels that deal by themselves, at a person's speed. The Clock Tower (`/dev/?build#timed6` to `8`) is a boss being tried in the builder.
 - `node tools/sim/save.js 5:4 8:3 --deals 2`: campaign saves to look at; put one in `coinsort.v3`.
 - Look at a change in the browser at 320 × 568 and on desktop, in at least the Ruins and one dark room.
 - Not checked yet on a real phone: speed, battery, the blurred top edge (`#topedge`).
