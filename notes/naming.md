@@ -12,7 +12,7 @@ Each thing gets one word, and each word means one thing.
 | Word | What it is | Was | How to say it |
 |---|---|---|---|
 | **Block** | What coins stand on | tray | Coins go **on** a block, never in. A plain block, a full block, an empty block |
-| **Bonus block** | A block made of something that helps: Mint, Forge, Safe, Magnet, Underneath, Pedestal, Maw. Two in one that change as you turn: a **two-way block** | special tray | The block **is** a Mint. In the Guide: Bonuses |
+| **Bonus block** | A block made of something that helps: Mint, Forge, Safe, Magnet, Drawer, Pedestal, Maw. Two in one that change as you turn: a **two-way block** | special tray | The block **is** a Mint. In the Guide: Bonuses |
 | **Trap** | Something black on a block that gets in your way: Gate, Fences, Spikes, Ice, Deadfall | obstacle | The trap is **on** a block. In the Guide: Traps |
 | **Hidden trap** | A trap you can't see until it goes off | trap | After it goes off: a **sprung trap** (now "used trap") |
 | **Rune** | A sign cut into the wall. Asleep or awake | glyph, sign | A rune **wakes**, and works while you see its wall |
@@ -82,6 +82,9 @@ Leave for now: Echo is a block, a charm and a number, but only in old modes. Sca
 - **A boss** is a place: the Vault, the Ice Cave.
 - **A friend** has a name of one beat or two: Sly, Nibble.
 - Capital letter for a thing's own name (Mint, Gate, Greed), small letter for its kind (block, trap, rune).
+
+## Changed on Dec 31 2026 (Matt)
+The name is what you see in the picture: Forecast is **Crystal ball**, Rainbow is **Prism**, Underneath is **Drawer**. Insurance (the horseshoe) is **Lucky deal**: "Once a level, a late deal costs nothing extra." Crystal ball is over 8 letters, but fits on two lines in the shop at 320 px.
 
 ## Before and after
 

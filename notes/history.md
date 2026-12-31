@@ -580,3 +580,5 @@ Dec 28 2026: picking up a pile now says what its special coins do. Telling them 
 **Dec 30 2026, new names.** Matt: a tray looks like a block, good and bad ones need names that say so, and coins, gold and gems run together. So tray → block, special tray → bonus block, obstacle → trap, glyph → rune, upgrade → perk; gold is drawn as a bar, because a round gold coin in a game about coins was the real confusion ([naming.md](naming.md)).
 
 **Coin pouch** (Dec 30 2026, Matt): the charm Spare tray is renamed (key still `tray`) and drawn as a pouch. It takes a charm slot, so no gold plus, and "Spare block" sounded like one more block on the board. Sketches: `sketches/spare-tray.html`.
+
+**Dec 31 2026: pictures and names (dev).** Matt: Sort looked like a dream catcher, the Hammer is the ideal (few lines, thick, nothing overlapping), blocks were small under their coins. Sort is a coin rack now; Prism, Fuse, Lean deals, Coin pouch and Extra deal have fewer and thicker parts; pictures of blocks and traps have one coin on top instead of three. New names: Prism, Crystal ball, Drawer, Lucky deal.

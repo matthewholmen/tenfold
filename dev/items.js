@@ -145,23 +145,23 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
   OBJ.goal=()=>flat([lat([[1,-.5],[1,.18]],8,'b',{ax:'z',ph:PI/8}),lat([[.8,.18],[.8,.24]],8,GREEN,{ax:'z',ph:PI/8}),ext([[-.5,.02],[-.32,.22],[-.1,-.0],[.36,.46],[.54,.28],[-.1,-.38]],.32,.08,WHITE)]);POSE.goal=LIE;
   OBJ.short=()=>sc([...flat([down(VIO),...nine(-.06,-.06,.3,1.05,WHITE)]),tx(tw(plus(.78,-.3,1.02,.4),.2),-.92,-.3,1.02)],.92);POSE.short=LIE;
   // items: tools and objects
-  OBJ.rainbow=()=>{const t=[[-.78,-.62],[.62,-.62],[-.08,.72]],o=[];
-    RB.forEach((c,k)=>{const a=.52-k*.31,a2=a-.31,x=.06,y=.02,L=1.2;o.push(ext([[x,y+.02],[x+L*Math.cos(a),y+L*Math.sin(a)],[x+L*Math.cos(a2),y+L*Math.sin(a2)]],0,.13,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)]))});
-    return [...o,stick([-1.08,-.14,0],[-.3,.08],.07,WHITE),ext(t,0,.42,GLASSC)]};POSE.rainbow=[.2,-.42,0];
-  OBJ.sort=()=>[lay(ext(ring(.86,1.02,0,2*PI,28),.12,.26,'h')),lat([[.88,-.06],[.88,.04]],28,'a'),
-    ...[-2,-1,0,1,2].flatMap(x=>[-2,-1,0,1,2].filter(z=>x*x+z*z<6).map(z=>bx(x*.31,.045,z*.31,.085,.01,.085,DARK))),gm(1,.16,.05,-.16,.42,.34),...[[-.5,-.95],[.12,-1.2],[.66,-.9]].map(([x,y])=>gm(2,x,y,.25,.24,.26))];POSE.sort=[.8,-.35,0];
+  // the Prism (key rainbow): few and thick parts, so it still reads at the size of a button
+  OBJ.rainbow=()=>{const t=[[-.86,-.68],[.7,-.68],[-.08,.8]];
+    return [...[RB[0],RB[1],RB[3]].map((c,k)=>{const a=.46-k*.36,a2=a-.36,x=.0,y=.0,L=1.34;return ext([[x,y],[x+L*Math.cos(a),y+L*Math.sin(a)],[x+L*Math.cos(a2),y+L*Math.sin(a2)]],0,.16,[mh(c,'#ffffff',.3),c,mh(c,'#2a1035',.4)])}),
+      stick([-1.16,-.2,0],[-.3,.06],.1,WHITE),ext(t,0,.4,GLASSC)]};POSE.rainbow=[.2,-.42,0];
+  // Sort: a wooden coin rack, every number in its own place, the biggest group first (it was a sieve, which looked like a dream catcher)
+  OBJ.sort=()=>[bx(0,-.86,0,1.28,.2,.52,'h'),...[[0,-.8,3],[2,0,2],[1,.8,1]].flatMap(([c,x,n])=>[...Array(n).keys()].map(j=>gm(c+1,x,-.66+j*.42,0,.41,.42)))];POSE.sort=[.42,-.42,0];
   OBJ.all=()=>[lat([[.1,-.1],[.1,1.25]],12,'h'),lat([[.15,1.1],[.15,1.32]],12,'b'),ext([[-.22,.0],[.22,.0],[.4,-.35],[.74,-1.1],[-.74,-1.1],[-.4,-.35]],0,.24,SAND),...[-.36,0,.36].map(x=>ext([[x*.8-.02,-.5],[x*.8+.02,-.5],[x*1.3+.02,-1.09],[x*1.3-.02,-1.09]],.24,.01,['#a8742a','#a8742a','#a8742a'])),ext([[-.38,-.26],[.38,-.26],[.45,-.46],[-.45,-.46]],0,.29,RED),lat([[.24,-.08],[.24,.16]],14,'b')];POSE.all=[.2,-.4,-.6];
   OBJ.fuse=()=>{const f=(q,c,z)=>ext([[0,0],[.3*q,.16*q],[.38*q,.42*q],[.0,1.1*q],[-.38*q,.42*q],[-.3*q,.16*q]].map(([x,y])=>[-.42-y,.66+x]),0,z,c);
-    return [lat([[.44,-1.1],[.5,-1.02],[.5,-.12],[.42,.08],[.2,.2],[.2,.3]],20,RED,{at:[.42,0,0]}),lat([[.51,-.72],[.51,-.42]],20,CREAM,{at:[.42,0,0]}),lat([[.13,.3],[.13,.66]],12,'b',{at:[.42,0,0]}),ball(.42,.66,0,.17,'b'),lat([[.12,-.55],[.12,.0]],14,'b',{ax:'x',at:[.42,.66,0]}),lat([[.22,-.86],[.22,-.48]],16,'a',{ax:'x',at:[.42,.66,0]}),lat([[.16,.16],[.16,.24]],12,IRONC,{ax:'x',at:[.42,.66,0]}),f(.9,['#a8dcff','#3f9bff','#1a3f9e'],.1),f(.52,WHITE,.16)]};POSE.fuse=[.2,-.45,0];
+    return [lat([[.44,-1.1],[.52,-1.0],[.52,-.12],[.42,.1],[.2,.22],[.2,.3]],20,RED,{at:[.46,0,0]}),lat([[.15,.3],[.15,.62]],12,'b',{at:[.46,0,0]}),lat([[.17,-.4],[.17,.2]],14,'b',{ax:'x',at:[.46,.66,0]}),lat([[.27,-.78],[.27,-.36]],16,'a',{ax:'x',at:[.46,.66,0]}),f(1.05,['#a8dcff','#3f9bff','#1a3f9e'],.12),f(.58,WHITE,.18)]};POSE.fuse=[.2,-.45,0];
   OBJ.rewind=()=>[lat([[.72,-1.08],[.72,-.92]],22,'b'),lat([[.72,.92],[.72,1.08]],22,'b'),...[0,1,2].map(k=>lat([[.06,-.94],[.06,.94]],10,'h',{at:[.62*Math.sin(k*2*PI/3+.5+PI/3),0,.62*Math.cos(k*2*PI/3+.5+PI/3)]})),
     lat([[.5,-.92],[.52,-.7],[.48,-.5]],20,SAND),lat([[.48,-.5],[.36,-.3],[.09,-.06],[.09,.06]],20,GLASSC),lat([[.09,.06],[.3,.26],[.42,.42]],20,SAND),lat([[.42,.42],[.52,.68],[.5,.92]],20,GLASSC)];POSE.rewind=[.25,-.4,.12];
   // charms: trinkets, idols and jewelry. They hang from a gold ring or stand on a foot
   OBJ.bell=()=>[bell(.36,1),hoop(0,1.14,.24,.12),bolt(0,-.55,0,.56,VIO,.12)].map(p=>sc([p],.93)[0]);POSE.bell=[.18,-.35,.0];
   OBJ.insure=()=>{const a0=-PI*.32,a1=PI*1.32,n=26,o=[],q=[];for(let k=0;k<=n;k++){const a=a0+(a1-a0)*k/n;o.push([.82*Math.cos(a),-.88*Math.sin(a)])}for(let k=n;k>=0;k--){const a=a0+(a1-a0)*k/n;q.push([.46*Math.cos(a),-.54*Math.sin(a)])}
     return [ext([...o,...q],0,.14,'b'),...[-.18,.16,.5,.84,1.18].map(t=>{const a=t*PI;return ext(oval(.64*Math.cos(a),-.71*Math.sin(a),.075,.075,12),.15,.02,DARK)})]};POSE.insure=[.2,-.4,0];
-  OBJ.lean=()=>{const side=q=>[[0,.55],[.2,.46],[.4,.22],[.5,-.08],[.3,-.02],[.52,-.26],[.5,-.52],[.36,-.8],[.0,-1.22]].map(([x,y])=>[q*x*(q>0?1:.9),y+(q<0&&x===.3?-.3:0)]);
-    const L=[[0,.55],[-.2,.46],[-.38,.22],[-.48,-.1],[-.48,-.36],[-.27,-.33],[-.44,-.58],[-.32,-.84],[0,-1.22]], Q=side(1);
-    return [ext([...L,...Q.slice(1,-1).reverse()],0,.07,WHITE),ext([[0,-1.23],[-.33,-.84],[-.44,-.58],[-.2,-.76],[0,-.6],[.2,-.76],[.49,-.55],[.37,-.8]],0,.085,TEAL),ext([[-.045,.6],[.045,.6],[.03,-1.0],[-.03,-1.0]],.08,.05,'b'),lat([[.14,.44],[.18,.58],[.13,.78]],14,'b'),hoop(0,.99,.24,.12)]};POSE.lean=[.12,-.35,-.42];
+  OBJ.lean=()=>{const L=[[0,.62],[-.3,.48],[-.52,.16],[-.6,-.2],[-.34,-.24],[-.58,-.5],[-.42,-.86],[0,-1.24]],Q=[[.3,.48],[.52,.16],[.6,-.2],[.58,-.5],[.42,-.86]];
+    return [ext([...L,...Q.slice().reverse()],0,.09,WHITE),ext([[0,-1.25],[-.43,-.86],[-.56,-.56],[0,-.72],[.59,-.5],[.43,-.86]],0,.11,TEAL),stick([0,.6,.12],[0,-1],.06,'b'),lat([[.16,.46],[.2,.6],[.15,.78]],14,'b'),hoop(0,1.0,.27,.13)]};POSE.lean=[.12,-.3,-.42];
   const rod=(a,b,w,c)=>{const D=b.map((v,i)=>v-a[i]),L=Math.hypot(...D),d=D.map(v=>v/L),u=[d[1],-d[0],0],m=Math.hypot(...u),e=u.map(v=>v/m),f=[d[1]*e[2]-d[2]*e[1],d[2]*e[0]-d[0]*e[2],d[0]*e[1]-d[1]*e[0]],n=14,v=[a,b].flatMap(p=>[...Array(n).keys()].map(k=>{const t=k/n*2*PI;return p.map((q,i)=>q+w*(e[i]*Math.cos(t)+f[i]*Math.sin(t)))}));
     return {v,f:[[...Array(n).keys()],[...Array(n).keys()].map(k=>2*n-1-k),...[...Array(n).keys()].map(k=>[k,k+n,(k+1)%n+n,(k+1)%n])].map(q=>q.reverse()),c}};
   // how far box b must go from box a along dir until they only just touch: the dice never go through each other
@@ -177,16 +177,15 @@ const POSE={home:[.62,-.785,0],records:[.3,-.32,0],guide:[.3,-.5,-.12],map:[.35,
   OBJ.undertaker=()=>[bx(0,-1.04,0,.7,.1,.5,'b'),ext(round(.86,.86,.34,0,-.08),0,.44,JADE),ext(round(.92,.15,.12,0,.44),.12,.46,JADE),ext([[-.5,.76],[.5,.76],[.66,1.08],[.26,.96],[0,1.2],[-.26,.96],[-.66,1.08]],0,.3,'b'),
     ...[-1,1].flatMap(q=>[ext(oval(q*.42,.12,.19,.17,18),.44,.05,CREAM),ext(oval(q*.4,.1,.09,.09,12),.49,.03,DARK)]),ext([[-.1,.34],[.1,.34],[.2,-.14],[-.2,-.14]],.5,.12,JADE),
     ext(round(.56,.24,.18,0,-.52),.44,.03,DARK),...[-.3,.3].map(x=>bx(x,-.37,.48,.11,.09,.03,CREAM)),lat([[.17,-.06],[.17,.06]],16,'b',{ax:'z',at:[0,-.6,.52]})].map(p=>sc([p],.95)[0]);POSE.undertaker=[.2,-.38,0];
-  // the Coin pouch (key tray): a purse on a ring with three coins peeking out
+  // the Coin pouch (key tray): a purse with two coins peeking out
   const cn=(c,x,y,q,z=.12,h=.13)=>lat([[q,0],[q,h],[q*.84,h+.05]],8,c,{ax:'z',ph:PI/8,at:[x,y,z]});
-  OBJ.tray=()=>{const LE=['#ff8f86','#d8444f','#7d1838'],back=ext(slab(.6,.2,.08).map(([x,y])=>[x,y+.1]),-.22,.05,DARK);
-    return [ext([[-.56,.1],[.56,.1],[.84,-.34],[.88,-.74],[.66,-1.08],[.3,-1.2],[-.3,-1.2],[-.66,-1.08],[-.88,-.74],[-.84,-.34]],0,.3,LE),
-      ext(slab(.66,.11,.08).map(([x,y])=>[x,y+.06]),0,.36,'b'),lat([[.17,.3],[.17,.42],[.1,.47]],16,'b',{ax:'z',at:[0,-.3,0]}),
-      cn(BLUE,-.36,.3,.3,-.12),cn(GREEN,.36,.3,.3,-.12),cn(GOLD,0,.4,.32,.06),
-      rod([-.6,.12,-.05],[-.08,.98,-.05],.085,'b'),rod([.6,.12,-.05],[.08,.98,-.05],.085,'b'),hoop(0,1.08,.24,.12)].map(p=>sc([p],.95)[0])};POSE.tray=[.16,-.35,0];
+  OBJ.tray=()=>{const LE=['#ff8f86','#d8444f','#7d1838'];
+    return [ext([[-.56,.1],[.56,.1],[.84,-.34],[.88,-.74],[.66,-1.08],[.3,-1.2],[-.3,-1.2],[-.66,-1.08],[-.88,-.74],[-.84,-.34]],0,.34,LE),
+      ext(slab(.72,.13,.09).map(([x,y])=>[x,y+.06]),0,.4,'b'),lat([[.2,.34],[.2,.46],[.12,.52]],16,'b',{ax:'z',at:[0,-.4,0]}),
+      cn(BLUE,-.33,.36,.36,-.16),cn(GOLD,.28,.42,.4,.04)]};POSE.tray=[.16,-.35,0];
   // upgrades: the thing they change, with a gold plus
   OBJ.bare=()=>[bx(0,-.3,0,.9,.45,.9,STONE),bx(0,.18,0,.74,.03,.74,CREAM)];POSE.bare=[.5,-.62,0]; // an empty tray: a level's goal in the builder
-  OBJ.parx=()=>[bx(0,-.72,0,.9,.12,.9,STONE),gm(1,-.44,-.42,.4,.4,.3),gm(3,.42,-.1,-.12,.4,.3),gm(2,-.36,.42,-.42,.4,.3),tw(plus(.74,-.5,1,.42),.55)].map(p=>sc([p],.92)[0]);POSE.parx=[.5,-.55,0];
+  OBJ.parx=()=>[bx(0,-.78,0,.8,.16,.8,STONE),gm(1,-.3,-.62,.1,.46,.34),gm(1,-.3,-.28,.1,.46,.34),gm(3,.3,.42,-.2,.46,.34),tw(plus(.8,-.42,1.02,.44),.55)].map(p=>sc([p],.92)[0]);POSE.parx=[.5,-.55,0];
 }
 // ---- Friends (notes/meta-progression.md): a black block with a face on its front. k+'_' is the same one resting, eyes shut
 const FRIEND=/^(sly|nibble|hop|fuss|peek|snooze)_?$/;
@@ -314,7 +313,7 @@ const ACTS={
   fuse(b,v,i){const s=b.slots[i],n=R.run(s),m=s.length-n,run=s.slice(m),made=v.slots[i].slice(m),z0=zOf(i)+m*TH(),[x,y]=pos(i),o={};v.slots[i]=v.slots[i].slice(0,m);return {ms:950,draw(t,push){const D=depth(x,y),c=ei(seg(t,400,600)),hot=seg(t,100,560);
       if(t<610)push(D+.02,()=>{const j=t<400?Math.sin(t*.09)*.02*hot:0;run.forEach((q,k)=>coin(q,x+r[0]*j,y+r[1]*j,z0+k*TH()*(1-c*.8),1+.08*c,k<n-1,k>0,k<n-1));glow(...P(x,y,z0+n*TH()*.5),S1*(.7+.8*hot),'255,240,190',.75*hot)});
       else if(made.length)push(D+.02,()=>{const w=t-610,q=1+.35*Math.exp(-w/90)*Math.cos(w/45);made.forEach((c2,k)=>coin(c2,x,y,z0+k*TH(),q,k<made.length-1,k>0,k<made.length-1))});
-      const sz=.5*Math.min(back(seg(t,0,150)),1-ei(seg(t,430,590)));if(sz>.02)push(99,()=>{const e=x*r[0]+y*r[1]>.1?-1:1,top=z0+n*TH(),z=Math.max(.3,top-n*TH()*(.15+.7*seg(t,120,430))),to=[x+e*r[0]*.36,y+e*r[1]*.36,z],f0=roomF([0,0,0],sz),f=e<0?ry(f0,Math.PI):f0,tip=[-1.41,.66,0];
+      const sz=.5*Math.min(back(seg(t,0,150)),1-ei(seg(t,430,590)));if(sz>.02)push(99,()=>{const e=x*r[0]+y*r[1]>.1?-1:1,top=z0+n*TH(),z=Math.max(.3,top-n*TH()*(.15+.7*seg(t,120,430))),to=[x+e*r[0]*.36,y+e*r[1]*.36,z],f0=roomF([0,0,0],sz),f=e<0?ry(f0,Math.PI):f0,tip=[-1.57,.66,0];
         f.o=[0,1,2].map(q=>to[q]-f.s*(f.X[q]*tip[0]+f.Y[q]*tip[1]));held(f,'fuse',Math.max(1.2,S1/58));glow(...P(...to),S1*(.5+.12*Math.sin(t*.09)),'255,225,150',.9*hot)});
       once(o,'a',t>610,()=>{thud(4);if(temple&&made.length)burst.push({i,t:act.now,v:face(made[0]),z:z0+2*TH()})})}}},
   // it lands on the pile, the fuse burns down, and the tray is empty

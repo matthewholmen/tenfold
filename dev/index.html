@@ -844,7 +844,7 @@ const ENCH={gold:['MINT ×2','#fad830','Merges here give double points.'],magnet
   // (names use a no-break space, so hzNameOf() keeps both words)
   fill:['FILL\u00a0UP','#b5dc9e','Every deal fills this block to the top.'],
   keep:['STAYS\u00a0COVERED','#f2b8c6','Deals skip it while it has coins. Empty, it gets dealt to.'],
-  under:['UNDERNEATH','#9fd0ee','Deals slide in under the pile, so the top coins stay on top.'],
+  under:['DRAWER','#9fd0ee','Deals slide in under the pile, so the top coins stay on top.'],
   queue:['BOTTOM\u00a0FIRST','#f5c98a','Coins go on top, but come off from the bottom.'],
   // Dec 29 2026 (Matt), a try, level builder only: see rollAll()
   ring:['OUROBOROS','#e8b04a','At every deal the matching coins on top go to the bottom.'],
@@ -859,12 +859,12 @@ const newEnch=()=>{const l=enchLeft();return l.length?pick(l):''};
 const canEnch=()=>!!C.ench&&enchLeft().length>0&&open().some(i=>!S.ench[i]);
 // Consumable items: [button label, hint while armed]. INSTANT ones act on tap, with no groove to pick.
 const ITEMS={hammer:['Hammer','Tap a block to smash the matching coins on top'],up:['+1','Tap a block: its top coins go up by one'],
-  rainbow:['Rainbow',`Tap a block. For ${RBN} moves it takes any coin`],
+  rainbow:['Prism',`Tap a block. For ${RBN} moves it takes any coin`],
   down:['−1','Tap a block: its top coins go down by one'],swap:['Swap','Tap two blocks to swap their coins'],
   sort:['Sort','Tap a block to group its coins by number'],siphon:['Gather','Tap a block: matching coins on top of other blocks jump onto it'],
   all:['Sort all','Tap any block to sort the whole board'],off:['Off switch','Tap a block to turn its trap off'],axe:['Pickaxe','Tap a block to break its trap for good'],
   fuse:['Fuse','Tap a block with 7+ matching coins on top to merge them now'],dyna:['Dynamite','Tap a block to empty it'],
-  forecast:['Forecast',''],hold:['Hold',''],rewind:['Rewind',''],
+  forecast:['Crystal ball',''],hold:['Hold',''],rewind:['Rewind',''],
   second:['2nd chance','Stuck, or no gold for a deal: it empties 3 blocks. It works by itself']};
 const ITEMKEYS=Object.keys(ITEMS).filter(k=>k!=='second'); // the second chance only comes in the bag
 const INSTANT=['forecast','hold','rewind'];
@@ -877,7 +877,7 @@ const CHARMS={piggy:['Piggy bank','Finishing a level pays 1 gold for every 5 you
   undertaker:['Scrap','Every coin you smash or blow up pays 1 gold.'],
   tray:['Coin pouch','Holds 3 extra coins. Deals skip it, and nothing merges in it.'],
   echo:['Echo','A merge on a Mint also drops a free coin of the new number next to it.'],
-  insure:['Insurance','Each level, your first deal past the limit is a normal one.'],
+  insure:['Lucky deal','Once a level, a late deal costs nothing extra.'],
   heavy:['Heavy pockets','Twin coins make 4 coins, not 3.'],
   frost:['Thunder bell','A merge next to a trap breaks it.'],
   steady:['Steady hand','Every 5th move pays 1 gold. Undo resets the count.'],
@@ -2106,7 +2106,7 @@ const SHOP={
   hammer:['Item','Hammer','Smash a block’s top coins.',4],
   up:['Item','+1','A block’s top coins go up by one: 3s become 4s.',7],
   down:['Item','−1','A block’s top coins go down by one: 4s become 3s.',5],
-  rainbow:['Item','Rainbow',`A block takes any coin for ${RBN} moves.`,5],
+  rainbow:['Item','Prism',`A block takes any coin for ${RBN} moves.`,5],
   swap:['Item','Swap','Two blocks swap their coins. Bonus blocks stay put.',5],
   sort:['Item','Sort','Group a block’s coins by number, biggest group on top.',8],
   all:['Item','Sort all','Sorts the whole board: each number gets its own block.',12],
@@ -2115,7 +2115,7 @@ const SHOP={
   siphon:['Item','Gather','Pick a block: matching top coins from other blocks jump onto it.',6],
   fuse:['Item','Fuse','Merge a block now if 7 or more matching coins sit on top.',6],
   dyna:['Item','Dynamite','Empty a whole block.',9],
-  forecast:['Item','Forecast','Shows the numbers of the next 3 deals.',3],
+  forecast:['Item','Crystal ball','Shows the numbers of the next 3 deals.',3],
   hold:['Item','Hold','Skip a deal: it counts as a deal but drops nothing.',4],
   rewind:['Item','Rewind','Take back your last deal. The next one brings other coins.',6],
   wild:['Coin','Wild coin','Matches any number. Dealt once a level.',6],
@@ -3711,7 +3711,7 @@ function bookData(){
       row(ico('deal'),'Deals left over','Level up before you run out of deals and each one left pays 1 gold. Once you’re out of deals, each deal drops extra coins.'),
       row(coin(-3),'Bundle','Three coins strapped together. They only move as a unit.','Sandbox'),
       row((roomOn()?roomTile('ice'):miniGroove('#dbe9f2',ICO.frost)),'Ice',`A frozen block can’t be used or dealt to. It thaws after ${breakN()} merges anywhere.`,'Sandbox, the Ice Cave'),
-      row(miniGroove('#fffaf2',ICO.rainbow),'Rainbow block',`Takes any coin for ${RBN} moves.`,'Rainbow item')]],
+      row(miniGroove('#fffaf2',ICO.rainbow),'Prism block',`Takes any coin for ${RBN} moves.`,'Prism item')]],
     grooves:['Helpful blocks. You start with a Mint plus one more. New blocks arrive as bonus blocks, and the shop sells a Makeover.',
       Object.entries(ENCH).filter(([k])=>C.lvl||!BASIC.includes(k)).map(([k,[l,c,h]])=>row(enchTile(k),nameCase(l),h,k==='bank'?'Needs the shop':''))],
     hazards:[`Traps the board throws at you. Every one breaks after ${breakN()} merges, anywhere on the board. Each has its own shape; the dots on its block count down.`,
@@ -4674,7 +4674,7 @@ function useItem(k,i,j){
   const miss=(k==='off'||k==='axe')&&i!=null&&i!==TR&&suspect(i);
   const snap=JSON.stringify(S), n=k==='hammer'&&i!==TR?runLen(S.slots[i]):0, ice=S.ice[i], gone=k==='axe'&&!miss&&canBreak(i)&&(S.ice[i]?'Ice':S.off[i]?offName(S.off[i]):hzName(S.hz[i].t));
   const hit=n&&[...el(i).querySelectorAll('.c')].slice(-n).map(e=>e.outerHTML).join(''), len=n&&S.slots[i].length, col=n&&pal(top(S.slots[i])), pre=before(), m=doItem(it,i,j);
-  if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));else if(k==='fuse'&&i!==TR&&cuffed(i))toast(HAZ.cuffs[1]);else if(k==='fuse'&&i!==TR&&glyStop(top(S.slots[i])))toast(`Turn to merge the ${top(S.slots[i])}s`);if(k==='forecast')return toast('The forecast is already showing');if(k==='all')toast('Already sorted');if(k==='off'||k==='axe')toast(k==='off'&&S.off[i]?'That one is already off':'That block has no trap');if(armA>=0){armA=-1;render()}return nope(j??i)}
+  if(!m){if(k==='fuse'&&i!==TR&&noMerge(i))toast(hzRule(S.hz[i]));else if(k==='fuse'&&i!==TR&&cuffed(i))toast(HAZ.cuffs[1]);else if(k==='fuse'&&i!==TR&&glyStop(top(S.slots[i])))toast(`Turn to merge the ${top(S.slots[i])}s`);if(k==='forecast')return toast('The next deals are already showing');if(k==='all')toast('Already sorted');if(k==='off'||k==='axe')toast(k==='off'&&S.off[i]?'That one is already off':'That block has no trap');if(armA>=0){armA=-1;render()}return nope(j??i)}
   undo=k==='hold'?null:snap;if(k==='hold')rw=snap;armed=null;armA=-1;sel=-1;
   if(miss)toast('No trap there');else if(k==='off')toast(`${offName(S.off[i])} off for ${OFFN} deals`);
   if(gone)toast(`${gone} gone for good`);
