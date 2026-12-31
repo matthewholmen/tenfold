@@ -53,7 +53,7 @@ Someone who played on the website starts fresh in the app. For the friends in th
 
 # The code: what was done and what to leave
 
-**Done on Dec 30** (branch `tidy`): the plain look, light mode and the unseen second board are out; no unused names or styles are left; the page and its scripts are always of the same version. About 9% smaller. More in [history.md](history.md).
+**Done on Dec 30**, on dev since Dec 31: the plain look, light mode and the unseen second board are out; no unused names or styles are left; the page and its scripts are always of the same version. About 9% smaller. More in [history.md](history.md).
 
 **Don't split `index.html` before the release.** It's 516 KB with the styles, the rules and the interface in one file. Three files (`style.css`, `rules.js`, `game.js`) would be nicer to work in, but players notice nothing and every test, the ship script and the offline copy have to change with it. Good first job after 1.0:
 1. Rules first: they're already apart between two marks, and the sims load only them.
