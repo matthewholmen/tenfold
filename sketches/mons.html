@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-room="0"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Silly Mon and Insane Mon</title><meta name="robots" content="noindex">
+<meta name="claude:search" content="A playable mock-up of a coin-sorting puzzle board where a two-faced stone god watches over the wall. Play, deal, and please or anger him: gold rain and an oasis of easy merges, or tricks that move and shrink your coins.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap">
+<!-- A mock-up, not part of the game (notes/mons.md). It plays in the game's own room: mons-room.js and mons-items.js are copies of dev/ from Dec 30 2026, with a few hooks put in below.
+     ?set=0–5 the room · ?bare the walls hidden -->
+<style>
+@font-face{font-family:"DM Sans";font-weight:100 1000;src:url(../dev/dm-sans.woff2) format("woff2")}
+:root{--paper:#3c2745;--ink:#fff8f0;--sun:#ffd15c;--vio:#cfa8ff;--on:#2a1208;--line:#1c0d24;--card:#2a1733;--edge:0 2px 0 #1c0d24,0 0 6px #1c0d24}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--line);color:var(--ink);font:600 15px/1.35 "DM Sans",system-ui,sans-serif}
+#backdrop{position:fixed;inset:0;image-rendering:pixelated}
+main{position:relative;z-index:1;max-width:430px;margin:auto;padding:0 12px max(24px,env(safe-area-inset-bottom))}
+#play{height:100dvh;padding:max(10px,env(safe-area-inset-top)) 0 14px;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;height:30px;text-shadow:var(--edge)}
+#purse{display:flex;align-items:center;gap:5px;font:700 21px/1 Skranji,"DM Sans",sans-serif;color:var(--sun)}#purse img{width:27px;height:27px}
+.stage{position:relative;flex:1;min-height:0;margin:0 -12px}
+#god{position:absolute;left:0;top:0;transform-origin:50% 100%;transform:translate(calc(var(--x,0px) - 50%),calc(var(--y,0px) - 100% - 4px*var(--up,0))) scale(calc(var(--k,1)*(1 + .1*var(--up,0))));pointer-events:none}
+#room{position:absolute;inset:var(--gap,92px) 0 0;width:100%;height:calc(100% - var(--gap,92px));display:block;touch-action:manipulation;cursor:grab}
+#say{text-align:center;margin:0 auto 10px;max-width:350px;height:66px;display:flex;flex-direction:column;justify-content:center;text-wrap:balance;text-shadow:var(--edge)}
+#say b{display:block;font:700 23px/1.1 Skranji,"DM Sans",sans-serif;margin-bottom:3px;animation:pop .32s}#say.sun b{color:var(--sun)}#say.vio b{color:var(--vio)}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}}
+button{font:inherit;font-weight:700;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;min-height:44px;padding:4px;cursor:pointer;box-shadow:0 4px 0 var(--line);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#dl{width:100%;background:var(--sun);color:var(--on);font-size:18px;margin-bottom:10px}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.row button{font-size:14px;line-height:1.1}.row .s{color:var(--sun)}.row .v{color:var(--vio)}
+.bit{position:absolute;left:0;top:0;width:30px;height:30px;pointer-events:none}
+section h2{font:700 25px/1.1 Skranji,"DM Sans",sans-serif;margin:34px 0 10px;text-shadow:var(--edge)}
+article{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;display:grid;grid-template-columns:92px 1fr;gap:0 12px;align-items:center}
+article canvas{width:92px;height:92px}article h3{margin:0 0 4px;font:700 20px/1.1 Skranji,"DM Sans",sans-serif}.sun h3{color:var(--sun)}.vio h3{color:var(--vio)}article p{margin:0;font-weight:500}
+dl{grid-column:1/-1;margin:10px 0 0;font-weight:500}dt{font-weight:800}dd{margin:0 0 8px}dd:last-child{margin:0}
+@media (max-height:640px){#say{height:54px;margin-bottom:6px;font-size:14px}#say b{font-size:19px;margin:0}#dl{margin-bottom:8px}#play{padding-bottom:10px}}
+@media (prefers-reduced-motion:reduce){#say b{animation:none}}
+</style></head><body><main>
+<section id="play"><header><span>Level 2</span><span id="purse" aria-label="Gold"></span></header>
+<div class="stage" id="stage"><canvas id="god" aria-hidden="true"></canvas><canvas id="room" role="img" aria-label="The room. Tap a pile, then a tray. Drag to turn it"></canvas></div>
+<div id="say" aria-live="polite"></div>
+<button id="dl">Deal</button>
+<div class="row"><button id="b0" class="s">Gold rain</button><button id="b1" class="s">The oasis</button><button id="b2" class="v">Sleight of hand</button><button id="b3" class="v">Short change</button></div></section>
+<section><h2>How he judges you</h2><p>His crown has ten stones. What you do turns them gold or violet, and every deal draws one. Gray: nothing happens.</p><div id="cards"></div></section></main>
+<script src="../dev/backdrop.js"></script><script src="../dev/bossrooms.js"></script><script src="mons.js"></script>
+<script>
+const $=i=>document.getElementById(i),q=new URLSearchParams(location.search),still=matchMedia('(prefers-reduced-motion:reduce)').matches,SET=Math.max(0,Math.min(5,+(q.get('set')||0))),PAPERS=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'],BARE=q.has('bare');
+const [GOOD,BAD,EST]=['Silly Mon','Insane Mon','Silly Mon is the silliest mon.'];document.title=GOOD+' and '+BAD;
+// the sketch judges a bit sooner than the game would, so you see it happen: more than FUSS moves = a violet stone, PILES merges = a gold one (game: 20 and 5, tools/sim/mons.js)
+const FUSS=8,PILES=2,CAP=10,GRAB=5,OPEN=[...Array(9).keys()];
+let ROOM,B,ENCH=['','','gold','','','','','',''],held=-1,busy=true,mv=0,mg=0,cash=14,seen={1:0,'-1':0},trick=null,oasis=null,lastMove=null,token=0;
+const START=()=>[[3,1,1,1],[2,2,2,2,2],[4,4,1],[3,3,3],[5,5],[4,4,4,2],[1,1,1,1],[5,3,3],[2,4,4]];B=START();
+const run=s=>{let n=0;while(n<s.length&&s.at(-1-n)===s.at(-1))n++;return n},E=()=>Array(9).fill(null),wait=ms=>new Promise(f=>setTimeout(f,still?Math.min(ms,60):ms));
+const room=()=>oasis?2:SET,paperIt=()=>{document.documentElement.dataset.room=room();document.documentElement.style.setProperty('--paper',PAPERS[room()])};
+const view=(o={})=>({slots:B.map(s=>s.slice()),ench:ENCH.slice(),hz:E(),ice:Array(9).fill(0),fire:E(),rb:Array(9).fill(0),tt:Array(9).fill(0),open:Array(9).fill(true),down:[],gone:[],caps:Array(9).fill(CAP),held,run:-1,up:held<0?0:run(B[held]),pick:null,hall:0,set:room(),base:room(),paper:PAPERS[room()],bare:false,nudge:-1,keys:[],cap:CAP,cols:3,rows:3,...o});
+const show=(add={},kind)=>ROOM.show(view(),[],add,kind),purse=()=>{$('purse').lastChild.textContent=cash};
+const say=(t,big,who)=>{const s=$('say');s.className=who>0?'sun':who<0?'vio':'';s.textContent='';if(big){const b=document.createElement('b');b.textContent=big;s.append(b)}s.append(t)};
+// ---- his place: just behind the corner of the two back walls, or over the back of the board when the walls are hidden
+function seat(){if(!ROOM)return;const [x,y]=ROOM.corner(),r=$('room'),k=Math.min(1,($('stage').clientHeight+60)/520);$('god').style.setProperty('--x',x+'px');$('god').style.setProperty('--y',r.offsetTop+y+14*k+'px');$('god').style.setProperty('--k',k)}
+const lookAt=i=>{if(i<0)return MONS.look(0,0);const [x,y]=ROOM.spot(i),[X,Y]=ROOM.corner(),l=Math.hypot(x-X,y-Y);MONS.look(-(x-X)/l*-1,-(y-Y)/l*.9)};
+const rest=()=>MONS.face(trick?-1:1,0,still);
+// ---- the stones
+const stones=MONS.S.stones,free=s=>stones.findIndex(x=>x===0);
+const add=s=>{const l=stones.map((x,i)=>x?-1:i).filter(i=>i>=0);if(!l.length)return -1;const i=l[Math.random()*l.length|0];stones[i]=s;MONS.go();return i};
+async function visit(s,what){const me=++token;stones.forEach((x,i)=>{if(x===s)stones[i]=0});MONS.face(s,1,still);what??=(++seen[s]-1)%2;busy=true;
+ if(s>0){trick=null;if(what===0){say('He makes it rain: +8 gold.','You have pleased '+GOOD,1);ROOM.quake?.(.2);busy=false;await rain(8)}else{say(EST,'You have pleased '+GOOD,1);await wait(900);await enter()}}
+ else{ROOM.quake(.8);if(what===0){trick={k:'slip'};say('He’s up to something.','You have angered '+BAD,-1)}else{trick={k:'short'};MONS.look(0,-.8);say('Your next merge is one short. Pick a cheap one.','You have angered '+BAD,-1)}show();busy=false;await wait(1500)}
+ if(me===token)rest()}
+function calm(t){trick=null;MONS.look(0,0);rest();if(t)say(t)}
+// ---- gold from the sky: it lands on the trays, lies there a moment and flies to your purse
+async function rain(n){const st=$('stage'),p=$('purse').getBoundingClientRect(),b=st.getBoundingClientRect(),src=ROOM.object('nugget');if(still){cash+=n;return purse()}
+ const all=[];for(let j=0;j<n*2;j++){const im=new Image();im.src=src;im.className='bit';st.append(im);const [x,y]=ROOM.spot(j%9),X=x+(Math.random()-.5)*44-15,Y=$('room').offsetTop+y+(Math.random()-.5)*20-15,w=j*42,T=1500+w;
+  all.push(im.animate([{transform:`translate(${X}px,${-160}px) rotate(0)`,opacity:1,easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translate(${X}px,${Y}px) rotate(200deg)`,offset:.3,easing:'ease-out'},{transform:`translate(${X}px,${Y-14}px) rotate(215deg)`,offset:.36,easing:'ease-in'},{transform:`translate(${X}px,${Y}px) rotate(225deg)`,offset:.42},{transform:`translate(${X}px,${Y}px) rotate(225deg)`,offset:.66,easing:'ease-in'},{transform:`translate(${p.left-b.left}px,${p.top-b.top}px) rotate(400deg) scale(.7)`,opacity:1}],{duration:T,delay:w,fill:'both'}).finished.then(()=>{im.remove();if(j%2){cash++;purse()}}))}
+ await Promise.all(all)}
+// ---- merges. A tray of ten alike becomes two of the next number
+async function settle(){for(;;){const i=OPEN.find(i=>B[i].length>=CAP&&run(B[i])===CAP);if(i===undefined)return;const v=B[i][0];await wait(ROOM.landing(i)+40);ROOM.squash(i,0,260);await wait(260);B[i]=[v+1,v+1];mg++;show({[i]:2},'mg');
+  if(ENCH[i]==='gold'){cash+=2;purse()}await wait(300);
+  if(trick?.k==='short'&&!oasis){await wait(250);ROOM.act('down',i);B[i]=[v+1,v];show();say(`He swapped a ${v+1} for a ${v}. You were short-changed.`);await wait(800);calm()}}}
+async function move(f,t){const n=Math.min(run(B[f]),CAP-B[t].length);let c=B[f].slice(-n);held=-1;busy=true;mv++;
+ B[f].splice(-n);B[t].push(...c);const back=lastMove&&lastMove[0]===t&&lastMove[1]===f&&lastMove[2]===n;lastMove=[f,t,n];show();ROOM.moved(f,t,n);
+ const spots=trick?.k==='slip'&&n>1?OPEN.filter(i=>i!==t&&B[i].length<CAP&&B[i].length&&B[i].at(-1)!==c[0]).sort(()=>Math.random()-.5).slice(0,Math.min(n,GRAB)):[];
+ if(spots.length>1){await wait(300);ROOM.quake(.7);B[t].splice(-spots.length);for(const i of spots)B[i].push(c[0]);show();ROOM.thrown(spots.map(i=>[t,i,1]));say('He threw your coins all over the place.','Yoink!',-1);await wait(750);calm();lastMove=null}
+ else if(back&&!oasis){add(-1);say('He saw that. (Moving coins straight back: a pet peeve, and nobody tells you.)');lastMove=null}
+ await settle();show();busy=false}
+function tap(i){if(busy||i<0)return;if(held<0){if(B[i].length){lift(i)}return}if(i===held){held=-1;return show()}
+ const s=B[held],t=B[i];if((!t.length||t.at(-1)===s.at(-1))&&t.length<CAP)return void move(held,i);if(t.length)lift(i)}
+function lift(i){held=i;if(trick)lookAt(i);show()} // he watches your hands
+
+// ---- a deal. While the coins fall, the light runs round his crown
+async function deal(force){if(oasis){oasis.skip=1;return}if(busy)return;busy=true;held=-1;lastMove=null;
+ let told='';if(mv>FUSS){add(-1);told='All that fuss: a violet stone.'}if(mg>=PILES){add(1);told='Well sorted: a gold stone.'}
+ if(!B[4].length){add(1);told='He liked something about that board. (An empty middle block. The game won’t say.)'}mv=mg=0;
+ const o=OPEN.filter(i=>B[i].length<=7).sort(()=>Math.random()-.5).slice(0,5),a={};if(o.length<2){B=START();show()}
+ else{for(const i of o){const n=1+(Math.random()*3|0),v=1+(Math.random()*5|0);B[i].push(...Array(n).fill(v));a[i]=n}show(a,'in')}
+ say(told||'He draws a stone.');const to=force??Math.random()*10|0;
+ await new Promise(f=>MONS.draw(to,still,f));const s=stones[to];await settle();busy=false;if(s&&!trick)await visit(s);else if(!told)say('Gray. He looks away.')}
+// ---- the oasis: every tray a Mint, every pile one coin short, and the coin it needs lies on the next pile. It sets itself off: nine merges, each sooner and harder than the last.
+// You only watch (Matt, Dec 31); Deal = "Go on" skips to the end, and you get all the gold
+const LINE9=[4,1,0,3,6,7,8,5,2],NUM=[1,2,3,4,1,2,3,4,5];
+async function walk(to){const a=view();to();const b=view();paperIt();if(ROOM.next(a,b,900))await wait(900);ROOM.show(view(),[],{});seat()}
+async function enter(){busy=true;const old={B,ENCH},c0=cash;held=-1;$('dl').textContent='Go on';
+ await walk(()=>{oasis={old,n:0};B=Array(9);LINE9.forEach((t,j)=>B[t]=[...Array(9).fill(NUM[j]),...(j?[NUM[j-1]]:[])]);ENCH=Array(9).fill('gold')});say('Sit back.','The oasis',1);await wait(350);
+ // step j: the coin on pile j+1 hops over and pile j goes off; the last pile gets one of the 5s made on the way
+ const five=LINE9[7],hits=[];for(let j=0;j<9&&!oasis.skip;j++){const f=j<8?LINE9[j+1]:five,t=LINE9[j];if(j===8)await Promise.all(hits);B[t].push(B[f].pop());show();ROOM.moved(f,t,1);
+  hits.push((async()=>{await wait(265);if(oasis.skip)return;B[t]=[NUM[j]+1,NUM[j]+1,...B[t].slice(CAP)];oasis.n++;cash+=2;purse();show({[t]:2},'mg');ROOM.quake(j===8?1:.25+j*.07);say(`+${oasis.n*2} gold`,'Boom!',1)})());await wait(j===7?0:430-j*42)}
+ await Promise.all(hits);cash=c0+18;purse();say('+18 gold',GOOD+' is pleased',1);await wait(oasis.skip?0:750);await leave()}
+async function leave(){busy=true;held=-1;const o=oasis.old;await walk(()=>{oasis=null;B=o.B;ENCH=o.ENCH});$('dl').textContent='Deal';say('+18 gold. Your board waited for you.');rest();busy=false}
+const force=async(s,what)=>{if(busy)return;held=-1;calm();stones.fill(0);for(let j=0;j<4;j++)add(s);busy=true;show();say('He draws a stone…');const to=stones.indexOf(s);await new Promise(f=>MONS.draw(to,still,f));await visit(s,what)};
+$('dl').onclick=()=>deal();[[1,0],[1,1],[-1,0],[-1,1]].forEach(([s,w],j)=>$('b'+j).onclick=()=>force(s,w));
+const cards=()=>{$('cards').innerHTML=[[1,GOOD,EST,[['Gold stones','5 merges between two deals, plus one secret thing he likes. You only see the stone light up.'],['First visit: gold rain','8, 10 or 12 gold, by act. You just play on.'],['Second visit in a chapter: the oasis','A side room of nine Mints that sets itself off: nine merges, boom, boom, boom, and 18 gold. Your own board waits.']]],
+  [-1,BAD,'The same head, turned round. He doesn’t want you to lose. He wants to have fun.',[['Violet stones','More than 20 moves between two deals, plus one secret pet peeve.'],['First visit: sleight of hand','No warning. The next pile you put down, he grabs up to 5 coins and throws them over the other blocks.'],['Second visit: short change','Your next merge gives one coin a number lower. Pay him with a cheap merge.']]]].map(([s,n,t,l])=>`<article class="${s>0?'sun':'vio'}"><canvas width="184" height="184"></canvas><div><h3>${n}</h3><p>${t}</p></div><dl>${l.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></article>`).join('');
+ document.querySelectorAll('#cards canvas').forEach((c,j)=>c.getContext('2d').drawImage(MONS.head(184,j?Math.PI:0,[.5,-.6]),0,0))};
+// the room's and the items' own code, with a few hooks in these copies. If one no longer fits, say so instead of showing something wrong
+const HOOK={'mons-items.js':[['// friends are black, so',"OBJ.nugget=()=>[lat([[.001,-.62],[.62,-.5],[.86,-.05],[.6,.42],[.001,.6]],7,'b',{ph:.3})];POSE.nugget=[.5,.4,.3];\nMONS.parts({ext,lat,bx,tw,things,flatF,rx,ry,rz,sync,R,ew:w=>{const o=EW;EW=w;return o}});\n// friends are black, so"]],
+ 'mons-room.js':[['return {\n  coin:coinPic','return {corner(){aim();const q=-1.5*GAP*Math.SQRT2;return P(d[0]*q,d[1]*q,walls?HIGH:.9)},spot(i){aim();return P(...pos(i),topZ(i))},\n  coin:coinPic']]};
+(async()=>{try{for(const n in HOOK){let s=await (await fetch(n)).text();for(const [a,b] of HOOK[n]){const m=s.replace(a,()=>b);if(m===s)throw Error('hook: '+a);s=m}const e=document.createElement('script');e.textContent=s;document.head.append(e)}
+ try{await document.fonts.load('700 20px Skranji')}catch(x){}paperIt();
+ const HAZE=makeBackdrop($('room'),still,$('say'));
+ ROOM=makeRoom($('room'),{clear:true,merged(){HAZE.hit()},seen(){},V:c=>c,K:()=>0,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run,still,wake:()=>!document.hidden,tap,door(){},ask(){return false},view(){},glyph(){}});
+ ROOM.setLook(true,PAPERS[SET]);if(BARE)ROOM.walls=false;$('purse').innerHTML=`<img alt="" src="${ROOM.object('nugget')}"><span></span>`;purse();stones[2]=1;stones[7]=-1;show();MONS.mount($('god'));seat();new ResizeObserver(()=>requestAnimationFrame(seat)).observe($('stage'));
+ say('Sort as usual, he’s only watching. Or tap a button to see what he does.');cards();busy=false;document.documentElement.dataset.ready=1}catch(x){say('This mock-up doesn’t work any more: '+x.message);console.error(x)}})();
+</script></body></html>
