@@ -18,7 +18,7 @@ function run({ ch, s, tempo }) {
   const G = fight(ch, s), bot = BOTS.careful(s), r = { choices: 0, wide: 0 }; let win = 0;
   for (let n = 0; n < 3000 && G.S.el < 4e5; n++) {
     P.settle(G); if (G.S.shop || G.chIdx(G.S.level) > ch - 1) { win = 1; break; }
-    if (G.isOver()) break;
+    if (G.S.over || G.isOver()) break;
     let a = busy(G, bot.choose(G, r)); if (a.type === 'deal' && !G.canDealNow() && !(a = bot.stuck(G, r))) break;
     const el = G.S.el, S = G.S, d = P.clockTurn(G, a, tempo); r.t = (d === 'act' && G.S !== S ? el : S.el || el) / 1000; r.d = S.dealsLv || r.d;
   }
@@ -31,6 +31,7 @@ function rules() {
     const at = [0, 2, 6, 8].filter(G.isOpen); A.equal(at.filter(i => S.ench[i] === 'maw').length, 1); A.equal(at.filter(i => S.ench[i] === 'under').length, at.length - 1);
     A.equal(S.ench.filter(e => e === 'maw').length, 1); A(S.slots.every(x => x.length <= 10)); let was = 99;
     A.equal(G.lvlNext(), G.CLOCK[0][0]); A(!P.pass(G, 1)); A(Math.abs(G.lvlNext() - G.CLOCK[0][0] + 1) < 1e-6); P.pass(G, 5); A.equal(S.dealsLv, 1);
+    { const s0 = S.slots, el = S.el; S.slots = s0.map(() => [1, 2, 1, 2, 1, 2, 1, 2, 1, 2]); A(!G.canDealNow()); P.pass(G, 1); A(!S.over); P.pass(G, G.CLOCKJAM); A(S.over); S.over = false; S.slots = s0; S.el = el; G.jamEl = null; } // jammed = lost, a moment later
     for (let d = 1; d < 30; d++) { S.dealsLv = d; const p = G.clockPace(); A(p <= was && p >= 3); was = p; } n++;
     const T = loadRules({ seed: s }); T.C = { ...T.modeCfg('campaign'), cfgv: 3 }; T.shapeCfg(); T.setPools(1); A(T.poolDraw().every(x => x)); T.C.cas = 1; for (let q = 0; q < 20; q++) A(!T.poolDraw().some(x => x.b === 'clock'));
   }

@@ -485,7 +485,7 @@ main.clean .big:not(.card .big),main.clean .undo{height:52px}main.clean .undo{wi
 .deal.mvs::before{content:'';position:absolute;z-index:-1;inset:0;background:var(--sun);transform-origin:0 50%;transform:scaleX(calc(var(--fl)/var(--fn)));transition:transform .28s cubic-bezier(.3,.8,.4,1)}
 .deal.mvs.out{background:var(--card);color:var(--ink)}
 /* the Clock Tower: the yellow is the time left until it deals */
-.deal.clk.mvs::before{transition:transform .1s linear}.deal.clk.low{background:#c8321c}
+.deal.clk.mvs::before{transition:transform .1s linear}.deal.clk.low{background:#c8321c}.deal.clk.jam{opacity:1;color:#fff8f0;background:#5a1420}.deal.clk.jam::before{background:#c8321c}
 @media(prefers-reduced-motion:reduce){.deal.mvs,.deal.mvs::before{transition:none}}
 /* your gold is top right, the deals left are on a dark plate joined to the button, the price is on the button. No money for it: the price is red */
 .dleft,.purse,.gbar b{color:#ffe7a6;font-weight:800;font-family:"DM Sans",sans-serif;letter-spacing:0;font-variant-numeric:tabular-nums;white-space:nowrap}.dleft{background:#20142b}
@@ -944,9 +944,9 @@ const BOSS={miser:['The Vault','Dealt piles have only 1–2 coins, and one extra
 // spikes on eight trays the sim's bots never won, and with two pairs planning ahead pays about as much as on the Conductor (notes/sim-results.md)
 const thornAt=(c,r)=>!corner(c,r)?0:!c===!r?1:2;
 // Dec 31 2026 (Matt): the Clock Tower deals by itself: once right away, so you see what it does, then sooner after every deal. No deal limit and no price on
-// moves: you lose when the board jams. Its corners are Drawers, the front one a Maw. Small deals, or nobody keeps up. CLOCK = per act: [the first wait, the
+// moves: you lose when the board jams: no free block means CLOCKJAM seconds to make room, whatever else you could still do (a friend, an item). Its corners are Drawers, the front one a Maw. Small deals, or nobody keeps up. CLOCK = per act: [the first wait, the
 // wait after that, how much sooner after each deal, the shortest], in seconds; tuned with tools/sim/clock.js
-const CLOCK=[[3,10,.5,5],[3,9,.5,4.5],[3,9,.5,4.5]], CLOCKPILES=3, CLOCKCOINS=[2,3];
+const CLOCK=[[3,10,.5,5],[3,9,.5,4.5],[3,9,.5,4.5]], CLOCKPILES=3, CLOCKCOINS=[2,3], CLOCKJAM=6;
 const clocked=(st=S)=>!!st&&bossOf(st.level,st)==='clock', ticks=()=>C.lvl?!!C.lvl.pace:clocked();
 function clockPace(){const [first,from,by,end]=CLOCK[Math.min(2,C.camp?chap(S.level).a-1:(S.bf?.act||1)-1)];return S.dealsLv?Math.max(end,from-by*(S.dealsLv-1)-(stepN()>=2?1:0)):first}
 // its bonus blocks: what lay on a corner moves to a plain block. S.duo is only ever replaced whole
@@ -3794,7 +3794,7 @@ function render(add={},kind='in'){
   $('deal').innerHTML=pz?'<span class="dw">Restart</span>':'Deal'+(cu&&pr?`<span class="dl">${ot?C.lvl.stop?'None left':`Over the limit · +${ot} a pile`:`${pr-S.dealsLv} left`}</span>`:'');
   if(cu&&C.lvl.pace&&room){const d=$('deal').querySelector('.dl');if(d)d.insertAdjacentHTML('beforeend',' · <span id="dlp"></span>');else $('deal').insertAdjacentHTML('beforeend','<span class="dl" id="dlp"></span>');$('deal').insertAdjacentHTML('beforeend','<i class="bar" id="dlb"></i>')}
   const pcd=priced()&&!S.over, dc=pcd?dealCost():0, dleft=cu?-1:pz?pz.lim?Math.max(0,pz.lim-pz.mv):-1:pr?Math.max(0,pr-S.dealsLv):-1, unit=pz?'move':'deal'; // dc = what this deal costs, on the button itself; dleft = the number joined to it: deals, or a puzzle's moves
-  if(!cu&&!pz){const e=$('deal'), fl=freeLeft();e.innerHTML=!room&&!S.over&&!S.pick.length?`<span class="nt">${turnDeals()?'Turn the room':'No free block'}</span>`:'<span class="dw">Deal</span>'+(pcd?`<span class="dl mv">${dc>S.cash?`costs ${dc}, you have ${S.cash}`:dc?`costs ${dc} gold`:`${fl||'no'} free move${fl===1?'':'s'} left`}</span>`:clocked()&&!S.over?'<span class="dl mv" id="dlc"></span>':ot&&!pcd?`<span class="dl">+${ot} a pile</span>`:!cp&&S.shop?'<span class="dl">Closes the shop</span>':'');
+  if(!cu&&!pz){const e=$('deal'), fl=freeLeft();e.innerHTML=!room&&!S.over&&!S.pick.length?`<span class="nt">${turnDeals()?'Turn the room':'No free block'}</span>${clocked()?'<span class="dl mv" id="dlc"></span>':''}`:'<span class="dw">Deal</span>'+(pcd?`<span class="dl mv">${dc>S.cash?`costs ${dc}, you have ${S.cash}`:dc?`costs ${dc} gold`:`${fl||'no'} free move${fl===1?'':'s'} left`}</span>`:clocked()&&!S.over?'<span class="dl mv" id="dlc"></span>':ot&&!pcd?`<span class="dl">+${ot} a pile</span>`:!cp&&S.shop?'<span class="dl">Closes the shop</span>':'');
     e.setAttribute('aria-label',!room&&!S.over&&!S.pick.length?turnDeals()?'Deal. Turn the room to free a block':'Deal. No block is free':ot&&!pcd?`Deal. Out of deals: ${ot} extra coin${ot>1?'s':''} a pile`
       :clocked()?'Deal now. The clock also deals by itself'
       :`Deal${pcd?dc?` for ${dc} gold`:' for free':''}, ${dleft<0?'':dleft||!pcd?', '+dleft+' left':', past the limit'}${dc>S.cash?'. You can’t pay that':''}${pcd?`, ${freeLeft()} free move${freeLeft()===1?'':'s'} left`:''}`)}
@@ -4562,17 +4562,21 @@ if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(
   if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+lvlPace()*1000&&S.el-mvEl<380))deal(true)},100)}
 // the Clock Tower in the campaign: the same clock. It runs by itself once the room is there, counts 3, 2, 1 to its first deal, and stands still while you
 // can't see the board or something lies over it. Coming back from Home you get the whole wait again
-let clkBack=true, clkNum=0;
+let clkBack=true, clkNum=0, clkJam=false; // clkJam: no block is free, and the clock is counting down to the end
 const clkHold=()=>document.hidden||shopOn||newsOn()||S.pick.length||S.draw||S.over||S.won===1||!!ending||atStop()||!!document.querySelector('.modal.on,#vic.on');
-function drawTick(){const p=clockPace(), l=Math.max(0,Math.min(p,lvlNext())), e=$('dlc'), x=`Next in ${Math.ceil(l)}s`, b=$('deal');if(e&&e.textContent!==x)e.textContent=x;
-  b.style.setProperty('--fl',l);b.style.setProperty('--fn',p);b.classList.toggle('low',l<=2&&!b.disabled);ROOM.clock?.(1-l/p)}
+function drawTick(){const p=clkJam?CLOCKJAM:clockPace(), l=Math.max(0,Math.min(p,lvlNext())), e=$('dlc'), x=clkJam?`Make room: ${Math.ceil(l)}s`:`Next in ${Math.ceil(l)}s`, b=$('deal');if(e&&e.textContent!==x)e.textContent=x;
+  b.style.setProperty('--fl',l);b.style.setProperty('--fn',p);b.classList.toggle('low',clkJam||l<=2&&!b.disabled);b.classList.toggle('jam',clkJam);ROOM.clock?.(1-l/p)}
 {let last=performance.now();setInterval(()=>{const now=performance.now(), dt=Math.min(1000,now-last);last=now;
   if(!S||C.lvl||!clocked())return;if(titleOn()){clkBack=true;return}if(clkHold())return;
-  if(clkBack){clkBack=false;S.pd=S.el}
+  if(clkBack){clkBack=clkJam=false;S.pd=S.el}
   S.el+=dt;drawTick();const n=Math.ceil(lvlNext());
   if(!S.dealsLv&&n!==clkNum&&n>0&&n<=WARN)word(String(n));clkNum=n;
   if(busy||held)return;
-  if($('deal').disabled){if(lvlNext()<=0)S.pd=S.el;return}
+  if($('deal').disabled){ // nowhere to deal: a last few seconds to make room, then it's lost, even with a friend or an item left
+    if(!clkJam){clkJam=true;S.pd=S.el+(CLOCKJAM-clockPace())*1000;drawTick();toast('No free block! Make room before the clock runs out.',2600)}
+    else if(lvlNext()<=0){clkJam=false;if(canSecond())secondChance();else{sel=-1;armed=null;armA=-1;S.over=true;newHi=hiScore();render();save()}}
+    return}
+  if(clkJam){clkJam=false;S.pd=S.el-Math.max(0,clockPace()-CLOCKJAM/2)*1000;drawTick()} // room again: the next deal comes soon
   if(lvlNext()<=0&&!(mvEl<=S.pd+clockPace()*1000&&S.el-mvEl<380)){const first=!S.dealsLv;deal(true);if(first&&S.dealsLv)toast(`The clock dealt. The next deal comes in ${Math.round(clockPace())} seconds.`,3200)}},100)}
 $('undo').onclick=()=>{if(!DEV||!undo||busy)return;const el0=S.el, h0=S.hz;S=norm(JSON.parse(undo));S.hz.forEach((h,i)=>{const w=h0[i];if(isTrap(h)&&(w?.was===h.t||w?.s&&w.t===h.t)){h.s=1;h.a=w.a||0}});if(ticks())S.el=el0;S.steady=0;undo=allBack()&&past.pop()||null;sel=-1;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
