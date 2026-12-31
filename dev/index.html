@@ -1523,7 +1523,8 @@ function campStart(skip){
 // L.goal.t (LVGOAL): make = n coins of v or higher, merge = n merges, clear = break every obstacle and all ice, empty = n empty trays at once, none.
 // lim = deals (0 = no limit), stop = no deals past it (else heavier piles), moves = move limit (0 = none), xd = more deals can be bought.
 // mv = where a pile may go: w ways (LVWAY), j 1 = not across anything, d how many trays away (0 = any), n coins per move (0 = all).
-// time = seconds on the clock (0 = none), tadd = seconds a merge gives back, pace = the dealer deals by itself every so many seconds.
+// time = seconds on the clock (0 = none), tadd = seconds a merge gives back, pace = the dealer deals by itself every so many seconds,
+// pby = that many seconds sooner after each deal, down to pend (pby 0 = always the same).
 const LVMAX=8, LVROWS=8, LVCOIN=99;
 // [name, what one activation does, most n, starting n, step, starting e]
 const LVFX={frost:['Frost',n=>`Freezes ${n===1?'a block':n+' blocks'}`,6,1,1,1],
@@ -1571,7 +1572,7 @@ function fixLevel(x){
   L.deal={on:num(d.on,0,1,1),lo,hi:Math.max(lo,num(d.hi,1,LVCOIN,Math.max(lo,3))),share:num(d.share,10,100,90),pmin:num(d.pmin,1,12,2),pmax:0,sw:num(d.sw,0,100,45),skew:num(d.skew,20,150,75),
     mercy:num(d.mercy,0,300,100),strand:num(d.strand,0,1,1),bund:num(d.bund,0,100,0),first:num(d.first,0,5,2)};
   L.deal.pmax=Math.max(L.deal.pmin,num(d.pmax,1,12,5));
-  Object.assign(L,{lim:num(x.lim,0,50,0),stop:num(x.stop,0,1,0),moves:num(x.moves,0,200,0),xd:num(x.xd,0,1,0),cash:num(x.cash,0,999,0),brk:num(x.brk,1,9,3),time:num(x.time,0,900,0),tadd:num(x.tadd,0,30,0),pace:num(x.pace,0,60,0),seed:num(x.seed,0,999999,0),mix:num(x.mix,0,1,0)});
+  Object.assign(L,{lim:num(x.lim,0,50,0),stop:num(x.stop,0,1,0),moves:num(x.moves,0,200,0),xd:num(x.xd,0,1,0),cash:num(x.cash,0,999,0),brk:num(x.brk,1,9,3),time:num(x.time,0,900,0),tadd:num(x.tadd,0,30,0),pace:num(x.pace,0,60,0),pby:num(x.pby,0,10,0),pend:num(x.pend,3,60,5),seed:num(x.seed,0,999999,0),mix:num(x.mix,0,1,0)});
   const mv=x.mv||{};L.mv={w:num(mv.w,0,3,0),j:num(mv.j,0,1,0),d:num(mv.d,0,7,0),n:num(mv.n,0,L.cap,0),o:num(mv.o,0,1,0)};
   L.fx={};for(const k in LVFX){const f=x.fx?.[k];if(f&&num(f.n,0,LVFX[k][2],0))L.fx[k]={n:num(f.n,1,LVFX[k][2],1),e:num(f.e,1,10,1)}}
   L.items={};for(const k of ITEMKEYS){const q=num(x.items?.[k],0,9,0);if(q)L.items[k]=q}
@@ -1652,7 +1653,8 @@ const lvlGoal=(g=C.lvl.goal)=>g.t==='make'?g.n===1?`Make a ${g.v}`:`Make ${NW[g.
 // has the level ended? 'win', 'moves' (none left), 'room' (stuck) or ''. Asked once every merge has settled
 // the clock. S.el = milliseconds played (the UI counts them; Undo doesn't give them back), S.pd = S.el at the last deal
 const lvlTime=()=>C.lvl.time+C.lvl.tadd*S.merges-(S.el||0)/1000;
-const lvlNext=()=>C.lvl.pace-((S.el||0)-(S.pd||0))/1000; // seconds until the dealer deals by itself
+const lvlPace=()=>C.lvl.pby?Math.max(Math.min(C.lvl.pend,C.lvl.pace),C.lvl.pace-C.lvl.pby*S.dealsLv):C.lvl.pace; // the wait before the coming deal: shorter after each one if the level speeds up
+const lvlNext=()=>lvlPace()-((S.el||0)-(S.pd||0))/1000; // seconds until the dealer deals by itself
 // L.mv: why coins can't go from f to t, or ''. The spare tray is off the board, so it's always in reach
 const lvlClear=i=>isOpen(i)&&!frozen(i)&&!S.slots[i].length&&hz(i)!=='disp';
 function lvlRoad(f,t){
@@ -4507,13 +4509,13 @@ $('deal').onclick=()=>deal();
 function drawClock(){
   const c=$('clk'), d=$('dlp');
   if(c){const t=lvlTime(), x=clock(t);if(c.textContent!==x)c.textContent=x;c.classList.toggle('low',t<=10)}
-  if(d){const x=S.tp?`Deals in ${Math.max(0,Math.ceil(lvlNext()))}s`:`Every ${C.lvl.pace}s`;if(d.textContent!==x)d.textContent=x}
-  const b=$('dlb');if(b){const t=S.tp?Math.max(0,lvlNext()):C.lvl.pace;b.style.transform=`scaleX(${t/C.lvl.pace})`;b.classList.toggle('low',t<=WARN)}}
+  if(d){const x=S.tp?`Deals in ${Math.max(0,Math.ceil(lvlNext()))}s`:`${C.lvl.pby?'First after':'Every'} ${lvlPace()}s`;if(d.textContent!==x)d.textContent=x}
+  const b=$('dlb');if(b){const p=lvlPace(), t=S.tp?Math.max(0,lvlNext()):p;b.style.transform=`scaleX(${t/p})`;b.classList.toggle('low',t<=WARN)}}
 // the last seconds before the dealer's own deal: the board thumps on 3, 2 and 1, a little harder each time (Dec 22 2026). It says when, never
 // where or what: showing the coins early gave too much away (Matt)
 const WARN=3;let beat=0;
 function thump(){
-  const n=Math.ceil(lvlNext());if(n===beat)return;beat=n;if(n<1||n>WARN||n>=C.lvl.pace||still)return;
+  const n=Math.ceil(lvlNext());if(n===beat)return;beat=n;if(n<1||n>WARN||n>=lvlPace()||still)return;
   const d=2+2*(WARN-n);board.animate([{transform:'none'},{transform:`translateY(${d}px)`,offset:.3,easing:OUT},{transform:'none'}],{duration:240})}
 let mvEl=-1e9; // S.el at your last move: one made before the deal is due always lands first
 if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(), dt=Math.min(1000,now-last);last=now;
@@ -4524,7 +4526,7 @@ if(BUILD){let last=performance.now();setInterval(()=>{const now=performance.now(
   if(!C.lvl.pace)return;
   if($('deal').disabled){if(lvlNext()<=0)S.pd=S.el;return}
   thump();
-  if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+C.lvl.pace*1000&&S.el-mvEl<380))deal(true)},100)}
+  if(lvlNext()<=0&&!(mvEl<=(S.pd||0)+lvlPace()*1000&&S.el-mvEl<380))deal(true)},100)}
 $('undo').onclick=()=>{if(!DEV||!undo||busy)return;const el0=S.el, h0=S.hz;S=norm(JSON.parse(undo));S.hz.forEach((h,i)=>{const w=h0[i];if(isTrap(h)&&(w?.was===h.t||w?.s&&w.t===h.t)){h.s=1;h.a=w.a||0}});if(C.lvl)S.el=el0;S.steady=0;undo=allBack()&&past.pop()||null;sel=-1;armed=null;armA=-1;render();save()};
 $('items').onclick=e=>{
   const b=e.target.closest('[data-it]');hurry(); // found first: finishing a merge redraws the buttons
