@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trap styles</title><meta name="robots" content="noindex">
+<!-- Seesaw, Shackles and Deadfall in five styles each, beside the traps that already work (Jan 1 2027). Drawn by trap-styles-room.js, a copy of the game's room. ?set=0–5 the room -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+body{margin:0;padding:20px 16px 60px;background:#3c2745;color:#fdeecb;font:500 15px/1.4 "DM Sans",system-ui}main{max-width:1240px;margin:auto}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:21px;margin:34px 0 10px}p{margin:0;max-width:60ch;color:#d9c6d6}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.r{grid-template-columns:repeat(6,1fr)}figure{margin:0;background:#33203b;border-radius:14px;padding:4px 4px 12px}
+figure img{display:block;width:100%}.b{width:62%!important;margin:0 auto}figcaption{padding:4px 8px 0}figcaption b{display:block;font-weight:750;font-size:16px}
+@media(max-width:900px){.g{grid-template-columns:repeat(2,1fr)}.r{grid-template-columns:repeat(3,1fr)}}</style></head><body><main>
+<h1>Trap styles</h1><p>Big picture: the trap on the front edge. Small picture: the same room turned round, with the trap at the back.</p><div id="o"></div></main>
+<script src="trap-styles-room.js"></script><script>
+(async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+const q=new URLSearchParams(location.search),set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='position:fixed;width:10px;height:10px;opacity:0';
+const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});ROOM.setLook(true,PAPER);
+const snap=(v,slots,ench,hz,a,W=340,H=400)=>{window.TRAPV=v;return ROOM.snap({slots,ench,hz,ice:[],fire:Array(4).fill(null),rb:[],tt:[],open:Array(4).fill(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,cols:2,rows:2,only:.75,ang:Math.PI/4+a*Math.PI/2},W,H,true)};
+const X={lv:4,d:0,v:3,b:1},SL=[[4],[1],[2],[3,3,3]],E=['safe','','magnet','gold'],N=()=>Array(4).fill(null);
+const T={seesaw:()=>{const h=N();h[3]={...X,t:'seesaw',n:1,k:1,to:[-1,0]};h[2]={...X,t:'seesaw',n:0,k:-1,to:[1,0]};return h},cuffs:()=>{const h=N();h[3]={...X,t:'cuffs',n:0,k:0,to:[-1,0]};h[2]={...X,t:'cuffs',n:0,k:0,to:[1,0]};return h},dead:()=>{const h=N();h[3]={...X,t:'dead',trap:1,w:1};h[2]={...X,t:'dead',trap:1,w:1};return h}};
+const card=(t,v,n,s)=>`<figure><img src="${snap(v,SL,E,T[t](),0)}" alt=""><img class="b" src="${snap(v,SL,E,T[t](),2)}" alt=""><figcaption><b>${n}</b>${s}</figcaption></figure>`;
+const REF=[['gate','Gate'],['wall','Fences'],['narrow','Narrow'],['even','Even only'],['disp','Dispenser'],['lode','Backfire']];
+const S={
+ Seesaw:['seesaw',['Now','Wooden plank on top, only an arrow on the side'],['A. One on every side','A whole black seesaw, like the Gate or the lamps. Bright coins = the end you can use'],['B. One across both','The wedge sits where the blocks meet, the plank runs over both'],['C. Border','An iron frame round the block, its own picture inside, an arrow on top'],['D. Plank over the picture','Like B without coins, and the block keeps its picture']],
+ Shackles:['cuffs',['Now','Ring and link on top, a thin chain on the side'],['A. Big shackle','One on every side, chained to the other block. Its bar lights up when the pile is full'],['B. Chained up','Heavy chains crossed over the side, a lock in the middle that lights up'],['C. Border','An iron frame, clamped together where the blocks meet'],['D. Iron belt','Like Narrow’s belt, with one big link that holds both blocks']],
+ Deadfall:['dead',['Now','Only the plate on top, nothing on the side'],['A. Boulder on a ramp','The boulder waits on every side'],['B. Boulder in the block','A dark opening like the Gate’s, with the boulder inside'],['C. Border','An iron frame with a small boulder on top'],['D. Low ramp','A ramp along the bottom, and the block keeps its picture']]};
+document.getElementById('o').innerHTML=`<h2>The ones that work</h2><div class="g r">${REF.map(([t,n])=>{const h=N();h[3]={...X,t,n:1};h[2]={...X,t,n:1};return `<figure><img src="${snap(1,SL,E,h,0)}" alt=""><figcaption><b>${n}</b></figcaption></figure>`}).join('')}</div>`+Object.entries(S).map(([n,[t,...l]])=>`<h2>${n}</h2><div class="g">${l.map((c,j)=>card(t,j+1,...c)).join('')}</div>`).join('');document.title='Trap styles';document.body.dataset.ready=1})();
+</script></body></html>
