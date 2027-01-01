@@ -791,7 +791,9 @@ const ENCH={gold:['MINT ×2','#fad830','Merges here give double points.'],magnet
   // Dec 30 2026 (Matt): see mawEat() and short1()
   maw:['MAW','#9a63e6','Every deal, it eats the bottom coin.'],
   ped:['PEDESTAL','#f1e4cf','It counts as a coin, so nine make a merge here.']};
-const BASIC=['fill','keep','under','queue','ring'], oldEnch=()=>Object.keys(ENCH).filter(k=>!BASIC.includes(k)&&k!=='maw'&&k!=='ped');
+// The Echo and the Snake are out of the game (Matt, Jan 1 2027): only dev's old modes, the builder and the puzzles on dev still have them (oldies())
+const RETIRED={echo:1,spring:1}, oldies=()=>typeof DEV==='undefined'||DEV;
+const BASIC=['fill','keep','under','queue','ring'], oldEnch=()=>Object.keys(ENCH).filter(k=>!BASIC.includes(k)&&k!=='maw'&&k!=='ped'&&(!RETIRED[k]||oldies()));
 const enchPool=()=>C.run?[]:C.camp?Object.keys(CENCH).filter(k=>CENCH[k]<=chIdx(S.level)+1):oldEnch().filter(k=>k!=='bank'||C.shop); // Bank pays cash, so it needs the shop (Campaign: the kinds taught so far, never Bank)
 // at most one of each kind on the board, trays won but not placed yet included (Dec 22 2026, Matt); '' = none left, so a plain tray
 const enchLeft=()=>enchPool().filter(k=>!S.ench.includes(k)&&!S.pick.includes(k));
@@ -1164,7 +1166,7 @@ const RUNC=[[1,3,[1,2,4,4]],[1,4,[2,4,4,4]],[2,5,[2,4,4,6]],[3,6,[4,4,6,6]],[4,7
 const RUNLIM=8; // every boss's deal limit
 const RUNLATER={frost:3,toll:3,bees:3,mason:3,vise:3,conductor:5,weaver:5}; // the first chapter a hard boss can turn up in
 const RUNOBS=['sticky','ice','wall','narrow','fd','lane','gate','mirror','decay','odd','even','disp'];
-const RUNTRAY={gold:5,safe:5,forge:8,spring:6,magnet:5}; // the kinds on sale, and their price
+const RUNTRAY={gold:5,safe:5,forge:8,under:5,magnet:5}; // the kinds on sale, and their price
 // The campaign sells them too (Dec 28 2026, Matt): two kinds a shop, held in S.tb until you place them on a plain tray. There they stay for the rest of the
 // chapter, boss fight included; newTrays() then clears them with all the others. An obstacle under one stays on. S.tt and S.th are only for the Random run
 const CAMPTRAY={gold:12,safe:8,forge:12,under:8,magnet:8,ped:10,maw:10}, trayFor=()=>C.run?`for ${RUNP.dur} deals`:'until the boss room is cleared';
@@ -1972,12 +1974,30 @@ function addCoins(st){
 const par=st=>{if(C.cas||clocked(st))return 0;const b=bossOf(st.level,st);return b?bossLim(b,st)+(st.parx||0)+(st.xd||0):C.par?Math.max(1,C.par+(st.parx||0)+(st.xd||0)-vow('fuse')):0};
 const overtime=st=>{const d=st.dealsLv-(hasC('insure',st)?1:0);return par(st)&&d>=par(st)?Math.min(3,d-par(st)+1):0};
 const fillPile=()=>{S.pile=[];for(const k in S.bag)for(let n=0;n<S.bag[k];n++)S.pile.push(k);S.pile.sort(()=>rng()-.5)};
+// what an old save still holds and the game no longer has (Matt, Jan 1 2027: nothing old may show up). A retired block becomes a plain one (in a Random run
+// the Drawer, which took the Snake's place), and a board from before Dec 27 2026 keeps two plain blocks, like every board now. A charm is paid back. Not in a puzzle or the builder
+function modern(st){
+  if(C.lvl||C.puz||!C.camp&&oldies())return;
+  const bad=e=>!!e&&(C.camp?!CENCH[e]:!!RETIRED[e]), now=e=>bad(e)?C.run?'under':'':e;
+  if(st.ench.some(bad)){st.ench=st.ench.map(now);st.aim={};
+    if(C.camp&&!C.run)for(let n=st.ench.filter(Boolean).length-Math.max(2,st.open-2);n>0;n--){const many=e=>st.ench.filter(x=>x===e).length, most=st.ench.filter(Boolean).sort((a,b)=>many(b)-many(a))[0];st.ench[st.ench.lastIndexOf(most)]=''}}
+  if(st.tb)st.tb=st.tb.map(e=>bad(e)?'under':e);
+  if(!C.camp)return;
+  for(const k of st.charms)if(!SHOPCH[k]&&!NEWCH[k])st.cash+=SHOP[k]?.[3]||5;
+  st.charms=st.charms.filter(k=>SHOPCH[k]||NEWCH[k]);
+  for(const k of ['siphon','hold'])if(st.items[k]){st.items.hammer+=st.items[k];st.items[k]=0}
+  if(st.bag.bomb){st.bag.lucky+=st.bag.bomb;st.bag.bomb=0}
+  const B=COINK.bomb;if(st.pile.includes('bomb'))st.pile=st.pile.map(k=>k==='bomb'?'lucky':k);
+  if(st.slots.some(s=>s.some(x=>K(x)===B)))st.slots=st.slots.map(s=>s.map(x=>K(x)===B?x+Math.sign(x)*(COINK.lucky-B)*1000:x));
+  if(st.shop&&!st.shop.bt)st.shop=null; // the shop opens between chapters now, never during a level
+}
 function norm(st){
   if(st.items)delete st.items.torch;if(st.shop?.offers)st.shop.offers=st.shop.offers.map(k=>k==='torch'?'off':k); // Thaw is gone (Dec 30 2026): an old save may still hold one
   st.rb||=Array(N).fill(0);st.ench=(st.ench||Array(N).fill('')).map(e=>ENCH[e]?e:'');if(st.goal?.e&&!ENCH[st.goal.e])st.goal=null;
   st.cash??=0;st.dealsLv??=0;st.parx??=0;st.bag||={};for(const k in COINK)st.bag[k]??=0;st.pile||=[];st.shop??=null;st.gbuy??=0;
   st.ice||=Array(N).fill(0);st.items||={};for(const k of ITEMKEYS)st.items[k]??=0;st.streak||=0;st.cu||=0;st.fz??=-1;
   st.charms||=[];st.hz=(st.hz||Array(N).fill(null)).map((h,i)=>h?.t==='oneway'?{...h,t:'sticky',n:st.slots[i].length?1:0}:h);st.bk||=Array(N).fill(0);st.tray||=[];st.gl||=0;st.fq||=[];st.steady||=0;st.run??=null;st.vb||={};st.score??=0;st.bf??=null;st.pick||=[];st.mk||=0;st.fd||=0;st.eb||=[];st.mvs||=0;st.nz||=0;st.rv||=0;st.fu||=0;st.gb||=0;st.gx||=0;st.gk??=null;if(!TWOWAY||st.duo?.length!==N)st.duo=Array(N).fill(null);st.wr??=null;st.nm||=0;st.el||=0;st.pd||=0;st.gf||=0;st.sh||=0;st.nh||=0;st.nf||=0;st.up||={};st.ck??=null;st.xd||=0;st.tb||=[];if(st.tt?.length!==N)st.tt=Array(N).fill(0);if(st.th?.length!==N)st.th=Array(N).fill(null);st.sc??={k:-1,now:[0,0,0,0],was:[0,0,0,0]};if(st.off?.length!==N)st.off=Array(N).fill(null);if(st.clr?.length!==N)st.clr=Array(N).fill(0);if(st.fr?.length!==N)st.fr=Array(N).fill(0);if(st.order?.length!==N)st.order=ORDER.slice();
+  modern(st);
   return st;
 }
 function newGoal(){
@@ -2784,15 +2804,16 @@ function pzDomino(){
 }
 // [id, chapter, title, icons, rule (the intro card and the hint), goal, make(), {min, max, slack, fixed}]
 const PZL=[
-  {id:'c1',ch:'Chain reactions',t:'Echo',ic:['echo'],rule:ENCH.echo[2],
+  // out = needs an Echo or a Snake, so only dev still shows it (pzShow)
+  {id:'c1',out:1,ch:'Chain reactions',t:'Echo',ic:['echo'],rule:ENCH.echo[2],
     gt:'Merge on the Echo block',goal:{t:'echo',n:1},slack:0,fixed:1,make(){S.ench[1]='echo';S.slots=[[3],Array(9).fill(3),[4,4,4],[],[2,2],[]]}},
-  {id:'c2',ch:'Chain reactions',t:'Aim the echo',ic:['echo'],rule:'The arrow shows where its coin lands (✕: nowhere). Aim it at a merge.',
+  {id:'c2',out:1,ch:'Chain reactions',t:'Aim the echo',ic:['echo'],rule:'The arrow shows where its coin lands (✕: nowhere). Aim it at a merge.',
     gt:'Echo finishes a block',gd:'Make the Echo’s free coin finish another block',goal:{t:'chain',n:2},min:2,make(){pzAim('echo',9)}},
-  {id:'c3',ch:'Chain reactions',t:'Snake',ic:['spring'],rule:'A Snake throws its new coins on a block next to it, on a match first.',
+  {id:'c3',out:1,ch:'Chain reactions',t:'Snake',ic:['spring'],rule:'A Snake throws its new coins on a block next to it, on a match first.',
     gt:'Snake finishes a block',gd:'Make the Snake’s coins finish another block',goal:{t:'chain',n:2},min:2,make(){pzAim('spring',8)}},
   {id:'c4',ch:'Chain reactions',t:'Forge',ic:['forge'],rule:'A merge on a Forge block makes 3 coins, not 2. Count what you need.',
     goal:{t:'make',v:0},min:2,make(){pzForge()}},
-  {id:'c5',ch:'Chain reactions',t:'Domino',ic:['echo','spring'],rule:'The Echo feeds the Snake, which feeds the block next to it: three merges.',
+  {id:'c5',out:1,ch:'Chain reactions',t:'Domino',ic:['echo','spring'],rule:'The Echo feeds the Snake, which feeds the block next to it: three merges.',
     gt:'3 merges in 1 move',gd:'Set off three merges with a single move',goal:{t:'chain',n:3},min:1,make(){pzDomino()}},
   // Get out (3×3): every board is baked in, found and checked by tools/sim/escape.js. r = the puzzle's movement rules;
   // free = playable without solving the one before (three takes on the idea, for Matt to compare)
@@ -3075,8 +3096,8 @@ function gemLine(){
   const s=(n,w,ws=w+'s')=>n?`${n} ${n>1?ws:w}`:'';
   return `<div><span>Gems this run</span><b>+${r.n}${gemPic()}</b></div><small>${[s(r.lv,'level'),s(r.nb,'boss','bosses'),s(r.na,'act'),s(r.fb.length,'new boss','new bosses'),r.fs?'new step':''].filter(Boolean).join(' · ')}</small>`}
 const scoreLine=()=>`Score ${num(S.score)}${vowPts()?` · +${vowPts()*VOWPT}% from harder rules`:''}`;
-const pzOk=k=>!!OPENALL||!!PZL[k].free||k===chapOf(k)[0]||PR.best[PZL[k].id]!=null||PR.best[PZL[k-1].id]!=null; // unlocked: solved, or the one before it is
-const pzShow=k=>DEV||!PZL[k].try; // a chapter still being tried stays on dev
+const pzOk=k=>{if(OPENALL||PZL[k].free||PR.best[PZL[k].id]!=null)return true;let j=k-1;while(j>=0&&PZL[j].ch===PZL[k].ch&&!pzShow(j))j--;return j<0||PZL[j].ch!==PZL[k].ch||PR.best[PZL[j].id]!=null}; // unlocked: solved, or the one before it is
+const pzShow=k=>DEV||!PZL[k].try&&!PZL[k].out; // a chapter still being tried stays on dev, and so do the puzzles with retired blocks
 const pzNext=(ch=C.tem?'Temple':PR.ch)=>{const in_=(P,k)=>pzMine(k)&&pzShow(k)&&(!ch||P.ch===ch), k=PZL.findIndex((P,k)=>in_(P,k)&&PR.best[P.id]==null);return k<0?Math.max(0,PZL.findIndex(in_)):k};
 const pzLast=k=>k===PZL.length-1||!pzMine(k+1); // the mode's last puzzle
 const allBack=()=>!!(C.tem||S.pz?.r?.once);
@@ -3092,7 +3113,7 @@ const dayBoss=()=>{const ks=ALONE;return ks[today()%ks.length]};
 function payDay(k){if(!GM||!gemDay(GM,k,today()))return;keepGems();toast(`+${DAYPAY} gems`,2400)}
 // ---- Daily puzzle (Dec 28 2026): one a day, made from the puzzles' own recipes and boards. Day d (days since 1970, on your clock) decides which,
 // and the dice are loaded with it, so a day is always the same board. Its solved days are kept apart from the puzzles' (DP = {day: fewest moves})
-const DAILY=['c2','g1','c4','g2','c3','g3','c5'].map(id=>PZL.findIndex(P=>P.id===id));
+const DAILY=['c4','g1','c4','g2','c4','g3','c4'].map(id=>PZL.findIndex(P=>P.id===id));
 let DP={};try{DP=JSON.parse(localStorage.getItem(PFX+'daily'))||{}}catch(e){}
 const today=()=>{const t=new Date();return Math.floor((t-t.getTimezoneOffset()*6e4)/864e5)}, dayText=(d,o={month:'short',day:'numeric'})=>new Date(d*864e5).toLocaleDateString('en-US',{...o,timeZone:'UTC'});
 const dayPz=d=>PZL[DAILY[d%7]];
@@ -3416,7 +3437,7 @@ $('bossx').onclick=()=>$('bosses').classList.remove('on');
 $('bosses').onclick=e=>{if(e.target.id==='bosses')$('bosses').classList.remove('on')};
 // ---- Puzzles: all of them in one sheet, the Temple's rooms too
 let pzSel=0;
-const pzModeOf=k=>pzTem(k)?'temple':'puzzle', savedPz=k=>{const p=peek(pzModeOf(k))?.pz;return !!p&&p.n===k&&!p.res&&p.mv>0};
+const pzModeOf=k=>pzTem(k)?'temple':'puzzle', savedPz=k=>{const p=peek(pzModeOf(k))?.pz;return !!p&&pzShow(k)&&p.n===k&&!p.res&&p.mv>0};
 function drawPzs(){
   const by={};PZL.forEach((P,k)=>{if(pzShow(k))(by[P.ch]||=[]).push(k)});
   $('pzl').innerHTML=Object.entries(by).map(([c,l])=>`<div class="cg"><small>${c}</small>${l.map((k,n)=>`<button data-pq="${k}" class="${k===pzSel?'on':''}${PR.best[PZL[k].id]!=null?' done':''}" aria-label="${c} ${n+1}: ${PZL[k].t}" aria-pressed="${k===pzSel}"${pzOk(k)?'':' disabled'}>${n+1}</button>`).join('')}</div>`).join('');
@@ -3601,7 +3622,7 @@ function bookData(){
       row(roomTile('ice'),'Ice',`A frozen block can’t be used or dealt to. It thaws after ${breakN()} merges anywhere.`,'Sandbox, the Ice Cave'),
       row(ico('rainbow'),'Prism block',`Takes any coin for ${RBN} moves.`,'Prism item')]],
     grooves:['Helpful blocks. You start with a Mint plus one more. New blocks arrive as bonus blocks, and the shop sells a Makeover.',
-      Object.entries(ENCH).filter(([k])=>C.lvl||!BASIC.includes(k)).map(([k,[l,c,h]])=>row(enchTile(k),nameCase(l),h,k==='bank'?'Needs the shop':''))],
+      Object.entries(ENCH).filter(([k])=>C.lvl||!BASIC.includes(k)&&(!RETIRED[k]||oldies())).map(([k,[l,c,h]])=>row(enchTile(k),nameCase(l),h,k==='bank'?'Needs the shop':''))],
     hazards:[`Traps the board throws at you. Every one breaks after ${breakN()} merges, anywhere on the board. Each has its own shape; the dots on its block count down.`,
       Object.entries(HAZ).filter(([k])=>HAZKEYS.includes(k)).map(([k,[l,h]])=>row(curseTile(k),nameCase(l),h,`Any ${breakN()} merges break it`,1))],
     items:['One-use tools. Bought in the shop, used from the bar under the board.',
@@ -4010,7 +4031,7 @@ let mconf='', J={ch:1,lv:1,cash:20,kit:1,bs:0}; // J = dev's Jump screen
 const JMAX=CHAPS.length+10, JKIT={hammer:1,up:1,all:1,off:1,axe:1}; // up to 10 endless chapters
 const jump=()=>jumpTo(J.ch-1,J.lv-1,J.cash,J.kit?C.run?{hammer:1,up:1,sort:1}:JKIT:{},JBOSS[J.bs]);
 const JBOSS=['',...Object.keys(BOSS)]; // Jump: the chapter's own boss, or the one you want
-const jumpTo=(k,n,cash,items,b)=>{const ch=S.ch, q=campJump(k,n,cash,items,b);if(C.chal){S.ch=ch||{a:0,s:1};S.ck=null}else if(C.endl)S.ck=null;if(C.run&&J.kit){S.tb=['gold','spring'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
+const jumpTo=(k,n,cash,items,b)=>{const ch=S.ch, q=campJump(k,n,cash,items,b);if(C.chal){S.ch=ch||{a:0,s:1};S.ck=null}else if(C.endl)S.ck=null;if(C.run&&J.kit){S.tb=['gold','forge'];if(S.level>1&&!S.shop)S.tb=S.tb.slice(0,RUNP.trays)}news=q.msg.length?q.msg:null;newsT=Date.now();
   sel=-1;undo=null;busy=false;armed=null;armA=-1;rw=null;shopOn=false;lvAdd=swept=null;handed=[];render(q.add);save();between()};
 const mrow=(a,ic,t,d='')=>`<button class="mt" data-m2="${a}">${ic}<span>${t}${d?`<small>${d}</small>`:''}</span></button>`; // a tile: d = a setting's value
 const mi=p=>`<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
@@ -4878,7 +4899,7 @@ function modePic(k){
   try{return modePics[k]=ROOM.snap(v,k[0]==='b'?300:360,k[0]==='b'?190:k.startsWith('day')||k==='puz'?240:310,true)}catch(e){console.error(e);return ''}}
 // the feed, top to bottom: the campaign (always), then cards for the other modes. A few of them change every day
 let daySel=0, heroSeen=true;
-const savedDay=d=>{const p=peek('daily')?.pz;return !!p&&p.day===d&&!p.res&&p.mv>0};
+const savedDay=d=>{const p=peek('daily')?.pz;return !!p&&p.day===d&&p.n===DAILY[d%7]&&!p.res&&p.mv>0};
 const playDay=d=>playMode('daily',savedDay(d)?null:()=>puzGo(0,d));
 const roomGlow=(a,b)=>`radial-gradient(circle at 50% 34%,${a},${b} 85%)`;
 const card=(k,pic,bg,small,t,p,go,more='')=>`<article class="fd" data-fd="${k}" style="background:${bg}"><img alt="" src="${modePic(pic)}"><div class="ft"><small>${small}</small><h2>${t}</h2><p>${p}</p><button class="go">${go}</button>${more}</div></article>`;

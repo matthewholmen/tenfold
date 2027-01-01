@@ -388,8 +388,8 @@ function skirt(e,i,z=0){if(!z&&e!=='spikes')return BL.side(...pos(i),e,null,edge
 // ==== THE BLOCKS (Matt, Dec 27 2026): every tray stands on its own block of the board, and at the edge you see the block's side.
 // A special tray is what its block is made of; an obstacle is something black fitted over it, so both show at once and each is drawn only once.
 // Plain blocks stay bare: one with a picture on it looked as if it could do something. The sheets: sketches/tray-blocks.png and tray-blocks-2.png.
-// The drawings are GAP wide and HH high; BD is how deep the blocks really are, less on a short screen (size()).
-const FULL=1.25; // a full block, about a cube: what a phone with room for it shows, and the title screen and the sketches
+// The drawings are GAP wide and HH high; BD is how deep the blocks really are: always FULL in a game, on a short screen the whole room is drawn smaller instead (size(); Matt, Jan 1 2027).
+const FULL=1.25; // a full block, about a cube
 let BD=.8;
 const FLAT={even:1,odd:1,gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1,lift:1,plate:1,seesaw:1,cuffs:1,mirror:1}; // these lie flat on the tray; the others stand on a black slab. The Mirror is only its glass, so the tray's top stays in sight (Matt, Dec 29)
 const BL=(()=>{
@@ -1197,7 +1197,7 @@ const clear=()=>a.clear&&(g.canvas===cv||g.canvas.id==='thero'||VW.clear);
 const go=()=>{if(!raf)raf=requestAnimationFrame(tick)};
 function size(){const dr=VW.low?DUOROOM:0,top=walls?HIGH:1.85; // without walls: just room for a full pile at the back
   W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(3,devicePixelRatio||1),px=Math.round(W*dpr),py=Math.round(H*dpr);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}
-  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+(VW.low?FULL+.02+dr:.72)*KZ),130);BD=Math.min(FULL,((H-14)/S1-low0)/KZ-dr);const all=low0+(BD+dr)*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
+  const w=(NX+NY)*GAP/Math.SQRT2,low0=w*KY+top*KZ;S1=Math.min((W-12)/w,(H-14)/(low0+(FULL+dr)*KZ),130);BD=FULL;const all=low0+(BD+dr)*KZ;ox=W/2;oy=(H-all*S1)/2+(top*KZ+w*KY/2)*S1;if(!raf)tick(performance.now());else go()}
 function turn(k){if(VW.two||VW.prizes)return;const q=Math.PI/2;turnTo=(Math.round((turnTo??ang)/q-.5)+k+.5)*q;tellView();go()}
 const tellView=()=>a.seen?.(((Math.round((turnTo??ang)/(Math.PI/2)-.5)%4)+4)%4); // which way you look, 0–3: you see walls v+2 and v+3
 // what's under your finger: the frontmost pile there, else the nearest spot. Also which coin, counted from the bottom

@@ -77,6 +77,8 @@ Prototype of temporary special trays, slots per type and random one-life runs, a
 
 `node tools/sim/spikes.js` checks the spikes, the Thorn's corners and the way out of a stuck board.
 
+`node tools/sim/oldsave.js` opens old saves as a player would (`DEV` off) and plays new games: no Echo, no Snake, no Bomb coin anywhere, no shop open in the middle of a level.
+
 `node tools/sim/sly.js` checks Sly's swap: the two top coins, what obstacles keep, three a level, and that a board it can get going isn't lost.
 
 `node tools/sim/noise.js` tests moves that raise the price of the next deal, in boss fights: `--make` plays up to the bosses and keeps the boards, `--from` fights them under each rule. See its header.

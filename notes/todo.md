@@ -44,7 +44,7 @@ The one current list. Design detail stays in the linked notes. *Claude:* marks a
 - [ ] **Home as a feed**, dev (Dec 28): cards to scroll, a floating bar with Play, Records, Guide. Then note:
   - **Records**: the right numbers? Is the Map easy to find on the campaign's card?
   - Right cards, right order? Adventure, Bag and Sandbox are only under Dev tools.
-  - **Daily puzzle**: hard enough? The echo, spring, forge and domino days take 2 to 3 moves.
+  - **Daily puzzle**: hard enough? The Forge days take 2 to 3 moves. Since Jan 1 2027 there are only four puzzles in it (the Echo and Snake ones are out), Forge every other day: it could use new ones.
   - May the other modes go live, or only the campaign?
 - [ ] **A room for the Furnace**: it's the only boss without one, it's played in the ordinary room.
 - [ ] **Twice as many pieces** (Matt, Dec 28): trays, items, charms, coins and most of all upgrades (the campaign sells only Extra deal). The whole list with new ideas: [pieces.md](pieces.md). Voted: 44 yes, 30 maybe, 12 no, with his notes and the reworked pieces at the top of that file. **The eleven that already worked are in on dev** (Dec 28; Dev tools → New pieces). Next: the new designs.
