@@ -399,7 +399,7 @@ function skirt(e,i,z=0){if(!z&&e!=='spikes')return BL.side(...pos(i),e,null,edge
 // Plain blocks stay bare: one with a picture on it looked as if it could do something. The sheets: sketches/tray-blocks.png and tray-blocks-2.png.
 // The drawings are GAP wide and HH high; BD is how deep the blocks really are: always FULL in a game, on a short screen the whole room is drawn smaller instead (size(); Matt, Jan 1 2027).
 const FULL=1.25; // a full block, about a cube
-let BD=.8;
+let BD=FULL;
 const FLAT={even:1,odd:1,gate:1,sticky:1,wall:1,lane:1,narrow:1,shrink:1,lift:1,plate:1,seesaw:1,cuffs:1,mirror:1}; // these lie flat on the tray; the others stand on a black slab. The Mirror is only its glass, so the tray's top stays in sight (Matt, Dec 29)
 const BL=(()=>{
   const JADE0=['#7fe07a','#45b058','#1f6b45'],E=GAP/2,HH=1.32,w=GAP,h=HH,m=w/2;let X0=0,Y0=0,LT=1,KS=[];
@@ -1232,7 +1232,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 new ResizeObserver(size).observe(cv);
 document.fonts?.load('700 20px Skranji').then(go).catch(()=>{});
 // draw something else with the same code: fn gets a clean set-up, then everything goes back
-function aside(ctx,fn){const ap=apart,sc=SCN.hold([null,1]);apart=true;tone(null);const re=reach,ro=roll;reach=[];roll={};const oz=[ooze,runs,tar,lit];const h0=hs.splice(0),g0=gt.splice(0);ooze={};runs={};tar=lit=null;const bd=BD;BD=.62;const old=[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP],gr=[NX,NY,STR];g=ctx;hk=1;fly=[];bits=[];burst=[];sink=Array(64).fill(0);pop={};shake={};squash={};feed={};lifts=Array(64).fill(0);ft=[];g.lineJoin=g.lineCap='round';
+function aside(ctx,fn){const ap=apart,sc=SCN.hold([null,1]);apart=true;tone(null);const re=reach,ro=roll;reach=[];roll={};const oz=[ooze,runs,tar,lit];const h0=hs.splice(0),g0=gt.splice(0);ooze={};runs={};tar=lit=null;const bd=BD;BD=FULL;const old=[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP],gr=[NX,NY,STR];g=ctx;hk=1;fly=[];bits=[];burst=[];sink=Array(64).fill(0);pop={};shake={};squash={};feed={};lifts=Array(64).fill(0);ft=[];g.lineJoin=g.lineCap='round';
   try{fn()}finally{apart=ap;SCN.hold(sc);reach=re;roll=ro;hs.splice(0,99,...h0);gt.splice(0,99,...g0);BD=bd;[ooze,runs,tar,lit]=oz;[g,W,H,S1,ox,oy,ang,hk,VW,fly,sink,walls,tm,lifts,ft,pop,shake,squash,feed,bits,burst,CAP]=old;grid(...gr);aim()}}
 // the picture melts into the page at the top and bottom; a merge bursts into light
 // a boss's room takes over (or lets go) from the far corner outwards: outside the growing circle you still see the old picture
@@ -1707,7 +1707,7 @@ return {
   // one coin, and a small picture of a whole room (the builder's list). v.only = trays without room or background, that much space above the floor (sketches/inventory.html); v.ang = turned
   coinPic,
   snap(v,w,h){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;
-    aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;if(v.only||v.full)BD=FULL;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
+    aside(c.getContext('2d'),()=>{g.scale(2,2);W=w;H=h;VW=v;CAP=v.cap;grid(v.cols,v.rows,v.cols);walls=!v.only;ang=v.ang??Math.PI/4;tm=.4;const up=v.only||HIGH,m=(NX+NY)*GAP/Math.SQRT2,all=m*KY+(up+BD+.12)*KZ;S1=Math.min((w-4)/m,(h-4)/all);ox=w/2;oy=(h-all*S1)/2+(up*KZ+m*KY/2)*S1;aim();
       setRoom(v.set,v.paper,v.base);const D=kept.room;delete kept.room;
       C.honey.splice(0,4,...GOO().slice(0,4));try{if(v.only)plainSides(),cells().forEach(i=>floorPlane(...pos(i),0,f=>TEMPLE.tile(i,f,false)));else TEMPLE.back(),TEMPLE.room();dressedNow();cells().slice().sort((a,b)=>depth(...pos(a))-depth(...pos(b))).forEach(i=>v.gone[i]?0:v.open[i]?pile(i,0):TEMPLE.lock(i,0))}finally{kept.room=D;if(!D)delete kept.room}});
     setRoom(VW.set,VW.paper,VW.base);return c.toDataURL()},
