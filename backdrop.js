@@ -9,7 +9,7 @@ const TONES={
  0:['#33203c','#603751'], 1:['#0f081b','#392566'], 2:['#05161e','#0f3847'], 3:['#0c1218','#222a32'], 4:['#03040b','#192752'], 5:['#010106','#21194a'],
  frost:['#0b1c33','#1a5f7c','#3fae9a'], miser:['#1c1207','#86581a','#c9932f'], bees:['#221304','#7c470a','#b06c14'], mason:['#231011','#75392a','#a9694c'], vise:['#0d131d','#34455f','#b06a2c'],
  trick:['#0d0a18','#38356a','#6663a0'], conductor:['#081614','#2b5a52','#7fa89c'], toll:['#170c1e','#54305f','#7d6590'], twins:['#110d2c','#40368a','#7a78c4'], rot:['#12170a','#4a5c1f','#92a83c'],
- turnstile:['#081510','#1f5c42','#4b8426'], checker:['#150c1c','#553a63','#a8876a'], weaver:['#100a20','#47348a','#9382c8'], jester:['#190b15','#6a2c50','#b04a78'], thorn:['#1f060f','#6e1a33','#93304a'], fire:['#160705','#6e260d','#a8480f']};
+ turnstile:['#081510','#1f5c42','#4b8426'], checker:['#150c1c','#553a63','#a8876a'], weaver:['#100a20','#47348a','#9382c8'], jester:['#190b15','#6a2c50','#b04a78'], thorn:['#1f060f','#6e1a33','#93304a'], fire:['#160705','#6e260d','#a8480f'], clock:['#0a0f26','#2c3a78','#a9823f']};
 const DOT=3,STEP=.19; // DOT: px on the page; the light itself is worked out once every CELL dots (8, or 4 for a boss unless the screen is big) and smoothed in between
 const BAYER=Array.from({length:16},(_,i)=>{const b=(x,y)=>(x*.5+y*y*.75)%1,x=i%4,y=i>>2;return b(x>>1,y>>1)*.25+b(x%2,y%2)});
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,u)=>a+(b-a)*u,soft=(a,b,v)=>{v=Math.max(0,Math.min(1,(v-a)/(b-a)));return v*v*(3-2*v)};
@@ -59,6 +59,8 @@ const FX={
  // red mist that creeps up from below and sinks again
  thorn(x,y,t,e){const h=e.B-y,l=2.5+.9*sin(t*.22)+2.1*(fog(x*.75+t*.11,y*.55-t*.05)-.5);return soft(l+1.1,l-1.5,h)*(.5+.75*fog(x*1.2-t*.14,y*1.9+t*.05))+.04},
  // heat: tongues of light that lick up from below
+ // a pendulum's light: one wide beam from above that swings over and hangs a moment on each side
+ clock(x,y,t,e){const w=.62*sin(t*1.25);return .8*beam(x,y,0,e.T-2.4,w,.13)*(.75+.4*fog(x*1.6,y*1.6))+.55*beam(x,y,0,e.T-2.4,-w*.5,.05)*.5+.06},
  fire(x,y,t,e){const h=e.B-y,n=noise(x*2.1+.25*sin(h*2+t*1.5),y*.95+t*1.35),m=noise(x*4.3+7,y*2+t*2.1);return soft(.1,1,1.28-h*.235+(n-.5)*1.25+(m-.5)*.4)}
 };
 // the Funhouse's lamps change colour, all together and slowly
@@ -67,6 +69,8 @@ let fxNow='',fxOld='',fxAt=-9e9; // which one it is, which one it was, and since
 const fadeOf=now=>still?1:soft(0,700,now-fxAt);
 // how light it is, in steps of tone: 4 is the brightest there is for a boss; a room keeps to 2.6
 const lit=(k,x,y,t,e)=>k?Math.min(1,FX[k](x,y,t,e))*4:roll(x,y,t)*2.6;
+// the Clock Tower counts down: beat(1–3) sends a red glow in from the edges, stronger each time, 0 = over. Without motion the red just stays
+const RED=[222,64,40];let beatN=0,beatAt=-9e9,warm=0;
 let img,px,light,now3=null,was='',hitAt=-9e9,last=0,timer=0;
 function draw(now){
   const w=innerWidth,h=innerHeight,e=document.documentElement,W=Math.ceil(w/DOT),H=Math.ceil(h/DOT);if(!w||!h)return 0;
@@ -74,13 +78,15 @@ function draw(now){
   // the colours glide along when the room changes
   const mood=e.dataset.mood||'',T3=TONES[mood]||TONES[e.dataset.room]||TONES[1],to=[getComputedStyle(e).getPropertyValue('--paper').trim(),...T3,...(T3[2]?[]:[T3[1]])],goal=to.map(rgb),u=now3&&!still?1-Math.exp(-Math.min(200,now-last)/300):1;
   now3=goal.map((c,i)=>c.map((v,j)=>Math.abs(v-(now3?.[i][j]??v))<1?v:mix(now3[i][j],v,u)));const fx=FX[mood]?mood:'';if(fx!==fxNow){fxOld=fxNow;fxNow=fx;fxAt=was?now:-9e9}
-  const gliding=now-fxAt<700||now3.some((c,i)=>c.some((v,j)=>v!==goal[i][j]));last=now;
-  const b=room.getBoundingClientRect(),ox=b.width?b.left+b.width/2:w/2,oy=b.height?b.top+b.height*.53:h/2,s=b.width&&Math.min(b.width/4.1,b.height/5.2)||80,hit=still?9:(now-hitAt)/1000,key=[w,h,ox,oy,s,to].join();
+  warm=still?beatN/3:mix(warm,beatN/3,1-Math.exp(-Math.min(200,now-last)/(beatN?160:420)));if(!beatN&&warm<.01)warm=0;
+  const bt=(now-beatAt)/1000,swell=!beatN?0:still?.45:bt<.12?soft(0,.12,bt):Math.exp(-(bt-.12)*3.2),gliding=warm>0||now-fxAt<700||now3.some((c,i)=>c.some((v,j)=>v!==goal[i][j]));last=now;
+  const b=room.getBoundingClientRect(),ox=b.width?b.left+b.width/2:w/2,oy=b.height?b.top+b.height*.53:h/2,s=b.width&&Math.min(b.width/4.1,b.height/5.2)||80,hit=still?9:(now-hitAt)/1000,key=[w,h,ox,oy,s,to,beatN].join();
   if(still&&key===was)return 0;was=key;
   const t=still?20:now/1000+20,CELL=(fxNow||fadeOf(now)<1)&&w*h<9e5?4:8,fade=fadeOf(now),E={T:-oy/s,B:(h-oy)/s,X:Math.max(ox,w-ox)/s},hb=words?.getBoundingClientRect(),hy=hb?.height?(hb.top+hb.bottom)/2:-999,hq=hb?.height/2+6||0,calm=y=>fxNow?1-.55*soft(hq+34,hq,Math.abs(y-hy)):1,nx=Math.ceil(W/CELL)+2,ny=Math.ceil(H/CELL)+2;if(light?.length!==nx*ny)light=new Float32Array(nx*ny);
   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i*CELL*DOT-ox)/s,y=(j*CELL*DOT-oy)/s; // a merge sends a faint ring through it
-    light[j*nx+i]=calm(j*CELL*DOT)*(fade<1?mix(lit(fxOld,x,y,t,E),lit(fxNow,x,y,t,E),fade):lit(fxNow,x,y,t,E))*mix(fxNow?.6:.5,1,soft(1,fxNow?2.6:3.2,Math.hypot(x,y*.8)))+(hit<1.4?(fxNow?.9:.31)*(1-hit/1.4)*Math.exp(-(((Math.hypot(x,y)-hit*6)*1.1)**2)):0)}
-  const tone=new Uint32Array(5),HU=HUES[fxNow],hu=HU&&t/9%HU.length,LT=[2,3].map(q=>HU&&fade===1?mix3(rgb(HU[hu|0][q-2]),rgb(HU[((hu|0)+1)%HU.length][q-2]),soft(.6,1,hu%1)):now3[q]);
+    light[j*nx+i]=calm(j*CELL*DOT)*(fade<1?mix(lit(fxOld,x,y,t,E),lit(fxNow,x,y,t,E),fade):lit(fxNow,x,y,t,E))*mix(fxNow?.6:.5,1,soft(1,fxNow?2.6:3.2,Math.hypot(x,y*.8)))+(hit<1.4?(fxNow?.9:.31)*(1-hit/1.4)*Math.exp(-(((Math.hypot(x,y)-hit*6)*1.1)**2)):0)
+      +(warm?beatN*.95*swell*calm(j*CELL*DOT)*soft(1,3.6,Math.hypot(x,y*.8)):0)}
+  const tone=new Uint32Array(5),HU=HUES[fxNow],hu=HU&&t/9%HU.length,LT=[2,3].map(q=>HU&&fade===1?mix3(rgb(HU[hu|0][q-2]),rgb(HU[((hu|0)+1)%HU.length][q-2]),soft(.6,1,hu%1)):now3[q]);if(warm){LT[0]=mix3(LT[0],RED,warm*.45);LT[1]=mix3(LT[1],RED,Math.min(1,warm*1.6))}
   const steps=fxNow?[0,.3,.62,1]:[0,STEP,STEP*2,STEP*3];
   for(let y=0,o=0;y<H;y++){if(y<17)for(let k=0;k<5;k++){const c=[0,1,2].map(q=>Math.round(mix(now3[0][q],k===4?LT[1][q]:mix(now3[1][q],LT[0][q],steps[k]),soft(6,46,(y+.5)*DOT))));tone[k]=(255<<24|c[2]<<16|c[1]<<8|c[0])>>>0}
     const j=Math.floor(y/CELL),v=y/CELL-j,r=(y%4)*4;
@@ -89,4 +95,4 @@ function draw(now){
   g.putImageData(img,0,0);return gliding||hit<1.4?40:fxNow?90:125}
 const step=now=>{const ms=draw(now);timer=setTimeout(go,ms||400)},go=()=>{timer=0;requestAnimationFrame(step)};
 addEventListener('resize',()=>{if(timer){clearTimeout(timer);go()}});go();
-return {hit(){hitAt=performance.now();if(timer){clearTimeout(timer);go()}}}}; // ten coins became two
+return {beat(n){beatN=n;if(n)beatAt=performance.now();if(timer){clearTimeout(timer);go()}},hit(){hitAt=performance.now();if(timer){clearTimeout(timer);go()}}}}; // ten coins became two

@@ -12,9 +12,9 @@
 //   drift(i,f): under a pile · trim: the near edges of trays and floor · under: the block below · air: what floats by
 // What's behind it all is the page's own (backdrop.js)
 window.makeBossRooms=a=>{
-const {P,SIDES,half,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,glow,wg,cog,mix,bricks,pulse}=a,pi=Math.PI,cos=Math.cos,sin=Math.sin;
-let g,s,ox,oy,W,H,tm,t,BG,d; // t = seconds, still with reduced motion
-const sync=()=>{({g,s,ox,oy,W,H,tm,t,BG,d}=a.vars())};
+const {P,SIDES,poly,shape,plane,floorPlane,ln,pathOf,shut,rnd,wg,mix,bricks,pulse}=a,pi=Math.PI,cos=Math.cos,sin=Math.sin;
+let g,s,W,H,tm,t,d,clk; // t = seconds, still with reduced motion
+const sync=()=>{({g,s,W,H,tm,t,d,clk}=a.vars())};
 // ---- pieces the rooms share
 // bands along the near edges of a block: draw(f,w,l,v,k) hangs from 0 down; top = a rim on the upper side
 const trimOf=(T,x,y,hx,hy,z,l,seed)=>{if(T.top){const b=.05;floorPlane(x,y,z,f=>f.path(()=>{g.rect(-hx,-hy,hx*2,hy*2);[[-1,-1],[-1,1],[1,1],[1,-1]].forEach(([u,v],j)=>{const X=u*(hx-b),Y=v*(hy-b);j?g.lineTo(X,Y):g.moveTo(X,Y)});g.closePath()},T.top,0))}
@@ -31,7 +31,7 @@ const wallDrips=(f,n,k,HH,c,l,p=4)=>along(n,HH,(x0,x1,z,j)=>f.path(()=>{const q=
 const row=(n,m,fn)=>{for(let j=0;j<m;j++)fn((j+.5)*n/m,j,n/m)};
 // under the floor: things hanging from its edge. q(u,z) = a place on that side
 const hangers=(m,fn)=>(k,q,w,n,z)=>{for(let j=0;j<m;j++)fn(u=>q((j+.5)/m*n-w+u,z),(u,l)=>q((j+.5)/m*n-w+u,z-l),rnd(j*3+k*8),j)};
-const line=(p,w,c)=>{g.beginPath();p();g.strokeStyle=c;g.lineWidth=w;g.stroke()}, fill=(p,c)=>{g.beginPath();p();g.fillStyle=c;g.fill()};
+const line=(p,w,c)=>{g.beginPath();p();g.strokeStyle=c;g.lineWidth=w;g.stroke()};
 // what floats through the air: n of them, colours c, up or down, shape
 const drift=o=>()=>{for(let k=0;k<o.n;k++){const v=(o.v||.05)*(1+rnd(k)),u0=(tm*v+rnd(k+20))%1,u=o.up?1-u0:u0,X=((rnd(k+40)+.05*sin(tm*.8+k)+1)%1)*W,Y=u*H,q=(o.q||1.4)*(.7+rnd(k+5));g.globalAlpha=(o.al||.8)*sin(u*pi);g.fillStyle=o.c[k%o.c.length];g.save();g.translate(X,Y);g.beginPath();g.arc(0,0,q,0,7);g.fill();g.restore()}g.globalAlpha=1};
 const tint=(f,n,c)=>f.rect(0,0,n,2.4,c,0);
@@ -42,8 +42,6 @@ const fern=(f,x,y,w,l,c='rgba(240,252,255,.75)')=>ln(f,()=>{const X=cos(w),Y=sin
 const mushroom=(f,x,y,q,c)=>{f.path(()=>{g.moveTo(x-q*.25,y);g.lineTo(x-q*.16,y+q*.8);g.lineTo(x+q*.16,y+q*.8);g.lineTo(x+q*.25,y);g.closePath()},'#e4d8b8',1);f.path(()=>{g.moveTo(x-q*.7,y+q*.7);g.bezierCurveTo(x-q*.7,y+q*1.7,x+q*.7,y+q*1.7,x+q*.7,y+q*.7);g.closePath()},c,1.1);f.dot(x-q*.2,y+q*1.1,q*.12,'#f5ecd0',0);f.dot(x+q*.25,y+q*.95,q*.09,'#f5ecd0',0)};
 const web=(f,x,y,w0,w1,R,c,n=5,m=5)=>{const at=(j,q)=>[x+q*cos(w0+(w1-w0)*j/n),y+q*sin(w0+(w1-w0)*j/n)];ln(f,()=>{for(let j=0;j<=n;j++){g.moveTo(x,y);g.lineTo(...at(j,R))}for(let k=1;k<=m;k++)for(let j=0;j<n;j++){const q=R*k/m*.95;g.moveTo(...at(j,q));g.quadraticCurveTo(...at(j+.5,q*.84),...at(j+1,q))}},1.2,c)};
 
-// a moon carved in the wall; u = how far through its phases (0 = new, .5 = full)
-const moon=(f,x,y,q,u)=>{f.dot(x,y,q,'#1d1729',1.2);const c=cos(u*2*pi),e=u<.5?1:-1;if(u%1>.02)f.path(()=>{g.ellipse(x,y,q*.9,q*.9,0,-pi/2*e,pi/2*e);g.ellipse(x,y,Math.abs(c)*q*.9,q*.9,0,pi/2*e,-pi/2*e,c>0);g.closePath()},'#d9d0ea',0)};
 // an upright copper pipe, or a green one
 const pipe=(f,x,z0,z1,w,old)=>{f.rect(x-w,z0,w*2,z1-z0,old?'#4f786e':'#a9663f',1.1);f.rect(x-w*.62,z0,w*.5,z1-z0,old?'#83ab9f':'#dc9a6c',0);f.rect(x+w*.5,z0,w*.42,z1-z0,'rgba(20,10,20,.24)',0)};
 const GEM=['#c93f66','#2f96a0','#8250c8','#d29a40','#a83355','#277a84'];
@@ -65,6 +63,15 @@ const crater=(f,x,y,q,sq,dk,lt)=>{f.path(()=>g.ellipse(x,y,q,q*sq,0,0,7),lt,0);f
 // a big moon in the night, u = how far through its phases (0 = new, .5 = full)
 const fullMoon=(f,x,y,q,u)=>{u=((u%1)+1)%1;wg(x,y,q*2.6,'250,236,190',.1+.4*(1-Math.abs(u-.5)*2));f.dot(x,y,q*1.06,'#11122e',1.2);const c=cos(u*2*pi),e=u<.5?1:-1;if(u>.03&&u<.97){g.save();f.path(()=>{g.ellipse(x,y,q,q,0,-pi/2*e,pi/2*e,e<0);g.ellipse(x,y,Math.abs(c)*q,q,0,pi/2*e,-pi/2*e,(c>0)===(e>0));g.closePath()},'#fbf0cd',0);g.clip();
   for(const [a1,b,r1] of [[-.35,.3,.24],[.3,.42,.16],[.12,-.3,.3],[-.5,-.35,.14],[.62,-.02,.15]])f.dot(x+a1*q,y+b*q,r1*q,'rgba(196,172,140,.55)',0);g.restore()}};
+
+// a brass wheel cut flat: teeth, a lighter rim and a hub. a0 = how far it has turned
+const cut=(f,x,y,q,n,a0,c1,c2,hole)=>{f.path(()=>{for(let i=0;i<n*4;i++){const o=a0+i/(n*4)*pi*2,m=i%4<2?q:q*.8;g[i?'lineTo':'moveTo'](x+m*cos(o),y+m*sin(o))}g.closePath()},c1,1.3);f.dot(x,y,q*.6,c2,.8);f.dot(x,y,q*.38,hole,.8);f.dot(x,y,q*.15,c2,.6);for(let i=0;i<4;i++){const o=a0+i*pi/2;ln(f,pathOf([[x+q*.12*cos(o),y+q*.12*sin(o)],[x+q*.46*cos(o),y+q*.46*sin(o)]]),3.2,c2)}};
+const wheel=(f,x,y,q,n,a0,b)=>cut(f,x,y,q,n,a0,b?'#b07c32':'#7280bd',b?'#d9a348':'#93a1dc','#222a54');
+// the tower's dial: gold is the time that's left, and the hand comes back to the top at the next deal
+const dial=(f,x,y,q)=>{const o=pi/2-clk*pi*2,hot1=clk>.7;f.dot(x,y,q*1.16,'#b07c32',1.8);f.dot(x,y,q,'#f7edd2',1.2);
+  if(clk<.995)f.path(()=>{g.moveTo(x,y);g.arc(x,y,q*.8,pi/2,o+pi*2,false);g.closePath()},hot1?'#ef8a72':'#f2c866',0);
+  for(let j=0;j<12;j++){const w=j*pi/6,l=j%3?.86:.76;ln(f,pathOf([[x+q*l*cos(w),y+q*l*sin(w)],[x+q*.95*cos(w),y+q*.95*sin(w)]]),j%3?2:3.6,'#2a3360')}
+  ln(f,pathOf([[x-q*.14*cos(o),y-q*.14*sin(o)],[x+q*.72*cos(o),y+q*.72*sin(o)]]),6,'#232b58');f.dot(x,y,q*.1,'#b07c32',1.2)};
 
 const ROOMS={
 // ==== 7 the Frost
@@ -117,7 +124,7 @@ const ROOMS={
   wallSide({k,w,h,c,raise,F,bx}){raise(k,bx(.03,.03,w-.06,h-.2),.05,c('#5e1f24','#3d1218'),c('#8f3234','#5f1f26'),1.5);F(k,-.05,f=>{courses(f,.03,.03,w-.06,h-.2,4,(r1,j)=>{const q=rnd(r1*5+j*3+k)*2|0;return c(['#93353a','#a5413f'][q],['#602029','#6e2a2e'][q])},c('#f3d6b6','#a87a66'),1.6)});raise(k,bx(.01,h-.25,w-.02,.22),.09,c('#d9b594','#8d6a60'),c('#fff3df','#cdb0a4'),1.8)},
   wallTop(x,y,s1,along1,z,l,ends){const o=s1*.47,to=Math.sign(along1?d[1]:d[0])*.035,at=(q,b,v)=>along1?P(x+q,y+o+b,v):P(x+o+b,y+q,v),up=l.filter(q=>q[1]>.04).sort((p,q)=>(p[0]-q[0])*(along1?d[0]:d[1])),near1=Math.sign(along1?d[0]:d[1])||1;
     for(const [q0,u] of up){const end1=l.length<5&&Math.abs(q0)>.2,q=end1?q0*.9:q0,hw=end1?.058:.086, // the end ones are short, or they hide a pile's lowest number
-        H=.19*u,C=.105*u,z1=z+H,z2=z1+C,p=q+hw*near1,box=(b,h1,v0,v1,col,top,end)=>{poly([at(q-h1,b,v0),at(q+h1,b,v0),at(q+h1,b,v1),at(q-h1,b,v1)],col,1.3);const e=q+h1*near1;poly([at(e,b,v0),at(e,-b,v0),at(e,-b,v1),at(e,b,v1)],end,1.3);if(top)poly([at(q-h1,b,v1),at(q+h1,b,v1),at(q+h1,-b,v1),at(q-h1,-b,v1)],top,1.3)};
+        H=.19*u,C=.105*u,z1=z+H,z2=z1+C,box=(b,h1,v0,v1,col,top,end)=>{poly([at(q-h1,b,v0),at(q+h1,b,v0),at(q+h1,b,v1),at(q-h1,b,v1)],col,1.3);const e=q+h1*near1;poly([at(e,b,v0),at(e,-b,v0),at(e,-b,v1),at(e,b,v1)],end,1.3);if(top)poly([at(q-h1,b,v1),at(q+h1,b,v1),at(q+h1,-b,v1),at(q-h1,-b,v1)],top,1.3)};
       box(to,hw,z,z1,'#a5413f','','#74272c');const m=z+H*.5;line(()=>{g.moveTo(...at(q-hw,to,m));g.lineTo(...at(q+hw,to,m));g.moveTo(...at(q,to,z));g.lineTo(...at(q,to,m))},1.4,'#f3d6b6');box(to*1.5,hw+.004,z1,z2,'#f1d9bf','#fffaf0','#cdb0a4')}},
   trim:{draw:blocks('#f6dfc4','#c4603f',0,8)},col:['#4b2620','#9c5a46'],
   air:drift({n:10,c:['#e8cdb4'],q:1.2,al:.5})},
@@ -192,7 +199,6 @@ const ROOMS={
   trim:{top:'#8dab45',draw:drips('#8dab45',10)},col:['#2a2a18','#5f6340'],under:hangers(10,(p,q,v,j)=>{const l=.3+.6*v,A=p(0),B=q(.1*(j%2?1:-1),l*.5),C=q(.04,l);for(const [w,c] of [[s*.055+2,'#1c0d24'],[s*.055,'#7a5a3c']])line(()=>{g.moveTo(...A);g.quadraticCurveTo(...B,...C)},w,c)}),
   air:drift({n:18,c:['#d6ee7a','#b9d95a'],q:1.7,up:1,v:.03}),
   bare:1,
-  suit:{decay:{deep:['#6a2f78','#421c4c'],mid:['#a458ac','#69306f'],lip:['#d58ad2','#8f4f94'],iron:['#c77fcb','#8e4b96','#4c2255'],deco({k,w,c,raise,F}){for(const [x,y,q,j] of [[.24,.3,.17,0],[.86,.22,.21,1],[.55,.62,.13,2]]){raise(k,()=>{g.moveTo(x-q,y);g.bezierCurveTo(x-q,y+q*1.25,x+q,y+q*1.25,x+q,y);g.closePath()},.07,c('#8f3a1c','#5c2314'),c(['#ff9a45','#ff7f5c','#ffb84d'][j],['#c4602a','#b84c3c','#c47a2e'][j]),1.6);F(k,-.07,f=>{f.dot(x-q*.35,y+q*.45,q*.17,c('#fff0d0','#e0c4a0'),0);f.dot(x+q*.3,y+q*.3,q*.13,c('#fff0d0','#e0c4a0'),0)})}}}},
   side(f,w,h,k,c,v){f.rect(0,0,w,h,c('#7a5534','#432c1d'),0);strata(f,w,[[h*.5,.05,c('#674529','#372316')],[h*.2,.05,c('#523520','#2a1a11')]]);for(let j=0;j<5;j++){const x=.1+rnd(v+j*3+k*5)*(w-.2),y=.1+rnd(v*3+j*5+k)*(h*.62);f.path(()=>g.ellipse(x,y,.05+.04*rnd(j+v),.04,0,0,7),c('#a98a68','#69503a'),.8)}
     for(const [x,l] of [[.3,.62],[.8,.46]]){const X=(v+k)%2?w-x:x;ln(f,()=>{g.moveTo(X,h);g.quadraticCurveTo(X-.1,h-l*.5,X+.05,h-l);g.moveTo(X-.03,h-l*.55);g.lineTo(X-.16,h-l*.8)},3,c('#c9a878','#806243'))}
     f.path(()=>{const m=7,q=w/m;g.moveTo(0,h);g.lineTo(w,h);for(let j=m;j>0;j--){const b=j*q,d1=.13+.12*rnd(j+v+k*3);g.lineTo(b,h-.09);g.quadraticCurveTo(b-q*.1,h-d1-.06,b-q*.5,h-d1-.06);g.quadraticCurveTo(b-q*.9,h-d1-.06,b-q,h-.09)}g.closePath()},c('#a3c455','#5f7c2e'),1.4)}},
@@ -273,7 +279,17 @@ const ROOMS={
   tile(i,f,e,v){f.rect(-e+.05,-e+.05,e*2-.1,e*2-.1,0,1,'rgba(20,8,14,.5)');for(const [x,y] of [[-1,-1],[1,1]])f.dot(x*(e-.1),y*(e-.1),.03,'#a58a8a',.8);const q=i%2?1:-1;hot(f,[[-q*e,e*(.9-.3*v)],[-q*.42,.44],[-q*.3,e]],.62);hot(f,[[q*e,-e*(.5+.3*v)],[q*.44,-.46],[q*.2,-e]],.62)},
   side(f,w,h,k,c,v){f.rect(0,0,w,h,c('#5c454b','#2c1e25'),0);f.rect(0,h-.2,w,.2,c('#775c61','#3b2a31'),1.3);for(const x of [.08,w-.08])for(const y of [.1,h-.1])f.dot(x,y,.03,c('#b59694','#6d5257'),.8);const X=u=>(v+k)%2?w-u:u;boxed(f,w,h-.2,()=>{hot(f,[[X(.24),h],[X(.34),h*.68],[X(.2),h*.46],[X(.4),h*.2],[X(.34),0]]);hot(f,[[X(.2),h*.46],[X(0),h*.36]],.8);hot(f,[[X(.34),h*.68],[X(.62),h*.56],[X(.8),h*.66],[X(w),h*.5]],.9)})},
   trim:{draw:beads(['#ff8a3a','#ffc45a'],7)},col:['#1a1014','#4b373e'],
-  air:drift({n:16,c:['#ff9a4a','#ffd27a'],q:1.4,up:1,v:.06,al:.8})}
+  air:drift({n:16,c:['#ff9a4a','#ffd27a'],q:1.4,up:1,v:.06,al:.8})},
+// ==== 23 the Clock Tower (Dec 31 2026): blue stone with brass wheels in it. The big dial on each wall is the clock itself: its hand is back at the top when it deals
+23:{bare:1,F:[['#8a9adf','#5667a8','#2a3568'],['#5a6699','#3f4a78','#222a4c']],veil:'',top:1.96,tick:'#ffd98a',line:'255,214,130',lock:['#3a4678','#2a3360','#161c38','#f0c46a'],tc:{dark:['#38426e','#242c50','#12172e'],rock:['#aab2d4','#7a84ac','#4a5278']},
+  skin(f,n,k){bricks(f,n,k,'#46528a','#2a3364');wheel(f,.3,.5,.36,12,t*.3+k,1);wheel(f,n-.3,.42,.3,10,-t*.36+k,0)},
+  over(f,n,k){dial(f,n/2,1.24,.56)},
+  eaves(f,n,k,HH){const z=HH[0];f.rect(0,z-.09,n,.17,'#6f7fc4',1.5);row(n,14,(x,j,w)=>f.rect(x-w*.27,z+.08,w*.54,.08,'#d9a348',1))},
+  tile(i,f,e,v){f.rect(-e+.05,-e+.05,e*2-.1,e*2-.1,0,1,'rgba(12,16,44,.45)');for(const [x,y] of [[-1,-1],[1,-1],[1,1],[-1,1]])f.dot(x*(e-.02),y*(e-.02),.1,'#c08c3c',1.1),f.dot(x*(e-.02),y*(e-.02),.04,'#2a3360',0)},
+  side(f,w,h,k,c,v){f.rect(0,0,w,h,c('#5a6cb4','#2a3468'),0);boxed(f,w,h,()=>{const q=w*.36,o=(v+k)%2;cut(f,w/2,h*.56,q,12,.13,c('#d9a348','#8a6228'),c('#f3cf82','#ab7f3a'),c('#33407c','#1a2148'));cut(f,o?0:w,h*.1,w*.27,10,.1,c('#8796d8','#46538f'),c('#a5b2ec','#5a68a8'),c('#33407c','#1a2148'))})},
+  trim:{draw:blocks('#7a5522','#e0ad54',0,9)},col:['#161c38','#4a568e'],
+  under:hangers(5,(p,q,v,j)=>{const l=.35+.4*v,A=p(0),B=q(0,l);line(()=>{g.moveTo(...A);g.lineTo(...B)},s*.05+2.4,'#12172e');line(()=>{g.moveTo(...A);g.lineTo(...B)},s*.05,'#c08c3c');shape(()=>g.arc(...B,s*.09,0,7),'#e0ad54',1.2)}),
+  air:drift({n:8,c:['#ffe2a0','#aab8f4'],q:1.2,v:.03,al:.5})}
 };
 // every function starts with the room as it's drawn now (its size, its angle, the time)
 for(const R of Object.values(ROOMS))for(const k of ['skin','over','eaves','tile','drift','under','air','side','wallSide','wallTop'])if(R[k]){const f=R[k];R[k]=(...l)=>{sync();return f(...l)}}

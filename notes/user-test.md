@@ -2,7 +2,7 @@
 
 One link for everyone: `https://matthewholmen.github.io/tenfold/?test`. It asks for a name once, then every step of their game becomes a row in Matt's Google Sheet. `?test=family` does the same and fills in the group. The normal link never asks and sends nothing.
 
-**Now:** live since Dec 29 2026, connected to Matt's sheet (`SHEET`, top of `dev/tester.js`). To stop the test: empty `SHEET` and ship. Don't change the game while friends are testing, or the numbers don't compare.
+**Now:** live since Dec 29 2026, connected to Matt's sheet (`SHEET`, top of `dev/tester.js`). To stop the test: empty `SHEET` and ship. Don't change the game while friends are testing, or the numbers don't compare. **Live changed on Jan 1 2027** (Matt's choice, halfway through the test): read the rows from before and after it apart.
 
 ## Set up the sheet (once, on a computer)
 1. Go to https://sheets.new and name the sheet Tenfold test.
