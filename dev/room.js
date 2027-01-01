@@ -592,7 +592,7 @@ const BL=(()=>{
     seesaw(k,M,h0,e){const to=way(k,h0);M.side(k);if(!to)return;const J=to>0?w:0,o=-to,W1=WEDGE;raise(k,pg([[J,h],[J+o*.28,h],[J+o*.28,h-.2],[J+o*.2,h-.34],[J,h-.34]]),.06,c(W1[2],mix2(W1[2])),c(W1[0],W1[1]),1.9);F(k,-.06,f=>f.dot(J+o*.15,h-.17,.035,'#1c0d24',0))},
     // the Shackles: one chain round both blocks (Matt, Jan 1 2027: a cross on each looked like two traps). On the long side it runs from the outer corners
     // into one ring on the seam, with its last links through the ring; round the ends it goes straight. Each block draws the whole ring, so the nearer one never cuts it
-    cuffs(k,M,h0,e){const to=way(k,h0),lo=.15,hi=h-.15,tone1=on=>on?['#ffffff','#d8cfe2','#7a6c8c']:ironOf('cuffs'),K=tone1(h0.k),LW1=S1*.045;M.side(k);
+    cuffs(k,M,h0,e){const to=way(k,h0),lo=.15,hi=h-.15,tone1=on=>on?['#ffffff','#d8cfe2','#7a6c8c']:ironOf('cuffs'),K=tone1(h0.k),LW1=S1*.045;M.side(k);F(k,0,f=>f.rect(0,0,w,h,0,1.9)); // the block's outline first, so the chain lies over it (Matt)
       // one link: round = seen from the front, else on its edge
       const link=(x,y,A,round,L,C1,part)=>{const p=round?()=>g.ellipse(x,y,L*.68,.062,A,part?part[0]:0,part?part[1]:7):()=>{g.moveTo(x-L*.5*Math.cos(A),y-L*.5*Math.sin(A));g.lineTo(x+L*.5*Math.cos(A),y+L*.5*Math.sin(A))};
           if(!part)F(k,0,f=>f.path(p,0,LW1+3.2,INK));for(let j=0;j<=3;j++)F(k,-.013*j,f=>f.path(p,0,LW1,c(C1[2],mix2(C1[2]))));g.save();if(part)g.lineCap='butt';F(k,-.045,f=>{f.path(p,0,LW1+1.8,INK);f.path(p,0,LW1,c(C1[0],C1[1]))});g.restore()},
@@ -617,7 +617,7 @@ const BL=(()=>{
   return {
     // the sides of the block at x, y that are in all[k] and turned to you: e = its special tray, ob = its obstacle
     side(x,y,e,ob,ks=[0,1,2,3]){X0=x;Y0=y;KS=ks;lines(()=>{for(const k of ks){if(!seen(k))continue;const n=SIDES[k];LT=Math.max(0,Math.min(1,((n[0]*r[0]+n[1]*r[1])/.7071+1)/2));const du=e&&duoAt(x,y),M=du?{...matOf(e),side:k=>duoSide(k,du)}:matOf(e);SUI=suitOf(ob?.t);
-      if(ob&&!spk(ob)&&(!ob.trap||ob.t==='dead')&&ob.t!=='plinth'){(OB[ob.t]||OB.other)(k,M,ob,e);SUI?.deco?.({k,w,h,m,c,raise,F,on:ob.n})}else M.side(k);if((e||ob||SG!==5)&&OB[ob?.t]!==OB.narrow)F(k,0,f=>f.rect(0,0,w,h,0,1.9));if(du)duoBar(k,du)}})},
+      if(ob&&!spk(ob)&&(!ob.trap||ob.t==='dead')&&ob.t!=='plinth'){(OB[ob.t]||OB.other)(k,M,ob,e);SUI?.deco?.({k,w,h,m,c,raise,F,on:ob.n})}else M.side(k);if((e||ob||SG!==5)&&OB[ob?.t]!==OB.narrow&&ob?.t!=='cuffs')F(k,0,f=>f.rect(0,0,w,h,0,1.9));if(du)duoBar(k,du)}})},
     // the slime on top: o = how far it has spread (the Beekeeper's honey comes and goes)
     top(x,y,z,o=1){if(o<=0)return;const K=HON(),q=.35+.65*Math.sqrt(o);floorPlane(x,y,z,f=>{f.path(()=>{const n=16;for(let j=0;j<=n;j++){const a=j/n*Math.PI*2,b=a-Math.PI/n,R1=v=>Math.min(E/Math.max(Math.abs(Math.cos(v)),Math.abs(Math.sin(v))),.68)*q,p=R1(a),s=R1(b);if(!j)g.moveTo(p*Math.cos(a),p*Math.sin(a));else g.quadraticCurveTo(s*Math.cos(b),s*Math.sin(b),p*Math.cos(a),p*Math.sin(a))}g.closePath()},K[0],1.6,bees()?undefined:GLINT());f.dot(0,0,.47*q,K[1],1);if(o===1)for(const [a,b,s] of [[.47,-.4,.045],[-.42,.45,.05],[.48,.3,.03],[-.47,-.1,.03]])f.dot(a,b,s,HL(),1)})},
     // a tray that has sunk: its side goes into the shade with it
