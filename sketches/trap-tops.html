@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Traps that leave the block readable</title>
+<!-- Seesaw, Shackles and Deadfall in a whole room, over different blocks, in four views (Jan 1 2027). Through the preview server: /sketches/trap-tops.html
+     ?set=0–5 the room · ?src=../x.js another room.js · ?w=360 size · ?mid = halfway through a turn · ?empty · ?bolts · ?duo = two-way blocks under them (the switch hangs under the block) -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+body{margin:0;padding:14px;color:#fdeecb;font:600 15px "DM Sans",system-ui}td{padding:4px}img{display:block}</style><table id="t"></table>
+<script>
+const q=new URLSearchParams(location.search),s=document.createElement('script');s.src=q.get('src')||'../dev/room.js';
+s.onload=async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+  const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0';
+  const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});
+  const set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],W=+(q.get('w')||360),H=W*1.1;document.body.style.background=PAPER;ROOM.setLook(true,PAPER);
+  const b=q.has('bolts')?{next:4}:{b:1},see=(k,to)=>({t:'seesaw',n:k<0?0:1,k,to,lv:4,d:0,v:0,...b}),cuf=(k,to)=>({t:'cuffs',n:1,k,to,lv:4,d:0,v:0,...b}),dead=w=>({t:'dead',trap:1,w,lv:4,d:0,v:0,...(w?b:{b:1})});
+  const R=[[[2,2,2],[2],[1,1],[3,3],[],[4,4,4],[1,1,1,1],[5,5],[3]],['gold','forge','','','safe','magnet','','under','maw'],[see(1,[1,0]),see(-1,[-1,0]),null,null,see(0,[1,0]),see(0,[-1,0]),see(-1,[1,0]),see(1,[-1,0]),null]],
+    C=[[[2,2,2],[2,2,2,2,2,2,2,2,2,2],[1,1],[3,3],[],[4,4,4],[1,1,1,1],[5,5],[3]],['gold','forge','','ped','safe','magnet','','under','maw'],[cuf(0,[1,0]),cuf(1,[-1,0]),null,null,cuf(0,[0,1]),null,cuf(0,[1,0]),{...cuf(0,[-1,0])},null]],
+    D=[[[2,2,2],[2],[1,1],[3,3],[],[4,4,4],[1,1,1,1],[],[3]],['gold','forge','safe','ped','magnet','under','','maw','gold'],[dead(1),dead(1),dead(1),dead(1),dead(1),dead(1),dead(1),dead(0),dead(0)]];
+  C[2][4]=null;const one=([c,e,h],a)=>ROOM.snap({slots:q.has('empty')?c.map(()=>[]):c,ench:e,hz:h,ice:[],fire:Array(9).fill(null),rb:[],tt:[],open:Array(9).fill(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,...(q.has('duo')?{duo:e.map(k=>k?[k,k==='gold'?'forge':'gold']:null)}:{}),nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:Math.PI/4+a*Math.PI/2},W,H,true);
+  document.getElementById('t').innerHTML=[R,C,D].map(r=>'<tr>'+[0,1,2,3].map(a=>`<td><img width=${W} height=${H} src="${one(r,a+(q.has('mid')?.5:0))}"></td>`).join('')+'</tr>').join('');document.title='ready'};
+document.head.append(s)</script>

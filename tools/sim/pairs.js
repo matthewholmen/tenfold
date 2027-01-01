@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// The Seesaw and the Handcuffs, two trays that work together like the Lift. Seesaw: the end with fewer coins is out of reach, as many on both = both open.
-// Handcuffs: a full pile only merges once the other tray is full too.   node tools/sim/pairs.js
+// The Seesaw and the Shackles, two trays that work together like the Lift. Seesaw: the end with fewer coins is out of reach, as many on both = both open.
+// Shackles: a full pile only merges once the other tray is full too.   node tools/sim/pairs.js
 const { loadRules } = require('./load.js'), { legalMoves } = require('./play.js'), A = require('assert');
 const camp = (ch, seed = 1) => { const G = loadRules({ seed }); G.C = { ...G.modeCfg('campaign'), cfgv: 3 }; G.shapeCfg(); G.setNew(1); G.campJump(ch - 1, 0, 60, {}); while (G.S.pick.length) G.openGroove(G.locked()[0]); delete G.S.drs; if (G.S.shop) G.campGo(); return G; };
 const clean = G => { G.S.slots = G.S.slots.map(() => []); for (const k of ['hz', 'off']) G.S[k] = G.S[k].map(() => null); G.S.ench = G.S.ench.map(() => ''); G.S.ice = G.S.ice.map(() => 0); G.S.sh = 0; };
@@ -12,7 +12,7 @@ G = board('seesaw', { 0: [1], 7: n(1, 2), 8: n(1, 3) }); A.equal(G.upBy(7), 1); 
 G.doMove(8, 0, 3); A.equal(G.upBy(8), 2); A.equal(G.upBy(7), 0); A(!G.pourCount(0, 8) && G.pourCount(7, 0)); G.doMove(7, 0, 2); A(!G.linkShut(7) && !G.linkShut(8), 'both empty = both open'); A(G.pourCount(0, 7) && G.pourCount(0, 8));
 // a full pile on the light end still merges, and then the other one is heavy
 G = board('seesaw', { 7: n(1, 10), 8: n(1, 10) }); G.doMerge([8]); A(G.linkShut(8) === 'seesaw' && !G.linkShut(7)); A.deepEqual(G.mergeable(), [7]);
-// ---- Handcuffs
+// ---- Shackles
 G = board('cuffs', { 0: [2], 7: n(2, 9), 8: n(1, 10) }); A(G.cuffed(8)); A.deepEqual(G.mergeable(), []); A(!G.heldBack(8)); A(G.pourCount(8, 1) === 10, 'moving is free'); G.doMove(0, 7, 1); A.deepEqual(G.mergeable().sort(), [7, 8]); G.doMerge(); A.deepEqual([G.S.slots[7], G.S.slots[8]], [[3, 3], [2, 2]]); A.equal(G.S.hz[8].lv, 4);
 // full of anything will do for the other one, and once that one has merged it isn't full
 G = board('cuffs', { 7: [...n(1, 5), ...n(2, 5)], 8: n(1, 10) }); A.deepEqual(G.mergeable(), [8]); G.doMerge(); A.equal(G.S.slots[8].length, 2); A(G.cuffed(7));
@@ -33,4 +33,4 @@ for (const t of ['seesaw', 'cuffs']) {
   A(seen > 80, 'hardly ever placed: ' + seen);
   G = loadRules({ seed: 3 }); G.C = G.lvlCfg(G.fixLevel({ cols: 3, rows: 3, deal: { lo: 1, hi: 5, first: 0 }, trays: Array.from({ length: 9 }, (_, i) => i === 8 ? { h: { t, v: 1, k: 0 }, c: [1] } : {}) })); G.shapeCfg(); G.newState(); A.equal(G.S.hz[8].p, 7);
 }
-console.log('the Seesaw and the Handcuffs do what they say');
+console.log('the Seesaw and the Shackles do what they say');

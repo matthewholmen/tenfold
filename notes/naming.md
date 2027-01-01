@@ -75,7 +75,7 @@ Leave for now: Echo is a block, a charm and a number, but only in old modes. Sca
 
 ## Names of things
 - **A bonus block** is a thing or a place that makes something: Mint, Forge, Safe. Not a rule.
-- **A trap** is a thing you could trip over: Gate, Spikes, Handcuffs. Its rule comes after the name. *Even only* and *Odd only* are the exceptions: the name is the rule, and that's shorter.
+- **A trap** is a thing you could trip over: Gate, Spikes, Shackles. Its rule comes after the name. *Even only* and *Odd only* are the exceptions: the name is the rule, and that's shorter.
 - **A rune** is one grand word: Greed, Veil, Quake. Never a tool or a block's name.
 - **An item** is something in your hand (Hammer, Pickaxe) or what it does (Sort, Swap). 8 letters at most.
 - **A charm** is something you'd carry: Piggy bank, Thunder bell.

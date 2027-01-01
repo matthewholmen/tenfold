@@ -133,13 +133,13 @@ const lift0=(h,n)=>h.t==='dead'&&!h.w?SUNK-HB:h.trap?TB-HB:({plinth:TB-HB,narrow
 // comes up out of its pit (the page says so: VW.down). h.to = the way to the other one. pu = how high the plate being drawn stands, on its way there
 // The Seesaw (redrawn Dec 29 2026): one plank across both trays, on a trestle where they meet, a wedge under each pile. The end with more coins is down (h.k = 1)
 // and open, the light end (-1) is up in the air: it doesn't sink into a pit like other shut trays (aloft()), it only goes into the shade
-const PANS={plate:1,seesaw:1}, SEEMID=.42, SEEUP=h=>SEEMID-.13*(h.k||0), SEAT=.1; // the low end touches the ground
+const PANS={plate:1,seesaw:1}, SEEMID=.52, SEEUP=h=>SEEMID-.17*(h.k||0), SEAT=.1; // the low end touches the ground
 // this tray's half of it. up = how high its pile stands, so both halves meet in the middle at every moment of the tilt
 function plank(x,y,z,to,up,n){
-  const [a,b]=to,e=GAP/2,far=-.49,hw=.3,th=.075,sl=(SEEMID-up)/e,top=s=>up-SEAT+sl*s,at=(s,t,v)=>P(x+a*s-b*t,y+b*s+a*t,z+v),see=(u,v)=>u*d[0]+v*d[1]>.001,lt=(u,v)=>Math.max(0,Math.min(1,((u*r[0]+v*r[1])/.7071+1)/2)),tone=(K,u,v)=>mix(K[2],K[1],lt(u,v));
-  poly([at(far,-hw,0),at(e,-hw,0),at(e,hw,0),at(far,hw,0)],'rgba(14,6,20,.5)',0); // its shadow
-  const m=top(e)-th,b0=e-.27,tw=hw-.05;if(see(-a,-b))poly([at(b0,-tw,0),at(b0,tw,0),at(e,tw,m),at(e,-tw,m)],tone(STEEL,-a,-b),1.4);
-  for(const t of [-1,1])if(see(-b*t,a*t)){poly([at(b0,tw*t,0),at(e,tw*t,0),at(e,tw*t,m)],tone(STEEL,-b*t,a*t),1.4);
+  const [a,b]=to,e=GAP/2,far=-.53,hw=.25,th=.075,I=PIVOT,sl=(SEEMID-up)/e,top=s=>up-SEAT+sl*s,at=(s,t,v)=>P(x+a*s-b*t,y+b*s+a*t,z+v),see=(u,v)=>u*d[0]+v*d[1]>.001,lt=(u,v)=>Math.max(0,Math.min(1,((u*r[0]+v*r[1])/.7071+1)/2)),tone=(K,u,v)=>mix(K[2],K[1],lt(u,v));
+  poly([at(far,-hw,0),at(e,-hw,0),at(e,hw,0),at(far,hw,0)],'rgba(14,6,20,.3)',0); // its shadow: light, so the block's top stays readable
+  const m=top(e)-th,b0=e-.28,tw=hw+.04;if(see(-a,-b))poly([at(b0,-tw,0),at(b0,tw,0),at(e,tw,m),at(e,-tw,m)],tone(I,-a,-b),1.6);
+  for(const t of [-1,1])if(see(-b*t,a*t)){poly([at(b0,tw*t,0),at(e,tw*t,0),at(e,tw*t,m)],tone(I,-b*t,a*t),1.6);
     poly([at(far,hw*t,top(far)-th),at(e,hw*t,top(e)-th),at(e,hw*t,top(e)),at(far,hw*t,top(far))],tone(BEAM,-b*t,a*t),1.5)}
   if(see(-a,-b))poly([at(far,-hw,top(far)-th),at(far,hw,top(far)-th),at(far,hw,top(far)),at(far,-hw,top(far))],tone(BEAM,-a,-b),1.5);
   poly([at(far,-hw,top(far)),at(e,-hw,top(e)),at(e,hw,top(e)),at(far,hw,top(far))],BEAM[0],1.6);
@@ -148,10 +148,16 @@ function plank(x,y,z,to,up,n){
   if(!n){const c=q=>{for(let j=0;j<24;j++){const w=j*Math.PI/12,p=at(q*Math.cos(w),q*Math.sin(w),top(q*Math.cos(w)));g[j?'lineTo':'moveTo'](...p)}g.closePath()};shape(()=>c(.25),BEAM[1],1.4);return}
   const q=.37,A0=Math.atan2(d[1],d[0]),l=[];for(let j=0;j<=16;j++){const w=A0-Math.PI/2+j*Math.PI/16,X=q*Math.cos(w),Y=q*Math.sin(w);l.push([X,Y,Math.min(up,top(X*a+Y*b))])}
   poly([...l.map(([X,Y,v])=>P(x+X,y+Y,z+v)),...l.reverse().map(([X,Y])=>P(x+X,y+Y,z+up))],BEAM[2],1.4)}
+const PIVOT=['#ffffff','#efe6f6','#a99cb8'], ARROW=['#ffd9a0','#d08a4e','#74422f']; // the wedge under the Seesaw is pale: black got lost in the plank's shadow
 let pu=null;const PLATEUP=h=>.2-.17*Math.min(1,(h.k||0)/(h.of||6)), STEEL=['#cfc4da','#a497b4','#6f6282'], BEAM=['#d9955c','#b06c40','#74422f'];
 // the chain on top: two short pieces that go over the edge to the other tray, left and right of the piles
 function chainTop(h,x,y,z){if(!h.to)return;const [a,b]=h.to;floorPlane(x,y,z,f=>{for(const s of [-1,1])for(let j=0;j<2;j++){const q=ES-.05-j*.12,X=a*q-b*s*.44,Y=b*q+a*s*.44,w=j%2?.028:.05,l=.075;
   f.path(()=>g.ellipse(X,Y,a?l:w,a?w:l,0,0,7),0,S1*.034+2,INK);f.path(()=>g.ellipse(X,Y,a?l:w,a?w:l,0,0,7),0,S1*.034,STEEL[0])}})}
+// the Shackles: an iron ring round the foot of each pile and one thick link that holds both, each tray its own half. The ring is pale once its own pile is full (h.k)
+function shackle(h,x,y,z){const I=h.k?STEEL:ironOf('cuffs'),[a,b]=h.to||[1,0],ring=(v,w,c)=>floorPlane(x,y,v,f=>f.path(()=>g.arc(0,0,.455,0,7),0,w,c));
+  ring(z,S1*.095+3.2,INK);for(let j=0;j<=6;j++)ring(z+j*.012,S1*.095,I[2]);ring(z+.08,S1*.095+2.4,INK);ring(z+.08,S1*.095,I[0]);
+  const e=GAP/2,hw=.15,l=.07,half=(v,w,c)=>floorPlane(x,y,v,f=>f.path(()=>{for(let j=0;j<=12;j++){const t=j/12*Math.PI,u=e-l-hw*Math.sin(t),q=hw*Math.cos(t);if(!j)g.moveTo(a*e-b*q,b*e+a*q);g.lineTo(a*u-b*q,b*u+a*q)}g.lineTo(a*e+b*hw,b*e-a*hw)},0,w,c));
+  g.save();g.lineCap='butt';half(z+.06,S1*.075+3.4,INK);for(let j=0;j<=6;j++)half(z+.06+j*.014,S1*.075,STEEL[2]);half(z+.15,S1*.075+2.4,INK);half(z+.15,S1*.075,STEEL[0]);g.restore()}
 // a trap's sign, S tall and centred at (x,y) on the side of its block
 const backs=()=>{const w=turnTo??ang;return SIDES.map((n,k)=>[n[0]*Math.cos(w)+n[1]*Math.sin(w),k]).sort((p,q)=>p[0]-q[0]).slice(0,2).map(p=>p[1])};
 function trapSign(f,k,x,y,S,col,w){const [l,dots=[]]=a.traps(k)||[[]],X=v=>x+(v-12)/24*S,Y=v=>y-(v-12)/24*S,go=()=>{for(const p of l)for(let q=0;q<p.length;q+=2)q?g.lineTo(X(p[q]),Y(p[q+1])):g.moveTo(X(p[0]),Y(p[1]))};
@@ -161,19 +167,21 @@ let tback=[2,3];
 // a used trap: burnt-out plates with the sign in grey, on all sides and on top. Yellow = can still go off, grey = used
 const spent=(f,k,x,y,S,w,W,H)=>{f.rect(x-W/2,y-H/2,W,H,'#2a1420',.8);trapSign(f,k,x,y,S,'#a8949c',w)};
 const trayAt=(x,y)=>ALL.find(j=>{const p=pos(j);return Math.abs(p[0]-x)+Math.abs(p[1]-y)<.01}); // the tray that lies there
-// The Deadfall (Dec 30 2026, Matt: the boulder in Indiana Jones): a black platform like the other traps have, with a boulder on a slope on its sides, on top of any tray, whose own
+// The Deadfall (Dec 30 2026, Matt: the boulder in Indiana Jones): a black plate, with a boulder on a slope on its sides, on top of any tray, whose own
 // colour, marks and side stay whole. A used one is a sunken, cracked plate without a sign
 const ROCK=['#c9ad8c','#a0825f','#5f4738'],SUNK=.07;let sunkT={};
 // its last coins are in your hand (VW.warn = that tray): the plate trembles inside a red line. Where the boulder will land isn't shown (Matt)
 let warn=null;const warnU=now=>!warn?0:warn.on?Math.min(1,(now-warn.t)/160):Math.max(0,1-(now-warn.t)/160);
 function warned(i=-1){const now=performance.now();if(i>=0?warn?.on&&warn.i===i:!warn?.on)return;warn=i>=0?{i,t:now,on:1}:{...warn,t:now,on:0}}
 // h.w = waiting: the plate in its iron platform is up. Without it the plate has sunk, cracked, no sign
-function deadBlock(x,y,z,h){const st=floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.12)),plateAt=(v,cracked,red=0,jx=0,jy=0)=>floorPlane(x+jx,y+jy,v,f=>{f.rect(-.37-jx,-.37-jy,.74,.74,'#120a1a',1.2);if(red){g.save();g.globalAlpha*=red;f.path(()=>g.rect(-.365-jx,-.365-jy,.73,.73),0,S1*.05,'#ff4338');g.restore()}f.rect(-.33,-.33,.66,.66,st[0],1.2);
-    if(cracked)for(const l of [[-.33,.1,-.16,.04,-.06,-.1,.08,-.08,.18,-.33],[-.06,-.1,-.13,-.24,-.08,-.33],[.08,-.08,.18,.1,.33,.16],[.18,.1,.12,.24,.16,.33]])f.path(()=>{for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](l[j],l[j+1])},0,1.7)});
-  const i=trayAt(x,y),u=h.w?0:sunkT[i]&&!still.matches?Math.max(0,Math.min(1,(performance.now()-sunkT[i])/130)):1;
-  slab(x,y,.46,.46,z,z+TB+(SUNK-TB)*u*u,IRON,u?null:(f,w,q)=>{const Y='#ffb02e'; // a boulder on a slope
-    f.path(()=>{g.moveTo(w*.2,q*.5);g.lineTo(w*.8,q*.13);g.lineTo(w*.2,q*.13);g.closePath()},Y,0);f.dot(w*.52,q*.63,.078,Y,1.6)});
-  const now=performance.now(),red=h.w&&warn?.i===i?warnU(now):0,j=still.matches?0:.014*red;plateAt(z+TB+(SUNK-TB)*u*u,u===1,red,j*Math.sin(now/17),j*Math.cos(now/13))}
+// eight-sided and only a little wider than the pile, so the block's edge and corners show round it, a two-way one's change too (Matt, Jan 1 2027)
+function deadBlock(x,y,z,h){const st=floorOf().map(c=>mix(c[0]==='#'?c:'#8a7a68','#1d1025',.12)),Q=.475,ring=q=>OCT.map(t=>[q*Math.cos(t),q*Math.sin(t)]),oct8=(f,q,c,w,col)=>f.path(()=>{ring(q).forEach((p,j)=>g[j?'lineTo':'moveTo'](...p));g.closePath()},c,w,col);
+  const i=trayAt(x,y),u=h.w?0:sunkT[i]&&!still.matches?Math.max(0,Math.min(1,(performance.now()-sunkT[i])/130)):1,top=z+TB+(SUNK-TB)*u*u;
+  const now=performance.now(),red=h.w&&warn?.i===i?warnU(now):0,j=still.matches?0:.014*red,X=x+j*Math.sin(now/17),Y=y+j*Math.cos(now/13);
+  // a boulder on a slope, on the four faces that look at the corners: the one in front faces you squarely
+  solid(X,Y,ring(Q),z,top,()=>IRON,()=>false,u?null:(k,f,w,q)=>{if(k%2)return;f.path(()=>{g.moveTo(w*.12,q*.56);g.lineTo(w*.88,q*.16);g.lineTo(w*.12,q*.16);g.closePath()},'#ffb02e',0);f.dot(w*.6,q*.64,.07,'#ffb02e',1.3)});
+  floorPlane(X,Y,top,f=>{oct8(f,Q,IRON[0],1.5);oct8(f,Q-.065,'#120a1a',1);if(red){g.save();g.globalAlpha*=red;oct8(f,Q-.03,0,S1*.055,'#ff4338');g.restore()}oct8(f,Q-.1,st[0],1.2);
+    if(u===1)for(const l of [[-.35,.1,-.16,.04,-.06,-.1,.08,-.08,.18,-.33],[-.06,-.1,-.13,-.24,-.08,-.35],[.08,-.08,.18,.1,.34,.13],[.18,.1,.12,.24,.14,.34]])f.path(()=>{for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](l[j],l[j+1])},0,1.7)})}
 // the boulder: a plain cracked stone (coins stuck in it looked like eyes). DROP, ROLL = ms for falling in and for rolling next door
 const DROP=300,ROLL=430,BR0=.6,onBall=(a,c)=>{const q=Math.sqrt(1-c*c);return [q*Math.cos(a),q*Math.sin(a),c]},
   // cracks that wander over the stone, and chips
@@ -250,9 +258,8 @@ function lamps(h,e,x,y,z){floorPlane(x,y,z,f=>f.rect(-.5,-.5,1,1,ironOf(h.t)[1],
 function lies(h,e,x,y,z,n){
   if(h.t==='lift'||h.t==='plate'){const I=ironOf('lift');floorPlane(x,y,z,f=>f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&SG>3?'#8a78a8':0));
     if(h.t==='lift'){floorPlane(x,y,z,f=>{f.rect(-.43,-.43,.86,.86,I[0],1.3);f.dot(0,0,.45,I[2],1.3)});FOUR().forEach(([a,b])=>stud(x+a*.42,y+b*.42,z,.055,.035,[STEEL[0],STEEL[2]],1.1));chainTop(h,x,y,z)}
-    else{chainTop(h,x,y,z);slab(x,y,.41,.41,z,z+lift0(h),STEEL,null,f=>f.dot(0,0,.39,STEEL[1],1.1))}}if(h.t==='seesaw'){const I=ironOf('seesaw');floorPlane(x,y,z,f=>f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&SG>3?'#8a78a8':0));plank(x,y,z,h.to||[1,0],lift0(h),n)}
-  if(h.t==='cuffs'){const I=ironOf('cuffs');floorPlane(x,y,z,f=>{f.rect(-ES,-ES,ES*2,ES*2,I[1],1.6,!e&&SG>3?'#8a78a8':0);f.dot(0,0,.52,I[2],1.2)});chainTop(h,x,y,z); // a steel ring round the foot of the pile
-    for(let j=0;j<=5;j++)floorPlane(x,y,z+j*.012,f=>{f.path(()=>g.arc(0,0,.465,0,7),0,S1*.075+(j?0:2.6),j?STEEL[2]:INK)});floorPlane(x,y,z+.066,f=>{f.path(()=>g.arc(0,0,.465,0,7),0,S1*.075,STEEL[0]);for(const q of [.43,.5])f.path(()=>g.arc(0,0,q,0,7),0,1.2,INK)})}
+    else{chainTop(h,x,y,z);slab(x,y,.41,.41,z,z+lift0(h),STEEL,null,f=>f.dot(0,0,.39,STEEL[1],1.1))}}if(h.t==='seesaw')plank(x,y,z,h.to||[1,0],lift0(h),n);
+  if(h.t==='cuffs')shackle(h,x,y,z);
   if(h.t==='even'||h.t==='odd')lamps(h,e,x,y,z);if(h.t==='gate')beat(x,y,z,ES-.09,gu??(h.n?1:0));if(h.t==='narrow'||h.t==='shrink')BL.iron(x,y,z);
   if(h.t==='sticky'){BL.top(x,y,z);if(e==='spring')snakeHead(x,y,z);for(let k=0;k<3;k++){const u=still.matches?.6:(tm*.45+k*.37)%1,a=k*2.1+.6,[X,Y]=P(x+.5*Math.cos(a),y+.5*Math.sin(a),z);shape(()=>g.arc(X,Y-u*S1*.03,S1*.045*u,0,7),HL(),1)}}}
 // what Decay and the Dispenser put under the pile
@@ -263,7 +270,9 @@ const hopper=(x,y,z)=>slab(x,y,.45,.45,z,z+.36,ironOf('disp'),(f,w,q)=>f.rect(.0
 // An obstacle quiets the tray under it: the tray keeps its colour, but the marks on its top go (hush = how far, 0–1), so only one thing on it is a picture
 let hush=0;const hs=[]; // hs[i] = that of tray i, on its way
 const marks=f=>{if(hush>.98)return;g.save();g.globalAlpha*=1-hush;f();g.restore()};
-const loud=h=>!h||h.trap||h.t==='plinth'||h.t==='mirror'; // the Mirror leaves the top alone
+const loud=h=>!h||h.trap||h.t==='plinth'||h.t==='mirror'||PAIR[h.t]; // these leave the top alone
+// The Seesaw and the Shackles (key cuffs) cover nothing of their block: its whole top and side stay, on a back or middle block the top is all you see (Matt, Jan 1 2027)
+const PAIR={seesaw:1,cuffs:1};
 const TALL=()=>.4+1.3*hk, tallAt=(x,y)=>[x-r[0]*.34-d[0]*.28,y-r[1]*.34-d[1]*.28]; // where the bees fly: a full pile and a bit high, at the back left of it
 function iceBlock(x,y,z,H,left){
   g.globalAlpha=.42;slab(x,y,.47,.47,z,H,['#ffffff','#e3f3f8','#c3dfea']);g.globalAlpha=.5;
@@ -561,17 +570,13 @@ const BL=(()=>{
     // the Lift and its plate: a wheel on each block with one chain round both. The plate's side counts its coins in a row of lamps; the lift's points up
     lift(k,M,h0,e){hoist(k,M,h0,e,f=>f.path(pg([[m-.2,.93],[m,1.12],[m+.2,.93],[m+.08,.93],[m+.08,.84],[m-.08,.84],[m-.08,.93]]),h0.n?tip():su('lip','#7b688f','#4a3b5c'),1.3))},
     plate(k,M,h0,e){hoist(k,M,h0,e,f=>{const n=h0.of||6;for(let j=0;j<n;j++){const x=m+(j-(n-1)/2)*Math.min(.15,.7/(n-1)),on=j<(h0.k||0);f.path(()=>g.roundRect(x-.05,.86,.1,.24,.03),on?tip():'#120a1a',1.3,on?tip():'#8a78a8')}})},
-    // the Seesaw: its rule on every side, two piles of coins: the high one is bright (that end is down, you can use it), the low one dark. Equal = both bright. On the long side they stand
-    // as the real ones do (Matt, Dec 29 2026: half a trestle said nothing, least of all on the short ends; a little seesaw was too fine to read, a weight looked like a folder)
-    seesaw(k,M,h0,e){const t=nt(k)[1],to=h0.to?Math.round(h0.to[0]*t[0]+h0.to[1]*t[1]):0,k0=h0.k||0,s=k0?(to?-to*k0:-1):0,box=()=>g.roundRect(.06,.08,w-.12,h-.16,.1);bare(k,M,e); // s = where the high pile is: -1 left, 1 right
-      raise(k,box,.05,su('deep','#241833','#140d1d'),su('mid','#43335a','#271b36'),1.7);if(dim(e))F(k,-.05,f=>f.path(box,0,1.6,EDGE));
-      for(const v of [-1,1]){const low=s&&v!==s,n=!s?3:low?2:4;for(let j=0;j<n;j++)raise(k,()=>g.roundRect(m+v*.235-.195,.2+j*.225,.39,.225,.06),.05,low?su('deep','#241833','#140d1d'):c('#a996bd','#75648a'),low?su('lip','#7b688f','#4a3b5c'):tip(),1.2)}},
-    // the Handcuffs: a cuff on each side, one chain between them. Its middle lights up when this tray is full
-    cuffs(k,M,h0,e){const y=.62,q=.3,t=nt(k)[1],to=h0.to?h0.to[0]*t[0]+h0.to[1]*t[1]:0,box=()=>g.roundRect(.1,.1,w-.2,h-.2,.1);bare(k,M,e);
-      raise(k,box,.05,su('deep','#241833','#140d1d'),su('mid','#43335a','#271b36'),1.7);if(dim(e))F(k,-.05,f=>f.path(box,0,1.6,EDGE));
-      if(Math.abs(to)>.5)F(k,-.05,f=>{const s=Math.sign(to),x0=m+s*q,x1=to>0?w:0,L=Math.abs(x1-x0),n=3;for(let j=0;j<n;j++){const x=x0+s*(j+.5)*L/n,rx=L/n*.66,ry=j%2?.025:.06;f.path(()=>g.ellipse(x,y,rx,ry,0,0,7),0,S1*.042+2.4,INK);f.path(()=>g.ellipse(x,y,rx,ry,0,0,7),0,S1*.042,c(STEEL[0],STEEL[1]))}});
-      raise(k,bx(m-.12,y+q-.03,.24,.2),.07,c(STEEL[1],STEEL[2]),c(STEEL[0],STEEL[1]),1.6);raise(k,circ(m,y,q),.07,c(STEEL[1],STEEL[2]),c(STEEL[0],STEEL[1]),1.8);
-      F(k,-.07,f=>{f.dot(m,y,q*.68,h0.k?tip():'#120a1a',1.5);f.dot(m,y+q+.09,.032,INK,0);f.rect(m-.013,y+q+.03,.026,.06,INK,0);if(h0.k){f.path(()=>{g.moveTo(m-.1,y);g.lineTo(m-.025,y-.08);g.lineTo(m+.11,y+.09)},0,S1*.05,INK)}})},
+    // the Seesaw and the Shackles leave the block its whole picture and only use the strip above it, which every picture leaves free (Matt, Jan 1 2027)
+    // the Seesaw: one wooden arrow: this end is up (out of reach) or down. Level = two bars. The plank itself is on top
+    seesaw(k,M,h0,e){const o=-(h0.k||0),y=1.07;M.side(k);if(!o){for(const v of [-.09,.09])raise(k,()=>g.roundRect(m-.2,y+v-.055,.4,.11,.03),.04,c(ARROW[1],ARROW[2]),ARROW[0],1.7);return}
+      raise(k,pg([[m-.1,y-o*.2],[m-.1,y+o*.01],[m-.25,y+o*.01],[m,y+o*.23],[m+.25,y+o*.01],[m+.1,y+o*.01],[m+.1,y-o*.2]]),.04,c(ARROW[1],ARROW[2]),ARROW[0],1.9)},
+    // the Shackles: a chain round the top of both blocks; it runs on from one to the other
+    cuffs(k,M,h0,e){M.side(k);const y=1.15,n=6,L=w/n;for(const odd of [0,1])for(let j=0;j<n;j++)if(j%2===odd){const x=(j+.5)*L,p=odd?()=>{g.moveTo(x-L*.5,y);g.lineTo(x+L*.5,y)}:()=>g.ellipse(x,y,L*.72,.095,0,0,7);
+      F(k,0,f=>f.path(p,0,S1*.06+3.4,INK));for(let q=0;q<=4;q++)F(k,-.01*q,f=>f.path(p,0,S1*.06,c(STEEL[1],STEEL[2])));F(k,-.045,f=>{f.path(p,0,S1*.06+1.6,INK);f.path(p,0,S1*.06,c(STEEL[0],STEEL[1]))})}},
     // anything new that has no drawing yet: an iron frame
     other(k,M){M.side(k);F(k,0,f=>{for(const x of [0,w-.1])f.rect(x,0,.1,h,c(...IR),1.4);f.rect(0,h-.14,w,.14,c(...IR),1.4);for(const x of [.05,w-.05])for(const y of [.2,.62])f.dot(x,y,.022,'#a996bd',.8);for(let j=1;j<4;j++)f.dot(j*w/4,h-.07,.022,'#a996bd',.8)})}};
   OB.shrink=OB.narrow;
@@ -1073,8 +1078,8 @@ function pile1(i,now){
 // a pile in front hides them least. boltT[i] = when they came up, loose = the ones flying off
 let boltT={},loose=[];
 const BOLT=[.085,-.085,.255,-.255], BOLT2=[.28,-.28,.43,-.43]; // along the side; the second where there's a sign or an arrow in the middle
-function boltAt(h,n,k){const x=n>>1,w=h.t==='wall'?k%2:h.t==='lane'?1-k%2:-1, wide=h.trap||h.t==='plinth'; // w: 1 = a fence stands on this side, 0 = coins go in and out here
-  return {s:(wide?BOLT2:BOLT)[x],m:w===1?ES:FLAT[h.t]?ES-.06:spk(h)?ES-.035:.46,z:w===1?.065:h.trap?TB/2:FLAT[h.t]||spk(h)?.02:HB/2}}
+function boltAt(h,n,k){const x=n>>1,w=h.t==='wall'?k%2:h.t==='lane'?1-k%2:-1, dead=h.t==='dead',wide=h.trap&&!dead||h.t==='plinth'||PAIR[h.t]; // w: 1 = a fence stands on this side, 0 = coins go in and out here
+  return {s:(wide?BOLT2:BOLT)[x],m:w===1?ES:FLAT[h.t]||dead?ES-.06:spk(h)?ES-.035:.46,z:w===1?.065:h.trap&&!dead?TB/2:FLAT[h.t]||spk(h)?.02:HB/2}}
 const boltP=(x,y,z,h,n,k,o=0)=>{const b=boltAt(h,n,k),[a1,b1]=SIDES[k];return P(x+a1*(b.m+o)-b1*b.s,y+b1*(b.m+o)+a1*b.s,z+b.z)};
 const oneBolt=(X,Y,q)=>{shape(()=>g.arc(X,Y,q*1.45,0,7),'#1a0c14',0);shape(()=>g.arc(X,Y,q,0,7),'#ffb02e',1);shape(()=>{g.moveTo(X-q*.5,Y+q*.35);g.lineTo(X+q*.5,Y-q*.35)},0,Math.max(1,q*.34),'#5a2a08')};
 function bolts(i,h,x,y,z,now){const t=boltT[i]?(now-boltT[i])/260:1;if(t>=1)delete boltT[i];const q=S1*.052*(t<1?Math.max(0,1+2.7*(t-1)**3+1.7*(t-1)**2):1);

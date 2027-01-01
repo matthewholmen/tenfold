@@ -349,7 +349,7 @@ const TRIES=[
     {},{},{},
     {},{},{},
     {},{c:[4,4]},{c:[5,5,5,5],h:{t:'seesaw',v:1,k:0}}]},
-  {name:'The Handcuffs',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
+  {name:'The Shackles',cols:3,rows:3,lim:8,stop:1,brk:6,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:1},items:{off:1},trays:[
     {},{},{},
     {},{},{},
     {},{c:[4,4,4,4,4,4]},{c:[5,5,5,5,5,5,5],h:{t:'cuffs',v:1,k:0}}]},

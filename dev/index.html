@@ -890,9 +890,9 @@ const HAZ={gate:['GATE','After each deal, your first move must go to or from the
   // holds LIFTN coins. Only the lift is in S.hz; the plate is found through it (liftOver), so whatever takes the lift away frees both. Deals land on it all the same
   lift:['LIFT',`No coins move on or off until the block it’s chained to holds ${LIFTN}.`],
   // Dec 28 2026 (Matt said yes to both): two more pairs like the Lift. Seesaw: the end with fewer coins is up in the air, out of reach; as many on both = both open.
-  // Handcuffs: a full pile waits until the other tray is full too, whatever is on it. Both rules go both ways, but only one of the two is in S.hz (see links())
+  // Shackles (key cuffs): a full pile waits until the other tray is full too, whatever is on it. Both rules go both ways, but only one of the two is in S.hz (see links())
   seesaw:['SEESAW','Two blocks on a seesaw. You can only use the one with more coins, or both if they’re equal.'],
-  cuffs:['HANDCUFFS','Two blocks in chains. Neither one merges until both are full.'],
+  cuffs:['SHACKLES','Two blocks chained together. Neither one merges until both are full.'],
   // Dec 30 2026 (Matt: the boulder in Indiana Jones): a trap you can see. See deadfall()
   dead:['DEADFALL','Move its last coins away and a boulder rolls onto a block next to it. It breaks into low coins.']};
 const LINK={lift:1,seesaw:1,cuffs:1}; // obstacles on two trays: h.p = the other one
@@ -1078,7 +1078,7 @@ const bossOf=(l,st=S)=>C.lvl?'':C.camp?cstop(l)==='boss'?chap(l,st).b:'':adv()&&
 const TRUP={gold:[[40,'3 gold a merge',14],[80,'4 gold a merge',18]],forge:[[40,'Merges with 9 coins',14]],under:[[40,'Coins that slide in match the bottom coin, if that number is still dealt',14]],
   safe:[[40,'No trap can land on it',12]],magnet:[[40,'A deal never skips it',12]]};
 const upOf=(k,st=S)=>st?.up?.[k]||0;
-const warded=i=>duoHas(i,'safe')&&upOf('safe')>0||open().some(j=>{const h=j!==i&&(S.hz[j]||S.off[j]?.h||S.th?.[j]);return h&&LINK[h.t]&&h.p===i}); // no obstacle or ice lands on an upgraded Safe, or on the other tray of a Lift, Seesaw or Handcuffs
+const warded=i=>duoHas(i,'safe')&&upOf('safe')>0||open().some(j=>{const h=j!==i&&(S.hz[j]||S.off[j]?.h||S.th?.[j]);return h&&LINK[h.t]&&h.p===i}); // no obstacle or ice lands on an upgraded Safe, or on the other tray of a Lift, Seesaw or Shackles
 const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merges pay nothing there)
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[4,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
@@ -1112,7 +1112,7 @@ function newTrays(k){
 const SHOPCH={hammer:1,up:1,sort:1,swap:1,rainbow:1,fuse:1,dyna:1,all:1,off:1,axe:1,piggy:1,tray:1,chain:1,insure:1,frost:1,heavy:1,undertaker:1,luck:1,
   lucky:1,wild:1,mimic:1,twin:1,seed:1,parx:1}; // what the campaign sells: all of it from the first shop (Matt, Dec 30), the number is only kept for the Guide. (Thaw left for the Off switch; Copper, Steady hand and Gambler left: weak)
 // The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = what they add to the shop.
-// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
+// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Shackles) just turn up, with no level of their own (ALSO)
 let NEWP=0;
 const NEWCH={copper:1,down:1,forecast:1,gambler:1,lead:1,rewind:1,lean:1,short:1}, ALSO={low:3,seesaw:6,cuffs:8,dead:7}, SHORTMAX=2;
 const NEWROW={10:{b:'thorn',o:['spikes','spikes'],mk:MK},13:{o:['trap']}}, OLDROW=Object.fromEntries(Object.keys(NEWROW).map(k=>[k,{...CHAPS[k]}]));
@@ -2299,7 +2299,7 @@ const links=i=>{const l=[];if(i!==TR&&S.hz.some(h=>h&&LINK[h.t]))for(const j of 
 const linkOver=i=>i===TR?-1:open().find(j=>LINK[hz(j)]&&S.hz[j].p===i)??-1;
 const upBy=i=>Math.max(0,...links(i).map(([j,t])=>t==='seesaw'?S.slots[j].length-S.slots[i].length:0)); // Seesaw: how many coins the other end has more (0 = this one is open)
 const linkShut=i=>liftNeeds(i)?'lift':upBy(i)?'seesaw':''; // why its partner keeps tray i shut, or ''
-const cuffed=i=>links(i).some(([j,t])=>t==='cuffs'&&roomOf(j)>0&&!ready(S.slots[j],short1(j))); // Handcuffs: the other tray isn't full yet
+const cuffed=i=>links(i).some(([j,t])=>t==='cuffs'&&roomOf(j)>0&&!ready(S.slots[j],short1(j))); // Shackles: the other tray isn't full yet
 const obsAt=i=>i!==TR&&i!=null&&!S.hz[i]&&!S.off[i]&&!frozen(i)&&linkOver(i)>=0?linkOver(i):i; // an item meant for an obstacle also works through the other tray
 // Nothing to deal, merge or move, and only the spikes in the way: they go down, or the board would be stuck for good (the next deal is what lowers them)
 const canGo=()=>open().some(f=>open().some(t=>pourCount(f,t)));
@@ -3023,7 +3023,7 @@ const TRAPART={tdown:[[[12,3,12,20],[5,13,12,20,19,13]]],tshort:[[[4,12,9,12],[1
   tglue:[[[3,5,21,5],[7,5,7,13],[12,5,12,9],[17,5,17,17]],[[7,13,2],[17,17,2]]],tdoor:[[[2,6,9,6,11,18],[22,6,15,6,13,18]]],
   tleak:[[[12,3,7,11,6,15,8,19,12,20.5,16,19,18,15,17,11,12,3]]],tmag:[[[4,18,5,11,9,7,14,7,18,11,19,18],[15,14,19,18,23,14]],[[4,18,2]]]};
 // a Lift and its plate for the room: n = 1 while the lift is up, k = coins on the plate (at most LIFTN), to = the way to the other one. Only the room knows the kind 'plate'
-// Seesaw: k = 1 the heavy end (down), -1 the light end (up), 0 level. Handcuffs: k = 1 when this tray is full. Both trays get the same kind
+// Seesaw: k = 1 the heavy end (down), -1 the light end (up), 0 level. Shackles: k = 1 when this tray is full. Both trays get the same kind
 function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const pr=(t,j)=>t==='seesaw'?{n:upBy(i)?0:1,k:Math.sign(S.slots[i].length-S.slots[j].length),to:go(j)}:{n:cuffed(i)?0:1,k:roomOf(i)>0&&!ready(S.slots[i],short1(i))?0:1,to:go(j)};
   if(h&&(h.t==='seesaw'||h.t==='cuffs'))return h.p>=0?{...h,...pr(h.t,h.p)}:h;
