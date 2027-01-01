@@ -1,0 +1,19 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Traps in their own colors</title>
+<!-- The Gate, Seesaw, Shackles and Deadfall as the game draws them, in whole rooms, and every trap side by side (Jan 1 2027). Through the preview server. ?set=0-5 the room · ?row=0-3 one row, big · ?mid halfway through a turn -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}body{margin:0;padding:12px;color:#fdeecb;font:600 14px "DM Sans",system-ui}.g{display:flex;flex-wrap:wrap;gap:8px;text-align:center}img{display:block}</style><div id="t"></div>
+<script>
+const q=new URLSearchParams(location.search),s=document.createElement('script');s.src='../dev/room.js';
+s.onload=async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+  const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0';
+  const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});
+  const set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],row=q.get('row');document.body.style.background=PAPER;ROOM.setLook(true,PAPER);
+  const X={lv:4,d:0,v:3,b:1},snap=(n,slots,ench,hz,W,H,o)=>ROOM.snap({slots,ench,hz,ice:[],fire:Array(n*n).fill(null),rb:[],tt:[],open:Array(n*n).fill(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,cols:n,rows:n,...o},W,H,true);
+  const S=[[2,2],[1,1],[2],[4],[5,5],[3,3,3],[1,1],[2,2,2],[4,4]],E=['gold','forge','','safe','under','gold','magnet','','maw'],p=(t,a,b)=>({...X,t,...a}),W=row?560:330,H=W*1.3;
+  const R=[['Gate',[0,2,5,8].reduce((h,i,j)=>(h[i]={...X,t:'gate',n:j%2?0:1},h),Array(9).fill(null)),S],
+    ['Seesaw',(h=>{h[8]={...X,t:'seesaw',n:1,k:1,to:[-1,0]};h[7]={...X,t:'seesaw',n:0,k:-1,to:[1,0]};h[2]={...X,t:'seesaw',k:1,n:1,to:[0,1]};h[5]={...X,t:'seesaw',n:0,k:-1,to:[0,-1]};return h})(Array(9).fill(null)),S],
+    ['Shackles',(h=>{h[8]={...X,t:'cuffs',k:0,to:[-1,0]};h[7]={...X,t:'cuffs',k:1,to:[1,0]};h[2]={...X,t:'cuffs',k:0,to:[0,1]};h[5]={...X,t:'cuffs',k:0,to:[0,-1]};return h})(Array(9).fill(null)),S],
+    ['Deadfall',(h=>{h[8]=h[2]={...X,t:'dead',trap:1,w:1};h[5]=h[6]=h[3]={...X,t:'dead',trap:1,w:0};return h})(Array(9).fill(null)),[[2,2],[1,1],[2],[],[5,5],[],[],[2,2,2],[4,4]]]];
+  const A=Math.PI/4+(q.has('mid')?Math.PI/4:0);
+  let out='<div class="g">'+R.filter((r,i)=>row==null||+row===i).map(([n,h,sl])=>`<div><img width=${W} src="${snap(3,sl,E,h,W,H,{ang:A})}">${n}</div>`).join('')+'</div>';
+  if(row==null)out+='<div class="g">'+[['gate','Gate'],['seesaw','Seesaw'],['cuffs','Shackles'],['dead','Deadfall'],['narrow','Narrow'],['mirror','Mirror'],['lode','Backfire'],['disp','Dispenser'],['even','Even only'],['odd','Odd only'],['low','Low only'],['wall','Fences'],['sticky','Sticky'],['decay','Decay'],['spikes','Spikes']].map(([t,n])=>`<div>${['','gold','safe'].map(e=>`<img width=118 src="${snap(1,[[2,2]],[e],[{...X,t,n:1,k:t==='seesaw'?1:0,to:[1,0],...(t==='dead'?{trap:1,w:1}:{})}],118,150,{only:1.1,bare:false,ang:A})}" style="display:inline">`).join('')}<br>${n}</div>`).join('')+'</div>';
+  document.getElementById('t').innerHTML=out;document.title='ready'};document.head.append(s)</script>

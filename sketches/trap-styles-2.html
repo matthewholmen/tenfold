@@ -8,7 +8,7 @@ figcaption{padding:6px 8px 0}figcaption b{display:block;font-weight:750;font-siz
 <script src="gate-looks.js"></script><script src="trap-looks-2.js"></script><script>
 (async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
 try{const q=new URLSearchParams(location.search),set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],cv=document.createElement('canvas');document.body.style.background=PAPER;document.body.append(cv);cv.style.cssText='position:fixed;width:10px;height:10px;opacity:0';
-window.GATEV=2;const s=document.createElement('script');s.textContent=TRAPPATCH(GATEPATCH(await (await fetch('../dev/room.js',{cache:'no-store'})).text()));document.head.append(s);
+window.GATEV=2;const s=document.createElement('script');s.textContent=TRAPPATCH(GATEPATCH(await (await fetch('room-jan1.js',{cache:'no-store'})).text()));document.head.append(s);
 const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});ROOM.setLook(true,PAPER);
 const X={lv:4,d:0,v:3,b:1},snap=(look,n,slots,ench,hz,W,H,o={})=>{window.LOOK=look;return ROOM.snap({slots,ench,hz,ice:[],fire:Array(n*n).fill(null),rb:[],tt:[],open:Array(n*n).fill(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,cols:n,rows:n,ang:Math.PI/4,...o},W,H,true)};
 const four=(look,hz,e=['safe','','magnet','gold'],sl=[[4],[1],[2],[3,3,3]])=>snap(look,2,sl,e,hz,340,410,{only:.75}),N=n=>Array(n).fill(null),pair=(t,a,b)=>{const h=N(4);h[3]={...X,t,to:[-1,0],...a};h[2]={...X,t,to:[1,0],...b};return h},last=x=>{const h=N(4);h[3]={...X,...x};return h};

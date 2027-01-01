@@ -9,7 +9,7 @@ h1{font-size:26px;margin:0 0 4px}h2{font-size:21px;margin:0}p{margin:0;color:#d9
 <script src="gate-looks.js"></script><script>
 (async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
 try{const q=new URLSearchParams(location.search),set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],cv=document.createElement('canvas');document.body.style.background=PAPER;document.body.append(cv);cv.style.cssText='position:fixed;width:10px;height:10px;opacity:0';
-const s=document.createElement('script');s.textContent=GATEPATCH(await (await fetch('../dev/room.js',{cache:'no-store'})).text())+';window.makeRoom=makeRoom';document.head.append(s);
+const s=document.createElement('script');s.textContent=GATEPATCH(await (await fetch('room-jan1.js',{cache:'no-store'})).text())+';window.makeRoom=makeRoom';document.head.append(s);
 const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){}});ROOM.setLook(true,PAPER);
 const base=n=>({ice:[],fire:Array(n).fill(null),rb:[],tt:[],open:Array(n).fill(true),down:[],gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,ang:Math.PI/4}),G=n=>({t:'gate',n,v:3,lv:4,d:0,b:1});
 const one=(e,n)=>ROOM.snap({...base(1),slots:[[2,2,2]],ench:[e],hz:[n===null?null:G(n)],bare:false,cols:1,rows:1,only:1.02},150,172,true);
