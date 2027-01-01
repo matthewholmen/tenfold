@@ -18,6 +18,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tenfold">
 <meta name="theme-color" content="#3c2745">
+<script>
+// Dev only: if the game can't start, say why on the screen, so a screenshot from someone's phone tells where it stops (Jan 1 2027). Old JavaScript on purpose
+if(/\/dev(\/|$)/.test(location.pathname))(function(){
+  var box=null, n=0, t0=Date.now();
+  function say(t){
+    if(n++>3||Date.now()-t0>20000)return;
+    if(!box){box=document.createElement('pre');box.id='oops';box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999;margin:0;padding:12px;max-height:60%;overflow:auto;background:#fff;color:#111;font:13px/1.35 monospace;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;border-radius:8px';
+      box.textContent='The game stopped. Send Claude a screenshot of this.\n'+navigator.userAgent+'\nscreen '+innerWidth+' x '+innerHeight+' @'+devicePixelRatio+'\n';
+      document.documentElement.appendChild(box)}
+    box.textContent+='\n'+t+'\nloaded: '+['makeItems','makeBossRooms','makeRoom','makeBackdrop','GAME'].filter(function(k){return !!window[k]}).join(' ')+'\n'}
+  addEventListener('error',function(e){var x=e.error, t=e.target;
+    if(t&&t!==window&&t.tagName){if(t.tagName==='SCRIPT')say('did not load: '+t.src);return}
+    say((e.message||x)+'\nat '+String(e.filename).split('/').pop()+':'+e.lineno+':'+e.colno+(x&&x.stack?'\n'+String(x.stack).split('\n').slice(0,8).join('\n'):''))},true);
+  addEventListener('unhandledrejection',function(e){var x=e.reason;say('promise: '+x+(x&&x.stack?'\n'+String(x.stack).split('\n').slice(0,8).join('\n'):''))})
+})()
+</script>
 <script>const NAME='Tenfold',INDEV=/\/dev(\/|$)/.test(location.pathname),PREVIEW=INDEV&&/[?&]live\b/.test(location.search),DEV=!PREVIEW&&(!!window.claude||INDEV),PFX=DEV?'coinsort.':PREVIEW?'tenpreview.':'tenfold.'; // DEV: the working copy (own saves, Dev tools, everything unlocked). Live has the same features without them. /dev/?live = PREVIEW: what live will be, with saves of its own
 if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else{document.documentElement.className='live';if(PREVIEW)document.title=NAME+' Preview'}
 // the level builder (dev/builder.js) is this page opened with ?build: its own saves, so your game is never touched
