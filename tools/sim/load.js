@@ -35,6 +35,7 @@ const EXPORTS = ['DEF', 'ENCH', 'ITEMS', 'ITEMKEYS', 'SHOP', 'GOALS', 'RBN',
   'deadAims', 'rubble', 'short1', 'isUsed', 'nbrs', 'dealWear', 'ruin', 'layRoom', 'LAYN', 'liftMates', 'liftOver', 'liftNeeds', 'LIFTN', 'LINK', 'links', 'linkOver', 'linkShut', 'upBy', 'cuffed', 'heldBack', 'CHAPS', 'BRANK', 'BPOOL', 'BFIRST', 'OBFROM', 'poolDraw', 'campStart', 'poolHard', 'poolAgain', 'taught', 'fork', 'CENCH', 'SHOPCH', 'CHL', 'ITEMMAX', 'chap', 'chIdx', 'lvIn', 'cstop', 'goalN', 'goalV', 'campGoal', 'campRetry', 'gemPay', 'gemStart', 'GEMBOSS', 'GEMACT', 'GEMFIRST', 'canRevive', 'useFriend', 'friendNo', 'friendWhy', 'friendLeft', 'friend', 'FRIENDS', 'slyNo', 'topBag', 'swapBag', 'canSecond', 'doSecond', 'newOwn', 'kitOf', 'buyFriend', 'buyUses', 'buyItem', 'buySlot', 'bagAdd', 'bagOut', 'BAGPRICE', 'LVPRICE', 'SLOTPRICE', 'ACTAT', 'actsOpen', 'levelUps', 'unspike', 'doRevive', 'revCost', 'revTrays', 'campForce', 'campJump', 'setPrize3', 'takePrize', 'skipPrize', 'drawPrizes', 'winCash', 'winName', 'canDealNow', 'doDrop', 'itemsHeld', 'bossOf', 'enchPool', 'endChap', 'chapIntro', 'MODES', 'modeCfg', 'campGo', 'doPlace', 'canPlace', 'canOff', 'canBreak', 'trayKey', 'offerOf', 'RUNC', 'RUNP', 'RUNLATER', 'RUNHARD', 'RUNWIN', 'takeDoor', 'fork', 'wayOf', 'hardOf', 'campDoors', 'itemMax', 'traysFull', 'canXd', 'xdCost', 'doXd', 'dealCost', 'priced', 'canPay', 'fireAt', 'ignite',
   'chalStart', 'endlStart', 'stairs', 'stairItems', 'setPick', 'oneLife', 'stepN', 'CHSTEPS', 'TRUP', 'upOf', 'warded', 'primed', 'BAGCHARM', 'unlockAll', 'buyTray', 'gemDay', 'STEPGEM', 'DAYPAY', 'bossLim', 'hzN', 'breakN', 'actEnd', 'campUps', 'hamStep', 'earnHam', 'HAMSTEP', 'CHARMKEYS', 'hz', 'bossSet', 'dropObs', 'sellPrice', 'mz', 'rerollCost', 'taught', 'rollObs', 'arrive', 'lowCap', 'NEWCH', 'openDeal', 'LVFX', 'LVGOAL', 'LVCHARMS', 'fixLevel', 'newLevel', 'lvlCfg', 'lvlStart', 'lvlEnd', 'lvlDone', 'gone', 'nbrs', 'rowOf', 'lvlRoad', 'lvlTime', 'grab', 'lvlNext', 'clocked', 'clockPace', 'CLOCK', 'CLOCKJAM'];
 
+// The page calls it topOf since Jan 1 2027 (the browser keeps `top` for itself); the sims still say top.
 // patches: [[find, replace], …] applied to the rules source, for variants (an old rule, a new dealer…).
 // Each find must appear exactly once.
 function patched(patches) {
@@ -48,7 +49,7 @@ function patched(patches) {
 }
 
 function loadRules({ seed = 1, cfg = {}, patches = [] } = {}) {
-  const body = patched(patches) + `
+  const src = patched(patches), body = (/^const top=/m.test(src) ? '' : 'const top=s=>topOf(s);') + src + `
 return {${EXPORTS.map(k => `${k}:typeof ${k}==='undefined'?undefined:${k}`).join(',')}, // a name missing from an older page is just undefined
   get S(){return S}, set S(v){S=v},
   get C(){return C}, set C(v){C=v},

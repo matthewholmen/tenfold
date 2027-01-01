@@ -75,7 +75,7 @@ function patches(f) {
   const on = k => f.includes(k), p = [];
   if (on('trap')) p.push(...trapPatch(on));
   if (on('spikemove')) p.push(["h.t==='spikes'?1-h.n:0}", "h.t==='spikes'?h.n:0}"], ["S.fz=-1;if(C.lvl)S.mvs++;", "S.fz=-1;if(C.lvl)S.mvs++;for(const i of open())if(hz(i)==='spikes')S.hz[i].n=1-S.hz[i].n;"]); // they flip with every move, not every deal
-  if (on('solitaire')) p.push(["return n>0&&(!s.length||fits(top(s),mv)||wild(t))?n:0;", "return n>0&&(!s.length||fits(top(s),mv)||wild(t)||top(s)===mv+1)?n:0;"]);
+  if (on('solitaire')) p.push(["return n>0&&(!s.length||fits(topOf(s),mv)||wild(t))?n:0;", "return n>0&&(!s.length||fits(top(s),mv)||wild(t)||top(s)===mv+1)?n:0;"]);
   if (on('evens')) p.push(["C.bag&&vb(v,st).m||CAP;", "v%2?CAP:8;"]);
   if (on('vacancy')) p.push(["const room=openOf(st).filter(i=>dealable(i,st));", "let room=openOf(st).filter(i=>dealable(i,st));{const q=room.filter(i=>st.slots[i].length);if(q.length)room=q}"]);
   if (on('quick') || on('deep')) p.push(["const primed=i=>ready(S.slots[i])&&!noMerge(i);", `const primed=i=>(i===4?runLen(S.slots[i])>=${on('quick') ? 7 : 10}&&top(S.slots[i])>0:ready(S.slots[i]))&&!noMerge(i);`],
