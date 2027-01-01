@@ -18,6 +18,22 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Tenfold">
 <meta name="theme-color" content="#3c2745">
+<script>
+// Dev only: if the game can't start, say why on the screen, so a screenshot from someone's phone tells where it stops (Jan 1 2027). Old JavaScript on purpose
+if(/\/dev(\/|$)/.test(location.pathname))(function(){
+  var box=null, n=0, t0=Date.now();
+  function say(t){
+    if(n++>3||Date.now()-t0>20000)return;
+    if(!box){box=document.createElement('pre');box.id='oops';box.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999;margin:0;padding:12px;max-height:60%;overflow:auto;background:#fff;color:#111;font:13px/1.35 monospace;white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;border-radius:8px';
+      box.textContent='The game stopped. Send Claude a screenshot of this.\n'+navigator.userAgent+'\nscreen '+innerWidth+' x '+innerHeight+' @'+devicePixelRatio+'\n';
+      document.documentElement.appendChild(box)}
+    box.textContent+='\n'+t+'\nloaded: '+['makeItems','makeBossRooms','makeRoom','makeBackdrop','GAME'].filter(function(k){return !!window[k]}).join(' ')+'\n'}
+  addEventListener('error',function(e){var x=e.error, t=e.target;
+    if(t&&t!==window&&t.tagName){if(t.tagName==='SCRIPT')say('did not load: '+t.src);return}
+    say((e.message||x)+'\nat '+String(e.filename).split('/').pop()+':'+e.lineno+':'+e.colno+(x&&x.stack?'\n'+String(x.stack).split('\n').slice(0,8).join('\n'):''))},true);
+  addEventListener('unhandledrejection',function(e){var x=e.reason;say('promise: '+x+(x&&x.stack?'\n'+String(x.stack).split('\n').slice(0,8).join('\n'):''))})
+})()
+</script>
 <script>const NAME='Tenfold',INDEV=/\/dev(\/|$)/.test(location.pathname),PREVIEW=INDEV&&/[?&]live\b/.test(location.search),DEV=!PREVIEW&&(!!window.claude||INDEV),PFX=DEV?'coinsort.':PREVIEW?'tenpreview.':'tenfold.'; // DEV: the working copy (own saves, Dev tools, everything unlocked). Live has the same features without them. /dev/?live = PREVIEW: what live will be, with saves of its own
 if(DEV)document.title=NAME+' Dev',document.querySelector('meta[name=apple-mobile-web-app-title]').content=document.title;else{document.documentElement.className='live';if(PREVIEW)document.title=NAME+' Preview'}
 // the level builder (dev/builder.js) is this page opened with ?build: its own saves, so your game is never touched
@@ -56,8 +72,12 @@ const MOOD={frost:{set:7,paper:'#10263d',tint:'#4f9fd8',tools:2},miser:{set:8,pa
 const roomAt=(k,run)=>run?RUNROOMAT[Math.min(k,RUNROOMAT.length-1)]:ROOMAT[k]??5;
 let room=0;try{const d=JSON.parse(localStorage.getItem(PFX+'v3')||'null');if(d?.cp===1&&d.level>0)room=roomAt(Math.floor((d.level-1)/4)-(d.dr?1:0))}catch(e){} // before the first paint: Home shows the campaign's room
 const paperNow=()=>MOOD[mood]?.paper||PAPERS[room];
+// p% of color a in color b, the way CSS does it; for the older phones and for glow(). Nothing if it can't read a color
+const mixCol=(a,p,b)=>{const rd=c=>{if(c==='transparent')return [0,0,0,0];const h=/^#([\da-f]{3,8})$/i.exec(c)?.[1];if(h){const x=h.length<5?[...h].map(q=>q+q):h.match(/../g);return [0,1,2,3].map(i=>x[i]?parseInt(x[i],16)/(i>2?255:1):1)}
+  const n=/^rgba?\(/.test(c)&&c.match(/[\d.]+/g);return n?[+n[0],+n[1],+n[2],+(n[3]??1)]:null}, x=rd(a), y=rd(b);if(!x||!y)return '';
+  p/=100;const al=x[3]*p+y[3]*(1-p);return `rgba(${[0,1,2].map(i=>al?Math.round((x[i]*x[3]*p+y[i]*y[3]*(1-p))/al):0).join()},${+al.toFixed(3)})`};
 const paintLook=()=>{const e=document.documentElement;e.dataset.room=room;e.dataset.mood=mood;e.style.setProperty('--tint',MOOD[mood]?.tint||'');
-  const p=paperNow();e.style.setProperty('--paper',p);e.style.setProperty('--veil',p+'d9');
+  const p=paperNow();e.style.setProperty('--paper',p);e.style.setProperty('--veil',p+'d9');window.mixAll?.();
   document.querySelector('meta[name=theme-color]').content=p;
   if(!document.getElementById('skr')){const l=document.createElement('link');l.id='skr';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Skranji:wght@700&display=swap';document.head.append(l)}};paintLook(); // the temple's letters; without a connection it's DM Sans
 // the title screen is plain HTML so the name shows at once; here we only decide what it says (a saved campaign game = Continue)
@@ -567,6 +587,39 @@ main.clean .deal .dl{display:flex;justify-content:center;align-items:center;gap:
 @media (max-height:600px){.bsc{gap:7px}.wspn{height:134px}.prew>div{min-height:76px}.prew>div>.ico{width:72px;height:72px}.prea img{height:56px}#prego{height:52px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:0s!important;transition:none!important}}
 </style>
+<script>
+// ---- OLDER IPHONES AND IPADS (Jan 1 2027): iOS 14 to 16.1. Each stand-in only works where the browser lacks the real thing; a new iPhone skips all of it.
+// An old Safari drops a style it doesn't know, but the text of the style sheet is still there: fixCss() rewrites it, so the styles above stay as they are
+{const P=CanvasRenderingContext2D.prototype, A=Array.prototype, lacks=(k,v)=>!CSS.supports(k,v);
+// iOS 15 and older: rounded corners on the canvas (one radius is all the game uses). Older than 15.4: .at()
+if(!P.roundRect)P.roundRect=function(x,y,w,h,r=0){r=Math.min(r,Math.abs(w)/2,Math.abs(h)/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+if(!A.at)Object.defineProperty(A,'at',{value(i){return this[i<0?this.length+i:i]},writable:true,configurable:true});
+// inert (15.5): the title lies over the game anyway; this keeps taps and screen readers out
+if(!('inert' in HTMLElement.prototype))Object.defineProperty(HTMLElement.prototype,'inert',{configurable:true,get(){return this.hasAttribute('inert')},
+  set(v){this.toggleAttribute('inert',!!v);this.style.pointerEvents=v?'none':'';if(v)this.setAttribute('aria-hidden','true');else this.removeAttribute('aria-hidden')}});
+const root=document.documentElement, sheet=document.querySelector('style');let css=sheet.textContent;const was=css;
+// cuts at sep, but not inside brackets
+const cut=(t,sep)=>{const o=[''];let d=0;for(const c of t){if(c==='(')d++;if(c===')')d--;if(c===sep&&!d)o.push('');else o[o.length-1]+=c}return o.map(x=>x.trim()).filter(Boolean)};
+// swaps every name(…), brackets inside it included, for what f makes of it
+const swap=(name,f)=>{let i=0;while((i=css.indexOf(name+'(',i))>=0){let d=0,j=i+name.length;do{if(css[j]==='(')d++;if(css[j]===')')d--;j++}while(d&&j<css.length);
+  const n=f(css.slice(i+name.length+1,j-1));css=css.slice(0,i)+n+css.slice(j);i+=n.length}};
+// dvh (15.4): a hundredth of the height you really see, kept in --dvh
+if(lacks('height','1dvh')){const fit=()=>root.style.setProperty('--dvh',innerHeight/100+'px');fit();addEventListener('resize',fit);css=css.replace(/(\d+)dvh/g,'calc($1*var(--dvh))')}
+if(lacks('inset','0'))css=css.replace(/([;{])inset:([^;}]+)/g,(m,a,v)=>{const [t,r=t,b=t,l=r]=cut(v,' ');return `${a}top:${t};right:${r};bottom:${b};left:${l}`}); // 14.5
+if(lacks('aspect-ratio','1'))css=css.replace(/([;{])aspect-ratio:1(?=[;}])/g,'$1height:0;padding-bottom:100%'); // 15: only squares
+// :has() (15.4): a class the page keeps up to date; :not(#_) makes the rule count as much as before
+if(!CSS.supports('selector(:has(a))')){const all=[];
+  css=css.replace(/([\w.#-]+):has\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g,(m,host,inner)=>{let k=all.findIndex(a=>a[0]===host&&a[1]===inner);if(k<0)k=all.push([host,inner])-1;return `${host}.has${k}${inner.includes('#')?':not(#_)':''}`});
+  const look=()=>all.forEach(([host,inner],k)=>document.querySelectorAll(host).forEach(e=>{const on=!!e.querySelector(inner);if(on!==e.classList.contains('has'+k))e.classList.toggle('has'+k,on)}));
+  new MutationObserver(look).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden']})}
+// color-mix() (16.2): each mix becomes a --mix of its own, worked out again whenever the room or the boss changes the colors (paintLook)
+if(lacks('color','color-mix(in srgb,red,red)')){const all=[];
+  swap('color-mix',t=>{let k=all.indexOf(t);if(k<0)k=all.push(t)-1;return `var(--mix${k})`});
+  window.mixAll=()=>{const st=getComputedStyle(root), val=c=>c.replace(/var\((--[\w-]+)\)/,(m,v)=>st.getPropertyValue(v).trim());
+    all.forEach((t,k)=>{const [,a,b]=cut(t,','), [,c,p]=/^(.*?)(?:\s+([\d.]+)%)?$/.exec(a), m=mixCol(val(c),p==null?50:+p,val(b));if(m)root.style.setProperty('--mix'+k,m);else root.style.removeProperty('--mix'+k)})}}
+if(css!==was)sheet.textContent=css;
+window.mixAll?.()}
+</script>
 </head>
 <body>
 <script>if(DESK&&!wide&&innerWidth>=700){window.stop(); // nothing below this line loads: the frame has the game. Not in the head: a page stopped before its body never paints
@@ -853,9 +906,9 @@ const HAZ={gate:['GATE','After each deal, your first move must go to or from the
   // holds LIFTN coins. Only the lift is in S.hz; the plate is found through it (liftOver), so whatever takes the lift away frees both. Deals land on it all the same
   lift:['LIFT',`No coins move on or off until the block it’s chained to holds ${LIFTN}.`],
   // Dec 28 2026 (Matt said yes to both): two more pairs like the Lift. Seesaw: the end with fewer coins is up in the air, out of reach; as many on both = both open.
-  // Handcuffs: a full pile waits until the other tray is full too, whatever is on it. Both rules go both ways, but only one of the two is in S.hz (see links())
+  // Shackles (key cuffs): a full pile waits until the other tray is full too, whatever is on it. Both rules go both ways, but only one of the two is in S.hz (see links())
   seesaw:['SEESAW','Two blocks on a seesaw. You can only use the one with more coins, or both if they’re equal.'],
-  cuffs:['HANDCUFFS','Two blocks in chains. Neither one merges until both are full.'],
+  cuffs:['SHACKLES','Two blocks chained together. Neither one merges until both are full.'],
   // Dec 30 2026 (Matt: the boulder in Indiana Jones): a trap you can see. See deadfall()
   dead:['DEADFALL','Move its last coins away and a boulder rolls onto a block next to it. It breaks into low coins.']};
 const LINK={lift:1,seesaw:1,cuffs:1}; // obstacles on two trays: h.p = the other one
@@ -1041,7 +1094,7 @@ const bossOf=(l,st=S)=>C.lvl?'':C.camp?cstop(l)==='boss'?chap(l,st).b:'':adv()&&
 const TRUP={gold:[[40,'3 gold a merge',14],[80,'4 gold a merge',18]],forge:[[40,'Merges with 9 coins',14]],under:[[40,'Coins that slide in match the bottom coin, if that number is still dealt',14]],
   safe:[[40,'No trap can land on it',12]],magnet:[[40,'A deal never skips it',12]]};
 const upOf=(k,st=S)=>st?.up?.[k]||0;
-const warded=i=>duoHas(i,'safe')&&upOf('safe')>0||open().some(j=>{const h=j!==i&&(S.hz[j]||S.off[j]?.h||S.th?.[j]);return h&&LINK[h.t]&&h.p===i}); // no obstacle or ice lands on an upgraded Safe, or on the other tray of a Lift, Seesaw or Handcuffs
+const warded=i=>duoHas(i,'safe')&&upOf('safe')>0||open().some(j=>{const h=j!==i&&(S.hz[j]||S.off[j]?.h||S.th?.[j]);return h&&LINK[h.t]&&h.p===i}); // no obstacle or ice lands on an upgraded Safe, or on the other tray of a Lift, Seesaw or Shackles
 const GOLDPAY=2; // cash a merge on a Gold tray pays in the campaign (plain merges pay nothing there)
 const CHL=4, ITEMMAX=5, ENDLIM=10, ENDW=7;
 const CH=(a,b,o,r,mk,lim)=>({a,b,o,r,mk,lim}), MK=[4,4,4,4]; // a plain merge makes 2 coins, so use even numbers: 4 = two merges, 5 = three
@@ -1075,7 +1128,7 @@ function newTrays(k){
 const SHOPCH={hammer:1,up:1,sort:1,swap:1,rainbow:1,fuse:1,dyna:1,all:1,off:1,axe:1,piggy:1,tray:1,chain:1,insure:1,frost:1,heavy:1,undertaker:1,luck:1,
   lucky:1,wild:1,mimic:1,twin:1,seed:1,parx:1}; // what the campaign sells: all of it from the first shop (Matt, Dec 30), the number is only kept for the Guide. (Thaw left for the Off switch; Copper, Steady hand and Gambler left: weak)
 // The pieces Matt voted for that were already built (Dec 28 2026, notes/pieces.md), on dev: Dev tools → New pieces. NEWCH = what they add to the shop.
-// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Handcuffs) just turn up, with no level of their own (ALSO)
+// Chapter 11 gets spikes and the Briar, chapter 14 traps, and Low only (chapter 3 on) and the pairs (Seesaw, Shackles) just turn up, with no level of their own (ALSO)
 let NEWP=0;
 const NEWCH={copper:1,down:1,forecast:1,gambler:1,lead:1,rewind:1,lean:1,short:1}, ALSO={low:3,seesaw:6,cuffs:8,dead:7}, SHORTMAX=2;
 const NEWROW={10:{b:'thorn',o:['spikes','spikes'],mk:MK},13:{o:['trap']}}, OLDROW=Object.fromEntries(Object.keys(NEWROW).map(k=>[k,{...CHAPS[k]}]));
@@ -2262,7 +2315,7 @@ const links=i=>{const l=[];if(i!==TR&&S.hz.some(h=>h&&LINK[h.t]))for(const j of 
 const linkOver=i=>i===TR?-1:open().find(j=>LINK[hz(j)]&&S.hz[j].p===i)??-1;
 const upBy=i=>Math.max(0,...links(i).map(([j,t])=>t==='seesaw'?S.slots[j].length-S.slots[i].length:0)); // Seesaw: how many coins the other end has more (0 = this one is open)
 const linkShut=i=>liftNeeds(i)?'lift':upBy(i)?'seesaw':''; // why its partner keeps tray i shut, or ''
-const cuffed=i=>links(i).some(([j,t])=>t==='cuffs'&&roomOf(j)>0&&!ready(S.slots[j],short1(j))); // Handcuffs: the other tray isn't full yet
+const cuffed=i=>links(i).some(([j,t])=>t==='cuffs'&&roomOf(j)>0&&!ready(S.slots[j],short1(j))); // Shackles: the other tray isn't full yet
 const obsAt=i=>i!==TR&&i!=null&&!S.hz[i]&&!S.off[i]&&!frozen(i)&&linkOver(i)>=0?linkOver(i):i; // an item meant for an obstacle also works through the other tray
 // Nothing to deal, merge or move, and only the spikes in the way: they go down, or the board would be stuck for good (the next deal is what lowers them)
 const canGo=()=>open().some(f=>open().some(t=>pourCount(f,t)));
@@ -2986,7 +3039,7 @@ const TRAPART={tdown:[[[12,3,12,20],[5,13,12,20,19,13]]],tshort:[[[4,12,9,12],[1
   tglue:[[[3,5,21,5],[7,5,7,13],[12,5,12,9],[17,5,17,17]],[[7,13,2],[17,17,2]]],tdoor:[[[2,6,9,6,11,18],[22,6,15,6,13,18]]],
   tleak:[[[12,3,7,11,6,15,8,19,12,20.5,16,19,18,15,17,11,12,3]]],tmag:[[[4,18,5,11,9,7,14,7,18,11,19,18],[15,14,19,18,23,14]],[[4,18,2]]]};
 // a Lift and its plate for the room: n = 1 while the lift is up, k = coins on the plate (at most LIFTN), to = the way to the other one. Only the room knows the kind 'plate'
-// Seesaw: k = 1 the heavy end (down), -1 the light end (up), 0 level. Handcuffs: k = 1 when this tray is full. Both trays get the same kind
+// Seesaw: k = 1 the heavy end (down), -1 the light end (up), 0 level. Shackles: k = 1 when this tray is full. Both trays get the same kind
 function liftView(i,h){const go=j=>[j%COLS-i%COLS,rowOf(j)-rowOf(i)];
   const pr=(t,j)=>t==='seesaw'?{n:upBy(i)?0:1,k:Math.sign(S.slots[i].length-S.slots[j].length),to:go(j)}:{n:cuffed(i)?0:1,k:roomOf(i)>0&&!ready(S.slots[i],short1(i))?0:1,to:go(j)};
   if(h&&(h.t==='seesaw'||h.t==='cuffs'))return h.p>=0?{...h,...pr(h.t,h.p)}:h;
@@ -3009,7 +3062,8 @@ const boxOf=i=>ROOM.rect(i); // where a tray is on the page
 const roomTile=(k,e,lv)=>`<img class="ico curse rt" alt="" src="${ROOM.picture(k,e,lv)}">`;
 $('rtl').onclick=()=>ROOM.turn(1);$('rtr').onclick=()=>ROOM.turn(-1);
 document.addEventListener('visibilitychange',()=>ROOM.go());
-board.addEventListener('focusin',e=>{const l=e.target.closest('.lane[data-i]');if(l&&l.matches(':focus-visible'))ROOM.focus(+l.dataset.i)});board.addEventListener('focusout',()=>ROOM.focus(-1));
+const keyed=e=>{try{return e.matches(':focus-visible')}catch(x){return false}}; // iOS before 15.4 doesn't know it, and would stop here
+board.addEventListener('focusin',e=>{const l=e.target.closest('.lane[data-i]');if(l&&keyed(l))ROOM.focus(+l.dataset.i)});board.addEventListener('focusout',()=>ROOM.focus(-1));
 let costWas=0, costAt='', giveUp=0, costTold=''; // the price last shown on Deal; giveUp: Deal was tapped without the money
 let nudge=false, sel=-1, undo=null, busy=false, armed=null, goalPop=false;
 // Waiting on an animation never blocks play (Dec 22 2026, Matt): hold(f,ms) runs f after ms with the board locked, and a tap,
@@ -3417,7 +3471,7 @@ $('revive').onclick=e=>{e.stopPropagation();revive()};
 // ---- Bosses mode: the picker. BF = fights won within the deal limit, {boss: {act: fewest deals}}, kept apart from the game
 let BF={}, pickAct=1;try{BF=JSON.parse(localStorage.getItem(PFX+'boss'))||{}}catch(e){}
 const HARD=['Easy','Medium','Hard'];
-const glow=k=>MOOD[k]?`radial-gradient(circle at 50% 42%,color-mix(in srgb,${MOOD[k].paper} 45%,${MOOD[k].tint}),${MOOD[k].paper} 80%)`:'radial-gradient(circle at 50% 42%,#a5482f,#2a0f14 80%)'; // the light behind a boss's room
+const glow=k=>MOOD[k]?`radial-gradient(circle at 50% 42%,${mixCol(MOOD[k].paper,45,MOOD[k].tint)},${MOOD[k].paper} 80%)`:'radial-gradient(circle at 50% 42%,#a5482f,#2a0f14 80%)'; // the light behind a boss's room
 let bossSel=''; // the boss picked in the sheet
 const savedBoss=()=>{const g=peek('boss');return g?.bf&&!g.bf.res&&!g.over?g.bf:null}; // a fight you left in the middle
 function drawBosses(){

@@ -61,7 +61,7 @@ function ask(pics){
   const e=document.createElement('div'), t=document.getElementById('title');e.className='modal bset on';e.id='tstr';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-labelledby','tstrh');
   const [face,bite]=pics||[]; // Nibble, and Nibble with its mouth shut: it chews on every letter
   e.innerHTML=`<style>#tstr{z-index:60;text-align:center}#tstr form{align-items:center;justify-content:center;gap:0;max-width:352px;text-align:center}
-#tstrp{position:relative;width:124px;height:124px;flex:none;animation:tstrin .6s cubic-bezier(.3,1.5,.5,1) both}#tstrp .ico{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#tstrp .ico+.ico,#tstrp.bite .ico{visibility:hidden}#tstrp.bite .ico+.ico{visibility:visible}
+#tstrp{position:relative;width:124px;height:124px;flex:none;animation:tstrin .6s cubic-bezier(.3,1.5,.5,1) both}#tstrp .ico{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}#tstrp .ico+.ico,#tstrp.bite .ico{visibility:hidden}#tstrp.bite .ico+.ico{visibility:visible}
 @keyframes tstrin{from{transform:translateY(-24px) scale(.9)}}
 #tstr h1{margin:0;font-size:52px;font-weight:800;letter-spacing:-.03em;line-height:1}#tstr h2{margin:20px 0 10px;font-size:24px;line-height:1.1}#tstr p{margin:14px 0 0;font-size:14px;line-height:1.4;color:var(--mute);text-wrap:balance}
 #tstr input{width:100%;height:56px;flex:none;box-sizing:border-box;padding:0 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:700;text-align:center}#tstr input:focus{outline:3px solid var(--sun)}
