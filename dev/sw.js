@@ -1,5 +1,6 @@
 // Offline support: keeps a copy of the game on the device.
-// Online, the newest version wins; with no (or very slow) connection, the saved copy is used.
+// The saved copy opens at once (Jan 1 2027: before, the screen stayed black until every file had been checked, up to 2.5 seconds). The page then asks
+// 'newer?' while Nibble bounces, and opens itself again if there is a newer version. So online the newest still wins; on a slow connection it's the next time.
 // The files are kept as one set (Dec 30 2026): a page only ever gets files of its own version. Before, each file raced the clock by itself, so
 // on a slow connection right after an update a new page could end up with an old room.js, and stay blank.
 // The same file serves the root (live) and /dev/. Cache Storage is shared by the whole origin, so each copy names its
@@ -8,7 +9,6 @@ const SCOPE=self.registration.scope, BASE='coinsort-offline-'+new URL(SCOPE).pat
 const FILES=['./','dm-sans.woff2','manifest.webmanifest','favicon-32.png','apple-touch-icon.png','icon-192.png','icon-512.png','room.js','bossrooms.js','items.js','backdrop.js','tester.js'];
 if(SCOPE.endsWith('/dev/'))FILES.push('builder.js'); // the level builder: only in the dev copy
 const must=f=>f==='./'||f.endsWith('.js'); // without these there's no game; a missing icon never holds up an update
-const WAIT=2500; // ms before giving up on a slow connection
 
 // the newest complete set, or '' (the page goes in last, so a set that has it has everything)
 async function newest(){
@@ -49,12 +49,14 @@ self.addEventListener('fetch',e=>{
   e.respondWith((async()=>{
     if(r.mode==='navigate'){
       let n=await newest();
-      if(!n||Date.now()-asked>4000){ // on a computer the page opens itself again in the phone frame: no need to ask twice
-        const net=ask().catch(()=>'');e.waitUntil(net);
-        n=n?await Promise.race([net,new Promise(ok=>setTimeout(ok,WAIT))])||n:await net}
+      if(!n)n=await ask().catch(()=>'');else if(Date.now()-asked>4000)e.waitUntil(ask().catch(()=>'')); // on a computer the page opens itself again in the phone frame: no need to ask twice
       if(!n)return fetch(r);
       last=n;uses.set(e.resultingClientId,n);while(uses.size>8)uses.delete(uses.keys().next().value);
       return await (await caches.open(n)).match('./')||fetch(r)}
     for(const n of [uses.get(e.clientId)||last,await newest()])if(n&&await caches.has(n)){const s=await (await caches.open(n)).match(key);if(s)return s}
     return fetch(r)})());
 });
+// a page asks whether there's something newer than what it got: 'wait', then 'yes' or 'no'
+self.addEventListener('message',e=>{const p=e.ports[0];if(e.data!=='newer?'||!p)return;
+  p.postMessage('wait');const have=uses.get(e.source?.id)||last;
+  e.waitUntil((busy||(Date.now()-asked>4000?ask():newest())).then(n=>p.postMessage(n&&have&&n!==have?'yes':'no'),()=>p.postMessage('no')))});

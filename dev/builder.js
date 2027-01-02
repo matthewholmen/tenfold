@@ -357,7 +357,12 @@ const TRIES=[
   {name:'Ouroboros',cols:3,rows:3,lim:8,stop:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:0},trays:[
     {c:[1,1]},{e:'ring',c:[4,4,4,2,2]},{c:[3,3,3]},
     {},{},{e:'ring',c:[1,1,1,5,5]},
-    {c:[4,4,4]},{e:'ring',c:[2,2,2,3,3,1]},{}]}];
+    {c:[4,4,4]},{e:'ring',c:[2,2,2,3,3,1]},{}]},
+  // the Gate (Jan 1 2027): two full piles wait for it; one move, and all three go off
+  {name:'The Gate',cols:3,rows:3,lim:8,stop:1,mv:{o:1},goal:{t:'make',v:6,n:4},deal:{lo:1,hi:5,pmin:2,pmax:5,share:60,first:0},trays:[
+    {c:[5,5]},{c:[1,1,1]},{c:[2,2,4,4,4]},
+    {},{c:[3,3,3,3,3,3,3,3,3,3]},{c:[1,1]},
+    {c:[2,2,2,2,2,2,2,2,2,2]},{},{c:[4,4,4,4,4,4,4],h:{t:'gate',v:0,k:0}}]}];
 // END TRIES
 function bossLevel(k){ // a boss as a level: its layout as obstacles that stay, or what it does as a dealer effect
   const l=G.newLevel(3,3), eff={frost:{frost:[1,1]},fire:{fire:[1,1]},trick:{dark:[100,1]},toll:{toll:[1,1]},turnstile:{turn:[1,1]},jester:{jest:[4,1]}}[k];

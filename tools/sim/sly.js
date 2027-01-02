@@ -16,10 +16,12 @@ ok(G.useFriend(0, 1) && G.useFriend(0, 1) && !G.friendLeft() && !G.useFriend(0, 
 G.S.mk = 999; G.levelUps([]); ok(G.friendLeft() === 3, 'full again at the next level');
 G.setKit(null); ok(!G.useFriend(0, 1) && !G.friendLeft(), 'switched off'); SLYKIT(G);
 
-// what a tray holds still counts
-for (const [hz, t] of [[{ t: 'spikes', n: 1 }, 'raised spikes'], [{ t: 'sticky', n: 1 }, 'stuck coins'], [{ t: 'disp' }, 'a Dispenser']])
+// Sly reaches coins you can't: between raised spikes, stuck, frozen, on the high end of a Seesaw (Jan 1 2027). Nibble doesn't
+for (const [hz, t] of [[{ t: 'spikes', n: 1 }, 'raised spikes'], [{ t: 'sticky', n: 1 }, 'stuck coins'], [{ t: 'seesaw', p: 2 }, 'the high end of a Seesaw']])
+  { G = board([[1, 2], [3, 4], [1, 1, 1]], { 0: hz }); ok(G.useFriend(0, 1), t); is(G, 0, [1, 4], t); is(G, 1, [3, 2], t); G = board([[1, 2], [3, 4], [1, 1, 1]], { 0: hz }); G.setKit({ fr: 'nibble', uses: 3, bag: [] }); ok(!G.useFriend(0), t + ': not for Nibble'); }
+for (const [hz, t] of [[{ t: 'disp' }, 'a Dispenser']])
   { G = board([[1, 2], [3, 4]], { 0: hz }); ok(!G.useFriend(0, 1) && !G.useFriend(1, 0), t); }
-G = board([[1, 2], [3, 4]]); G.S.ice[0] = 3; ok(!G.useFriend(0, 1), 'ice');
+G = board([[1, 2], [3, 4]]); G.S.ice[0] = 3; ok(G.useFriend(0, 1) && G.S.ice[0] === 3, 'ice'); is(G, 0, [1, 4], 'ice');
 G = board([[1, 2], [3, 4]]); G.S.open = 1; ok(!G.useFriend(G.ORDER[0], G.ORDER[8]), 'a locked tray');
 G = board([[1, 2], [3, 4]], { 0: { t: 'spikes', n: 0 } }); ok(G.useFriend(0, 1), 'lowered spikes are a plain tray');
 G = board([[1, 2], [3, 4]], { 0: { t: 'odd' } }); ok(!G.useFriend(0, 1), 'Odd refuses an even coin'); G = board([[1, 2], [3, 5]], { 0: { t: 'odd' } }); ok(G.useFriend(0, 1), 'Odd takes an odd coin');

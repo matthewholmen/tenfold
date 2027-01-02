@@ -3,6 +3,8 @@
 The one current list. Design detail stays in the linked notes. *Claude:* marks a suggestion Matt hasn't agreed to.
 
 ## Next, in Matt's order (Dec 27 2026, [notes-dec27.md](notes-dec27.md))
+- [ ] **The feedback list of Jan 1**, dev: coins stay after a boss, extra coins count for the next goal, other runes in every room, signs for Even, Odd and Low, boiling tar, static spikes, Sly reaches locked coins, the Gate's block has to merge first (chapter 6 on). Then note: is your phone still warm? Is the Gate a challenge now, or still annoying? Is the Checkpoint fair? Is a rune's block of 6 dear enough now?
+  - *Claude:* the bot finds act 3 easier now that the coins stay. After playing: fewer deals at those bosses, or one more low number.
 - [ ] **The iPhone version** (Matt, Dec 30: next, release aimed at the next week or so). Plan, what only Matt can do, and what to leave alone in the code until after the release: [iphone.md](iphone.md). First thing: the Apple Developer account.
 - [x] **Shipped to live** (Jan 1 2027, in the middle of the friends' test; Matt): everything on dev but the Clock Tower, the runes, two-way blocks, Clear out and the cheats. Where a point below says "dev", it's live too. Then: does it run well on a real phone?
 - [ ] **Test with friends** (Dec 29): live, writes to Matt's sheet. Send the link, keep live as it is meanwhile, then read the sheet together. [user-test.md](user-test.md)

@@ -20,6 +20,7 @@ node tools/sim/puzzles.js --runs 20 | tee /dev/stderr | awk 'NR>1&&$(NF-2)!=0{ba
 
 # every check passed: copy
 for f in $FILES; do cp $D/$f ./$f; done
+mkdir -p launch && cp $D/launch/*.png launch/ # the pictures an iPhone shows while the game opens
 sed -e 's/"name": "Tenfold Dev"/"name": "Tenfold"/' -e 's/"short_name": "Tenfold Dev"/"short_name": "Tenfold"/' $D/manifest.webmanifest > manifest.webmanifest
 cmp $D/index.html index.html
 grep -q '"Tenfold Dev"' manifest.webmanifest && { echo "manifest still says Dev"; exit 1; }

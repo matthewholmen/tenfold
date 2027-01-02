@@ -19,9 +19,12 @@ merge(G); G.S.slots[M] = [G.S.slots[I].at(-1)]; G.doMove(M, I); A.equal(h().w, 3
 G.S.slots[I] = Array(10).fill(a); G.doMerge(); A(h().n && h().w === 2 && G.S.slots[I].length === 2);
 // a save from before has no w
 delete h().w; merge(G); A.equal(h().w, 2);
-// past the goal: two extra coins leave and pay, the goal doesn't count them, the goal's own coins stay
-G = camp(8, 2); const V = G.goalV(); let c = G.S.cash, mk = G.S.mk; G.S.slots[4] = Array(10).fill(V); G.doMerge(); A.equal(G.S.slots[4].length, 0); A.equal(G.S.cash, c + 5); A.equal(G.S.mk, mk);
+// past the goal: two extra coins leave and are saved, this goal doesn't count them, the goal's own coins stay
+G = camp(8, 2); const V = G.goalV(); let c = G.S.cash, mk = G.S.mk; G.S.slots[4] = Array(10).fill(V); G.doMerge(); A.equal(G.S.slots[4].length, 0); A.equal(G.S.cash, c); A.equal(G.S.sx, 2); A.equal(G.S.mk, mk);
 c = G.S.cash; G.S.slots[4] = Array(10).fill(V - 1); G.doMerge(); A.equal(G.S.slots[4].length, 2); A.equal(G.S.mk, mk + 2); A.equal(G.S.cash, c);
 G = camp(8, 2); G.S.hz[4] = { t: 'sticky', b: 1, lv: 0, n: 1, w: 3, d: 0 }; G.S.slots[4] = Array(10).fill(G.goalV()); G.doMerge(); A(!G.S.hz[4].n, 'an emptied tray lets go');
 G = camp(8, 2); for (const t of ['tscat', 'tpenny']) { G.S.hz[4] = { t, b: 1, lv: 0, n: 0, d: 0 }; G.S.slots = G.S.slots.map(() => []); G.S.slots[4] = Array(10).fill(G.goalV()); G.doMerge(); A.equal(G.S.slots.flat().length, 0, t); }
+// saved coins count for the next level, but never do it alone
+G = camp(8, 2); G.S.sx = 9; G.S.mk = 99; G.levelUps([]); A.equal(G.S.mk, G.goalN() - 2); A.equal(G.S.sx, 9 - G.S.mk);
+G = camp(8, 3); G.S.level = 31; G.S.sx = 2; G.S.mk = 99; G.levelUps([]); A.equal(G.S.level, 32); A.equal(G.S.mk, 0); A.equal(G.S.sx, 2); // not for a boss
 console.log('Sticky and coins past the goal: all good');

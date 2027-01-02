@@ -23,6 +23,7 @@ function score(G) {
     const no = G.noMerge(i); // a merge curse: these coins can only be stored here
     if (no) sc -= W.run * r * r / 2;
     if (s.length >= G.CAP && (no || !G.ready(s))) sc -= W.dead;
+    if (S.hz[i]?.t === 'gate' && S.hz[i].n) sc += W.run * r * r - 2 * W.brk * brk; else if (s.length >= G.CAP && G.gateStops?.(i)) sc -= W.dead + W.run * r * r; // the Gate's own pile comes first
     const t = G.top(s); tops.set(t, (tops.get(t) || 0) + 1);
   }
   if (G.noise) sc -= G.noise(); // noise.js: what the next deal would cost

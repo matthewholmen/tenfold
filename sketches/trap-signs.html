@@ -1,0 +1,17 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Even, Odd, Low, Sticky, Spikes and the Gate</title>
+<!-- The traps redrawn on Jan 1 2027, over plain and bonus blocks. Through the preview server: /sketches/trap-signs.html
+     ?set=0–5 the room · ?src=../x.js another room.js · ?w=360 size · ?mid = halfway through a turn · ?empty · ?row=0–3 one row · ?n=4 how many views -->
+<style>@font-face{font-family:"DM Sans";src:url(../dev/dm-sans.woff2);font-weight:100 1000}
+body{margin:0;padding:10px;color:#fdeecb;font:600 15px "DM Sans",system-ui}td{padding:3px}img{display:block}</style><table id="t"></table>
+<script>
+const q=new URLSearchParams(location.search),s=document.createElement('script');s.src=q.get('src')||'../dev/room.js';
+s.onload=async()=>{try{await document.fonts.load('700 20px Skranji')}catch(e){}
+  const cv=document.createElement('canvas');document.body.append(cv);cv.style.cssText='width:10px;height:10px;opacity:0';
+  const V=c=>c%1000,K=c=>c/1000|0,ROOM=makeRoom(cv,{V,K,key:()=>false,hidden:()=>false,extra:()=>null,opp:()=>-1,traps:()=>null,run:()=>1,still:true,wake:()=>false,tap(){},door(){},ask(){},view(){},glyph(){},seen(){},prize(){}});
+  const set=+(q.get('set')||0),PAPER=['#3c2745','#120a20','#071a24','#0e151c','#04060e','#020208'][set],W=+(q.get('w')||360),H=W*1.1;document.body.style.background=PAPER;ROOM.setLook(true,PAPER);
+  const t=(k,o={})=>({t:k,b:1,lv:0,n:0,d:0,v:0,a:1,...o}),C=[[2,2,4],[3,3,3,3,3],[1],[],[4,4],[5,5,5,2,2,2,2],[1,1,1],[],[3]],E=['','gold','forge','safe','','magnet','under','ped','maw'];
+  const R=[[C,E,['even','odd','','even','odd','','','odd','even'].map(k=>k&&t(k))],[C,E,['low','sticky','','sticky','low','sticky','low','sticky',''].map((k,i)=>k&&t(k,k==='low'?{v:11}:{n:i%2,w:3}))],
+    [C,E,['spikes','','spikes','','spikes','','','spikes','spikes'].map(k=>k&&t(k,{n:1}))],[C,E,['gate','','gate','','gate','','','gate','gate'].map((k,i)=>k&&t(k,{n:i%2?0:1}))]];
+  const one=([c,e,h],a)=>ROOM.snap({slots:q.has('empty')?c.map(()=>[]):c,ench:e,hz:h.map(x=>x||null),ice:[],fire:Array(9).fill(null),rb:[],tt:[],open:Array(9).fill(true),down:h.map(x=>!!x&&x.t==='spikes'&&!!x.n),gone:[],held:-1,up:0,pick:null,hall:0,set,paper:PAPER,bare:true,nudge:-1,keys:[],cap:10,cols:3,rows:3,ang:Math.PI/4+a*Math.PI/2},W,H,true);
+  document.getElementById('t').innerHTML=R.filter((_,i)=>!q.has('row')||i==q.get('row')).map(r=>'<tr>'+Array.from({length:+(q.get('n')||4)},(_,a)=>`<td><img width=${W} height=${H} src="${one(r,a+(q.has('mid')?.5:0))}"></td>`).join('')+'</tr>').join('');document.title='ready'};
+document.head.append(s)</script>
